@@ -1,0 +1,61 @@
+{
+  "_comment": "Official policy pages the monetization engine depends on. `hiddenmind policy-check` flags entries whose last_verified date is older than policy_reverify_days and (with --fetch) detects content changes by hashing each page. A human must re-read changed pages and update the rule sets in pipeline/guardrails/. Summaries below were written 2026-11-14 from search results because developers.google.com and support.google.com were not reachable from the build sandbox; verify them on first run.",
+  "sources": [
+    {
+      "id": "ypp_monetization_policies",
+      "title": "YouTube channel monetization policies (incl. inauthentic content, formerly 'repetitious content', renamed July 15 2025)",
+      "url": "https://support.google.com/youtube/answer/1311392",
+      "summary": "Mass-produced or repetitive content (single template with minimal variation, slideshows without meaningful narration/commentary/educational value) is ineligible for monetization; enforcement is channel-wide.",
+      "last_verified": null,
+      "content_hash": null
+    },
+    {
+      "id": "advertiser_friendly_guidelines",
+      "title": "Advertiser-friendly content guidelines",
+      "url": "https://support.google.com/youtube/answer/6162278",
+      "summary": "Limited/no ads for graphic violence, shocking content, sensitive events, harmful or dangerous acts, controversial issues (incl. self-harm, eating disorders), inappropriate language, etc. Educational context helps but does not guarantee full monetization.",
+      "last_verified": null,
+      "content_hash": null
+    },
+    {
+      "id": "altered_synthetic_disclosure",
+      "title": "Disclosing use of altered or synthetic content",
+      "url": "https://support.google.com/youtube/answer/14328491",
+      "summary": "Disclose realistic altered/synthetic content a viewer could mistake for a real person, place, scene or event (face swaps, synthetic voice of a realistic person, altered footage of real events/places, realistic fictional events). Not required: AI for scripts/ideas/captions, clearly unrealistic or animated content, minor edits (colour correction, background blur, beauty filters). Reports suggest a 2026 update; re-verify.",
+      "last_verified": null,
+      "content_hash": null
+    },
+    {
+      "id": "medical_misinformation",
+      "title": "Medical misinformation policy",
+      "url": "https://support.google.com/youtube/answer/13813322",
+      "summary": "No content contradicting health authority guidance on prevention, treatment or denial of conditions.",
+      "last_verified": null,
+      "content_hash": null
+    },
+    {
+      "id": "suicide_self_harm_eating_disorders",
+      "title": "Suicide, self-harm, and eating disorders policy",
+      "url": "https://support.google.com/youtube/answer/2802245",
+      "summary": "Educational content allowed with care; avoid graphic or instructional detail; resources panels may appear.",
+      "last_verified": null,
+      "content_hash": null
+    },
+    {
+      "id": "analytics_api_revision_history",
+      "title": "YouTube Analytics & Reporting API revision history",
+      "url": "https://developers.google.com/youtube/analytics/revision_history",
+      "summary": "Shorts 'views' changed on 2025-03-31 to count every start/replay; 'engagedViews' carries the old counting. Analytics API change effective 2025-04-30. Secondary sources report a similar change for all formats on 2026-08-24 (unverified).",
+      "last_verified": null,
+      "content_hash": null
+    },
+    {
+      "id": "analytics_api_metrics",
+      "title": "YouTube Analytics API metrics reference",
+      "url": "https://developers.google.com/youtube/analytics/metrics",
+      "summary": "Source of truth for metric names used in pipeline/youtube_data.py.",
+      "last_verified": null,
+      "content_hash": null
+    }
+  ]
+}

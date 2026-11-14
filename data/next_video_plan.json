@@ -1,0 +1,49 @@
+{
+  "generated_at": "2026-11-14T18:55:26+00:00",
+  "strategy_version": 2,
+  "learning_phase": "bootstrap",
+  "exploration_slot": true,
+  "content_pillar": "cognitive_biases",
+  "topic": "Anchoring bias",
+  "source": "backlog",
+  "angle_notes": "Price tags, first offers; Tversky & Kahneman 1974 wheel-of-fortune study",
+  "hook_type": "question",
+  "storytelling_format": "story_driven",
+  "visual_approach": "human_focused_scenes",
+  "editing_style": "moderate_rhythm",
+  "music_style": "ambient_minimal",
+  "subtitle_style": "keyword_emphasis",
+  "narration_voice": "voice_primary",
+  "narration_pace": "natural",
+  "narration_target_wpm": 160,
+  "pause_style": "natural",
+  "target_duration_range": [
+    38,
+    52
+  ],
+  "script_guidelines": {
+    "hook_max_seconds": 3,
+    "max_explanation_seconds": 12,
+    "first_example_by_second": 15,
+    "require_specific_example": true,
+    "require_interpretation": true,
+    "require_meaningful_conclusion": true
+  },
+  "visual_guidelines": {
+    "scene_matching": "standard",
+    "max_stock_share": 0.6,
+    "prefer_variations_of_winning_style": false
+  },
+  "safeguards": {
+    "research_strictness": "strict",
+    "citation_required_for_claims": true,
+    "monetization_checks": "mandatory",
+    "advertiser_checks": "mandatory",
+    "copyright_checks": "mandatory",
+    "ai_disclosure_review": "mandatory",
+    "editorial_gate_before_render": true,
+    "never_lower_for_views": true
+  },
+  "experiment": null,
+  "data_source": "real YouTube analytics"
+}

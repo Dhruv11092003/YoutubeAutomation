@@ -1,0 +1,5 @@
+# Core engine, reports, simulation and tests use only the Python standard library (3.10+).
+# Needed only for live YouTube collection (read-only OAuth):
+google-api-python-client>=2.100
+google-auth-oauthlib>=1.1
+google-auth-httplib2>=0.2

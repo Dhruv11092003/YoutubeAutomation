@@ -1,0 +1,115 @@
+{
+  "_comment": "Self-learning engine configuration for The Hidden Mind. All thresholds are deliberately conservative. Edit with care; changes here are not made by the learning engine itself.",
+
+  "database_path": "data/hidden_mind.db",
+  "strategy_path": "data/strategy.json",
+  "strategy_history_dir": "data/strategy_history",
+  "pending_approvals_path": "data/pending_approvals.json",
+  "next_plan_path": "data/next_video_plan.json",
+  "topic_backlog_path": "data/topic_backlog.json",
+  "productions_dir": "data/productions",
+  "reports_dir": "reports",
+  "reviews_dir": "reviews",
+
+  "snapshots": {
+    "_comment": "Age (hours since publish) at which a snapshot is collected. A snapshot is due once the video is at least this old and stays collectable until age + tolerance. Snapshots are append-only.",
+    "schedule": [
+      {"label": "24h", "age_hours": 24, "tolerance_hours": 48},
+      {"label": "72h", "age_hours": 72, "tolerance_hours": 72},
+      {"label": "7d",  "age_hours": 168, "tolerance_hours": 120},
+      {"label": "28d", "age_hours": 672, "tolerance_hours": 240}
+    ],
+    "collect_retention_curve_from": "72h",
+    "collect_traffic_sources_from": "72h",
+    "max_api_calls_per_run": 200
+  },
+
+  "youtube": {
+    "client_secrets_path": "config/client_secret.json",
+    "token_path": "config/youtube_token.json",
+    "monetization_enabled": false,
+    "_scopes_comment": "Read-only scopes only. The monetary scope is requested ONLY when monetization_enabled is true.",
+    "base_scopes": [
+      "https://www.googleapis.com/auth/yt-analytics.readonly",
+      "https://www.googleapis.com/auth/youtube.readonly"
+    ],
+    "monetary_scope": "https://www.googleapis.com/auth/yt-analytics-monetary.readonly"
+  },
+
+  "learning": {
+    "primary_window": "7d",
+    "secondary_window": "28d",
+    "_phases_comment": "Learning phase is chosen from the number of videos that have a primary-window snapshot.",
+    "phases": [
+      {"name": "bootstrap",   "min_videos": 0,  "max_weight_step": 0.0,  "min_confidence_to_act": 1.01},
+      {"name": "early",       "min_videos": 10, "max_weight_step": 0.04, "min_confidence_to_act": 0.90},
+      {"name": "developing",  "min_videos": 30, "max_weight_step": 0.07, "min_confidence_to_act": 0.85},
+      {"name": "established", "min_videos": 80, "max_weight_step": 0.10, "min_confidence_to_act": 0.80}
+    ],
+    "min_samples_per_level": 4,
+    "prior_strength": 6,
+    "outlier_robust_z": 3.0,
+    "outlier_weight": 0.35,
+    "moving_average_window": 10,
+    "entanglement_threshold": 0.55,
+    "concentration_share": 0.6,
+    "ridge_lambda": 3.0,
+    "composite_weights": {
+      "_comment": "Composite score = weighted sum of within-channel z-scores. Views carry the LOWEST weight on purpose.",
+      "retention": 0.30,
+      "engaged_rate": 0.15,
+      "subscriber_conversion": 0.25,
+      "engagement_quality": 0.15,
+      "reach": 0.10,
+      "viewed_rate": 0.05
+    }
+  },
+
+  "adaptation": {
+    "learning_rate": 0.6,
+    "exploration_share": 0.20,
+    "min_weight_floor": 0.05,
+    "pillar_min_weight_floor": 0.08,
+    "duration_step_seconds": 3,
+    "max_duration_shift_per_update": 5,
+    "duration_hard_bounds": [25, 60],
+    "narration_wpm_bounds": [135, 185],
+    "narration_wpm_step": 5
+  },
+
+  "experiments": {
+    "max_concurrent": 1,
+    "default_videos_per_arm": 6,
+    "adopt_probability": 0.90,
+    "reject_probability": 0.10,
+    "max_extensions": 1,
+    "level2_variables": ["hook_type", "storytelling_format", "visual_approach", "narration_pace", "narration_voice", "subtitle_style", "editing_style", "duration_bucket", "music_style"],
+    "forbidden_variables": ["research_strictness", "citation_requirements", "monetization_checks", "advertiser_checks", "ai_disclosure", "copyright_checks", "brand", "core_identity", "publishing_mode"]
+  },
+
+  "originality": {
+    "script_similarity_reject": 0.45,
+    "script_similarity_review": 0.30,
+    "hook_similarity_reject": 0.60,
+    "topic_repeat_lookback": 40,
+    "structure_repeat_lookback": 5,
+    "max_identical_structures_in_lookback": 3,
+    "asset_reuse_max_shared_sequence": 2,
+    "asset_reuse_max_share": 0.25
+  },
+
+  "editorial": {
+    "min_specificity_per_100_words": 1.5,
+    "max_generic_phrase_hits": 1,
+    "max_hype_word_density": 0.02,
+    "min_visual_narration_overlap": 0.10
+  },
+
+  "monetization": {
+    "needs_review_risk_score": 35,
+    "reject_risk_score": 70,
+    "allowed_licenses": ["original", "cc0", "public-domain", "pexels-license", "pixabay-license", "youtube-audio-library", "licensed-commercial", "cc-by"],
+    "attribution_licenses": ["cc-by", "youtube-audio-library-attribution"],
+    "policy_reverify_days": 30
+  }
+}
