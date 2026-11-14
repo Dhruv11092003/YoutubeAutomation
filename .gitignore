@@ -1,9 +1,18 @@
 # secrets — never commit
+.env
 config/client_secret.json
 config/youtube_token.json
-# local databases & synthetic sandbox
+*token*.json
+!tools/*token*.py
+# local databases (performance.db IS committed: it is the channel's learning history)
 data/*.db
+!data/performance.db
 data/*.db-journal
+data/backups/
+# generated / caches
+.cache/
+work/
+output/
 simulation/output/
 __pycache__/
 *.pyc

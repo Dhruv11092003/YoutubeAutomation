@@ -10,7 +10,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from pipeline import experiments as exps
+from pipeline import experiment_engine as exps
 from pipeline import stats
 from pipeline.analytics import collect_due_snapshots, derive_metrics, retention_diagnostics
 from pipeline.config import PROJECT_ROOT, load_config
@@ -19,7 +19,7 @@ from pipeline.guardrails.disclosure import evaluate_disclosure
 from pipeline.guardrails.editorial import review_editorial
 from pipeline.guardrails.research import check_research
 from pipeline.performance_import import import_studio_csv, register_published_video
-from pipeline.strategy import StrategyStore, _bounded_reweight, default_strategy, protected_diff
+from pipeline.strategy_manager import StrategyStore, _bounded_reweight, default_strategy, protected_diff
 from pipeline.youtube_data import VideoMetadata, parse_iso8601_duration, parse_video_id, required_scopes
 from simulation import sample_manifests as sm
 
@@ -212,7 +212,7 @@ class TestExperiments(Env):
         with self.assertRaises(exps.ExperimentError):
             exps.validate(self.cfg, s, "ai_disclosure", "on", "off")
         with self.assertRaises(exps.ExperimentError):
-            exps.validate(self.cfg, s, "narration_voice", "voice_primary", "unknown_voice")
+            exps.validate(self.cfg, s, "narration_voice", "kokoro:am_michael", "unknown_voice")
         exps.validate(self.cfg, s, "hook_type", "curiosity", "question")
 
     def test_single_concurrent(self):

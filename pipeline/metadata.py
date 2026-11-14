@@ -1,0 +1,108 @@
+"""Upload package: title, description, hashtags, tags, pinned comment, posting time,
+human review checklist, and the exact steps to start performance tracking."""
+from __future__ import annotations
+
+import json
+import re
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+PROMPT = """Write YouTube metadata for a psychology Short from "The Hidden Mind" (US audience).
+Script: \"\"\"{script}\"\"\"
+Central finding: {claim}
+Rules: honest, specific, curiosity without clickbait; no ALL CAPS words, no emojis, no "You won't believe",
+no promises the video doesn't deliver, no diagnosing viewers. Title <= 60 characters.
+Return JSON {{"title": "", "alt_titles": ["", ""], "summary": "<2 sentences for the description>",
+ "hashtags": ["#psychology", "<2-3 specific>"], "tags": ["<10-15 search tags>"],
+ "pinned_comment": "<one thoughtful question that invites real discussion (not 'comment below if...')>"}}"""
+
+SENSITIVE = re.compile(r"anxiety|depress|trauma|ptsd|adhd|autis|suicid|self-harm|eating disorder|addict|ocd|bipolar|schizo", re.I)
+
+
+def posting_time(channel: dict, analytics_best_hour: int | None = None) -> str:
+    """Next suggested slot in US Eastern time (learned hour if analytics has one, else channel defaults)."""
+    tz = ZoneInfo("America/New_York")
+    now = datetime.now(timezone.utc).astimezone(tz)
+    slots = channel.get("posting_times_et", ["12:15", "15:40", "19:10"])
+    if analytics_best_hour is not None:
+        slots = [f"{analytics_best_hour:02d}:10"]
+    for day in range(0, 3):
+        for s in slots:
+            h, m = map(int, s.split(":"))
+            cand = (now + timedelta(days=day)).replace(hour=h, minute=m, second=0, microsecond=0)
+            if cand > now + timedelta(minutes=45):
+                return cand.strftime("%A %b %d, %I:%M %p ET")
+    return slots[0] + " ET"
+
+
+def generate(llm, script: dict, fact: dict, attributions: list[str], channel: dict, disclosure: dict) -> dict:
+    text = " ".join(s["narration"] for s in script["scenes"])
+    m = llm.json(PROMPT.format(script=text, claim=fact.get("central_claim", "")), temperature=0.6, purpose="metadata")
+    title = re.sub(r"\s+", " ", m.get("title", script.get("working_title", ""))).strip()[:90]
+    hashtags = []
+    for h in ["#Shorts", "#psychology"] + m.get("hashtags", []):
+        h = "#" + re.sub(r"[^A-Za-z0-9]", "", h)
+        if h.lower() not in [x.lower() for x in hashtags] and len(h) > 2:
+            hashtags.append(h)
+    refs = []
+    for s in fact.get("sources", []):
+        if s.get("claims_supported") or s.get("bibliographic_verified") and s.get("main_finding"):
+            link = f"https://doi.org/{s['doi']}" if s.get("doi") else (s.get("url") or "")
+            refs.append(f"• {s.get('short_cite')}: {s.get('title')} {link}".strip())
+    desc = [m.get("summary", "").strip(), ""]
+    if refs:
+        desc += ["Research:"] + refs[:5] + [""]
+    if SENSITIVE.search(text):
+        desc += ["This video is educational and is not medical or mental-health advice. If you are struggling, "
+                 "please talk to a qualified professional (in the US you can call or text 988).", ""]
+    if attributions:
+        desc += ["Credits: " + "; ".join(attributions), ""]
+    desc += ["Original graphics, narration script and research by The Hidden Mind.", " ".join(hashtags[:5])]
+    return {"title": title, "alt_titles": m.get("alt_titles", []), "description": "\n".join(desc).strip(),
+            "hashtags": hashtags[:5], "tags": m.get("tags", [])[:15], "pinned_comment": m.get("pinned_comment", ""),
+            "posting_time": posting_time(channel), "altered_content_disclosure": disclosure.get("status") == "required"}
+
+
+def upload_txt(production_id: str, meta: dict, qc: dict, mon: dict, files: dict) -> str:
+    disc = "YES — turn on 'Altered or synthetic content' in YouTube Studio" if meta["altered_content_disclosure"] else \
+        "No (AI-assisted script/voice of no real person; see monetization report)"
+    return f"""THE HIDDEN MIND — UPLOAD PACKAGE
+Production ID: {production_id}
+Status: {qc['status']}   Quality score: {qc['score']}/100   Internal monetization risk: {mon['risk_score']}/100
+
+TITLE
+{meta['title']}
+(alternatives: {' | '.join(meta.get('alt_titles', []))})
+
+DESCRIPTION
+{meta['description']}
+
+TAGS
+{', '.join(meta['tags'])}
+
+PINNED COMMENT (post after publishing)
+{meta['pinned_comment']}
+
+SUGGESTED POSTING TIME
+{meta['posting_time']}
+
+ALTERED/SYNTHETIC CONTENT DISCLOSURE
+{disc}
+
+HUMAN REVIEW CHECKLIST (about 2 minutes)
+[ ] Watch the whole video with sound — voice natural, nothing mispronounced
+[ ] Subtitles readable and in sync
+[ ] Visuals match what is being said; nothing odd or disturbing
+[ ] The claim feels accurate (sources are listed in the description)
+[ ] Title is honest and not clickbait
+[ ] Disclosure setting matches the line above
+
+AFTER YOU UPLOAD — START PERFORMANCE TRACKING
+1. Copy the video link from YouTube (e.g. https://youtube.com/shorts/XXXXXXXXXXX).
+2. GitHub > your repository > Actions > "Register uploaded video" > Run workflow.
+3. Paste Production ID: {production_id} and the video link, then Run.
+(Or locally: python hiddenmind.py register --production {production_id} --video <link> --offline --published-at <time>)
+
+Files in this package: {', '.join(files)}
+Internal screening only: none of these scores guarantee YouTube Partner Program eligibility or advertiser approval.
+"""

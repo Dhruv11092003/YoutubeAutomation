@@ -18,12 +18,12 @@ import json
 from pathlib import Path
 from typing import Any
 
-from . import experiments as exps
+from . import experiment_engine as exps
 from . import planner, reports
 from .db import Database
 from .guardrails import review_production
-from .learning import analyse
-from .strategy import StrategyStore, adapt_strategy
+from .learning_engine import analyse
+from .strategy_manager import StrategyStore, adapt_strategy
 
 TRANSITIONS = {
     "draft": {"approved_for_render", "needs_revision", "needs_review", "rejected"},

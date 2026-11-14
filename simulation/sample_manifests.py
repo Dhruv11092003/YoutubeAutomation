@@ -58,7 +58,7 @@ def good_manifest(production_id: str = "DEMO-GOOD") -> dict:
         "production_id": production_id, "title": "Why the first number you hear sticks",
         "generation_date": "2026-11-14",
         "attributes": {"topic": "Anchoring bias", "content_pillar": "cognitive_biases", "hook_type": "relatable_situation",
-                       "storytelling_format": "experiment_narrative", "narration_voice": "voice_primary",
+                       "storytelling_format": "experiment_story", "narration_voice": "kokoro:am_michael",
                        "narration_wpm": 160, "narration_pace": "natural", "pause_style": "natural",
                        "duration_seconds": 44, "subtitle_style": "phrase_based", "visual_approach": "original_animation",
                        "music_style": "soft_piano", "editing_style": "calm_rhythm", "sfx_style": "subtle",

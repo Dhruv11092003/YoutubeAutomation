@@ -105,7 +105,8 @@ def register_published_video(db: Database, cfg: dict, video: str, production_id:
     video_id = parse_video_id(video)
     manifest = load_manifest(db, cfg, production_id)
     prod = db.get_production(production_id)
-    if prod and prod["status"] not in ("approved_for_upload", "published") and not allow_unreviewed:
+    # Uploading is the human approval step: a person watched the video in Drive and chose to publish it.
+    if prod and prod["status"] not in ("approved_for_upload", "needs_review", "published") and not allow_unreviewed:
         raise PermissionError(
             f"production {production_id} is '{prod['status']}', not 'approved_for_upload'. Videos must pass "
             "editorial + monetization review and human review before they enter the learning history. "

@@ -1,0 +1,111 @@
+"""Professional kinetic subtitles (ASS, burned in by libass).
+
+Styles (an experiment variable — Level 2):
+  phrase_based      short phrases (<= 5 words / 2 lines) at lower-centre; each word
+                    fills from muted to white as it is spoken (karaoke fill).
+  keyword_emphasis  1-3 word cards; storyboard keywords appear larger, uppercase,
+                    in the video's accent colour with a gentle scale-in.
+Placement stays inside the Shorts safe area (above the caption/UI zone).
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from .brand_system import H, PAPER, W, Look
+
+
+def _ass_color(rgb, alpha: int = 0) -> str:
+    r, g, b = rgb
+    return f"&H{alpha:02X}{b:02X}{g:02X}{r:02X}"
+
+
+def _ts(t: float) -> str:
+    t = max(0.0, t)
+    h, rem = divmod(t, 3600)
+    m, s = divmod(rem, 60)
+    return f"{int(h)}:{int(m):02d}:{s:05.2f}"
+
+
+def _clean(word: str) -> str:
+    return re.sub(r"[^\w'%$-]", "", word.lower())
+
+
+def group_words(words: list[tuple[str, float, float]], max_words: int = 5, max_chars: int = 30) -> list[list]:
+    groups, cur = [], []
+    for w in words:
+        cur.append(w)
+        text = " ".join(x[0] for x in cur)
+        if len(cur) >= max_words or len(text) >= max_chars or re.search(r"[.?!,;:—]$", w[0]):
+            groups.append(cur)
+            cur = []
+    if cur:
+        groups.append(cur)
+    return groups
+
+
+def build_ass(words: list[tuple[str, float, float]], look: Look, keywords: set[str] | None = None,
+              style: str | None = None) -> str:
+    style = style or look.subtitle_style
+    keywords = {_clean(k) for k in (keywords or set())}
+    acc = _ass_color(look.accent)
+    white = _ass_color(PAPER)
+    muted = _ass_color((150, 155, 165))
+    y_margin = 470  # bottom margin keeps text above Shorts UI
+    header = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {W}
+PlayResY: {H}
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Phrase,Inter,66,{white},{muted},&H00101010,&H96000000,-1,0,0,0,100,100,0,0,1,3.2,2.2,2,110,110,{y_margin},1
+Style: Card,Inter,74,{white},{white},&H00101010,&H96000000,-1,0,0,0,100,100,0,0,1,3.5,2.5,2,100,100,{y_margin + 40},1
+Style: Key,Inter Black,104,{acc},{acc},&H00101010,&H96000000,-1,0,0,0,100,100,1,0,1,4,3,2,90,90,{y_margin + 40},1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    lines = []
+    if style == "keyword_emphasis":
+        for g in group_words(words, max_words=3, max_chars=18):
+            start, end = g[0][1], g[-1][2] + 0.08
+            parts, is_key = [], False
+            for w, _, _ in g:
+                if _clean(w) in keywords:
+                    is_key = True
+                    parts.append(f"{{\\fnInter Black\\c{acc}\\fs104}}{w.upper()}{{\\r}}")
+                else:
+                    parts.append(w)
+            anim = "{\\fscx86\\fscy86\\t(0,140,\\fscx100\\fscy100)\\fad(60,60)}"
+            lines.append(f"Dialogue: 0,{_ts(start)},{_ts(end)},{'Key' if is_key else 'Card'},,0,0,0,,{anim}{' '.join(parts)}")
+    else:
+        for g in group_words(words):
+            start, end = g[0][1], g[-1][2] + 0.10
+            parts = []
+            for w, ws, we in g:
+                k = max(1, int(round((we - ws) * 100)))
+                txt = w if _clean(w) not in keywords else f"{{\\c{acc}}}{w}{{\\c{white}}}"
+                parts.append(f"{{\\kf{k}}}{txt}")
+            lines.append(f"Dialogue: 0,{_ts(start)},{_ts(end)},Phrase,,0,0,0,,{{\\fad(80,60)}}{' '.join(parts)}")
+    return header + "\n".join(lines) + "\n"
+
+
+def write_ass(path: Path, words, look: Look, keywords=None, style=None) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(build_ass(words, look, keywords, style), encoding="utf-8")
+    return path
+
+
+def write_srt(path: Path, words) -> Path:
+    """Plain SRT (uploaded alongside the video as a closed-caption file for accessibility)."""
+    out = []
+    for i, g in enumerate(group_words(words, 7, 42), 1):
+        def f(t):
+            ms = int(round(t * 1000))
+            return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+        out.append(f"{i}\n{f(g[0][1])} --> {f(g[-1][2])}\n{' '.join(w[0] for w in g)}\n")
+    path.write_text("\n".join(out), encoding="utf-8")
+    return path

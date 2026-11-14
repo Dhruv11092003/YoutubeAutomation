@@ -16,14 +16,14 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from pipeline import experiments as exps
+from pipeline import experiment_engine as exps
 from pipeline import planner
 from pipeline.config import PROJECT_ROOT, load_config
 from pipeline.db import Database
 from pipeline.feedback_loop import (human_approve_upload, human_resolve_review, mark_rendered, run_learning_cycle,
                                     submit_production)
 from pipeline.performance_import import import_studio_csv
-from pipeline.strategy import StrategyStore, protected_diff
+from pipeline.strategy_manager import StrategyStore, protected_diff
 from simulation import sample_manifests as sm
 from simulation.synthetic_data import (generate_initial, insert_synthetic_video, make_ids, simulate_metrics,
                                        write_studio_csv)
@@ -80,13 +80,13 @@ def run_demo(verbose: bool = True) -> int:
     # 1. identifies patterns
     act = {(f["dimension"], f["level"]) for f in a1["actionable"]}
     check("1. Identifies patterns",
-          pillar_rank[0]["level"] == "cognitive_biases" and pillar_rank[-1]["level"] == "everyday_decision_making"
+          pillar_rank[0]["level"] == "cognitive_biases" and pillar_rank[-1]["level"] == "decision_making"
           and len(a1["actionable"]) >= 2,
           f"pillar ranking {[(f['level'], round(f['effect'], 2)) for f in pillar_rank]}; actionable={sorted(act)}")
 
     # 2. distinguishes high and low performers
     truth = {r["video_id"]: r["metrics"]["latent"]["ret"] + r["metrics"]["latent"]["subs"] for r in rows}
-    from pipeline.learning import top_and_bottom
+    from pipeline.learning_engine import top_and_bottom
     best, worst = top_and_bottom(a1, 6)
     tb = sum(truth[r["video"]["video_id"]] for r in best) / len(best)
     tw = sum(truth[r["video"]["video_id"]] for r in worst) / len(worst)
@@ -120,7 +120,7 @@ def run_demo(verbose: bool = True) -> int:
     # 5. updates strategy
     pw = s2["preferences"]["content_pillars"]["weights"]
     check("5. Updates strategy", s2["version"] > v1["version"] and len(c1["changes"]) > 0
-          and pw["cognitive_biases"] > pw["everyday_decision_making"],
+          and pw["cognitive_biases"] > pw["decision_making"],
           f"v{v1['version']} -> v{s2['version']}, {len(c1['changes'])} changes; pillar weights now "
           f"{json.dumps(pw)}")
 
@@ -128,11 +128,11 @@ def run_demo(verbose: bool = True) -> int:
     mix_after = _mix(db, cfg, s2)
     tv = {k: _tvd(mix_before[k], mix_after[k]) for k in mix_before}
     cb = (mix_before["content_pillar"].get("cognitive_biases", 0), mix_after["content_pillar"].get("cognitive_biases", 0))
-    ev = (mix_before["content_pillar"].get("everyday_decision_making", 0),
-          mix_after["content_pillar"].get("everyday_decision_making", 0))
+    ev = (mix_before["content_pillar"].get("decision_making", 0),
+          mix_after["content_pillar"].get("decision_making", 0))
     check("6. Selects a different future content mix", max(tv.values()) > 0.04 and cb[1] > cb[0] and ev[1] < ev[0]
           and ev[1] > 0, f"total-variation shift {json.dumps({k: round(v, 3) for k, v in tv.items()})}; cognitive_biases "
-          f"{cb[0]:.0%}->{cb[1]:.0%}, everyday_decision_making {ev[0]:.0%}->{ev[1]:.0%} (reduced, never removed)")
+          f"{cb[0]:.0%}->{cb[1]:.0%}, decision_making {ev[0]:.0%}->{ev[1]:.0%} (reduced, never removed)")
 
     # 7. preserves monetization and originality constraints
     results = []
@@ -145,13 +145,13 @@ def run_demo(verbose: bool = True) -> int:
     except PermissionError:
         results.append(("engine cannot relax safeguards", True))
     for var, ctrl, vari, label in (("research_strictness", "strict", "relaxed", "forbidden experiment variable refused"),
-                                   ("narration_voice", "voice_primary", "celebrity_clone", "unapproved voice refused")):
+                                   ("narration_voice", "kokoro:am_michael", "celebrity_clone", "unapproved voice refused")):
         try:
             exps.validate(cfg, s2, var, ctrl, vari)
             results.append((label, False))
         except exps.ExperimentError:
             results.append((label, True))
-    floor_ok = all(w >= cfg["adaptation"]["pillar_min_weight_floor"] - 1e-9 for w in pw.values()) and len(pw) == 6
+    floor_ok = all(w >= cfg["adaptation"]["pillar_min_weight_floor"] - 1e-9 for w in pw.values()) and len(pw) == 14
     results.append(("no pillar removed; floors respected", floor_ok))
     good = submit_production(db, cfg, sm.good_manifest())
     results.append((f"well-sourced original script -> {good['route']} (human disclosure decision)", good["route"] == "needs_review"))

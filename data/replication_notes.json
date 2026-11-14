@@ -1,0 +1,18 @@
+{
+  "_comment": "Findings with contested, failed or nuanced replication. A script on these topics MUST mention the nuance (enforced by evidence_validator). Extend as the field evolves. Keys are lowercase phrases matched against claims/topics.",
+  "ego depletion": "Large multi-lab replications (Hagger et al., 2016; Vohs et al., 2021) found effects near zero. Present as contested.",
+  "power pose": "Hormonal effects failed to replicate (Ranehill et al., 2015); one original author disavowed them. Only modest self-reported feeling effects remain debated.",
+  "facial feedback": "Mixed: a 2016 multi-lab replication failed (Wagenmakers et al.); a 2022 large study (Coles et al.) found small effects. Present as small and debated.",
+  "marshmallow": "Watts, Duncan & Quan (2018) found much weaker links to later outcomes once family background was controlled.",
+  "stanford prison": "Heavily criticised: guards were coached (Le Texier, 2019); not a clean demonstration of situational cruelty.",
+  "milgram": "Obedience varied widely across variants; archival work (Perry, 2012) questions how many participants believed the shocks were real.",
+  "kitty genovese": "The '38 silent witnesses' account was inaccurate (Manning, Levine & Collins, 2007). Do not use it as a bystander-effect example without correction.",
+  "decision fatigue": "The Israeli parole-judge study (Danziger et al., 2011) has alternative explanations (case ordering). Present cautiously.",
+  "choice overload": "Meta-analyses find an average effect near zero with strong moderators (Scheibehenne et al., 2010; Chernev et al., 2015).",
+  "priming elderly": "Bargh's elderly-walking priming effect failed to replicate (Doyen et al., 2012).",
+  "10% of the brain": "Myth. Imaging shows activity across virtually the whole brain.",
+  "learning styles": "Matching instruction to 'learning styles' is not supported by evidence (Pashler et al., 2008).",
+  "left brain right brain": "Personality 'brain dominance' is a myth (Nielsen et al., 2013).",
+  "dunning-kruger": "Part of the classic pattern can arise from regression to the mean and measurement artefacts; present carefully.",
+  "mozart effect": "Small, short-lived arousal effect; no lasting intelligence gain."
+}

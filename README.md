@@ -1,67 +1,61 @@
-# The Hidden Mind — self-learning content engine (Part 19)
+# The Hidden Mind — research-driven psychology Shorts, produced automatically
 
-This turns the Shorts pipeline into a feedback loop. Each published video is linked to every creative choice that
-produced it. Its YouTube performance is collected at the same ages (24h, 72h, 7d, 28d). The engine learns carefully
-from the results and updates `data/strategy.json`, which the next video's plan is built from. The guardrails on
-originality, research, advertiser suitability, copyright and disclosure are protected, and learning cannot weaken them.
+**@WatchHiddenMind** · psychology and human behaviour for a US audience · original, evidence-based, art-directed.
 
-The core runs on the Python standard library only. Live YouTube collection needs `pip install -r requirements.txt`
-(see `docs/YOUTUBE_ANALYTICS_API.md`).
+Each day this repository's GitHub Actions workflow works like a small production team:
+1. **Topic.** It researches and selects a psychology topic that has genuine, peer-reviewed evidence behind it.
+2. **Script.** It writes a specific, story-driven script with a scriptwriting model.
+3. **Fact-check.** Every factual sentence is checked against the real study: the DOI must resolve, and the supporting
+   sentence must appear in the abstract.
+4. **Storyboard.** It plans every scene: licensed footage where people are needed, original animated graphics where
+   ideas are explained.
+5. **Production.** It narrates with a natural American voice, scores the video with original music, and edits a branded
+   1080×1920 Short with kinetic subtitles.
+6. **Quality and safety gates.** It checks quality, originality and advertiser suitability, then delivers the video and
+   a ready-to-paste `upload.txt` to **Google Drive**.
 
-## Quick start
+**You** spend about two minutes a day: watch, upload by hand, and paste the link into the "Register uploaded video"
+workflow. The system then collects YouTube performance and learns which topics, hooks and formats work. It adjusts
+future videos within strict limits, and never at the expense of accuracy, originality or advertiser suitability.
 
-```bash
-python hiddenmind.py init          # database + default strategy (v1)
-python hiddenmind.py simulate      # SYNTHETIC 30-video acceptance demo → reports/synthetic_demo/
-python -m unittest discover -s tests -v
-```
+It is free to run: GitHub Actions, the Gemini free tier, Pexels and local open-source tools.
 
-## Per-video workflow
-
-```bash
-python hiddenmind.py plan                                            # data/next_video_plan.json (read by script/storyboard stages)
-python hiddenmind.py submit data/productions/P0007/manifest.json      # editorial + monetization gate (before render)
-python hiddenmind.py resolve-review P0007 approve --reviewer me --note "..."   # only if routed to needs_review
-python hiddenmind.py mark-rendered P0007 renders/P0007.mp4
-python hiddenmind.py approve-upload P0007 --reviewer me --checklist-confirmed
-#   → upload MANUALLY in YouTube Studio
-python hiddenmind.py register --production P0007 --video https://youtube.com/shorts/XXXXXXXXXXX
-python hiddenmind.py collect                                         # daily (cron); only due snapshots
-python hiddenmind.py import-csv "Table data.csv" --as-of 2026-11-20  # Studio-only metrics
-python hiddenmind.py learn                                           # weekly: analysis → strategy → reports
-```
-
-Other commands:
-
-- `strategy show|history|rollback N`
-- `approvals list|approve|reject ID` (Level-3 items)
-- `experiment list|propose|start`
-- `missed` (snapshots to import from CSV)
-- `add-metrics VIDEO LABEL '{json}'`
-- `policy-check [--fetch] [--mark-verified]`
-
-## Layout
-
-| Path | What |
+## Start here
+| I want to… | Read |
 |---|---|
-| `pipeline/youtube_data.py` | Read-only Data API v3 + Analytics API v2 client; metric availability map |
-| `pipeline/analytics.py` | Snapshot schedule/collection, derived metrics, retention-curve diagnostics |
-| `pipeline/performance_import.py` | Register uploaded video ↔ production; Studio CSV + manual import |
-| `pipeline/db.py` | SQLite schema (append-only snapshots enforced by triggers) |
-| `pipeline/learning.py`, `stats.py` | Baselines, shrinkage, cohorts, outliers, ridge adjustment, confounding |
-| `pipeline/strategy.py` | Strategy file, bounded adaptation, governance levels, versioning, rollback |
-| `pipeline/experiments.py` | One-variable controlled experiments |
-| `pipeline/planner.py` | Next-video plan + content calendar from the strategy |
-| `pipeline/guardrails/` | Originality, research, advertiser, copyright, disclosure, editorial gates |
-| `pipeline/reports.py` | `reports/weekly_performance_report.md`, `monthly_strategy_report.md`, `dashboard.html` |
-| `config/learning_config.json` | Every threshold (conservative defaults) |
-| `config/policy_sources.json` | Official policy pages to re-verify every 30 days |
-| `simulation/` | **Synthetic** data generator + acceptance demo (isolated sandbox) |
+| Set it up (once) | [SETUP.md](SETUP.md) |
+| Know my daily routine | [docs/DAILY_WORKFLOW.md](docs/DAILY_WORKFLOW.md) |
+| Fix something that failed | [docs/FAILURE_RECOVERY.md](docs/FAILURE_RECOVERY.md) |
+| Understand the safeguards | [docs/MONETIZATION_SAFEGUARDS.md](docs/MONETIZATION_SAFEGUARDS.md) |
+| Understand the learning | [docs/SELF_LEARNING.md](docs/SELF_LEARNING.md) |
+| See how it is built | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/TECH_STACK.md](docs/TECH_STACK.md) · [docs/COST_ANALYSIS.md](docs/COST_ANALYSIS.md) |
+| Get API keys | [docs/API_SETUP.md](docs/API_SETUP.md) · [docs/GOOGLE_DRIVE_SETUP.md](docs/GOOGLE_DRIVE_SETUP.md) · [docs/GITHUB_SECRETS.md](docs/GITHUB_SECRETS.md) |
+| Run the tests | [docs/TESTING.md](docs/TESTING.md) |
+| See progress | [docs/PROJECT_CHECKLIST.md](docs/PROJECT_CHECKLIST.md) · [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) |
 
-Design and methodology are in `docs/SELF_LEARNING.md`.
+## Workflows (GitHub → Actions)
+| Workflow | When | What |
+|---|---|---|
+| **Daily Short** | 02:17 UTC daily (only once `samples_approved` is true) and on demand | Produces Shorts and delivers them to Drive. Inputs: count, pillar, format, topic, resume ID. |
+| **Register uploaded video** | after each manual upload | Links the YouTube video to its production so tracking starts |
+| **Analytics and learning** | daily, with learning on Mondays | Collects performance snapshots and updates the strategy and reports |
+| **CI** | every push | Runs all tests, including a full offline render |
 
-## Synthetic vs real
+## Command line (optional, on your computer)
+```bash
+pip install -r requirements.txt
+```
+```bash
+python tools/check_setup.py
+```
+```bash
+python -m pipeline.make_short
+```
+```bash
+python hiddenmind.py learn
+```
+Copy `.env.example` to `.env` for local keys. `.env` is git-ignored.
 
-`reports/synthetic_demo/` and `simulation/output/` hold **simulated data only**. They are clearly labelled and kept in
-a separate database flagged `is_synthetic = 1`. Real analysis excludes synthetic rows by default. The real
-`data/hidden_mind.db` and `reports/*.md` start empty and fill up as you register real videos.
+## Principles
+AI is the researcher, production assistant and analyst. Editorial quality, accuracy, originality and the channel's
+identity come first. Nothing is ever published automatically.

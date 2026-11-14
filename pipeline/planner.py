@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from .db import Database, utcnow
-from . import experiments as exps
+from . import experiment_engine as exps
 
 DURATION_CENTERS = {"under_30s": 27, "30_39s": 35, "40_49s": 45, "50_60s": 55}
 EXPERIMENT_FIELD = {"hook_type": "hook_type", "storytelling_format": "storytelling_format",

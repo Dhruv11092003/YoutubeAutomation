@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HIDDEN_MIND_OFFLINE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -r requirements.txt
+      - name: Compile everything
+        run: python -m compileall -q pipeline simulation tests tools hiddenmind.py
+      - name: Validate configuration and workflow YAML
+        run: |
+          python -c "import json; [json.load(open(p)) for p in ['channel.json','config/learning_config.json','config/policy_sources.json','data/pronunciation.json','data/replication_notes.json']]"
+          python -c "import yaml,glob; [yaml.safe_load(open(p)) for p in glob.glob('.github/workflows/*.yml')]"
+      - name: Unit tests + synthetic learning acceptance test
+        run: python -m unittest tests.test_self_learning tests.test_units -v
+      - name: Cache voice model
+        uses: actions/cache@v4
+        with:
+          path: .cache/models
+          key: kokoro-v1.0
+      - name: Offline end-to-end production test (real voice + render, mocked APIs)
+        run: python -m unittest tests.test_production_offline -v

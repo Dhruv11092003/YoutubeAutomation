@@ -7,9 +7,9 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from . import experiments as exps
+from . import experiment_engine as exps
 from .db import Database
-from .learning import DIMENSIONS, OUTCOMES, fmt_effect, top_and_bottom
+from .learning_engine import DIMENSIONS, OUTCOMES, fmt_effect, top_and_bottom
 
 SYNTH_BANNER = ("> **SYNTHETIC DATA — SIMULATION ONLY.** Every number below comes from a generated dataset used to "
                 "demonstrate the learning engine. None of it describes The Hidden Mind's real channel.")
@@ -277,6 +277,14 @@ def _trend(rows: list[dict]) -> str:
             "Outlier (down-weighted)</span></div>" + "".join(p))
 
 
+def _five_html(q: dict) -> str:
+    out = []
+    for k, v in q.items():
+        items = "".join("<li>" + _e(x.replace("**", "")) + "</li>" for x in v)
+        out.append(f"<p><b>{_e(k)}</b></p><ul>{items}</ul>")
+    return "".join(out)
+
+
 def dashboard(db: Database, cfg: dict, a: dict, strategy: dict, changes: list[dict], store, path: Path) -> Path:
     best, worst = top_and_bottom(a, 6)
     b = a.get("baseline", {})
@@ -353,7 +361,7 @@ def dashboard(db: Database, cfg: dict, a: dict, strategy: dict, changes: list[di
 <h2>11. Recent strategy changes</h2><div class='card'><ul>{changes_html or '<li>None yet.</li>'}</ul>
 <b>Waiting for your approval (Level 3)</b><ul>{''.join(f"<li>{_e(p['id'])}: {_e(p['summary'])}</li>" for p in pend) or '<li>Nothing.</li>'}</ul></div>
 <h2>12. Upcoming experiments</h2><div class='card'><ul>{exps_html or '<li>None.</li>'}</ul><b>Concluded</b><ul>{done_html or '<li>None yet.</li>'}</ul></div>
-<h2>The five questions</h2><div class='card'>{''.join(f"<p><b>{_e(k)}</b></p><ul>{''.join(f'<li>{_e(x.replace("**", ""))}</li>' for x in v)}</ul>" for k, v in q.items())}</div>
+<h2>The five questions</h2><div class='card'>{_five_html(q)}</div>
 <h2>What the system still does not know</h2><div class='card'><ul>{''.join(f'<li>{_e(u)}</li>' for u in a.get('unknowns', []))}</ul></div>
 </main><div id='tip'></div>"""
     doc = (f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
