@@ -1,0 +1,9 @@
+# secrets — never commit
+config/client_secret.json
+config/youtube_token.json
+# local databases & synthetic sandbox
+data/*.db
+data/*.db-journal
+simulation/output/
+__pycache__/
+*.pyc

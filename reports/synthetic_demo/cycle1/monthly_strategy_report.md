@@ -1,0 +1,149 @@
+# The Hidden Mind — monthly strategy report
+
+Generated 2026-11-14 · strategy **v2** · phase **developing** · data: SYNTHETIC SIMULATION — not real channel data
+
+> **SYNTHETIC DATA — SIMULATION ONLY.** Every number below comes from a generated dataset used to demonstrate the learning engine. None of it describes The Hidden Mind's real channel.
+
+## Current learned preferences
+
+### Content pillars
+
+| Level | Weight | Confidence |
+|---|---|---|
+| cognitive_biases | 23.3% | moderate (n=7, effect +0.45) |
+| social_psychology | 15.3% | no clear difference (n=5, effect -0.10, possibly confounded) |
+| memory_and_learning | 15.3% | no clear difference (n=5, effect -0.06) |
+| emotions_and_behaviour | 15.3% | no clear difference (n=4, effect -0.17, possibly confounded) |
+| classic_experiments | 15.3% | no clear difference (n=5, effect +0.01) |
+| everyday_decision_making | 15.3% | low (n=4, effect -0.24) |
+
+### Hooks
+
+| Level | Weight | Confidence |
+|---|---|---|
+| curiosity | 14.3% | no clear difference (n=5, effect -0.04) |
+| contradiction | 14.3% | no clear difference (n=5, effect +0.08, possibly confounded) |
+| relatable_situation | 14.3% | low (n=5, effect +0.31) |
+| experiment_opening | 14.3% | no clear difference (n=5, effect +0.08) |
+| unexpected_fact | 14.3% | no clear difference (n=4, effect +0.15) |
+| question | 14.3% | low (n=4, effect -0.19) |
+| story_opening | 14.3% | insufficient data (n=2, effect -0.50, possibly confounded) |
+
+### Storytelling
+
+| Level | Weight | Confidence |
+|---|---|---|
+| story_driven | 16.7% | low (n=5, effect +0.19, possibly confounded) |
+| experiment_narrative | 16.7% | no clear difference (n=5, effect +0.07, possibly confounded) |
+| concept_explanation | 16.7% | moderate (n=5, effect -0.46, possibly confounded) |
+| real_world_example | 16.7% | no clear difference (n=5, effect +0.03) |
+| myth_vs_evidence | 16.7% | low (n=5, effect +0.31, possibly confounded) |
+| practical_insight | 16.7% | no clear difference (n=5, effect -0.15, possibly confounded) |
+
+### Visuals
+
+| Level | Weight | Confidence |
+|---|---|---|
+| cinematic_stock | 17.9% | moderate (n=7, effect +0.37, possibly confounded) |
+| original_animation | 17.9% | no clear difference (n=5, effect +0.16) |
+| kinetic_typography | 17.9% | insufficient data (n=2, effect +0.11) |
+| human_focused_scenes | 17.9% | insufficient data (n=3, effect -0.03, possibly confounded) |
+| minimalist | 17.9% | no clear difference (n=6, effect -0.05, possibly confounded) |
+| animated_diagram | 10.7% | moderate (n=7, effect -0.52) |
+
+### Editing
+
+| Level | Weight | Confidence |
+|---|---|---|
+| calm_rhythm | 33.3% | no clear difference (n=12, effect -0.09) |
+| moderate_rhythm | 33.3% | no clear difference (n=9, effect +0.10) |
+| fast_rhythm | 33.3% | no clear difference (n=9, effect +0.02) |
+
+### Music
+
+| Level | Weight | Confidence |
+|---|---|---|
+| soft_piano | 30.5% | moderate (n=10, effect +0.34) |
+| low_pulse | 24.8% | no clear difference (n=10, effect +0.05) |
+| none | 24.8% | no data |
+| ambient_minimal | 19.9% | moderate (n=10, effect -0.37) |
+
+### Subtitles
+
+| Level | Weight | Confidence |
+|---|---|---|
+| phrase_based | 50.0% | no clear difference (n=15, effect +0.02) |
+| keyword_emphasis | 50.0% | no clear difference (n=15, effect -0.02) |
+
+### Narration
+
+- Primary voice `voice_primary`, approved fallback `voice_fallback`, target 160 wpm, pauses: natural
+
+### Duration
+
+- story_driven: 38–52 s
+- experiment_narrative: 38–52 s
+- concept_explanation: 38–52 s
+- real_world_example: 38–52 s
+- myth_vs_evidence: 38–52 s
+- practical_insight: 38–52 s
+
+### Script & visual guidelines
+
+- Explanations ≤ 10 s; first example by 13 s; hook ≤ 3 s
+- Scene matching: standard; max stock share 60%; vary winning style: False
+
+## Strategy version history
+
+- v1 · 2026-11-14T19:05:12+00:00 · initial default strategy
+- v2 · 2026-11-14T19:05:13+00:00 · learning cycle: 30 videos, phase developing [SYNTHETIC]
+
+## Changes logged (most recent first)
+
+- v2 L1 `content_calendar` [applied] — calendar regenerated from current weights (with exploration slots)
+- v2 L2 `experiments` [applied] — experiment roster updated (started: EXP-001; proposals checked/queued: EXP-001, EXP-002, EXP-003, EXP-004, EXP-005)
+- v2 L1 `underexplored_topics` [applied] — explore within high-performing pillars
+- v2 L1 `preferences.script_guidelines` [applied] — viewers leave 2.3x faster during explanation segments than during examples -> shorter explanations, examples earlier
+- v2 L1 `preferences.music_styles.weights` [applied] — evidence-weighted reprioritisation: soft_piano +0.34, ambient_minimal -0.37
+- v2 L1 `preferences.visual_approaches.weights` [applied] — evidence-weighted reprioritisation: animated_diagram -0.86
+- v2 L1 `preferences.content_pillars.weights` [applied] — evidence-weighted reprioritisation: cognitive_biases +0.70
+- v2 L1 `learning_phase` [applied] — 30 videos with a 7d snapshot
+
+## Experiments
+
+- EXP-001 **Curiosity vs relatable-situation hook** [running] curiosity vs relatable_situation
+- EXP-002 **Cinematic stock vs original animation** [proposed] cinematic_stock vs original_animation
+- EXP-003 **Faster vs natural conversational narration** [proposed] natural vs fast
+- EXP-004 **40s vs 55s storytelling** [proposed] 40_49s vs 50_60s
+- EXP-005 **Phrase subtitles vs keyword emphasis** [proposed] phrase_based vs keyword_emphasis
+
+## Waiting for your approval (Level 3)
+
+- Nothing.
+
+## Safeguards (protected — not modifiable by the learning engine)
+
+- research_strictness: strict
+- citation_required_for_claims: True
+- monetization_checks: mandatory
+- advertiser_checks: mandatory
+- copyright_checks: mandatory
+- ai_disclosure_review: mandatory
+- editorial_gate_before_render: True
+- never_lower_for_views: True
+- publishing_mode: manual
+- paid_services_allowed: False
+- youtube_scopes: read-only
+
+## What the system still does not know
+
+- Topic / content pillar: apparent effect of emotions_and_behaviour, social_psychology may be caused by other factors.
+- Hook: too few videos to judge story_opening.
+- Hook: apparent effect of contradiction, story_opening may be caused by other factors.
+- Storytelling format: apparent effect of practical_insight, myth_vs_evidence, story_driven, experiment_narrative, concept_explanation may be caused by other factors.
+- Visual approach: too few videos to judge kinetic_typography, human_focused_scenes.
+- Visual approach: apparent effect of minimalist, cinematic_stock, human_focused_scenes may be caused by other factors.
+- Narration pace: apparent effect of fast may be caused by other factors.
+- Duration: apparent effect of 40_49s may be caused by other factors.
+
+Rollback: `python hiddenmind.py strategy rollback <version>` restores any earlier version as a new version.
