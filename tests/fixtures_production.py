@@ -22,9 +22,9 @@ SCENES = [
     {"scene": 1, "beat": "hook", "narration": "You spill coffee on your shirt before a meeting and feel every eye land on it."},
     {"scene": 2, "beat": "experiment", "narration": "At Cornell, Thomas Gilovich asked students to walk into a room wearing an embarrassing T-shirt."},
     {"scene": 3, "beat": "result", "narration": "The students overestimated how many people would be able to recall what was on the shirt."},
-    {"scene": 4, "beat": "explanation", "narration": "That's why it feels so loud: you anchor on your own experience, and you adjust too little for everyone else's."},
-    {"scene": 5, "beat": "example", "narration": "The same thing happens when you stumble on a word in class or wave at someone who was waving at somebody else."},
-    {"scene": 6, "beat": "conclusion", "narration": "Next time it feels like a spotlight, remember most people are busy starring in their own story, not watching yours."},
+    {"scene": 4, "beat": "explanation", "narration": "It feels loud because you anchor on your own experience and adjust too little for everyone else."},
+    {"scene": 5, "beat": "example", "narration": "Same when you stumble on a word, or wave back at someone who was waving at somebody else."},
+    {"scene": 6, "beat": "conclusion", "narration": "Next time it feels like a spotlight, remember: most people are starring in their own story."},
 ]
 CLAIMS = [
     {"text": SCENES[1]["narration"], "source_ids": ["S1"]},
