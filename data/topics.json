@@ -772,215 +772,8 @@
     "duplicates": []
    },
    "total": 79.62,
-   "blockers": []
-  },
-  {
-   "topic": "The IKEA Effect",
-   "angle": "Labor leads to love: people irrationally overvalue mediocre objects simply because they put effort into assembling them.",
-   "key_study": "Norton, Mochon, & Ariely (2012), participants valued their own folded origami and built IKEA boxes almost identically to expert creations.",
-   "search_queries": [
-    "Norton Mochon Ariely 2012 IKEA effect",
-    "Effort justification object valuation study origami"
-   ],
-   "story_format": "bias_demonstration",
-   "visual_ideas": "Side-by-side auction montage comparing a crude self-made paper crane with a professional masterpiece, highlighting the builder's inflated price tag.",
-   "sensitivity": "none",
-   "scores": {
-    "curiosity": 8,
-    "audience_relevance": 9,
-    "storytelling": 8,
-    "visual_potential": 8,
-    "educational_value": 8,
-    "discussion": 7,
-    "competition": 6,
-    "research_credibility": 6.58,
-    "originality": 10.0,
-    "saturation": 10.0
-   },
-   "pillar": "cognitive_biases",
-   "proposed_at": "2026-11-15T12:46:47.462650+00:00",
-   "competition_measured": false,
-   "pillar_weight_multiplier": 1.0,
-   "sources": [
-    {
-     "title": "When and how does labour lead to love? The ontogeny and mechanisms of the IKEA effect",
-     "authors": [
-      "Lauren E. Marsh",
-      "Patricia Kanngießer",
-      "Bruce M. Hood"
-     ],
-     "year": 2017,
-     "doi": "10.1016/j.cognition.2017.10.012",
-     "url": null,
-     "venue": "Cognition",
-     "kind": "article",
-     "abstract": "We elevate our constructions to a special status in our minds. This 'IKEA' effect leads us to believe that our creations are more valuable than items that are identical, but constructed by another. This series of studies utilises a developmental perspective to explore why this bias exists. Study 1 elucidates the ontogeny of the IKEA effect, demonstrating an emerging bias at age 5, corresponding with key developmental milestones in self-concept formation. Study 2 assesses the role of effort, revealing that the IKEA effect is not moderated by the amount of effort invested in the task in 5-to-6-year olds. Finally, Study 3 examines whether feelings of ownership moderate the IKEA effect, finding that ownership alone cannot explain why children value their creations more. Altogether, results from this study series are incompatible with existing theories of the IKEA bias. Instead, we propose a new framework to examine biases in decision making. Perhaps the IKEA effect reflects a link between our creations and our self-concept, emerging at age 5, leading us to value them more positively than others' creations.",
-     "citations": 72,
-     "found_via": [
-      "openalex"
-     ],
-     "pmid": null,
-     "bibliographic_verified": false,
-     "verification_notes": [],
-     "main_finding": null,
-     "limitations": [],
-     "claims_supported": [],
-     "study_design": null,
-     "sample_size": null,
-     "id": "doi:10.1016/j.cognition.2017.10.012",
-     "short_cite": "Marsh et al. (2017)"
-    },
-    {
-     "title": "IKEA Effect in the Evaluation of Academic Assignments",
-     "authors": [
-      "Pini Davidov",
-      "Adel Nazzal"
-     ],
-     "year": 2026,
-     "doi": "10.17323/vo-2026-28767",
-     "url": null,
-     "venue": "Voprosy Obrazovaniya/ Educational Studies Moscow",
-     "kind": "article",
-     "abstract": "The IKEA effect refers to a cognitive bias whereby people tend to overvalue products or outcomes they have contributed effort to. This study examines how this bias manifests itself in academic settings, specifically in the evaluation of student assignments. The research consists of three studies: the first one analyzed 115 final projects and found that academic advisors consistently graded their own students' work higher than did external evaluators—on average, by about 5%. The second and third studies showed that students also tended to rate their own assignments more generously than their peers or instructors did. These findings point to a systematic bias in academic assessment that has implications not only for fairness but also for the long-term integrity of academic evaluation systems. By highlighting the role of subjective involvement in shaping evaluation outcomes, the study contributes to broader discussions about sustainability in education—particularly in the context of maintaining fair, transparent, and trust-based assessment practices.",
-     "citations": null,
-     "found_via": [
-      "openalex"
-     ],
-     "pmid": null,
-     "bibliographic_verified": false,
-     "verification_notes": [],
-     "main_finding": null,
-     "limitations": [],
-     "claims_supported": [],
-     "study_design": null,
-     "sample_size": null,
-     "id": "doi:10.17323/vo-2026-28767",
-     "short_cite": "Davidov & Nazzal (2026)"
-    },
-    {
-     "title": "Bolstering and restoring feelings of competence via the IKEA effect",
-     "authors": [
-      "Mochon, Daniel",
-      "Norton, Michael I.",
-      "Ariely, Dan"
-     ],
-     "year": 2012,
-     "doi": "10.1016/j.ijresmar.2012.05.001",
-     "url": "https://doi.org/10.1016/j.ijresmar.2012.05.001",
-     "venue": "International Journal of Research in Marketing",
-     "kind": "journal-article",
-     "abstract": null,
-     "citations": 225,
-     "found_via": [
-      "crossref",
-      "openalex"
-     ],
-     "pmid": null,
-     "bibliographic_verified": false,
-     "verification_notes": [],
-     "main_finding": null,
-     "limitations": [],
-     "claims_supported": [],
-     "study_design": null,
-     "sample_size": null,
-     "id": "doi:10.1016/j.ijresmar.2012.05.001",
-     "short_cite": "Mochon et al. (2012)"
-    },
-    {
-     "title": "The 'IKEA Effect': When Labor Leads to Love",
-     "authors": [
-      "Norton, Michael I.",
-      "Mochon, Daniel",
-      "Ariely, Dan"
-     ],
-     "year": 2011,
-     "doi": "10.2139/ssrn.1777100",
-     "url": "https://doi.org/10.2139/ssrn.1777100",
-     "venue": "Journal of Consumer Psychology",
-     "kind": "posted-content",
-     "abstract": "In a series of studies in which consumers assembled IKEA boxes, folded origami, and built sets of Legos, we demonstrate and investigate the boundary conditions for what we term the “IKEA effect” – the increase in valuation of self-made products. Participants saw their amateurish creations – of both utilitarian and hedonic products – as similar in value to the creations of experts, and expected others to share their opinions. Our account suggests that labor leads to increased valuation only when labor results in successful completion of tasks; thus when participants built and then destroyed their creations, or failed to complete them, the IKEA effect dissipated. Finally, we show that labor increases valuation of completed products not just for consumers who profess an interest in “do-it-yourself” projects, but even for those who are relatively uninterested. We discuss the implications of the IKEA effect for marketing managers and organizations more generally.",
-     "citations": 1265,
-     "found_via": [
-      "crossref",
-      "openalex"
-     ],
-     "pmid": null,
-     "bibliographic_verified": false,
-     "verification_notes": [],
-     "main_finding": null,
-     "limitations": [],
-     "claims_supported": [],
-     "study_design": null,
-     "sample_size": null,
-     "id": "doi:10.2139/ssrn.1777100",
-     "short_cite": "Norton et al. (2011)"
-    },
-    {
-     "title": "The truth about the IKEA effect: when labor does not lead to love",
-     "authors": [
-      "Peyman Assadi"
-     ],
-     "year": 2014,
-     "doi": null,
-     "url": null,
-     "venue": "Mspace (University of Manitoba)",
-     "kind": "dissertation",
-     "abstract": "Managers’ increased interest in exploiting consumers’ labor in cook-your-own-food restaurants and harvest-your-own-vegetable fields is theoretically rooted in a stream of research called effort justification. For many years, research centered on effort justification has focused on the relationship between the effort one puts into a task and the resultant valuation of the task’s outcome arguing that effort increases the favorable valuation (e.g. Aronson and Mills 1959; Alessandri, Darcheville, and Zentall 2008; Lydall, Gilmour, and Dwyer 2010; and Norton, Mochon, Ariely 2012). However, little research has focused on the inverse phenomenon where the effort does not result in a heightened favorable valuation of the outcome. Extending the previous findings, it is asserted that effort does not always increase the favorable valuation of the outcome and it happens only when the effort is not a threatening factor to one’s resources. Results from three studies, one pretest and two main studies, show that threatening labor, the one that is coupled with expectation disconfirmation, reduces the favorable variation of the outcome, while non-threatening labor increases the favorable valuation.",
-     "citations": 0,
-     "found_via": [
-      "openalex"
-     ],
-     "pmid": null,
-     "bibliographic_verified": false,
-     "verification_notes": [],
-     "main_finding": null,
-     "limitations": [],
-     "claims_supported": [],
-     "study_design": null,
-     "sample_size": null,
-     "id": "t:thetruthabouttheikeaeffectwhenlabordoesnotleadtolove:2014",
-     "short_cite": "Assadi (2014)"
-    },
-    {
-     "title": "The \"IKEA effect\": Why labor leads to love",
-     "authors": [
-      "Norton, Michael I.",
-      "Ariely, Dan"
-     ],
-     "year": 2005,
-     "doi": "10.1037/e640112011-015",
-     "url": "https://doi.org/10.1037/e640112011-015",
-     "venue": "PsycEXTRA Dataset",
-     "kind": "dataset",
-     "abstract": null,
-     "citations": 0,
-     "found_via": [
-      "crossref"
-     ],
-     "pmid": null,
-     "bibliographic_verified": false,
-     "verification_notes": [],
-     "main_finding": null,
-     "limitations": [],
-     "claims_supported": [],
-     "study_design": null,
-     "sample_size": null,
-     "id": "doi:10.1037/e640112011-015",
-     "short_cite": "Norton & Ariely (2005)"
-    }
-   ],
-   "similarity": {
-    "backend": "gemini",
-    "max": {
-     "topic": 0.0
-    },
-    "nearest": {
-     "topic": null
-    },
-    "duplicates": []
-   },
-   "total": 80.66,
-   "blockers": []
+   "blockers": [],
+   "used": true
   },
   {
    "topic": "Illusion of Explanatory Depth",
@@ -1190,7 +983,983 @@
    "total": 92.0,
    "blockers": [],
    "used": true
+  },
+  {
+   "topic": "The Default Effect and Organ Donation",
+   "angle": "Changing a single checkbox on a form overrides deeply held personal morals to dictate life-or-death decisions.",
+   "key_study": "Johnson & Goldstein, 2003, 'Do Defaults Save Lives?' analyzing European organ donation consent rates across opt-in vs. opt-out countries.",
+   "search_queries": [
+    "Johnson Goldstein 2003 Do Defaults Save Lives",
+    "organ donation default effect psychology study"
+   ],
+   "story_format": "experiment_story",
+   "visual_ideas": "Show two identical DMV forms, highlight the tiny pre-checked box, and contrast countries with vastly different donation rates using animated graphs.",
+   "sensitivity": "low",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 9,
+    "storytelling": 8,
+    "visual_potential": 7,
+    "educational_value": 9,
+    "discussion": 8,
+    "competition": 7,
+    "research_credibility": 10.0,
+    "originality": 2.38,
+    "saturation": 6.67
+   },
+   "pillar": "cognitive_biases",
+   "proposed_at": "2026-11-15T19:10:07.332376+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.0,
+   "sources": [
+    {
+     "title": "Opt-out defaults do not increase organ donation rates",
+     "authors": [
+      "Dallacker, M.",
+      "Appelius, L.",
+      "Brandmaier, A.M.",
+      "Morais, A.S.",
+      "Hertwig, R."
+     ],
+     "year": 2024,
+     "doi": "10.1016/j.puhe.2024.08.009",
+     "url": "https://doi.org/10.1016/j.puhe.2024.08.009",
+     "venue": "Public Health",
+     "kind": "journal-article",
+     "abstract": "OBJECTIVES: To increase organ donation rates, many countries have switched from an opt-in ('explicit consent') default for organ donation to an opt-out ('presumed consent') default. This study sought to determine the extent to which this change in default has led to an increase in the number of deceased individuals who become organ donors. STUDY DESIGN: Longitudinal retrospective analysis. METHODS: We conducted a retrospective analysis of within-country longitudinal data to assess the effect of changing the organ donation default policy from opt-in to opt-out. Our analysis focused on the longitudinal deceased donor rates in five countries (Argentina, Chile, Sweden, Uruguay, Wales) that had adopted this change. Using a Bayesian aggregated binomial regression model, we estimated the odds of organ donation within each country over time, as well as the effect of the policy switch. RESULTS: Switching from an opt-in to an opt-out default did not result in an increase in donation rates when averaged across countries. Moreover, the opt-out default did not lead to even a gradual increase in donations: there was no discernible difference in the linear rate of change of donations after the change in default. Finally, the COVID-19 pandemic was associated with a reduction in the odds of donation across all five countries. CONCLUSIONS: Our longitudinal analysis suggests that changing to an opt-out default does not increase organ donation rates. Unless flanked by investments in healthcare, public awareness campaigns, and efforts to address the concerns of the deceased's relatives, a shift to an opt-out default is unlikely to increase organ donations.",
+     "citations": 22,
+     "found_via": [
+      "crossref",
+      "openalex",
+      "pubmed"
+     ],
+     "pmid": "39305662",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.puhe.2024.08.009",
+     "short_cite": "Dallacker et al. (2024)"
+    },
+    {
+     "title": "The meaning of default options for potential organ donors",
+     "authors": [
+      "Shai Davidai",
+      "Thomas D. Gilovich",
+      "Lee D. Ross"
+     ],
+     "year": 2012,
+     "doi": "10.1073/pnas.1211695109",
+     "url": null,
+     "venue": "Proceedings of the National Academy of Sciences",
+     "kind": "article",
+     "abstract": "Rates of participation in organ donation programs are known to be powerfully influenced by the relevant default policy in effect (\"opt-in\" vs. \"opt-out\"). Three studies provide evidence that this difference in participation may occur in part because the requirement to opt-in or opt-out results in large differences in the meaning that individuals attach to participation. American participants in Study 1 rated participation as a significantly more substantial action when agreement was purportedly obtained under opt-in rather than opt-out conditions, and nonagreement as a greater abrogation of responsibility when that decision was made under opt-out rather than under opt-in conditions. Study 2 replicated these findings with respondents who live in Germany, which employs an opt-in donation policy, and in Austria, which has an opt-out policy. Study 3 required American participants to rate various actions that differ in the effort and self-sacrifice they demand. As predicted, the placement of organ donation on the resulting multidimensional scaling dimension differed significantly depending on whether it purportedly was made in an opt-in country (where it was considered roughly akin to giving away half of one's wealth to charity upon one's death) or an opt-out country (where it fell between letting others get ahead of one in line and volunteering some time to help the poor). We discuss the relationship between this change of meaning account and two other mechanisms-behavioral inertia and implicit norms-that we believe underlie the default effect in decision making and other effects of policies designed to influence decision-makers.",
+     "citations": 179,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1073/pnas.1211695109",
+     "short_cite": "Davidai et al. (2012)"
+    },
+    {
+     "title": "Defaults versus framing: Revisiting Default Effect and Framing Effect with replications and extensions of Johnson and Goldstein (2003) and Johnson, Bellman, and Lohse (2002)",
+     "authors": [
+      "Subramanya Prasad Chandrashekar",
+      "Nadia Adelina",
+      "Shiyuan Zeng",
+      "Yan Ying Esther Chiu",
+      "Grace Yat Sum Leung",
+      "Paul Henne",
+      "Boley Cheng",
+      "Gilad Feldman"
+     ],
+     "year": 2023,
+     "doi": "10.15626/mp.2022.3108",
+     "url": null,
+     "venue": "Meta-Psychology",
+     "kind": "article",
+     "abstract": "People tend to stick with a default option instead of switching to another option. For instance, Johnson and Goldstein (2003) found a default effect in an organ donation scenario: if organ donation is the default option, people are more inclined to consent to it. Johnson et al. (2002) found a similar default effect in health-survey scenarios: if receiving more information about your health is the default, people are more inclined to consent to it. Much of the highly cited, impactful work on these default effects, however, has not been replicated in well-powered samples. In two well-powered samples (N = 1920), we conducted a close replication of the default effect in Johnson and Goldstein (2003) and in Johnson, Bellman, and Lohse (2002). We successfully replicated Johnson and Goldstein (2003). In an extension of the original findings, we also show that default effects are unaffected by the permanence of these selections. We, however, failed to replicate the findings of Johnson, Bellman, and Lohse’s (2002) study; we did not find evidence for a default effect. We did, however, find a framing effect: participants who read a positively-framed scenario consented to receive health-related information at a higher rate than participants who read a negatively framed scenario. We also conducted a conceptual replication of Johnson et al. (2002) that was based on an organ-donation scenario, but this attempt failed to find a default effect. Our results suggest that default effects depend on framing and context. Materials, data, and code are available on: https://osf.io/8wd2b/.",
+     "citations": 5,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.15626/mp.2022.3108",
+     "short_cite": "Chandrashekar et al. (2023)"
+    },
+    {
+     "title": "Does Changing Defaults save Lives? Effects of Presumed Consent Organ Donation Policies",
+     "authors": [
+      "Mary Steffel",
+      "Elanor F. Williams",
+      "David Tannenbaum"
+     ],
+     "year": 2019,
+     "doi": "10.1177/237946151900500106",
+     "url": null,
+     "venue": "Behavioral Science & Policy",
+     "kind": "article",
+     "abstract": "In this review, we examine whether presumed consent organ donation policies save lives. We compare presumed consent defaults (where people are considered organ donors by default but can opt out of donation) with explicit consent defaults (where people are considered nondonors by default but can opt in to be considered donors). Experimental, cross-sectional, and longitudinal evidence indicates that rates of consent, donation, and transplantation are higher under presumed consent policies than under explicit consent policies. The evidence also suggests, however, that presumed consent is one factor among many that determine the number of organs donated and lives saved; policymakers must balance a number of other considerations to ensure that shifting to a presumed consent system will boost donation and transplantation rates. We underscore the importance of investing in health care infrastructure to support organ procurement and transplantation and offer empirically informed recommendations to enable consent policies to save the most lives.",
+     "citations": 17,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1177/237946151900500106",
+     "short_cite": "Steffel et al. (2019)"
+    },
+    {
+     "title": "When should the Ask be a Nudge? The Effect of Default Amounts on Charitable Donations",
+     "authors": [
+      "Indranil Goswami",
+      "Oleg Urminsky"
+     ],
+     "year": 2016,
+     "doi": "10.1509/jmr.15.0001",
+     "url": null,
+     "venue": "Journal of Marketing Research",
+     "kind": "article",
+     "abstract": "How does setting a donation option as the default in a charitable appeal affect people's decisions? In eight studies, comprising 11,508 participants making 2,423 donation decisions in both experimental settings and a large-scale natural field experiment, the authors investigate the effect of “choice-option” defaults on the donation rate, average donation amount, and the resulting revenue. They find (1) a “scale-back” effect, in which low defaults reduce average donation amounts; (2) a “lower-bar” effect, in which defaulting a low amount increases donation rate; and (3) a “default-distraction” effect, in which introducing any defaults reduces the effect of other cues, such as positive charity information. Contrary to the view that setting defaults will backfire, defaults increased revenue in the field study. However, the findings suggest that defaults can sometimes be a “self-canceling” intervention, with countervailing effects of default option magnitude on decisions and resulting in no net effect on revenue. The authors discuss the implications of the findings for research on fundraising specifically, for choice architecture and behavioral interventions more generally, and for the use of “nudges” in policy decisions.",
+     "citations": 194,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1509/jmr.15.0001",
+     "short_cite": "Goswami & Urminsky (2016)"
+    },
+    {
+     "title": "Physician and relatives' role change after shifting to an opt-out organ donation system in the Netherlands: A before and after ethnographic study.",
+     "authors": [
+      "Kok, Niek",
+      "van de Meulenhof, Myrthe",
+      "Abdo, Wilson F",
+      "van Gurp, Jelle L P",
+      "Olthuis, Gert"
+     ],
+     "year": 2025,
+     "doi": "10.1016/j.healthpol.2025.105473",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/41176974/",
+     "venue": "Health policy (Amsterdam, Netherlands)",
+     "kind": "journal-article",
+     "abstract": "In 2020, the Netherlands adopted an opt-out registration system for organ donation meaning that consent for donation is presumed except when someone actively objects against this. This change in organ donation default policy may change the division of roles between relatives and physicians during conversations. To compare role performance of relatives and physicians in organ donation conversations in the opt-in and opt-out systems. We applied an institutional ethnographic approach to compare cases from the former opt-in system in which there was 'no registration' to the 'presumed consent cases' in the opt-out system. We audio-recorded six no registration conversations from the opt-in period, and compared these with eight presumed consent conversations from the opt-out period, and conducted sixteen interviews with physicians conducting the conversations. The data show the effect of the system transition on the role division between relatives and physicians in donation conversations. In the opt-in system, physicians and relatives together aimed for a yet to be taken decision, while in the opt-out system, the physicians started the conversation with the registered choice. Ethical deliberation about organ donation is therefore pushed to the background the role of the physician is more tilted to providing relevant factual information and implementing the patient's choice. The change to opt-out did likely alleviates the burdensome role of relatives to make morally charged donation choices for their relatives, since organ donation conversations about patients presumed to consent commence with a clear picture of what the potential donor's wish is.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "41176974",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.healthpol.2025.105473",
+     "short_cite": "Kok et al. (2025)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.655
+    },
+    "nearest": {
+     "topic": "HM-20261115-01"
+    },
+    "duplicates": []
+   },
+   "total": 75.41,
+   "blockers": []
+  },
+  {
+   "topic": "The Identifiable Victim Effect",
+   "angle": "Our brains are mathematically wired to care infinitely more about one named stranger than millions facing identical starvation.",
+   "key_study": "Small, Loewenstein, & Slovic, 2007, 'Sympathy and callousness: The impact of deliberative thought on donations to identifiable and statistical victims.'",
+   "search_queries": [
+    "Small Loewenstein Slovic identifiable victim effect 2007",
+    "sympathy and callousness identifiable victim study"
+   ],
+   "story_format": "bias_demonstration",
+   "visual_ideas": "Compare a donation poster with a single smiling child's face and name versus a dry statistic of 3 million starving people, showing the brain's empathy spike via a glowing graphic.",
+   "sensitivity": "low",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 8,
+    "storytelling": 9,
+    "visual_potential": 8,
+    "educational_value": 9,
+    "discussion": 9,
+    "competition": 8,
+    "research_credibility": 10.0,
+    "originality": 3.15,
+    "saturation": 6.67
+   },
+   "pillar": "cognitive_biases",
+   "proposed_at": "2026-11-15T19:10:07.332385+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.0,
+   "sources": [
+    {
+     "title": "Revisiting and Rethinking the Identifiable Victim Effect: Replication and Extension of Small, Loewenstein, and Slovic (2007)",
+     "authors": [
+      "Maier, Maximilian",
+      "Wong, Yik Chun",
+      "Feldman, Gilad"
+     ],
+     "year": 2024,
+     "doi": "10.1525/collabra.90203",
+     "url": "https://doi.org/10.1525/collabra.90203",
+     "venue": "Collabra: Psychology",
+     "kind": "journal-article",
+     "abstract": "The identifiable victim effect describes the stronger tendency to help a specific victim than to help a group of unidentified statistical victims. Our reanalysis of a meta-analysis on the effect by Lee and Freely (2016) using robust Bayesian meta-analysis suggested publication bias in the literature and the need to revisit the phenomenon. We conducted a pre-registered far replication and extension of Studies 1 and 3 in Small et al. (2007), a seminal demonstration of the identifiable victim effect, with hypothetical donations. We examined the impact of deliberative thinking on the identifiable victim effect both by directly informing participants of the effect (Study 1) and by providing an identified victim with statistical information (Study 3). We found no empirical support for the identifiable victim effect (ηp2 = .000, 95% CI [.000, .003]) and subsequently no support for debiasing such a phenomenon (ηp2 = .001, 95% CI[.000, .012]). These findings suggest that the identifiable victim may be better framed in terms of ‘scope-insensitivity’. In other words, rather than providing more to a single identified victim, participants seem to be insensitive to the number of victims affected. However, our study involved only hypothetical donations rather than a real-effort real-donation paradigm as in Small et al. (2007). Therefore, we hope that our results spark motivation for future high-powered replications with real money donations, ideally carried out as registered reports and in collaboration with proponents of the original effect. Materials, data, and code were made available on the OSF: https://osf.io/n4jkh/ .",
+     "citations": 23,
+     "found_via": [
+      "crossref",
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1525/collabra.90203",
+     "short_cite": "Maier et al. (2024)"
+    },
+    {
+     "title": "Sympathy and callousness: The impact of deliberative thought on donations to identifiable and statistical victims",
+     "authors": [
+      "Small, Deborah A.",
+      "Loewenstein, George",
+      "Slovic, Paul"
+     ],
+     "year": 2007,
+     "doi": "10.1016/j.obhdp.2006.01.005",
+     "url": "https://doi.org/10.1016/j.obhdp.2006.01.005",
+     "venue": "Organizational Behavior and Human Decision Processes",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 714,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.obhdp.2006.01.005",
+     "short_cite": "Small et al. (2007)"
+    },
+    {
+     "title": "The identifiable victim effect: a meta-analytic review",
+     "authors": [
+      "Seyoung Lee",
+      "Thomas Hugh Feeley"
+     ],
+     "year": 2016,
+     "doi": "10.1080/15534510.2016.1216891",
+     "url": null,
+     "venue": "Social Influence",
+     "kind": "article",
+     "abstract": "The identifiable victim effect (IVE) refers to individuals’ tendency to offer greater help to specific, identifiable victims than to anonymous, statistical victims. A random-effects meta-analysis was conducted to determine the overall weighted effect of IVE. Overall, 41 studies were included. Results indicated an overall significant yet modest IVE (r = .05). In addition, findings showed that IVE appears reliable mainly when there is a single identified or a single unidentified victim, and/or when study characteristics include elements of the following: a photographed child suffering from poverty, bearing little responsibility for the need, and/or associated with monetary requests. The implications of the findings and directions for future research are discussed.",
+     "citations": 192,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1080/15534510.2016.1216891",
+     "short_cite": "Lee & Feeley (2016)"
+    },
+    {
+     "title": "Explaining the Identifiable Victim Effect",
+     "authors": [
+      "JENNI, KAREN",
+      "LOEWENSTEIN, GEORGE"
+     ],
+     "year": 1997,
+     "doi": "10.1023/a:1007740225484",
+     "url": "https://doi.org/10.1023/a:1007740225484",
+     "venue": "Journal of Risk and Uncertainty",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 533,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1023/a:1007740225484",
+     "short_cite": "JENNI & LOEWENSTEIN (1997)"
+    },
+    {
+     "title": "Neural Underpinnings of the Identifiable Victim Effect: Affect Shifts Preferences for Giving",
+     "authors": [
+      "Genevsky, Alexander",
+      "Västfjäll, Daniel",
+      "Slovic, Paul",
+      "Knutson, Brian"
+     ],
+     "year": 2013,
+     "doi": "10.1523/jneurosci.2348-13.2013",
+     "url": "https://doi.org/10.1523/jneurosci.2348-13.2013",
+     "venue": "The Journal of Neuroscience",
+     "kind": "journal-article",
+     "abstract": "The “identifiable victim effect” refers to peoples' tendency to preferentially give to identified versus anonymous victims of misfortune, and has been proposed to partly depend on affect. By soliciting charitable donations from human subjects during behavioral and neural (i.e., functional magnetic resonance imaging) experiments, we sought to determine whether and how affect might promote the identifiable victim effect. Behaviorally, subjects gave more to orphans depicted by photographs versus silhouettes, and their shift in preferences was mediated by photograph-induced feelings of positive arousal, but not negative arousal. Neurally, while photographs versus silhouettes elicited activity in widespread circuits associated with facial and affective processing, only nucleus accumbens activity predicted and could statistically account for increased donations. Together, these findings suggest that presenting evaluable identifiable information can recruit positive arousal, which then promotes giving. We propose that affect elicited by identifiable stimuli can compel people to give more to strangers, even despite costs to the self.",
+     "citations": 141,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1523/jneurosci.2348-13.2013",
+     "short_cite": "Genevsky et al. (2013)"
+    },
+    {
+     "title": "Individual differences in reasoning style as a moderator of the identifiable victim effect",
+     "authors": [
+      "James R. Friedrich",
+      "Acacia McGuire"
+     ],
+     "year": 2010,
+     "doi": "10.1080/15534511003707352",
+     "url": null,
+     "venue": "Social Influence",
+     "kind": "article",
+     "abstract": "The identifiable victim effect refers to people's greater helpfulness towards personalized, single victims compared to aggregated, statistical victims. A field study tested recent claims that analytical processing might undermine support for identified victims by suppressing emotional responses (Small, Loewenstein, & Slovic, 2007). Individual differences in analytic (“rational”) processing style moderated the effects of different request types on donations to a Zambian relief fund. Less-analytic processors donated more to a single identified victim than to requests describing statistical victims or a combination of both; more-analytic processors showed no differences. Self-reported emotional responses, however, did not support an affect-mediated account of these effects. Use of proportional reasoning strategies is discussed as a possible alternative account of current and past findings.",
+     "citations": 55,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1080/15534511003707352",
+     "short_cite": "Friedrich & McGuire (2010)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.589
+    },
+    "nearest": {
+     "topic": "HM-20261115-01"
+    },
+    "duplicates": []
+   },
+   "total": 79.56,
+   "blockers": []
+  },
+  {
+   "topic": "Choice Overload and Jam",
+   "angle": "Adding more options to a display doesn't boost sales—it actively paralyzes the human brain into buying nothing.",
+   "key_study": "Iyengar & Lepper, 2000, 'When choice is demotivating: Can one desire too much of a good thing?'",
+   "search_queries": [
+    "Iyengar Lepper 2000 jam study choice overload",
+    "when choice is demotivating Iyengar Lepper"
+   ],
+   "story_format": "experiment_story",
+   "visual_ideas": "A supermarket jam tasting table shifting from 24 varieties to 6 varieties, with a dramatic drop in customer overwhelm and a sharp spike in actual purchases.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 9,
+    "storytelling": 8,
+    "visual_potential": 8,
+    "educational_value": 9,
+    "discussion": 8,
+    "competition": 6,
+    "research_credibility": 10.0,
+    "originality": 2.21,
+    "saturation": 6.67
+   },
+   "pillar": "cognitive_biases",
+   "proposed_at": "2026-11-15T19:10:07.332390+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.0,
+   "sources": [
+    {
+     "title": "When choice is demotivating: Can one desire too much of a good thing?",
+     "authors": [
+      "Iyengar, Sheena S.",
+      "Lepper, Mark R."
+     ],
+     "year": 2000,
+     "doi": "10.1037/0022-3514.79.6.995",
+     "url": "https://doi.org/10.1037/0022-3514.79.6.995",
+     "venue": "Journal of Personality and Social Psychology",
+     "kind": "journal-article",
+     "abstract": "Current psychological theory and research affirm the positive affective and motivational consequences of having personal choice. These findings have led to the popular notion that the more choice, the better-that the human ability to manage, and the human desire for, choice is unlimited. Findings from 3 experimental studies starkly challenge this implicit assumption that having more choices is necessarily more intrinsically motivating than having fewer. These experiments, which were conducted in both field and laboratory settings, show that people are more likely to purchase gourmet jams or chocolates or to undertake optional class essay assignments when offered a limited array of 6 choices rather than a more extensive array of 24 or 30 choices. Moreover, participants actually reported greater subsequent satisfaction with their selections and wrote better essays when their original set of options had been limited. Implications for future research are discussed.",
+     "citations": 2996,
+     "found_via": [
+      "crossref",
+      "pubmed"
+     ],
+     "pmid": "11138768",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1037/0022-3514.79.6.995",
+     "short_cite": "Iyengar & Lepper (2000)"
+    },
+    {
+     "title": "Asset Allocation and Information Overload: The Influence of Information Display, Asset Choice, and Investor Experience",
+     "authors": [
+      "Julie Richardson Agnew",
+      "Lisa R. Szykman"
+     ],
+     "year": 2005,
+     "doi": "10.1207/s15427579jpfm0602_2",
+     "url": null,
+     "venue": "Journal of Behavioral Finance",
+     "kind": "article",
+     "abstract": "This paper examines whether information overload might partially explain why defined contribution plan participants tend to follow the \"path of least resistance\" (Choi et al. [2002]) In two experiments, we test how three common differences among defined contribution plans (the number of investment choices offered, the similarity of the choices, and the display of the choices) lead to varying degrees of information overload and the probability of opting for the default. Notably, we control for the financial aptitude of each individual. The findings suggest that the success of certain plan features depends strongly on the financial background of the participant. We find that low-knowledge individuals opt for the default allocation more often than high-knowledge individuals (experiment 1: 20% versus 2%). The results emphasize the importance of plan design, especially the selection of plan defaults, and the need to improve the financial literacy of participants.",
+     "citations": 575,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1207/s15427579jpfm0602_2",
+     "short_cite": "Agnew & Szykman (2005)"
+    },
+    {
+     "title": "Choice Deprivation, Choice Overload, and Satisfaction with Choices Across Six Nations",
+     "authors": [
+      "Reutskaja, Elena",
+      "Cheek, Nathan N.",
+      "Iyengar, Sheena",
+      "Schwartz, Barry"
+     ],
+     "year": 2022,
+     "doi": "10.1177/1069031x211073821",
+     "url": "https://doi.org/10.1177/1069031x211073821",
+     "venue": "Journal of International Marketing",
+     "kind": "journal-article",
+     "abstract": "Whether consumers have too little, too much, or the ideal amount of choice can have profound consequences. The present research explores patterns of choice deprivation (having less choice than desired) and choice overload (having more choice than desired) across six choice domains in six countries that together provide home to about half the human population (Brazil, China, India, Japan, Russia, and the United States; combined N = 7,436). In most domains in most countries, choice deprivation was the norm—only in the United States was choice overload commonly reported. Deprivation was also more strongly related to decreased satisfaction with choices than was overload, suggesting that choice deprivation can be both more common and more consequential than overload. The present research has implications for “inverted U-shape” theories of consumer choice experiences and underlines the need for more diverse samples, including cross-cultural samples, in research on choice deprivation and overload.",
+     "citations": 32,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1177/1069031x211073821",
+     "short_cite": "Reutskaja et al. (2022)"
+    },
+    {
+     "title": "Responses to Decline in Marketized Public Services: An Experimental Evaluation of Choice Overload",
+     "authors": [
+      "Sebastian Jilke",
+      "Gregg G. Van Ryzin",
+      "Steven Van de Walle"
+     ],
+     "year": 2015,
+     "doi": "10.1093/jopart/muv021",
+     "url": null,
+     "venue": "Journal of Public Administration Research and Theory",
+     "kind": "article",
+     "abstract": "The choice-overload hypothesis states that increasing the number of alternatives reduces people’s motivation to choose. Possible adverse effects of choice overload in liberalized public service markets have been discussed repeatedly, however, an empirical evaluation of whether this holds true is missing. In this study, we extend and test the theory of choice overload. By means of a randomized survey experiment, we investigate whether or not increasing the number of providers of public services in the US electricity sector has detrimental effects on peoples’ motivation to switch their provider after a service failure. We randomly varied the number of service providers in a hypothetical service failure scenario. Results show that increasing provider choice reduces people’s likelihood of stating that they would switch away from a poor performing provider by 10% points. These findings also hold when replicating the experiment with an independent online sample. Thus our results indicate that increasing provider choice in public service markets reduces peoples’ motivation to switch away from poor performing public services. In turn, this may lead to a situation where citizens become locked-in to a suboptimal provider simply due to an overload of choices. The theoretical and practical implications of our findings are discussed.",
+     "citations": 129,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1093/jopart/muv021",
+     "short_cite": "Jilke et al. (2015)"
+    },
+    {
+     "title": "When Knowledge Is Demotivating",
+     "authors": [
+      "Hadar, Liat",
+      "Sood, Sanjay"
+     ],
+     "year": 2014,
+     "doi": "10.1177/0956797614539165",
+     "url": "https://doi.org/10.1177/0956797614539165",
+     "venue": "Psychological Science",
+     "kind": "journal-article",
+     "abstract": "People find it appealing to have more options to choose from, but the provision of choice often leads to adverse consequences for decision makers’ motivation, satisfaction, and willingness to act. We propose that the effect of the number of choice options on willingness to purchase is moderated by people’s subjective knowledge (SK). The results of three studies provide converging evidence that, paradoxically, people who feel unknowledgeable (low-SK people) in a certain domain are especially willing to purchase when more choice options are available, which is consistent with the notion of “more is better.” This pattern is reversed for people who feel knowledgeable (high-SK people), which is consistent with prior evidence for choice overload. We also show that this pattern is influenced by the informativeness of the features of the available choice options and that subjective knowledge mediates this effect.",
+     "citations": 67,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1177/0956797614539165",
+     "short_cite": "Hadar & Sood (2014)"
+    },
+    {
+     "title": "Choice overload and asymmetric regret",
+     "authors": [
+      "Gökhan Buturak",
+      "Özgür Evren"
+     ],
+     "year": 2017,
+     "doi": "10.3982/te2037",
+     "url": null,
+     "venue": "Theoretical Economics",
+     "kind": "article",
+     "abstract": "We propose a model of “choice overload,” which refers to a stronger tendency to select the default option in larger choice problems. Our main finding is a behavioral characterization of an asymmetric regret representation that depicts a decision maker who does not consider the possibility of experiencing regret for choosing the default option. By contrast, the value of ordinary alternatives is subject to regret. The calculus of regret for ordinary alternatives is identical to that in Sarver's (2008) anticipated regret model, despite the fact that the primitives of the two theories are different. Our model can also be applied to choice problems with the option to defer the decision.",
+     "citations": 41,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3982/te2037",
+     "short_cite": "Buturak & Evren (2017)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.67
+    },
+    "nearest": {
+     "topic": "HM-20261115-01"
+    },
+    "duplicates": []
+   },
+   "total": 75.65,
+   "blockers": []
+  },
+  {
+   "topic": "The Halo Effect in Courtrooms",
+   "angle": "Physical attractiveness quietly rewrites verdicts, leading jurors to subconsciously assign innocence to more appealing defendants.",
+   "key_study": "Eagly, Ashmore, Makhijani, & Longo, 1991, 'What is beautiful is good, but…: A meta-analytic review of research on the physical attractiveness stereotype.'",
+   "search_queries": [
+    "Eagly physical attractiveness stereotype meta analysis 1991",
+    "halo effect courtroom sentencing attractiveness study"
+   ],
+   "story_format": "bias_demonstration",
+   "visual_ideas": "Split screen of two identical mock trial case files, showing how changing only the defendant's photo drastically alters simulated jury sentencing years.",
+   "sensitivity": "medium",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 8,
+    "storytelling": 8,
+    "visual_potential": 7,
+    "educational_value": 9,
+    "discussion": 9,
+    "competition": 7,
+    "research_credibility": 10.0,
+    "originality": 3.35,
+    "saturation": 6.67
+   },
+   "pillar": "cognitive_biases",
+   "proposed_at": "2026-11-15T19:10:07.332391+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.0,
+   "sources": [
+    {
+     "title": "What is beautiful is good, but…: A meta-analytic review of research on the physical attractiveness stereotype.",
+     "authors": [
+      "Eagly, Alice H.",
+      "Ashmore, Richard D.",
+      "Makhijani, Mona G.",
+      "Longo, Laura C."
+     ],
+     "year": 1991,
+     "doi": "10.1037/0033-2909.110.1.109",
+     "url": "https://doi.org/10.1037/0033-2909.110.1.109",
+     "venue": "Psychological Bulletin",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 1387,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1037/0033-2909.110.1.109",
+     "short_cite": "Eagly et al. (1991)"
+    },
+    {
+     "title": "Effects of Race of Attractiveness Ratings and Individuals Physical Attractiveness Stereotypes",
+     "authors": [
+      "Aaron Karst"
+     ],
+     "year": 2014,
+     "doi": "10.56816/2378-6949.1160",
+     "url": null,
+     "venue": "Journal of Undergraduate Research at Minnesota State University Mankato",
+     "kind": "article",
+     "abstract": "The purpose of this research project was to investigate the “physical attractiveness stereotype”. Previous research suggests that the physical attractiveness plays an important role in how we ascribe certain personality traits. Weiten (2002) for example, noted the stereotype as people’s tendency “to ascribe socially desirable personality traits to individuals who are considered to be more attractive, seeing them as more sociable, poised, and well adjusted than those who are less attractive”. However, very little research has been conducted to explore the role race may have on the concept. The current study was conducted to explore the validity of the physical attractiveness stereotype and determine how influential the role of race may be. In this study, twelve subjects were given a series of cards, each with four pictures on them, and were asked to match certain personality traits (some positive and some negative) to the pictures that were presented on the cards. The pictures on the cards actually represented people of different race and varying attractiveness. Data was then collected and analyzed to determine if race can in fact influence the physical attractiveness stereotype.",
+     "citations": 0,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.56816/2378-6949.1160",
+     "short_cite": "Karst (2014)"
+    },
+    {
+     "title": "Perceptions of Academic Malpractice are not Always Biased by Halo Effects",
+     "authors": [
+      "Alexis D. J. Makin",
+      "Autumn Taylor",
+      "Lauren Macpherson"
+     ],
+     "year": 2025,
+     "doi": "10.1177/00332941251317641",
+     "url": null,
+     "venue": "Psychological Reports",
+     "kind": "article",
+     "abstract": "The attractiveness halo effect has been discussed for over a century. Physically attractive people are often judged more favourably and accrue many life advantages. Halo effects have been observed in university settings for decades, but perhaps their influence is waning due to increased awareness of unconscious bias. The first study examined judgments of students accused of academic malpractice. Undergraduate student participants ( N = 302) completed an online survey. They were presented with a vignette outlining a fictional but realistic academic malpractice scenario, beside a photograph of an attractive or unattractive ‘student’. Participants rated the fictional student in terms of guilt, appropriate punishment, and seriousness of malpractice. There was no evidence for halo effects. The second study examined judgements of fictional researchers accused of questionable research practices. Psychology researchers ( N = 42) completed another online survey. They were presented with a vignette describing dubious data manipulation, beside a photo of an attractive or unattractive ‘researcher’. The same rating scales were used, and again, there were no halo effects. Evidently, university students and staff can sometimes make professional judgements without emotional bias. These null results are important, because they show that halo effects may not now be so pervasive.",
+     "citations": 0,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1177/00332941251317641",
+     "short_cite": "Makin et al. (2025)"
+    },
+    {
+     "title": "What is Beautiful is Culturally Good: The Physical Attractiveness Stereotype has Different Content in Collectivistic Cultures",
+     "authors": [
+      "Wheeler, Ladd",
+      "Kim, Youngmee"
+     ],
+     "year": 1997,
+     "doi": "10.1177/0146167297238001",
+     "url": "https://doi.org/10.1177/0146167297238001",
+     "venue": "Personality and Social Psychology Bulletin",
+     "kind": "journal-article",
+     "abstract": "A total of 157 university students in Korea rated photos of other Korean students at three levels of attractiveness on dimensions included in meta-analyses of the physical attractiveness stereotype as shown in North America. Consistent with predictions based on the greater tendency in collectivistic cultures to stress harmonious relationships, participants did not perceive attractive targets as higher in potency, as North American participants do, and did perceive attractive targets as higher in integrity and in concern for others, as North American participants do not. It is argued that all cultures stereotype on the basis of physical attractiveness but that the content of the stereotype depends on cultural values. An explanation for attractiveness stereotyping is offered that is applicable to any culture.",
+     "citations": 68,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1177/0146167297238001",
+     "short_cite": "Wheeler & Kim (1997)"
+    },
+    {
+     "title": "What sounds beautiful is good: The vocal attractiveness stereotype",
+     "authors": [
+      "Zuckerman, Miron",
+      "Driver, Robert E."
+     ],
+     "year": 1988,
+     "doi": "10.1007/bf00990791",
+     "url": "https://doi.org/10.1007/bf00990791",
+     "venue": "Journal of Nonverbal Behavior",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 181,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1007/bf00990791",
+     "short_cite": "Zuckerman & Driver (1988)"
+    },
+    {
+     "title": "Crime, Punishment and the Halo Effect of Corporate Social Responsibility",
+     "authors": [
+      "Harrison G. Hong",
+      "Inessa Liskovich"
+     ],
+     "year": 2015,
+     "doi": "10.3386/w21215",
+     "url": null,
+     "venue": "National Bureau of Economic Research",
+     "kind": "report",
+     "abstract": "Three reasons are often cited for the value of corporate social responsibility: product quality signalling, delegated giving, and the halo effect.Previous tests cannot separate these channels because they focus on consumers, who value all three.We focus on prosecutors, who are only susceptible to the halo effect.Using Foreign Corrupt Practices Act enforcements, we find that social responsibility is associated with 2 million dollars less in fines, though it is uncorrelated with bribe characteristics and cooperation, which should entirely determine sanctions following Becker (1974).We show that this bias is likely a halo effect and not prosecutorial conflict of interest.",
+     "citations": 126,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3386/w21215",
+     "short_cite": "Hong & Liskovich (2015)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.572
+    },
+    "nearest": {
+     "topic": "HM-20261115-01"
+    },
+    "duplicates": []
+   },
+   "total": 77.36,
+   "blockers": []
+  },
+  {
+   "topic": "Restraint Bias",
+   "angle": "We consistently overestimate our own willpower, walking straight into temptation because we falsely believe we are immune to it.",
+   "key_study": "Nordgren, van der Pligt, & van Dijk, 2009, 'The restraint bias: How the illusion of restraint leads to temptation.'",
+   "search_queries": [
+    "Nordgren restraint bias illusion of restraint 2009",
+    "restraint bias van der pligt van dijk"
+   ],
+   "story_format": "unexpected_behaviour",
+   "visual_ideas": "Show a dieter placing an open box of donuts on their desk 'to test their willpower,' only to fail instantly, illustrating the flawed prediction of self-control.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 9,
+    "storytelling": 9,
+    "visual_potential": 8,
+    "educational_value": 8,
+    "discussion": 8,
+    "competition": 8,
+    "research_credibility": 5.9,
+    "originality": 2.85,
+    "saturation": 6.67
+   },
+   "pillar": "cognitive_biases",
+   "proposed_at": "2026-11-15T19:10:07.332393+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.0,
+   "sources": [
+    {
+     "title": "The Restraint Bias: How the Illusion of Self-Restraint Promotes Impulsive Behavior",
+     "authors": [
+      "Nordgren, Loran F.",
+      "Harreveld, Frenk van",
+      "Pligt, Joop van der"
+     ],
+     "year": 2009,
+     "doi": "10.1111/j.1467-9280.2009.02468.x",
+     "url": "https://doi.org/10.1111/j.1467-9280.2009.02468.x",
+     "venue": "Psychological Science",
+     "kind": "journal-article",
+     "abstract": "Four studies examined how impulse-control beliefs--beliefs regarding one's ability to regulate visceral impulses, such as hunger, drug craving, and sexual arousal-influence the self-control process. The findings provide evidence for a restraint bias: a tendency for people to overestimate their capacity for impulse control. This biased perception of restraint had important consequences for people's self-control strategies. Inflated impulse-control beliefs led people to overexpose themselves to temptation, thereby promoting impulsive behavior. In Study 4, for example, the impulse-control beliefs of recovering smokers predicted their exposure to situations in which they would be tempted to smoke. Recovering smokers with more inflated impulse-control beliefs exposed themselves to more temptation, which led to higher rates of relapse 4 months later. The restraint bias offers unique insight into how erroneous beliefs about self-restraint promote impulsive behavior.",
+     "citations": 78,
+     "found_via": [
+      "crossref",
+      "pubmed"
+     ],
+     "pmid": "19883487",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1111/j.1467-9280.2009.02468.x",
+     "short_cite": "Nordgren et al. (2009)"
+    },
+    {
+     "title": "Which Cognitive Biases can Exacerbate our Workload?",
+     "authors": [
+      "Simon Andrew Moss",
+      "Samuel G. Wilson",
+      "J. Mark Davis"
+     ],
+     "year": 2016,
+     "doi": "10.1017/orp.2016.1",
+     "url": null,
+     "venue": "Australasian Journal of Organisational Psychology",
+     "kind": "article",
+     "abstract": "Despite the advent of technologies that enhance productivity, the workload of many individuals, including psychologists, remains onerous, provoking burnout and similar complications. Although the circumstances that mitigate or exacerbate the effects of workload have been studied extensively, the antecedents of these demands have not been established definitively. Without this insight, managers cannot be sure of which practices are likely to contain the workload of individuals. To resolve this shortfall, we first pose the possibility that many cognitive biases, heuristics, and illusions may, at least partly, explain elevated levels of workload. Specifically, we demonstrate that 14 established biases, such as the restraint bias and IKEA effect, are likely to prolong work hours and increase the demands on individuals. For example, according to research on the restraint bias, individuals tend to inflate their capacity to inhibit their temptations and, therefore, may overestimate their ability to work extensive hours. Second, we show that all these biases can be divided into four constellations—self-enhancement, stable worldviews, need for closure, and just world—each of which tends to dissipate whenever people experience a sense of meaning in their lives. These observations, therefore, imply that attempts to foster meaning may contain the workload of workers.",
+     "citations": 5,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1017/orp.2016.1",
+     "short_cite": "Moss et al. (2016)"
+    },
+    {
+     "title": "Reducing Restraint Bias in Psychiatric Emergency Rooms",
+     "authors": [
+      "Beach, Scott R."
+     ],
+     "year": 2024,
+     "doi": "10.64239/pi-qt6302",
+     "url": "https://doi.org/10.64239/pi-qt6302",
+     "venue": null,
+     "kind": "report",
+     "abstract": "Clinicians should be aware of the potential for racial bias in the use of physical restraints in the emergency department (ED) and actively work to mitigate this bias in their decision-making processes. Implementing structured protocols, such as restraint checklists, can help reduce the influence of unconscious bias on restraint decisions in highly tense situations. Training programs should incorporate education on racial bias and its impact on clinical decision-making, particularly in the context of restraint use in the ED.",
+     "citations": 0,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.64239/pi-qt6302",
+     "short_cite": "Beach (2024)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.615
+    },
+    "nearest": {
+     "topic": "HM-20261115-01"
+    },
+    "duplicates": []
+   },
+   "total": 69.41,
+   "blockers": []
   }
  ],
- "rejected": []
+ "rejected": [
+  {
+   "topic": "The IKEA Effect",
+   "pillar": "cognitive_biases",
+   "blockers": [
+    "fact-check rejected the topic: [\"uncited assertion; independent search found ['Tiehen (2022)', 'Davidov & Nazzal (2026)', 'Assadi (2014)']\", 'central claim is unsupported by the verified evidence']"
+   ]
+  }
+ ]
 }
