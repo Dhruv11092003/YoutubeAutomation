@@ -21,35 +21,41 @@ from .video_editor import CAMERA_MOVES
 
 L = log.get(__name__)
 
-PROMPT = """You are the director and art director of "The Hidden Mind" (cinematic psychology documentary x modern
-editorial design). Build a storyboard for this Short. Visuals must COMMUNICATE the narration — never random footage.
+PROMPT = """You are the director and art director of "The Hidden Mind", a fast, visual psychology YouTube Shorts
+channel for US adults. Build a storyboard: EVERY scene gets its own vivid full-screen picture that SHOWS what the
+narration says at that moment (never generic filler). The picture changes every scene.
 
 SCRIPT (scene: beat: narration):
 {script}
 
 VERIFIED NUMBERS you may show on screen (use no others): {numbers}
 
-Visual options per scene:
- - "stock": real cinematic footage. Give 3 specific search queries describing exactly what must be visible
-   (people, action, setting, mood) e.g. "nervous man entering office meeting room" not "psychology".
- - "graphic": an ORIGINAL animated explainer. template one of {templates}; give its spec JSON.
-     kinetic_title {{"kicker","headline","emphasis":[words]}} | text_reveal {{"text"}} |
-     finding_card {{"finding","citation","label"}} | bar_comparison {{"title","bars":[{{"label","value","unit"}}],"source","highlight"}} |
-     stat_counter {{"value","unit","caption","source"}} | loop_diagram {{"title","nodes":[3-5 labels]}} |
-     split_choice {{"title","left":{{"label","sub"}},"right":{{"label","sub"}},"highlight":"left|right"}} |
-     spotlight_crowd {{"caption","caption_after"}} | timeline {{"events":[{{"year","label"}}]}} |
-     network {{"nodes":[labels],"caption"}} | spectrum {{"left","right","marker_from","marker_to","marker_label","caption"}}
- - "still": an archival/public-domain photo (e.g. a researcher portrait); give search terms.
-Use graphics for concepts, data and mechanisms; use stock for human moments and real-world examples.
-Mix them; vary camera moves ({moves}); transitions "cut" by default, "dissolve" between ideas, "aperture" at most once.
+Visual types:
+ - "illustration" (DEFAULT, most scenes): an original AI illustration. Give "image_prompt": ONE concrete, visual
+   sentence describing exactly what to draw: who (described the SAME way every time they appear), doing what,
+   where, with what expression, camera angle (close-up / wide / over-the-shoulder / top-down). One single scene,
+   no text, no real or famous people, no brands. Make it dramatic and emotionally readable at a glance.
+ - "graphic" (at most 2 per video): an animated explainer for a verified number or finding. template one of
+   {templates}; spec JSON as follows:
+     stat_counter {{"value","unit","caption","source"}} | bar_comparison {{"title","bars":[{{"label","value","unit"}}],"source"}} |
+     finding_card {{"finding","citation","label"}} | split_choice {{"title","left":{{"label","sub"}},"right":{{"label","sub"}},"highlight"}} |
+     loop_diagram {{"title","nodes":[3-5 labels]}} | timeline {{"events":[{{"year","label"}}]}} | spectrum {{"left","right","marker_from","marker_to","marker_label","caption"}}
+ - "stock" (at most 2 per video, only if real-life footage is clearly better): give 3 specific search queries for
+   footage a camera can literally film (people doing a concrete action in a concrete place).
+For every scene also give: "callout" (1-3 word ALL CAPS label naming the key idea, or "" — use on about half the
+scenes), "camera" ({moves}), "sfx" ("whoosh" default on cuts, "hit" for the hook or a reveal, "tick" for a number).
 
-Return JSON {{"scenes": [{{"scene": n, "visual_type": "stock|graphic|still",
- "visual_description": "<what the viewer sees and why it matches the narration>",
- "search_queries": ["..."], "template": "<if graphic>", "spec": {{}}, "camera": "<move>",
- "label": "<optional 1-4 word on-screen label or empty>", "transition_out": "cut|dissolve|aperture",
- "subtitle_emphasis": ["<1-3 key words from the narration>"], "sfx": "none|whoosh|tick|hit|riser",
- "asset_requirements": "<resolution/orientation/content requirements>"}}],
- "music_mood": "reflective|curious|warm|tense", "visual_concept": "<one-line art-direction idea for this video>"}}"""
+IMPORTANT: most scenes should NOT be a portrait of the same person. Vary subjects and framing: objects, metaphors
+(a giant spotlight, a brain with an anchor), crowds, close-ups of hands or faces, wide establishing shots. If a
+recurring character appears, write their full description INSIDE that scene's image_prompt (e.g. "a young
+woman with short dark hair in a mustard sweater ...") so every picture of them matches.
+
+Return JSON {{"art_direction": "<style and colour palette ONLY, e.g. 'warm teal and amber palette, soft rim light'.
+ Never describe characters here>",
+ "music_mood": "curious|tense|reflective|warm",
+ "scenes": [{{"scene": n, "visual_type": "illustration|graphic|stock", "image_prompt": "", "template": "",
+   "spec": {{}}, "search_queries": [], "visual_description": "<what the viewer sees and why it matches>",
+   "callout": "", "camera": "", "sfx": "whoosh", "subtitle_emphasis": ["<1-2 key words>"]}}]}}"""
 
 
 def allowed_numbers(script: dict, fact_report: dict | None) -> set[str]:
@@ -83,8 +89,10 @@ def validate(board: dict, script: dict, fact_report: dict | None, max_stock_shar
     ok_nums = allowed_numbers(script, fact_report)
     for sc in scenes:
         vt = sc.get("visual_type")
-        if vt not in ("stock", "graphic", "still"):
+        if vt not in ("illustration", "stock", "graphic", "still"):
             issues.append(f"scene {sc.get('scene')}: invalid visual_type {vt}")
+        if vt == "illustration" and len((sc.get("image_prompt") or "").split()) < 6:
+            issues.append(f"scene {sc.get('scene')}: illustration needs a concrete image_prompt")
         if vt == "graphic":
             if sc.get("template") not in TEMPLATES:
                 issues.append(f"scene {sc['scene']}: unknown template {sc.get('template')}")
@@ -95,24 +103,20 @@ def validate(board: dict, script: dict, fact_report: dict | None, max_stock_shar
         if vt in ("stock", "still") and len(sc.get("search_queries") or []) < 2:
             issues.append(f"scene {sc['scene']}: needs at least 2 specific search queries")
         if sc.get("camera") not in CAMERA_MOVES:
-            sc["camera"] = "static"
+            sc["camera"] = "push_in"
     types = [s.get("visual_type") for s in scenes]
-    if scenes and types.count("graphic") / len(scenes) < 0.35:
-        issues.append("fewer than 35% original graphics: replace generic footage with explanatory graphics")
-    if scenes and types.count("stock") / len(scenes) > max_stock_share:
-        issues.append(f"stock share above {max_stock_share:.0%}")
-    run = 0
-    for t in types:
-        run = run + 1 if t == "stock" else 0
-        if run > 2:
-            issues.append("more than two stock scenes in a row")
-            break
+    if types.count("graphic") > 2:
+        issues.append("more than 2 graphic scenes: use illustrations that SHOW the idea instead")
+    if types.count("stock") > 2:
+        issues.append("more than 2 stock scenes: prefer illustrations that match the narration exactly")
+    if scenes and (types.count("illustration") + types.count("stock")) / len(scenes) < 0.6:
+        issues.append("at least 60% of scenes must be full-screen pictures (illustration or stock)")
     tmpl = [s.get("template") for s in scenes if s.get("visual_type") == "graphic"]
     for t in set(tmpl):
-        if tmpl.count(t) > 2:
-            issues.append(f"template {t} used {tmpl.count(t)} times (max 2)")
-    if [s.get("transition_out") for s in scenes].count("aperture") > 1:
-        issues.append("aperture wipe used more than once")
+        if tmpl.count(t) > 1:
+            issues.append(f"template {t} used {tmpl.count(t)} times (max 1)")
+    if not board.get("art_direction"):
+        issues.append("missing art_direction (recurring characters and palette)")
     return issues
 
 

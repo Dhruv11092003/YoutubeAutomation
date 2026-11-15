@@ -49,9 +49,10 @@ def build_ass(words: list[tuple[str, float, float]], look: Look, keywords: set[s
     style = style or look.subtitle_style
     keywords = {_clean(k) for k in (keywords or set())}
     acc = _ass_color(look.accent)
-    white = _ass_color(PAPER)
+    white = _ass_color((255, 255, 255))
+    yellow = _ass_color((255, 214, 10))
     muted = _ass_color((150, 155, 165))
-    y_margin = 470  # bottom margin keeps text above Shorts UI
+    y_margin = 640  # centre-low: above the Shorts UI and the bottom vignette
     header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -61,9 +62,9 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Phrase,Inter,66,{white},{muted},&H00101010,&H96000000,-1,0,0,0,100,100,0,0,1,3.2,2.2,2,110,110,{y_margin},1
-Style: Card,Inter,74,{white},{white},&H00101010,&H96000000,-1,0,0,0,100,100,0,0,1,3.5,2.5,2,100,100,{y_margin + 40},1
-Style: Key,Inter Black,104,{acc},{acc},&H00101010,&H96000000,-1,0,0,0,100,100,1,0,1,4,3,2,90,90,{y_margin + 40},1
+Style: Phrase,Inter Black,112,{yellow},{white},&H00000000,&H99000000,0,0,0,0,100,100,1,0,1,9,5,2,60,60,{y_margin},1
+Style: Card,Inter Black,92,{white},{white},&H00000000,&H99000000,0,0,0,0,100,100,1,0,1,7,4,2,80,80,{y_margin},1
+Style: Key,Inter Black,108,{yellow},{yellow},&H00000000,&H99000000,0,0,0,0,100,100,1,0,1,8,4,2,70,70,{y_margin},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -81,15 +82,19 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                     parts.append(w)
             anim = "{\\fscx86\\fscy86\\t(0,140,\\fscx100\\fscy100)\\fad(60,60)}"
             lines.append(f"Dialogue: 0,{_ts(start)},{_ts(end)},{'Key' if is_key else 'Card'},,0,0,0,,{anim}{' '.join(parts)}")
-    else:
-        for g in group_words(words):
-            start, end = g[0][1], g[-1][2] + 0.10
+    else:  # bold karaoke: 2-3 words at a time, each word turns yellow as it is spoken, small pop on entry
+        groups = group_words(words, max_words=3, max_chars=16)
+        for gi, g in enumerate(groups):
+            start = g[0][1]
+            nxt = groups[gi + 1][0][1] if gi + 1 < len(groups) else g[-1][2] + 0.25
+            end = max(g[-1][2] + 0.05, min(nxt, g[-1][2] + 0.6))  # no gap and no overlap between groups
             parts = []
             for w, ws, we in g:
                 k = max(1, int(round((we - ws) * 100)))
-                txt = w if _clean(w) not in keywords else f"{{\\c{acc}}}{w}{{\\c{white}}}"
+                txt = w if _clean(w) not in keywords else f"{{\\c{acc}}}{w}{{\\r}}"
                 parts.append(f"{{\\kf{k}}}{txt}")
-            lines.append(f"Dialogue: 0,{_ts(start)},{_ts(end)},Phrase,,0,0,0,,{{\\fad(80,60)}}{' '.join(parts)}")
+            pop = "{\\fscx88\\fscy88\\t(0,90,\\fscx100\\fscy100)}"
+            lines.append(f"Dialogue: 0,{_ts(start)},{_ts(end)},Phrase,,0,0,0,,{pop}{' '.join(parts)}")
     return header + "\n".join(lines) + "\n"
 
 

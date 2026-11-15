@@ -90,6 +90,10 @@ def generate_candidates(llm, pillar: str, history: dict, strategy: dict, n: int 
     hint = ""
     if under:
         hint = "Strategy note: this pillar performs well — explore NEW findings within it."
+    from . import market_research
+    hot = market_research.hot_topics()
+    if hot:
+        hint += f" Topic areas currently over-performing on Shorts (consider evidence-based angles on them): {', '.join(hot)}."
     prefs = strategy.get("preferences", {})
     fmt_w = prefs.get("storytelling_formats", {}).get("weights", {})
     if fmt_w:

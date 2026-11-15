@@ -36,6 +36,15 @@ jobs:
         run: |
           if [ -f config/youtube_token.json ]; then python hiddenmind.py collect; else echo "YOUTUBE_TOKEN_JSON not set: skipping collection (see docs/API_SETUP.md)"; fi
           python hiddenmind.py missed || true
+      - name: Weekly market research (top psychology Shorts right now)
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          if [ "$(date -u +%u)" = "1" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ ! -f data/market_patterns.json ]; then
+            python hiddenmind.py market || echo "market research skipped (see log)"
+          fi
       - name: Weekly learning cycle (Mondays, or on demand)
         if: github.event_name == 'workflow_dispatch' && inputs.learn || github.event_name == 'schedule'
         run: |
@@ -48,5 +57,5 @@ jobs:
         run: |
           git config user.name "hidden-mind-bot"
           git config user.email "hidden-mind-bot@users.noreply.github.com"
-          git add data/performance.db data/strategy.json data/strategy_history data/next_video_plan.json data/pending_approvals.json reports 2>/dev/null || true
+          git add data/market_patterns.json data/performance.db data/strategy.json data/strategy_history data/next_video_plan.json data/pending_approvals.json reports 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "analytics: snapshots and learning [skip ci]" && git pull --rebase -X ours && git push)

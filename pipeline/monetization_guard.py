@@ -28,7 +28,8 @@ def build_manifest(production_id: str, script: dict, fact: dict, board: dict, ti
         vt = sc.get("visual_type")
         segments.append({"type": BEAT_TO_SEGMENT.get(sc.get("beat") or "", "explanation"), "start": tm["start"], "end": tm["end"],
                          "text": sc["narration"],
-                         "visual": {"kind": {"graphic": "animation", "stock": "stock", "still": "still_image"}.get(vt, vt),
+                         "visual": {"kind": {"graphic": "animation", "illustration": "animation", "stock": "stock",
+                                             "still": "still_image"}.get(vt, vt),
                                     "asset_ids": [a["asset_id"] for a in assets if a.get("intended_scene") == sc["scene"]],
                                     "keywords": sc.get("search_queries", []) + sc.get("subtitle_emphasis", []),
                                     "description": sc.get("visual_description", ""),

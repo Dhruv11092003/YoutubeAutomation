@@ -77,8 +77,10 @@ def visual_checks(video: Path, scenes: list[dict], assets: list[dict], duration:
     bad = [round(d, 1) for d in durs if d < 1.2 or d > 14]
     out.append(Check("visual", "scene_duration", not bad, f"out-of-range scene durations {bad}", 1))
     stock_share = sum(1 for s in scenes if s.get("visual_type") == "stock") / max(1, len(scenes))
-    out.append(Check("visual", "not_a_slideshow", stock_share <= 0.75 and any(s.get("visual_type") == "graphic" for s in scenes),
-                     f"stock share {stock_share:.0%}", 1))
+    out.append(Check("visual", "not_a_slideshow", stock_share <= 0.75 and len(scenes) >= 6,
+                     f"{len(scenes)} scenes, stock share {stock_share:.0%}", 1))
+    avg = (sum(durs) / len(durs)) if durs else 99
+    out.append(Check("visual", "visual_pace", avg <= 6.0, f"a new picture every {avg:.1f}s on average (target <= 6s)", 1.5))
     return out
 
 
@@ -115,6 +117,10 @@ def file_checks(video: Path, ass_path: Path, duration_range=(15.0, 62.0)) -> lis
     dur = float(p["format"].get("duration", 0))
     out.append(Check("final", "duration", duration_range[0] <= dur <= duration_range[1], f"{dur:.1f}s", 2, True))
     out.append(Check("final", "audio_present", bool(a), "AAC track" if a else "missing", 3, True))
+    vlen = float(v.get("duration") or 0)
+    alen = float(a.get("duration") or 0) if a else 0.0
+    out.append(Check("final", "video_audio_length_match", a and abs(vlen - alen) <= 0.3,
+                     f"video track {vlen:.2f}s vs audio track {alen:.2f}s", 3, True))
     events = ass_path.read_text(encoding="utf-8").count("\nDialogue:") if ass_path.exists() else 0
     out.append(Check("final", "subtitles_present", events >= 5, f"{events} subtitle events", 2, True))
     return out
