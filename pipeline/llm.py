@@ -31,6 +31,16 @@ class LLMUnavailable(RuntimeError):
     pass
 
 
+# Checking/extraction work goes to the fastest model; creative work to the best Flash model.
+FAST_PURPOSES = {"claim_extract", "claim_support", "claim_support_batch", "metadata", "setup_check", "footage_vision"}
+TIMEOUT_MS = 100_000   # a request that takes longer fails over to the next model
+
+
+def fast_order(ranked: list[str]) -> list[str]:
+    lite = [m for m in ranked if "lite" in m]
+    return lite + [m for m in ranked if m not in lite]
+
+
 def _version(name: str) -> tuple:
     m = re.search(r"gemini-(\d+)(?:\.(\d+))?", name)
     return (int(m.group(1)), int(m.group(2) or 0)) if m else (0, 0)
@@ -63,10 +73,13 @@ class Gemini:
         if not key:
             raise LLMUnavailable("GEMINI_API_KEY is not set (see docs/API_SETUP.md)")
         from google import genai
+        from google.genai import types
         self.genai = genai
-        self.client = genai.Client(api_key=key)
+        self.client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=TIMEOUT_MS))
         self.temperature = temperature
         self.exhausted: set[str] = set()
+        self.no_thinking_cfg: set[str] = set()
+        self._embed_model: str | None = None
         try:
             names = [m.name for m in self.client.models.list()
                      if "generateContent" in (getattr(m, "supported_actions", None) or ["generateContent"])]
@@ -77,11 +90,37 @@ class Gemini:
             raise LLMUnavailable("no usable Gemini text model on this key")
         L.info(f"Gemini models available (ranked): {self.models[:5]}")
 
-    def _call(self, model: str, prompt: str, system: str | None, json_mode: bool, temperature: float) -> str:
+    @property
+    def fast_models(self) -> list[str]:
+        return fast_order(self.models)
+
+    def _thinking(self, model: str, fast: bool):
+        """Keep 'thinking' short: these tasks are structured, and long thinking made calls take minutes."""
         from google.genai import types
-        cfg = types.GenerateContentConfig(temperature=temperature, system_instruction=system,
-                                          response_mime_type="application/json" if json_mode else None)
-        resp = self.client.models.generate_content(model=model, contents=prompt, config=cfg)
+        if model in self.no_thinking_cfg:
+            return None
+        if model.startswith("gemini-2.5"):
+            return types.ThinkingConfig(thinking_budget=128 if "pro" in model else 0)
+        if model.startswith("gemini-"):
+            return types.ThinkingConfig(thinking_level="minimal" if fast else "low")
+        return None
+
+    def _call(self, model: str, prompt: str, system: str | None, json_mode: bool, temperature: float, fast: bool = False) -> str:
+        from google.genai import types
+        kw = dict(temperature=temperature, system_instruction=system,
+                  response_mime_type="application/json" if json_mode else None)
+        th = self._thinking(model, fast)
+        try:
+            cfg = types.GenerateContentConfig(**kw, thinking_config=th) if th else types.GenerateContentConfig(**kw)
+            resp = self.client.models.generate_content(model=model, contents=prompt, config=cfg)
+        except Exception as exc:
+            msg = str(exc)
+            if th is not None and ("INVALID_ARGUMENT" in msg or "400" in msg) and "thinking" in msg.lower():
+                self.no_thinking_cfg.add(model)  # this model does not accept the setting: use its default
+                resp = self.client.models.generate_content(model=model, contents=prompt,
+                                                           config=types.GenerateContentConfig(**kw))
+            else:
+                raise
         return resp.text or ""
 
     def generate(self, prompt: str, system: str | None = None, json_mode: bool = False, temperature: float | None = None,
@@ -92,11 +131,13 @@ class Gemini:
         if cache and path.exists():
             return json.loads(path.read_text(encoding="utf-8"))["text"]
         last = None
-        for model in [m for m in self.models if m not in self.exhausted]:
+        fast = purpose.split(":")[0] in FAST_PURPOSES or purpose.endswith(":repair")
+        order = self.fast_models if fast else self.models
+        for model in [m for m in order if m not in self.exhausted]:
             for attempt in range(4):
                 try:
                     t0 = time.time()
-                    text = self._call(model, prompt, system, json_mode, temp)
+                    text = self._call(model, prompt, system, json_mode, temp, fast)
                     L.info(f"llm ok model={model} purpose={purpose} {time.time() - t0:.1f}s")
                     if cache:
                         CACHE.mkdir(parents=True, exist_ok=True)
@@ -118,8 +159,12 @@ class Gemini:
                             break
                         time.sleep(max(delay, 5 * (attempt + 1)))
                         continue
-                    if any(c in msg for c in ("500", "503", "UNAVAILABLE", "INTERNAL", "deadline")):
-                        time.sleep(4 * (attempt + 1))
+                    if any(c in msg for c in ("500", "503", "UNAVAILABLE", "INTERNAL", "deadline")) or \
+                            "timed out" in msg.lower() or "timeout" in exc.__class__.__name__.lower():
+                        if attempt >= 1:  # overloaded or too slow: try the next model instead of waiting
+                            L.warning(f"model {model} overloaded/slow ({exc.__class__.__name__}); trying next model")
+                            break
+                        time.sleep(3)
                         continue
                     raise
         raise LLMUnavailable(f"all Gemini models failed or exhausted: {last}")
@@ -135,9 +180,10 @@ class Gemini:
 
     def embed(self, texts: list[str]) -> list[list[float]] | None:
         try:
-            names = [m.name.split("/")[-1] for m in self.client.models.list() if "embed" in m.name]
-            model = sorted(names, key=lambda n: ("gemini-embedding" not in n, n))[0]
-            out = self.client.models.embed_content(model=model, contents=texts)
+            if not self._embed_model:
+                names = [m.name.split("/")[-1] for m in self.client.models.list() if "embed" in m.name]
+                self._embed_model = sorted(names, key=lambda n: ("gemini-embedding" not in n, n))[0]
+            out = self.client.models.embed_content(model=self._embed_model, contents=texts)
             return [e.values for e in out.embeddings]
         except Exception as exc:
             L.warning(f"Gemini embeddings unavailable ({exc}); using local embeddings")

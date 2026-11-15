@@ -146,7 +146,7 @@ def vision_check(llm, asset: Asset, scene: dict) -> float | None:
         from google.genai import types
         img = requests.get(thumb, timeout=20, headers={"User-Agent": net.USER_AGENT}).content
         resp = None
-        for model in llm.models[:3]:
+        for model in getattr(llm, "fast_models", llm.models)[:3]:
             try:
                 resp = llm.client.models.generate_content(
                     model=model, contents=[types.Part.from_bytes(data=img, mime_type="image/jpeg"),

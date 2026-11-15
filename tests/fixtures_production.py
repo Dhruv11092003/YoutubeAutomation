@@ -53,6 +53,17 @@ def claim_support(prompt):
             "limitations": ["college student samples", "laboratory setting"]}
 
 
+def claim_support_batch(prompt):
+    import re
+    claims = re.findall(r"^(\d+)\. (.+)$", prompt.split("Claims:")[1].split("Return JSON")[0], re.M)
+    results = []
+    for n, text in claims:
+        r = claim_support("Claim: \"" + text + "\"\nSource:")
+        results.append({"i": int(n), "supported": True, "quote": r["quote"], "overstated": False, "why": "", "safer_wording": ""})
+    return {"main_finding": "People overestimate how much others notice their appearance and actions.",
+            "limitations": ["college student samples", "laboratory setting"], "results": results}
+
+
 RESPONSES = {
     "script_write": script_response,
     "script_revise": script_response,
@@ -61,6 +72,7 @@ RESPONSES = {
                                      {"text": SCENES[2]["narration"], "kind": "study"},
                                      {"text": CLAIMS[2]["text"], "kind": "study"}]},
     "claim_support": claim_support,
+    "claim_support_batch": claim_support_batch,
     "editorial_rubric": {"scores": {q: {"score": 4, "reason": "solid"} for q in (
         "teaches_something", "accuracy", "natural_opening", "specific_story", "visual_potential", "natural_narration",
         "conclusion_value", "worth_watching")}, "biggest_problem": "", "fixes": []},

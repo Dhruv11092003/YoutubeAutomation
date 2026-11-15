@@ -1,6 +1,6 @@
 # Monetization review checklist — DEMO-GOOD
 
-_Why the first number you hear sticks_  ·  generated 2026-11-14
+_Why the first number you hear sticks_  ·  generated 2026-11-15
 
 **Route:** `needs_review`  ·  **Internal risk score:** 10/100
 

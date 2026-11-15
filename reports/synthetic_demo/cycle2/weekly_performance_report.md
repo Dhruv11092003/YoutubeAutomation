@@ -1,6 +1,6 @@
 # The Hidden Mind — weekly performance report
 
-Generated 2026-11-14 · window **7d** (videos compared at the same age) · **42** videos · learning phase **developing**
+Generated 2026-11-15 · window **7d** (videos compared at the same age) · **42** videos · learning phase **developing**
 
 > **SYNTHETIC DATA — SIMULATION ONLY.** Every number below comes from a generated dataset used to demonstrate the learning engine. None of it describes The Hidden Mind's real channel.
 

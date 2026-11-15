@@ -119,6 +119,26 @@ class TestEvidence(unittest.TestCase):
         self.assertTrue(any("contested" in f for f in rep.fixes))
 
 
+class TestBatchedEvidence(unittest.TestCase):
+    def test_batch_verifies_each_claim_mechanically(self):
+        p = Source.from_dict(F.PAPER.to_dict())
+        p.bibliographic_verified = True
+        llm = ReplayLLM({"claim_support_batch": {"main_finding": "x", "limitations": [], "results": [
+            {"i": 1, "supported": True, "quote": "Study 4 provided evidence that the spotlight effect results from an anchoring-and-adjustment process, with participants anchoring on their own phenomenological experience and insufficiently adjusting.", "overstated": False},
+            {"i": 2, "supported": True, "quote": "Eighty percent of people never notice anything.", "overstated": False}]}})
+        out = EV.check_claims([("People anchor on their own experience and adjust too little.", [p]),
+                               ("Eighty percent of people never notice anything.", [p])], llm)
+        self.assertEqual(out[0].status, "supported")
+        self.assertEqual(out[1].status, "unsupported")          # fabricated quote rejected
+        self.assertEqual(llm.calls.count("claim_support_batch"), 1)  # one call for both claims
+
+
+class TestModelTiers(unittest.TestCase):
+    def test_fast_order_prefers_lite(self):
+        from pipeline.llm import fast_order
+        self.assertEqual(fast_order(["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"])[0], "gemini-3.5-flash-lite")
+
+
 class TestSourcesAndResearch(unittest.TestCase):
     def test_merge_by_doi(self):
         a = Source(title="A study", doi="https://doi.org/10.1037//0022-3514.78.2.211", found_via=["pubmed"], abstract="long abstract")

@@ -73,7 +73,7 @@ def openalex(query: str, rows: int = 8) -> list[Source]:
     if key:
         params["api_key"] = key
     try:
-        d = net.get_json("https://api.openalex.org/works", params, min_interval=0.15)
+        d = net.get_json("https://api.openalex.org/works", params, min_interval=0.4)
     except Exception as exc:
         L.warning(f"openalex search failed ({'with' if key else 'without'} key): {str(exc)[:160]}")
         return []
@@ -131,6 +131,8 @@ def pubmed(query: str, rows: int = 6) -> list[Source]:
 
 def semantic_scholar(query: str, rows: int = 6) -> list[Source]:
     key = secret("SEMANTIC_SCHOLAR_API_KEY")
+    if not key:  # keyless requests from shared servers are always rate-limited: skip instead of wasting time
+        return []
     try:
         d = net.get_json("https://api.semanticscholar.org/graph/v1/paper/search",
                          {"query": query, "limit": rows, "fields": "title,year,authors,abstract,externalIds,citationCount,venue,publicationTypes"},

@@ -52,6 +52,7 @@ jobs:
           path: |
             .cache/models
             .cache/http
+            .cache/llm
             .cache/assets
           key: hm-cache-${{ github.run_id }}
           restore-keys: hm-cache-

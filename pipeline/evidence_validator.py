@@ -144,69 +144,130 @@ Return JSON: {{"supported": true|false, "quote": "<the single abstract sentence 
 Rules: supported=true only if the abstract itself states it. Do not use outside knowledge. Copy the quote verbatim."""
 
 
-def check_claim(claim: str, sources: list[Source], llm) -> ClaimCheck:
+BATCH_PROMPT = """You are checking claims from a psychology video script against ONE source abstract.
+Source: {cite} — "{title}"
+Abstract: \"\"\"{abstract}\"\"\"
+
+Claims:
+{claims}
+
+Return JSON {{"main_finding": "<the study's main finding in one plain sentence>",
+ "limitations": ["<limitations stated or evident>"],
+ "results": [{{"i": <claim number>, "supported": true|false,
+   "quote": "<the single abstract sentence that best supports the claim, copied EXACTLY, or empty>",
+   "overstated": true|false, "why": "<one sentence>", "safer_wording": "<a version the abstract fully supports>"}}]}}
+Rules: supported=true only if the abstract itself states it. Do not use outside knowledge. Copy quotes verbatim.
+Return one result per claim number."""
+
+
+def _precheck(claim: str, sources: list[Source]) -> tuple[ClaimCheck, list[Source]]:
     cc = ClaimCheck(claim, [s.id for s in sources])
     if not sources:
         cc.status, cc.problems = "unsupported", ["no source cited"]
-        return cc
+        return cc, []
     verified = [s for s in sources if s.bibliographic_verified]
     if not verified:
         cc.status, cc.problems = "unsupported", ["citation could not be verified: " + "; ".join(n for s in sources for n in s.verification_notes)]
-        return cc
+        return cc, []
     with_abs = [s for s in verified if s.abstract and len(s.abstract) > 200]
     if not with_abs:
         cc.status = "unverifiable"
         cc.problems.append("no abstract available to confirm what the study found")
         cc.suggestion = "Keep only what the citation itself establishes, or route to human review."
-        return cc
-    for s in with_abs:
-        r = llm.json(SUPPORT_PROMPT.format(claim=claim, cite=s.short_cite, title=s.title, abstract=s.abstract[:6000]),
-                     temperature=0.0, purpose="claim_support")
-        quote = (r.get("quote") or "").strip()
-        if r.get("main_finding") and not s.main_finding:
-            s.main_finding = r["main_finding"]
-        for lim in r.get("limitations") or []:
-            if lim not in s.limitations:
-                s.limitations.append(lim)
-        if not r.get("supported") or not quote:
-            cc.problems.append(f"{s.short_cite}: not supported ({r.get('why', '')})")
-            cc.suggestion = r.get("safer_wording") or cc.suggestion
-            continue
-        if not quote_in_text(quote, s.abstract):
-            cc.problems.append(f"{s.short_cite}: quoted support does not appear in the abstract (rejected as fabricated support)")
-            continue
-        missing = numbers_supported(claim, quote + " " + s.abstract)
-        if missing:
-            cc.problems.append(f"{s.short_cite}: numbers {missing} are not in the source text")
-            cc.suggestion = r.get("safer_wording")
-            continue
-        design = s.study_design or design_of(s)[0]
-        if CAUSAL.search(claim) and design in ("correlational", "other", "review") and not HEDGE.search(claim):
-            cc.status = "needs_hedging"
-            cc.problems.append(f"causal wording but the study design is {design}")
-            cc.suggestion = r.get("safer_wording")
-            cc.support_quote = quote
-            return cc
-        if r.get("overstated"):
-            cc.status = "needs_hedging"
-            cc.problems.append("claim overstates the finding")
-            cc.suggestion = r.get("safer_wording")
-            cc.support_quote = quote
-            return cc
-        if s.sample_size and s.sample_size < 40 and not HEDGE.search(claim):
-            cc.problems.append(f"small sample (n={s.sample_size}); wording should not generalise")
-            cc.status = "needs_hedging"
-            cc.suggestion = r.get("safer_wording")
-            cc.support_quote = quote
-            return cc
-        cc.status, cc.support_quote = "supported", quote
-        s.claims_supported.append(claim)
-        break
-    else:
+    return cc, with_abs
+
+
+def _absorb(s: Source, r: dict) -> None:
+    if r.get("main_finding") and not s.main_finding:
+        s.main_finding = r["main_finding"]
+    for lim in r.get("limitations") or []:
+        if lim not in s.limitations:
+            s.limitations.append(lim)
+
+
+def _judge(cc: ClaimCheck, s: Source, r: dict) -> bool:
+    """Mechanical, LLM-independent checks of one LLM verdict. Returns True when the claim is settled."""
+    claim = cc.claim
+    quote = (r.get("quote") or "").strip()
+    if not r.get("supported") or not quote:
+        cc.problems.append(f"{s.short_cite}: not supported ({r.get('why', '')})")
+        cc.suggestion = r.get("safer_wording") or cc.suggestion
+        return False
+    if not quote_in_text(quote, s.abstract):
+        cc.problems.append(f"{s.short_cite}: quoted support does not appear in the abstract (rejected as fabricated support)")
+        return False
+    missing = numbers_supported(claim, quote + " " + s.abstract)
+    if missing:
+        cc.problems.append(f"{s.short_cite}: numbers {missing} are not in the source text")
+        cc.suggestion = r.get("safer_wording")
+        return False
+    design = s.study_design or design_of(s)[0]
+    hedge = None
+    if CAUSAL.search(claim) and design in ("correlational", "other", "review") and not HEDGE.search(claim):
+        hedge = f"causal wording but the study design is {design}"
+    elif r.get("overstated"):
+        hedge = "claim overstates the finding"
+    elif s.sample_size and s.sample_size < 40 and not HEDGE.search(claim):
+        hedge = f"small sample (n={s.sample_size}); wording should not generalise"
+    cc.support_quote = quote
+    if hedge:
+        cc.status = "needs_hedging"
+        cc.problems.append(hedge)
+        cc.suggestion = r.get("safer_wording")
+        return True
+    cc.status = "supported"
+    s.claims_supported.append(claim)
+    return True
+
+
+def _finish(cc: ClaimCheck) -> ClaimCheck:
+    if cc.status == "pending":
         cc.status = "unsupported"
-    low = claim.lower()
+    low = cc.claim.lower()
     for key, note in replication_notes().items():
         if key in low and cc.status == "supported":
             cc.status = "contested_needs_caveat"
             cc.problems.append(f"contested finding: {note}")
     return cc
+
+
+def check_claim(claim: str, sources: list[Source], llm) -> ClaimCheck:
+    """One claim against its sources (one LLM call per source)."""
+    cc, with_abs = _precheck(claim, sources)
+    if cc.status != "pending":
+        return cc
+    for s in with_abs:
+        r = llm.json(SUPPORT_PROMPT.format(claim=claim, cite=s.short_cite, title=s.title, abstract=s.abstract[:6000]),
+                     temperature=0.0, purpose="claim_support")
+        _absorb(s, r)
+        if _judge(cc, s, r):
+            break
+    return _finish(cc)
+
+
+def check_claims(items: list[tuple[str, list[Source]]], llm) -> list[ClaimCheck]:
+    """Many claims at once: ONE LLM call per source covering every claim that cites it (far fewer calls,
+    same mechanical verification of each claim)."""
+    checks, pending = [], {}
+    for idx, (claim, sources) in enumerate(items):
+        cc, with_abs = _precheck(claim, sources)
+        checks.append(cc)
+        if cc.status == "pending":
+            for s in with_abs:
+                pending.setdefault(s.id, (s, []))[1].append(idx)
+    for sid, (s, idxs) in pending.items():
+        open_idxs = [i for i in idxs if checks[i].status == "pending"]
+        if not open_idxs:
+            continue
+        listing = "\n".join(f"{n + 1}. {checks[i].claim}" for n, i in enumerate(open_idxs))
+        r = llm.json(BATCH_PROMPT.format(cite=s.short_cite, title=s.title, abstract=s.abstract[:6000], claims=listing),
+                     temperature=0.0, purpose="claim_support_batch")
+        _absorb(s, r)
+        by_n = {int(x.get("i", 0)): x for x in r.get("results", []) if str(x.get("i", "")).isdigit()}
+        for n, i in enumerate(open_idxs):
+            res = by_n.get(n + 1)
+            if res is None:
+                checks[i].problems.append(f"{s.short_cite}: no verdict returned")
+                continue
+            _judge(checks[i], s, res)
+    return [_finish(c) for c in checks]
