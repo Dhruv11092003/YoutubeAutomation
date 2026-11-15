@@ -622,7 +622,8 @@
     "duplicates": []
    },
    "total": 89.0,
-   "blockers": []
+   "blockers": [],
+   "used": true
   },
   {
    "topic": "Peak-End Rule",
