@@ -163,7 +163,7 @@ class YouTubeAPIClient:
                 raise RuntimeError("stored token carries write scopes; delete it and re-authorise read-only")
             if not set(self.scopes).issubset(granted):
                 creds = None  # scope set changed (e.g. monetization enabled) -> re-consent
-        if creds and creds.expired and creds.refresh_token:
+        if creds and not creds.valid and creds.refresh_token:  # also covers refresh-token-only JSON (OAuth Playground)
             creds.refresh(Request())
         if not creds or not creds.valid:
             if not interactive:
