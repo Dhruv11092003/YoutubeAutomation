@@ -65,6 +65,23 @@ def rank_models(names: list[str], preferred: str | None = None) -> list[str]:
     return ranked
 
 
+# When a model returns a bare JSON list, the key the caller expects for that purpose.
+LIST_KEYS = {"claim_support_batch": "results", "claim_extract": "assertions", "topic_candidates": "candidates",
+             "framing_ideas": "ideas", "framing_judge": "scores", "storyboard": "scenes", "storyboard_fix": "scenes",
+             "market_rules": "rules"}
+
+
+def as_object(data: Any, purpose: str = "") -> Any:
+    """Models sometimes answer with a bare list (or a one-item list) where an object was asked for. Normalise
+    so callers can always use .get(); scripts' own JSON shape is left alone otherwise."""
+    if isinstance(data, list):
+        base = purpose.split(":")[0]
+        if len(data) == 1 and isinstance(data[0], dict) and base not in LIST_KEYS:
+            return data[0]
+        return {LIST_KEYS.get(base, "items"): data}
+    return data
+
+
 def _extract_json(text: str) -> Any:
     text = text.strip()
     m = re.search(r"```(?:json)?\s*(.*?)```", text, re.S)
@@ -183,11 +200,11 @@ class Gemini:
     def json(self, prompt: str, system: str | None = None, temperature: float | None = None, purpose: str = "") -> Any:
         text = self.generate(prompt, system, json_mode=True, temperature=temperature, purpose=purpose)
         try:
-            return _extract_json(text)
+            return as_object(_extract_json(text), purpose)
         except json.JSONDecodeError:
             fixed = self.generate("Return ONLY valid JSON, fixing this output:\n" + text[:12000], json_mode=True,
                                   temperature=0.0, purpose=purpose + ":repair")
-            return _extract_json(fixed)
+            return as_object(_extract_json(fixed), purpose)
 
     def embed(self, texts: list[str]) -> list[list[float]] | None:
         try:
@@ -213,10 +230,10 @@ class ReplayLLM:
         self.calls.append(purpose)
         r = self.responses.get(purpose)
         if callable(r):
-            return r(prompt)
+            return as_object(r(prompt), purpose)
         if r is None:
             raise LLMUnavailable(f"no replay response for purpose '{purpose}'")
-        return json.loads(json.dumps(r))
+        return as_object(json.loads(json.dumps(r)), purpose)
 
     def generate(self, prompt, system=None, json_mode=False, temperature=None, purpose="", cache=True):
         return json.dumps(self.json(prompt, system, temperature, purpose))

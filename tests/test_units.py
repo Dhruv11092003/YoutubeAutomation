@@ -210,6 +210,23 @@ class TestIllustrationBudget(unittest.TestCase):
         shutil.rmtree(tmp)
 
 
+class TestBareListAnswers(unittest.TestCase):
+    def test_bare_list_is_wrapped_under_expected_key(self):
+        from pipeline.llm import as_object
+        self.assertEqual(as_object([{"i": 1}], "claim_support_batch"), {"results": [{"i": 1}]})
+        self.assertEqual(as_object([{"verdict": "x"}], "editorial_rubric"), {"verdict": "x"})
+        self.assertEqual(as_object({"a": 1}, "metadata"), {"a": 1})
+
+    def test_batch_check_survives_bare_list(self):
+        p = Source.from_dict(F.PAPER.to_dict())
+        p.bibliographic_verified = True
+        quote = ("Study 4 provided evidence that the spotlight effect results from an anchoring-and-adjustment process, "
+                 "with participants anchoring on their own phenomenological experience and insufficiently adjusting.")
+        llm = ReplayLLM({"claim_support_batch": [{"i": 1, "supported": True, "quote": quote, "overstated": False}]})
+        out = EV.check_claims([("People anchor on their own experience and adjust too little.", [p])], llm)
+        self.assertEqual(out[0].status, "supported")
+
+
 class TestSourcesAndResearch(unittest.TestCase):
     def test_merge_by_doi(self):
         a = Source(title="A study", doi="https://doi.org/10.1037//0022-3514.78.2.211", found_via=["pubmed"], abstract="long abstract")
