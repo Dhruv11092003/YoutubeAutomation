@@ -139,6 +139,34 @@ class TestModelTiers(unittest.TestCase):
         self.assertEqual(fast_order(["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"])[0], "gemini-3.5-flash-lite")
 
 
+class TestGeminiFailover(unittest.TestCase):
+    def _gemini(self, behaviour):
+        from pipeline import llm as LLM
+        g = LLM.Gemini.__new__(LLM.Gemini)
+        g.models = ["gemini-3.8-flash", "gemini-3.7-flash"]
+        g.exhausted, g.slow, g.no_thinking_cfg, g.temperature = set(), [], set(), 0.5
+        g._call = lambda model, *a, **k: behaviour(model)
+        return g
+
+    def test_504_moves_to_next_model_and_demotes_slow_one(self):
+        def behaviour(model):
+            if model == "gemini-3.8-flash":
+                raise RuntimeError("504 DEADLINE_EXCEEDED. Deadline expired before operation could complete.")
+            return '{"ok": true}'
+        g = self._gemini(behaviour)
+        with mock.patch("pipeline.llm.time.sleep"):
+            self.assertEqual(g.generate("p", json_mode=True, purpose="topic_candidates", cache=False), '{"ok": true}')
+        self.assertEqual(g.slow, ["gemini-3.8-flash"])
+
+    def test_client_timeout_exception_is_transient(self):
+        from pipeline.llm import is_transient
+        class ReadTimeout(Exception):
+            pass
+        self.assertTrue(is_transient(ReadTimeout("")))
+        self.assertTrue(is_transient(RuntimeError("503 UNAVAILABLE model is overloaded")))
+        self.assertFalse(is_transient(RuntimeError("400 INVALID_ARGUMENT bad schema")))
+
+
 class TestSourcesAndResearch(unittest.TestCase):
     def test_merge_by_doi(self):
         a = Source(title="A study", doi="https://doi.org/10.1037//0022-3514.78.2.211", found_via=["pubmed"], abstract="long abstract")

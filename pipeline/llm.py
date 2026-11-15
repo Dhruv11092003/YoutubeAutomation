@@ -33,7 +33,13 @@ class LLMUnavailable(RuntimeError):
 
 # Checking/extraction work goes to the fastest model; creative work to the best Flash model.
 FAST_PURPOSES = {"claim_extract", "claim_support", "claim_support_batch", "metadata", "setup_check", "footage_vision"}
-TIMEOUT_MS = 100_000   # a request that takes longer fails over to the next model
+TIMEOUT_MS = {"fast": 60_000, "quality": 150_000}   # a request that takes longer fails over to the next model
+TRANSIENT = ("500", "502", "503", "504", "unavailable", "internal", "deadline", "timed out", "timeout", "overloaded")
+
+
+def is_transient(exc: Exception) -> bool:
+    text = (str(exc) + " " + exc.__class__.__name__).lower()
+    return any(t in text for t in TRANSIENT)
 
 
 def fast_order(ranked: list[str]) -> list[str]:
@@ -75,7 +81,8 @@ class Gemini:
         from google import genai
         from google.genai import types
         self.genai = genai
-        self.client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=TIMEOUT_MS))
+        self.client = genai.Client(api_key=key, http_options=types.HttpOptions(timeout=TIMEOUT_MS["quality"]))
+        self.slow: list[str] = []   # models that timed out or were overloaded this run: tried last
         self.temperature = temperature
         self.exhausted: set[str] = set()
         self.no_thinking_cfg: set[str] = set()
@@ -88,7 +95,7 @@ class Gemini:
         self.models = rank_models(names, preferred)
         if not self.models:
             raise LLMUnavailable("no usable Gemini text model on this key")
-        L.info(f"Gemini models available (ranked): {self.models[:5]}")
+        L.info(f"Gemini models (quality order): {self.models[:6]}; fast order: {fast_order(self.models)[:4]}")
 
     @property
     def fast_models(self) -> list[str]:
@@ -108,7 +115,8 @@ class Gemini:
     def _call(self, model: str, prompt: str, system: str | None, json_mode: bool, temperature: float, fast: bool = False) -> str:
         from google.genai import types
         kw = dict(temperature=temperature, system_instruction=system,
-                  response_mime_type="application/json" if json_mode else None)
+                  response_mime_type="application/json" if json_mode else None,
+                  http_options=types.HttpOptions(timeout=TIMEOUT_MS["fast" if fast else "quality"]))
         th = self._thinking(model, fast)
         try:
             cfg = types.GenerateContentConfig(**kw, thinking_config=th) if th else types.GenerateContentConfig(**kw)
@@ -133,6 +141,7 @@ class Gemini:
         last = None
         fast = purpose.split(":")[0] in FAST_PURPOSES or purpose.endswith(":repair")
         order = self.fast_models if fast else self.models
+        order = [m for m in order if m not in self.slow] + [m for m in order if m in self.slow]
         for model in [m for m in order if m not in self.exhausted]:
             for attempt in range(4):
                 try:
@@ -159,10 +168,11 @@ class Gemini:
                             break
                         time.sleep(max(delay, 5 * (attempt + 1)))
                         continue
-                    if any(c in msg for c in ("500", "503", "UNAVAILABLE", "INTERNAL", "deadline")) or \
-                            "timed out" in msg.lower() or "timeout" in exc.__class__.__name__.lower():
-                        if attempt >= 1:  # overloaded or too slow: try the next model instead of waiting
-                            L.warning(f"model {model} overloaded/slow ({exc.__class__.__name__}); trying next model")
+                    if is_transient(exc):
+                        if attempt >= 1 or "504" in msg or "deadline" in msg.lower() or "timeout" in msg.lower():
+                            L.warning(f"model {model} too slow/overloaded ({msg[:80]}); trying next model")
+                            if model not in self.slow:
+                                self.slow.append(model)
                             break
                         time.sleep(3)
                         continue
