@@ -42,7 +42,8 @@ Visual types:
      loop_diagram {{"title","nodes":[3-5 labels]}} | timeline {{"events":[{{"year","label"}}]}} | spectrum {{"left","right","marker_from","marker_to","marker_label","caption"}}
  - "stock" (at most 2 per video, only if real-life footage is clearly better): give 3 specific search queries for
    footage a camera can literally film (people doing a concrete action in a concrete place).
-For every scene also give: "callout" (1-3 word ALL CAPS label naming the key idea, or "" — use on about half the
+For every scene also give "fallback_query": 2-3 words of real footage a camera can film that fits the scene if the
+illustration cannot be made (e.g. "woman coffee shop", "crowded subway", "hands counting money"), and "callout" (1-3 word ALL CAPS label naming the key idea, or "" — use on about half the
 scenes), "camera" ({moves}), "sfx" ("whoosh" default on cuts, "hit" for the hook or a reveal, "tick" for a number).
 
 IMPORTANT: most scenes should NOT be a portrait of the same person. Vary subjects and framing: objects, metaphors
@@ -54,7 +55,7 @@ Return JSON {{"art_direction": "<style and colour palette ONLY, e.g. 'warm teal 
  Never describe characters here>",
  "music_mood": "curious|tense|reflective|warm",
  "scenes": [{{"scene": n, "visual_type": "illustration|graphic|stock", "image_prompt": "", "template": "",
-   "spec": {{}}, "search_queries": [], "visual_description": "<what the viewer sees and why it matches>",
+   "spec": {{}}, "search_queries": [], "fallback_query": "", "visual_description": "<what the viewer sees and why it matches>",
    "callout": "", "camera": "", "sfx": "whoosh", "subtitle_emphasis": ["<1-2 key words>"]}}]}}"""
 
 

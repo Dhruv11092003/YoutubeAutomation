@@ -227,7 +227,8 @@ class Production:
             if path is None:
                 L.warning(f"[{self.pid}] scene {sc['scene']}: illustration failed ({provider}); trying footage")
                 sc["visual_type"], sc["fallback_reason"] = "stock", f"illustration failed: {provider}"
-                sc.setdefault("search_queries", [sc.get("visual_description") or sc["narration"]])
+                fq = sc.get("fallback_query") or " ".join((sc.get("visual_description") or sc["narration"]).split()[:3])
+                sc["search_queries"] = [fq] + [" ".join(fq.split()[:2])]
                 continue
             sc["image_path"] = str(path)
             assets.append(AM.Asset(asset_id=f"ai:{self.pid}:scene{sc['scene']}", asset_type="image", source="original",
