@@ -68,7 +68,8 @@ def check_script(script: dict, sources: list[Source], llm, topic: str = "") -> F
         c = _match(a["text"], claims)
         cited = [by_id[i] for i in (c or {}).get("source_ids", []) if i in by_id]
         if not cited:  # writer did not cite it: look for evidence independently
-            found = research.search([re.sub(r"[^\w\s]", " ", a["text"])[:180]], per_source=4)[:3]
+            found = research.search([re.sub(r"[^\w\s]", " ", a["text"])[:180]], per_source=4,
+                                    topic=topic or a["text"], context=a["text"])[:3]
             for s in found:
                 EV.verify_bibliographic(s)
             sources = merge(sources + found)

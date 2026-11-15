@@ -10,6 +10,7 @@ meta-analyses rank above reviews, encyclopedia entries and popular books.
 """
 from __future__ import annotations
 
+import math
 import re
 import xml.etree.ElementTree as ET
 
@@ -164,8 +165,34 @@ def score_source(s: Source) -> float:
     return sc
 
 
-def search(queries: list[str], per_source: int = 6) -> list[Source]:
+STOP = set("the a an of and or in on to for with by is are was were that this from as at be it its their how why what when".split())
+
+
+def topic_terms(topic: str) -> list[str]:
+    return [w for w in re.findall(r"[a-z]+", topic.lower()) if len(w) > 2 and w not in STOP]
+
+
+def relevance(s: Source, context: str, terms: list[str]) -> tuple[float, int]:
+    """(semantic similarity to the topic context, number of topic-name terms present in title/abstract)."""
+    from .embeddings import cosine, local_embed
+    text = f"{s.title or ''} {(s.abstract or '')[:900]}"
+    low = text.lower()
+    return cosine(local_embed(context), local_embed(text)), sum(1 for t in terms if t in low)
+
+
+def is_relevant(sim: float, hits: int, terms: list[str]) -> bool:
+    need = max(1, math.ceil(0.6 * len(terms)))
+    return hits >= need or sim >= 0.30
+
+
+def search(queries: list[str], per_source: int = 6, context: str | None = None, topic: str | None = None,
+           citation: str | None = None) -> list[Source]:
+    """Search all indexes. With `context`/`topic`, papers are ranked by RELEVANCE first and clearly unrelated
+    ones are dropped. `citation` (e.g. "Johansson, Hall et al. (2005) ...") is looked up directly on Crossref,
+    which matches citation strings well, so the original study is found even if keyword search misses it."""
     found: list[Source] = []
+    if citation:
+        found += crossref(citation[:250], 5)
     for q in queries:
         found += crossref(q, per_source)
         found += pubmed(q, per_source)
@@ -177,7 +204,17 @@ def search(queries: list[str], per_source: int = 6) -> list[Source]:
             extra = crossref_by_doi(s.doi)
             if extra and extra.abstract:
                 s.abstract = extra.abstract
-    return sorted(merged, key=score_source, reverse=True)
+    if not (context or topic):
+        return sorted(merged, key=score_source, reverse=True)
+    terms = topic_terms(topic or context)
+    ctx = " ".join(x for x in (topic, context, citation) if x)
+    scored = []
+    for s in merged:
+        sim, hits = relevance(s, ctx, terms)
+        if not is_relevant(sim, hits, terms):
+            continue
+        scored.append((score_source(s) + 10 * sim + 1.5 * hits, s))
+    return [s for _, s in sorted(scored, key=lambda x: x[0], reverse=True)]
 
 
 def credibility(sources: list[Source]) -> float:

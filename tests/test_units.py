@@ -167,6 +167,21 @@ class TestGeminiFailover(unittest.TestCase):
         self.assertFalse(is_transient(RuntimeError("400 INVALID_ARGUMENT bad schema")))
 
 
+class TestRelevance(unittest.TestCase):
+    def test_irrelevant_papers_dropped_and_original_study_first(self):
+        orig = Source(title="Failure to detect mismatches between intention and outcome in a simple decision task",
+                      abstract="Participants chose the more attractive of two faces; on manipulated trials they received the face "
+                               "they did not choose and most failed to notice, a phenomenon we call choice blindness.",
+                      kind="journal-article", doi="10.1/orig", citations=414)
+        junk = Source(title="Non-arteritic anterior ischemic optic neuropathy: a comprehensive review",
+                      abstract="Sudden painless vision loss and blindness in older adults.", kind="review", doi="10.1/junk", citations=900)
+        with mock.patch.object(research, "crossref", return_value=[junk, orig]), \
+             mock.patch.object(research, "pubmed", return_value=[]), mock.patch.object(research, "openalex", return_value=[]), \
+             mock.patch.object(research, "semantic_scholar", return_value=[]), mock.patch.object(research, "crossref_by_doi", return_value=None):
+            r = research.search(["choice blindness"], topic="Choice Blindness", context="people fail to notice a swapped choice")
+        self.assertEqual([x.doi for x in r], ["10.1/orig"])
+
+
 class TestSourcesAndResearch(unittest.TestCase):
     def test_merge_by_doi(self):
         a = Source(title="A study", doi="https://doi.org/10.1037//0022-3514.78.2.211", found_via=["pubmed"], abstract="long abstract")

@@ -40,6 +40,10 @@ from .source_manager import Source, references_text
 from .strategy_manager import StrategyStore
 
 L = log.get("make_short")
+class TopicRejected(RuntimeError):
+    """The topic's evidence did not hold up; the production can continue with another topic."""
+
+
 STAGES = ("plan", "topic", "research", "script", "storyboard", "assets", "narration", "audio", "render", "qc",
           "monetization", "metadata", "package", "deliver", "record")
 
@@ -91,9 +95,15 @@ class Production:
     # -------------------------------------------------------------- stages
     def run(self) -> dict:
         try:
-            for st in STAGES:
-                if not self.done(st):
-                    getattr(self, f"stage_{st}")()
+            while True:
+                try:
+                    for st in STAGES:
+                        if not self.done(st):
+                            getattr(self, f"stage_{st}")()
+                    break
+                except TopicRejected as exc:
+                    if not self._next_topic(str(exc)):
+                        raise
             return {"production_id": self.pid, "status": self.d.get("final_status"), "dir": str(self.dir)}
         except Exception as exc:
             self.state["error"] = f"{exc.__class__.__name__}: {exc}"
@@ -128,18 +138,31 @@ class Production:
     def stage_research(self):
         t = self.d["topic"]
         queries = (t.get("search_queries") or [t["topic"]])[:3]
-        if t.get("key_study"):
-            queries.append(re.sub(r"[^\w\s]", " ", t["key_study"])[:150])
-        found = research.search(queries, per_source=5)
+        found = research.search(queries, per_source=5, topic=t["topic"], context=t.get("angle", ""),
+                                citation=t.get("key_study"))
         from .evidence_validator import verify_bibliographic
         good = [s for s in found if (s.kind or "") not in research.BAD_KINDS][:8]
         for s in good:
             verify_bibliographic(s)
         good = [s for s in good if s.bibliographic_verified]
         if not good:
-            raise RuntimeError(f"no verifiable peer-reviewed source found for '{t['topic']}'")
+            raise TopicRejected(f"no verifiable, relevant peer-reviewed source found for '{t['topic']}'")
         cred = research.credibility(good)
         self.mark("research", sources=[s.to_dict() for s in good], research_credibility=cred)
+
+    def _next_topic(self, reason: str) -> bool:
+        """The evidence did not hold up: remember why, and move on to the next-best topic (bounded)."""
+        attempts = self.state.setdefault("topic_attempts", [])
+        attempts.append({"topic": self.d.get("topic", {}).get("topic"), "reason": reason[:500]})
+        if self.d.get("topic", {}).get("steered") or len(attempts) >= self.s.channel["production"].get("max_topic_attempts", 3):
+            return False
+        topic_selector.reject(self.d.get("topic", {}), reason)
+        self.state["done"] = [st for st in self.state["done"] if st == "plan"]
+        for k in ("topic", "sources", "research_credibility", "script", "fact", "editorial", "script_attempts"):
+            self.d.pop(k, None)
+        self.save()
+        L.warning(f"[{self.pid}] topic rejected ({reason[:160]}); trying the next topic ({len(attempts) + 1})")
+        return True
 
     def _sources(self) -> list[Source]:
         return [Source.from_dict(s) for s in self.d["sources"]]
@@ -173,7 +196,10 @@ class Production:
         self.mark("script", script=script, fact=fact.to_dict(), editorial=ed, script_attempts=attempts,
                   sources=[s.to_dict() for s in sources])
         if fact.verdict == "reject":
-            raise RuntimeError(f"fact-check rejected the topic: {fact.notes}")
+            for c in fact.checks:
+                L.warning(f"[{self.pid}] claim {c.status}: {c.claim[:140]} | {'; '.join(c.problems)[:300]}")
+            L.warning(f"[{self.pid}] sources: {[(x.short_cite, x.title[:60]) for x in sources[:8]]}")
+            raise TopicRejected(f"fact-check rejected the topic: {fact.notes}")
 
     def stage_storyboard(self):
         board = storyboard.build(self.llm, self.d["script"], self.d["fact"], self.strategy["preferences"])

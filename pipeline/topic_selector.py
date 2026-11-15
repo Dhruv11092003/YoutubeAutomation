@@ -106,7 +106,8 @@ def generate_candidates(llm, pillar: str, history: dict, strategy: dict, n: int 
 
 
 def evaluate(candidate: dict, history: dict, strategy: dict, llm=None) -> dict:
-    sources = research.search(candidate.get("search_queries", [candidate["topic"]])[:3], per_source=5)
+    sources = research.search(candidate.get("search_queries", [candidate["topic"]])[:3], per_source=5,
+                              topic=candidate["topic"], context=candidate.get("angle", ""), citation=candidate.get("key_study"))
     cred = research.credibility(sources)
     sim = TH.similarity_report({"production_id": "candidate", "topic": candidate["topic"], "angle": candidate.get("angle", ""),
                                 "hook": "", "script": ""}, history, llm)
@@ -134,6 +135,16 @@ def evaluate(candidate: dict, history: dict, strategy: dict, llm=None) -> dict:
         blockers.append("high sensitivity topic: needs human approval before production")
     candidate["blockers"] = blockers
     return candidate
+
+
+def reject(candidate: dict, reason: str) -> None:
+    """Remember a topic whose evidence failed so it is never proposed again."""
+    if not candidate.get("topic"):
+        return
+    db = load_db()
+    db["rejected"].append({"topic": candidate["topic"], "pillar": candidate.get("pillar"), "blockers": [reason[:300]]})
+    db["candidates"] = [c for c in db["candidates"] if c.get("topic") != candidate["topic"]]
+    save_db(db)
 
 
 def select(llm, history: dict, strategy: dict, plan: dict, max_candidates: int = 6) -> dict:
