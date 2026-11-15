@@ -159,8 +159,15 @@ def write(llm, topic: dict, sources: list[Source], plan: dict, history_avoid: di
                            avoid_hooks=json.dumps(history_avoid.get("hooks", [])[-12:]),
                            avoid_concl=json.dumps(history_avoid.get("conclusions", [])[-12:]),
                            avoid_ex=json.dumps(history_avoid.get("examples", [])[-20:]), banned=", ".join(BANNED))
-    script = llm.json(prompt, system=SYSTEM, temperature=0.85, purpose="script_write")
-    script = _normalise(script, idmap, fmt, hook_type)
+    for attempt in range(3):
+        try:
+            script = _normalise(llm.json(prompt + (" Every scene MUST have a \"narration\" string." if attempt else ""),
+                                         system=SYSTEM, temperature=0.85, purpose="script_write" + ("" if not attempt else f"_retry{attempt}")),
+                                idmap, fmt, hook_type, min_scenes=4)
+            break
+        except (ValueError, KeyError, TypeError) as exc:
+            if attempt == 2:
+                raise RuntimeError(f"the model returned an unusable script 3 times: {exc}") from exc
     if framing:
         script["framing"] = framing
         script.setdefault("thumbnail_text", framing.get("thumbnail_text"))
@@ -180,13 +187,25 @@ def revise(llm, script: dict, fixes: list[str], sources: list[Source], plan: dic
               + ("FINAL ROUND: for every fix that says 'Remove or replace', DELETE that sentence (and its entry in claims) "
                  "instead of rephrasing it; keep the scene count by tightening the remaining lines. " if final else "")
               + f"Never use: {', '.join(BANNED)}. Return the full revised JSON.")
-    new = llm.json(prompt, system=SYSTEM, temperature=0.6, purpose="script_revise")
-    return _normalise(new, idmap, script.get("story_format"), script.get("hook_type"))
+    try:
+        new = llm.json(prompt, system=SYSTEM, temperature=0.6, purpose="script_revise")
+        return _normalise(new, idmap, script.get("story_format"), script.get("hook_type"), min_scenes=4)
+    except (ValueError, KeyError, TypeError):
+        return script  # unusable revision: keep the previous draft (QC will flag what is still wrong)
 
 
-def _normalise(script: dict, idmap: dict[str, str], fmt: str | None, hook_type: str | None) -> dict:
+def _normalise(script: dict, idmap: dict[str, str], fmt: str | None, hook_type: str | None, min_scenes: int = 1) -> dict:
     script["story_format"] = script.get("story_format") or fmt
     script["hook_type"] = script.get("hook_type") or hook_type
+    scenes = []
+    for s in script.get("scenes") or []:  # weaker fallback models sometimes rename or drop the field
+        if isinstance(s, dict):
+            s["narration"] = s.get("narration") or s.get("text") or s.get("line") or s.get("voiceover") or ""
+            if s["narration"].strip():
+                scenes.append(s)
+    if len(scenes) < min_scenes:
+        raise ValueError(f"script came back with {len(scenes)} usable scenes")
+    script["scenes"] = scenes
     for i, s in enumerate(script.get("scenes", []), 1):
         s["scene"] = i
         s["narration"] = re.sub(r"\s*\[S\d+\]", "", s["narration"]).strip()

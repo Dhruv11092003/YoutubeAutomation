@@ -66,6 +66,9 @@ jobs:
           path: work
           key: hm-work-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: hm-work-${{ github.run_id }}-
+      - name: Check image service
+        continue-on-error: true
+        run: python tools/check_setup.py cloudflare
       - name: Produce
         env:
           IN_COUNT: ${{ inputs.count }}
