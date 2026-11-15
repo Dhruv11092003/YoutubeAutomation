@@ -88,7 +88,15 @@ jobs:
         with:
           path: work
           key: hm-work-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Upload run report (no video; videos go to Google Drive)
+      - name: Upload finished videos (download here if Google Drive is not connected yet)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hidden-mind-videos-${{ github.run_id }}
+          path: output/HiddenMind
+          if-no-files-found: ignore
+          retention-days: 5
+      - name: Upload run report
         if: always()
         uses: actions/upload-artifact@v4
         with:
