@@ -7,11 +7,11 @@ Secret names below are exact — copy them character for character. How to add a
 | # | Secret | Required? | Used for |
 |---|---|---|---|
 | 1 | `GEMINI_API_KEY` | Required (you already have it) | topics, scripts, fact-check reasoning, storyboards, editor review, footage vision check |
-| 2 | `PEXELS_API_KEY` | Required (you already have it) | cinematic stock footage |
+| 2 | `PEXELS_API_KEY` | Recommended (if Pexels issues you a key) | cinematic stock footage |
 | 3 | `GDRIVE_TOKEN_JSON` | Required (you already have it — re-create only if Drive uploads fail) | delivery to Google Drive |
 | 4 | `OPENALEX_API_KEY` | Strongly recommended (free, 1 minute) | research search with abstracts and citation counts |
 | 5 | `YOUTUBE_TOKEN_JSON` + `YOUTUBE_CLIENT_SECRET_JSON` | Required for analytics (after your first upload) | read-only performance data |
-| 6 | `PIXABAY_API_KEY` | Optional | more stock footage |
+| 6 | `PIXABAY_API_KEY` | Recommended if you have no Pexels key | stock footage |
 | 7 | `SEMANTIC_SCHOLAR_API_KEY` | Optional | extra research coverage |
 | — | Variable `GEMINI_MODEL` | Optional | pin a model (otherwise chosen automatically) |
 
@@ -22,9 +22,12 @@ Secret names below are exact — copy them character for character. How to add a
   model automatically and falls back when one is exhausted.
 * Test: `python tools/check_setup.py gemini` -> `PASS gemini models: [...]`.
 
-## 2. Pexels — `PEXELS_API_KEY`
-* Website: https://www.pexels.com/api/ -> **Get started** -> create a free account -> describe the project
-  ("Educational psychology Shorts; footage credited in descriptions") -> copy the key.
+## 2. Pexels — `PEXELS_API_KEY` (optional while Pexels has paused new keys)
+* Website: https://www.pexels.com/api/ -> **Get started** -> describe the project -> copy the key.
+* Pexels has at times **paused new API keys and limit increases**. If yours is paused, skip it and use
+  **Pixabay** (section 6) instead. The pipeline works without Pexels: it uses Pixabay footage, public-domain
+  Wikimedia images and, for every scene where no relevant footage exists, an original animated graphic. It never
+  uses random filler footage.
 * Free tier: 200 requests/hour, 20,000/month. No card.
 * Test: `python tools/check_setup.py pexels`.
 
@@ -54,8 +57,11 @@ Needed once you have uploaded videos. Uses the same Google Cloud project as Driv
 6. Test: `python tools/check_setup.py youtube` -> shows your channel title.
 The system can never upload, edit or delete videos with these permissions.
 
-## 6. Pixabay (optional) — `PIXABAY_API_KEY`
-https://pixabay.com/api/docs/ -> sign in -> your key is shown in the docs page. Test: `python tools/check_setup.py pixabay`.
+## 6. Pixabay — `PIXABAY_API_KEY` (use this if Pexels is paused)
+1. Create a free account at https://pixabay.com/accounts/register/ (or sign in).
+2. Open https://pixabay.com/api/docs/ while signed in. In the "Parameters" table, the `key` row shows **your key**
+   in green. Copy it.
+3. Add it as the GitHub secret `PIXABAY_API_KEY`. Test: `python tools/check_setup.py pixabay`.
 
 ## 7. Semantic Scholar (optional) — `SEMANTIC_SCHOLAR_API_KEY`
 https://www.semanticscholar.org/product/api#api-key-form -> request a free key.
