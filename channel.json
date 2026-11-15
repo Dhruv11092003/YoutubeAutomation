@@ -8,14 +8,24 @@
   "samples_approved": false,
   "_samples_approved_comment": "Daily scheduled generation stays OFF until you review the three sample Shorts and set this to true (see docs/DAILY_WORKFLOW.md).",
   "voice": {
-    "primary": "kokoro:am_michael",
-    "fallback": "edge:en-US-AndrewNeural",
-    "target_wpm": 160,
-    "pause_style": "natural"
+    "primary": "edge:en-US-AndrewNeural",
+    "fallback": "kokoro:am_michael",
+    "target_wpm": 178,
+    "pause_style": "brisk"
   },
-  "music": {"source": "procedural", "_options": "procedural (original, generated) | library (assets/music + licenses.json)"},
-  "drive": {"root_folder": "HiddenMind"},
-  "posting_times_et": ["12:15", "15:40", "19:10"],
+  "music": {
+    "source": "procedural",
+    "style": "tension_pulse",
+    "_options": "procedural (original, generated) | library (assets/music + licenses.json)"
+  },
+  "drive": {
+    "root_folder": "HiddenMind"
+  },
+  "posting_times_et": [
+    "12:15",
+    "15:40",
+    "19:10"
+  ],
   "disclosure_policy": {
     "synthetic_narrator_voice": "undecided",
     "_comment": "YouTube's disclosure rules list a synthetically generated narrator voice of a realistic person as an example. Decide once after reviewing the samples: 'not_required' (AI voice of no real person, clearly a narrator) or 'disclose'. Until then every video goes to needs_review for this reason."
@@ -23,6 +33,10 @@
   "production": {
     "max_script_revisions": 2,
     "max_topic_attempts": 3,
-    "duration_range": [38, 58]
-  }
+    "duration_range": [
+      30,
+      45
+    ]
+  },
+  "style_version": "v2-fast-illustrated"
 }

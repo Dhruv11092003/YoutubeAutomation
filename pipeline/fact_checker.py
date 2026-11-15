@@ -63,11 +63,13 @@ def check_script(script: dict, sources: list[Source], llm, topic: str = "") -> F
     ext = llm.json(EXTRACT_PROMPT.format(narration=narration), temperature=0.0, purpose="claim_extract")
     rep.central_claim = ext.get("central_claim") or script.get("central_claim", "")
     claims = script.get("claims", [])
+    items = []
     for a in ext.get("assertions", []):
         c = _match(a["text"], claims)
         cited = [by_id[i] for i in (c or {}).get("source_ids", []) if i in by_id]
         if not cited:  # writer did not cite it: look for evidence independently
-            found = research.search([re.sub(r"[^\w\s]", " ", a["text"])[:180]], per_source=4)[:3]
+            found = research.search([re.sub(r"[^\w\s]", " ", a["text"])[:180]], per_source=4,
+                                    topic=topic or a["text"], context=a["text"])[:3]
             for s in found:
                 EV.verify_bibliographic(s)
             sources = merge(sources + found)
@@ -77,7 +79,8 @@ def check_script(script: dict, sources: list[Source], llm, topic: str = "") -> F
                 rep.notes.append(f"uncited assertion; independent search found {[s.short_cite for s in cited]}")
         if a.get("kind") == "general" and not re.search(r"\d|stud|research|experiment|scien|psycholog", a["text"], re.I) and not cited:
             continue  # everyday framing, not a factual research claim
-        rep.checks.append(EV.check_claim(a["text"], cited, llm))
+        items.append((a["text"], cited))
+    rep.checks.extend(EV.check_claims(items, llm))
     low = (topic + " " + narration).lower()
     for key, note in EV.replication_notes().items():
         if key in low and not re.search(r"replicat|debate|contested|later stud|weaker|not hold up|mixed|critic", narration, re.I):

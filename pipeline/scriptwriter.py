@@ -54,7 +54,11 @@ PROMPT = """Write a {duration_lo}-{duration_hi} second Short (~{words_lo}-{words
 TOPIC: {topic}
 ANGLE: {angle}
 STORY FORMAT: {fmt} (beats: {beats})
-HOOK TYPE: {hook_type} — {hook_guide}. The hook must work in the first 2-3 seconds, max ~14 words.
+HOOK TYPE: {hook_type} — {hook_guide}. The hook must work in the first 2 seconds, max 12 words.{framing}
+PACING (this is a fast, visual YouTube Short for US viewers): {n_scenes} scenes, ONE idea per scene, each scene
+6-16 spoken words (about 3-5 seconds). Every scene must be something that can be SHOWN as a picture.
+Open a curiosity loop in scene 1 and pay it off near the end. Plain, punchy, conversational American English;
+short sentences; no throat-clearing. Never sacrifice accuracy for punch.
 GUIDELINES (learned from performance data): explanations max {max_expl}s each; first concrete example by ~{ex_by}s;
 end on a meaningful takeaway the viewer can use or notice, not a slogan.
 
@@ -62,6 +66,7 @@ VERIFIED SOURCES (cite by id; use only what these say):
 {sources}
 
 AVOID (already used on this channel): hooks like {avoid_hooks}; conclusions like {avoid_concl}; these examples: {avoid_ex}.
+{market}
 NEVER use these phrases: {banned}.
 
 Return JSON:
@@ -92,6 +97,47 @@ def word_count(script: dict) -> int:
     return sum(len(re.findall(r"[\w'’-]+", s["narration"])) for s in script["scenes"])
 
 
+FRAMING_PROMPT = """Topic: {topic}. Angle: {angle}. Key evidence: {claim_hint}
+Audience: curious US adults scrolling YouTube Shorts. Write 6 genuinely different candidates, each with:
+ title (under 60 chars, honest, specific, makes you need the answer),
+ hook (the first spoken sentence, max 12 words, {hook_guide}),
+ thumbnail_text (2-4 punchy words, ALL CAPS).
+Never use: {banned}. No false promises, no fake suspense.
+Return {{"ideas": [{{"title": "...", "hook": "...", "thumbnail_text": "..."}}]}}"""
+
+JUDGE_PROMPT = """Judge these YouTube Short title+hook candidates for "{topic}" (US adult audience).
+Score each 0-10 on curiosity (do you NEED the answer within 2 seconds), clarity (instantly understood),
+specificity (concrete beats vague) and honesty (the video can really deliver it; 0 if misleading or overpromising).
+{ideas}
+Return {{"scores": [{{"i": 0, "curiosity": 0, "clarity": 0, "specificity": 0, "honesty": 0}}]}}"""
+
+
+def choose_framing(llm, topic: dict, hook_type: str, sources: list[Source]) -> dict | None:
+    """Several title+hook candidates, judged by a second pass; dishonest ones can never win."""
+    try:
+        claim_hint = (sources[0].title if sources else "") + (f" ({sources[0].short_cite})" if sources else "")
+        ideas = llm.json(FRAMING_PROMPT.format(topic=topic["topic"], angle=topic.get("angle", ""), claim_hint=claim_hint,
+                                               hook_guide=HOOK_GUIDE.get(hook_type, ""), banned=", ".join(BANNED)),
+                         temperature=0.95, purpose="framing_ideas").get("ideas", [])
+        ideas = [i for i in ideas if i.get("hook") and not banned_hits(i["hook"] + " " + i.get("title", ""))]
+        if len(ideas) < 2:
+            return ideas[0] if ideas else None
+        scores = llm.json(JUDGE_PROMPT.format(topic=topic["topic"], ideas=json.dumps(ideas)), temperature=0.0,
+                          purpose="framing_judge").get("scores", [])
+        def total(s):
+            if int(s.get("honesty", 0)) < 6:
+                return -1  # misleading framing is disqualified, however catchy
+            return sum(float(s.get(k, 0)) for k in ("curiosity", "clarity", "specificity", "honesty"))
+        best = max(scores, key=total) if scores else None
+        if best is None or total(best) < 0:
+            return None
+        pick = ideas[int(best.get("i", 0)) % len(ideas)]
+        pick["score"] = total(best)
+        return pick
+    except Exception:
+        return None
+
+
 def write(llm, topic: dict, sources: list[Source], plan: dict, history_avoid: dict) -> dict:
     lo, hi = plan.get("target_duration_range", [40, 55])
     wpm = plan.get("narration_target_wpm", 160)
@@ -102,7 +148,11 @@ def write(llm, topic: dict, sources: list[Source], plan: dict, history_avoid: di
     digest, idmap = source_digest(sources)
     sg = plan.get("script_guidelines", {})
     eff = wpm * 0.88 / 60  # pauses take ~12% of runtime
-    prompt = PROMPT.format(duration_lo=lo, duration_hi=hi, words_lo=int(lo * eff), words_hi=int(hi * eff), wpm=wpm,
+    framing = choose_framing(llm, topic, hook_type, sources)
+    framing_txt = (f'\nUse this title and open with this hook (polish wording only if needed for accuracy): '
+                   f'title "{framing["title"]}", hook "{framing["hook"]}".') if framing else ""
+    n_scenes = "8-12" if hi <= 50 else "10-14"
+    prompt = PROMPT.format(framing=framing_txt, n_scenes=n_scenes, market=plan.get("market_guidance", ""),duration_lo=lo, duration_hi=hi, words_lo=int(lo * eff), words_hi=int(hi * eff), wpm=wpm,
                            topic=topic["topic"], angle=topic.get("angle", ""), fmt=fmt, beats=" > ".join(FORMATS[fmt]),
                            hook_type=hook_type, hook_guide=HOOK_GUIDE.get(hook_type, ""), max_expl=sg.get("max_explanation_seconds", 12),
                            ex_by=sg.get("first_example_by_second", 15), sources=digest,
@@ -110,7 +160,12 @@ def write(llm, topic: dict, sources: list[Source], plan: dict, history_avoid: di
                            avoid_concl=json.dumps(history_avoid.get("conclusions", [])[-12:]),
                            avoid_ex=json.dumps(history_avoid.get("examples", [])[-20:]), banned=", ".join(BANNED))
     script = llm.json(prompt, system=SYSTEM, temperature=0.85, purpose="script_write")
-    return _normalise(script, idmap, fmt, hook_type)
+    script = _normalise(script, idmap, fmt, hook_type)
+    if framing:
+        script["framing"] = framing
+        script.setdefault("thumbnail_text", framing.get("thumbnail_text"))
+        script["working_title"] = framing.get("title") or script.get("working_title")
+    return script
 
 
 def revise(llm, script: dict, fixes: list[str], sources: list[Source], plan: dict) -> dict:

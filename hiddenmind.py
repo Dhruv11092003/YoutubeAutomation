@@ -86,6 +86,7 @@ def main(argv=None) -> int:
     pc = sub.add_parser("policy-check", help="flag stale policy verifications; --fetch detects page changes")
     pc.add_argument("--fetch", action="store_true"); pc.add_argument("--mark-verified", nargs="*")
     sub.add_parser("simulate", help="run the SYNTHETIC 30-video acceptance demo (isolated directory)")
+    sub.add_parser("market", help="study top psychology Shorts right now and refresh data/market_patterns.json")
     args = ap.parse_args(argv)
 
     if args.cmd == "simulate":
@@ -169,6 +170,14 @@ def main(argv=None) -> int:
     elif args.cmd == "approve-upload":
         human_approve_upload(db, args.production, args.reviewer, args.checklist_confirmed, args.note)
         print("approved_for_upload — upload manually, then run `register`.")
+    elif args.cmd == "market":
+        from pipeline import market_research
+        from pipeline.llm import get_llm
+        out = market_research.run(get_llm())
+        print(f"{len(out['top'])} top Shorts found; rules:")
+        for r in out["rules"]:
+            print(" -", r)
+        print("hot topics:", out["hot_topics"])
     elif args.cmd == "policy-check":
         return policy_check(cfg, args.fetch, args.mark_verified)
     return 0

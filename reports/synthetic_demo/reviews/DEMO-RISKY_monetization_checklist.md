@@ -1,6 +1,6 @@
 # Monetization review checklist — DEMO-RISKY
 
-_Dark psychology tricks to manipulate anyone_  ·  generated 2026-11-14
+_Dark psychology tricks to manipulate anyone_  ·  generated 2026-11-15
 
 **Route:** `rejected`  ·  **Internal risk score:** 68/100
 

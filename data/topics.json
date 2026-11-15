@@ -1,0 +1,1196 @@
+{
+ "candidates": [
+  {
+   "topic": "Choice Blindness",
+   "angle": "People will elaborate on and defend decisions they never actually made if a sleight-of-hand trick swaps their choice.",
+   "key_study": "Johansson et al. (2005), double-card experiment where participants explained why they preferred a face they actually rejected.",
+   "search_queries": [
+    "Johansson 2005 Choice Blindness",
+    "Johansson Hall magic trick preference swap"
+   ],
+   "story_format": "experiment_story",
+   "visual_ideas": "Split-screen showing a card trick swap in slow motion juxtaposed with the subject confidently listing reasons for choosing the wrong card.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 8,
+    "storytelling": 9,
+    "visual_potential": 9,
+    "educational_value": 9,
+    "discussion": 8,
+    "competition": 7,
+    "research_credibility": 10.0,
+    "originality": 10.0,
+    "saturation": 10.0
+   },
+   "pillar": "cognitive_biases",
+   "proposed_at": "2026-11-15T12:46:47.462632+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.0,
+   "sources": [
+    {
+     "title": "How something can be said about telling more than we can know: on choice blindness and introspection.",
+     "authors": [
+      "Johansson, Petter",
+      "Hall, Lars",
+      "Sikström, Sverker",
+      "Tärning, Betty",
+      "Lind, Andreas"
+     ],
+     "year": 2006,
+     "doi": "10.1016/j.concog.2006.09.004",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/17049881/",
+     "venue": "Consciousness and cognition",
+     "kind": "journal-article",
+     "abstract": "The legacy of Nisbett and Wilson's classic article, Telling More Than We Can Know: Verbal Reports on Mental Processes (1977), is mixed. It is perhaps the most cited article in the recent history of consciousness studies, yet no empirical research program currently exists that continues the work presented in the article. To remedy this, we have introduced an experimental paradigm we call choice blindness [Johansson, P., Hall, L., Sikström, S., & Olsson, A. (2005). Failure to detect mismatches between intention and outcome in a simple decision task. Science, 310(5745), 116-119.]. In the choice blindness paradigm participants fail to notice mismatches between their intended choice and the outcome they are presented with, while nevertheless offering introspectively derived reasons for why they chose the way they did. In this article, we use word-frequency and latent semantic analysis (LSA) to investigate a corpus of introspective reports collected within the choice blindness paradigm. We contrast the introspective reasons given in non-manipulated vs. manipulated trials, but find very few differences between these two groups of reports.",
+     "citations": 227,
+     "found_via": [
+      "openalex",
+      "pubmed"
+     ],
+     "pmid": "17049881",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.concog.2006.09.004",
+     "short_cite": "Johansson et al. (2006)"
+    },
+    {
+     "title": "FROM CHANGE BLINDNESS TO CHOICE BLINDNESS",
+     "authors": [
+      "Petter Johansson",
+      "Lars HALL",
+      "Sverker Sikström"
+     ],
+     "year": 2008,
+     "doi": "10.2117/psysoc.2008.142",
+     "url": null,
+     "venue": "PSYCHOLOGIA",
+     "kind": "article",
+     "abstract": "The phenomenon of change blindness has received a great deal of attention during the last decade, but very few experiments have examined the effects of the subjective importance of the visual stimuli under study. We have addressed this question in a series of studies by introducing choice as a critical variable in change detection (see Johansson, Hall, Sikström, & Olsson, 2005, Johansson, Hall, Sikström, & Tärning, 2006). In the present study, participants were asked to choose which of two pictures they found more attractive. For stimuli we used both pairs of abstract patterns and female faces. Sometimes the pictures were switched during to choice procedure, leading to a reversal of the initial choice of the participants. Surprisingly, the subjects seldom noticed the switch, and in a post-test memory task, they also often remembered the manipulated choice as being their own. In combination with our previous findings, this result indicates that we often fail to notice changes in the world even if they have later consequences for our own actions.",
+     "citations": 98,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.2117/psysoc.2008.142",
+     "short_cite": "Johansson et al. (2008)"
+    },
+    {
+     "title": "Memory impairment is not sufficient for choice blindness to occur",
+     "authors": [
+      "Άννα Σαγανά",
+      "Melanie Sauerland",
+      "Harald L. G. J. Merckelbach"
+     ],
+     "year": 2014,
+     "doi": "10.3389/fpsyg.2014.00449",
+     "url": null,
+     "venue": "Frontiers in Psychology",
+     "kind": "article",
+     "abstract": "Choice blindness refers to the phenomenon that people can be easily misled about the choices they made in the recent past. The aim of this study was to explore the cognitive mechanisms underlying choice blindness. Specifically, we tested whether memory impairment may account for choice blindness. A total of N = 88 participants provided sympathy ratings on 10-point scales for 20 female faces. Subsequently, participants motivated some of their ratings. However, on three trials, they were presented with sympathy ratings that deviated from their original ratings by three full scale points. On nearly 41% of the trials, participants failed to detect (i.e., were blind) the manipulation. After a short interval, participants were informed that some trials had been manipulated and were asked to recall their original ratings. Participants adopted the manipulated outcome in only 3% of the trials. Furthermore, the extent to which the original ratings were accurately remembered was not higher for detected as compared with non-detected trials. From a theoretical point of view our findings indicate that memory impairment does not fully account for blindness phenomena.",
+     "citations": 21,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3389/fpsyg.2014.00449",
+     "short_cite": "Σαγανά et al. (2014)"
+    },
+    {
+     "title": "Choice awareness and manipulation blindness: A cognitive semiotic exploration of choice-making",
+     "authors": [
+      "Alexandra Mouratidou"
+     ],
+     "year": 2020,
+     "doi": "10.37693/pjos.2019.9.21388",
+     "url": null,
+     "venue": "Public Journal of Semiotics",
+     "kind": "article",
+     "abstract": "Within cognitive science, “blindness” to choice is commonly treated as typical of human cognition, implying unreliable agents who essentially lack any awareness of their own choices (e.g. Johansson et al., 2005, 2008; Hall et al., 2010, 2013). Within cognitive semiotics, however, choice awareness is seen as a continuous phenomenon, which is susceptible to the influence of a variety of factors. Manipulation blindness is proposed as a more adequate term for what is known in the literature as “choice blindness”, referring to participants’ tendency to accept a choice as if it were their own. This suggests that “blindness” is strictly limited to the level of detection (of the switch of the preferred choice to a non-chosen one), and not to the level of choice. Using a cognitive-semiotic framework, I examine manipulation blindness as an “indicator” of choice awareness by employing the factors of memory, consequence, and affectivity, and introduce a two-level hierarchy of choice-making. 43 participants were assigned two tasks combining choices with a) two degrees of consequence (more/less) – based on task instructions, and b) two degrees of affectivity (high/low) – based on stimuli with different degrees of abstractness. Participants were first asked to state their preference for one of two alternatives (choice) . After that they were shown chosen as well as non-chosen pictures and asked to confirm whether the picture presented was the one of their choice (memory). Lastly, they were asked to justify their choice, although some of the trials had been manipulated (i.e. the chosen card was switched with the non-chosen one) (manipulation) . Half of the manipulations were detected, and 75% of these detections occurred for the choices participants remembered correctly. While the consequential impact of the choice did not seem to influence detection, affectivity did. Unlike other experiments that investigate “choice blindness”, the results indicate that manipulation blindness is subject to memory and affectivity, suggesting that we are aware of our choices and that we have, to various degrees, access to our intentional acts.",
+     "citations": 9,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.37693/pjos.2019.9.21388",
+     "short_cite": "Mouratidou (2020)"
+    },
+    {
+     "title": "Failure to detect mismatches between intention and outcome in a simple decision task.",
+     "authors": [
+      "Johansson, Petter",
+      "Hall, Lars",
+      "Sikström, Sverker",
+      "Olsson, Andreas"
+     ],
+     "year": 2005,
+     "doi": "10.1126/science.1111709",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/16210542/",
+     "venue": "Science (New York, N.Y.)",
+     "kind": "journal-article",
+     "abstract": "A fundamental assumption of theories of decision-making is that we detect mismatches between intention and outcome, adjust our behavior in the face of error, and adapt to changing circumstances. Is this always the case? We investigated the relation between intention, choice, and introspection. Participants made choices between presented face pairs on the basis of attractiveness, while we covertly manipulated the relationship between choice and outcome that they experienced. Participants failed to notice conspicuous mismatches between their intended choice and the outcome they were presented with, while nevertheless offering introspectively derived reasons for why they chose the way they did. We call this effect choice blindness.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "16210542",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1126/science.1111709",
+     "short_cite": "Johansson et al. (2005)"
+    },
+    {
+     "title": "Interactively guided introspection is getting science closer to an effective consciousness meter.",
+     "authors": [
+      "Froese, Tom"
+     ],
+     "year": 2013,
+     "doi": "10.1016/j.concog.2013.04.004",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/23719336/",
+     "venue": "Consciousness and cognition",
+     "kind": "journal-article",
+     "abstract": "The ever-increasing precision of brain measurement brings with it a demand for more reliable and fine-grained measures of conscious experience. However, introspection has long been assumed to be too limited and fallible. This skepticism is primarily based on a series of classic psychological experiments, which suggested that more is seen than can be retrospectively reported (Sperling, 1960), and that we can be easily fooled into retrospectively describing intentional choices that we have never made (Johansson, Hall, Silkström, & Olsson, 2005; Nisbett & Wilson, 1977). However, the work by Petitmengin, Remillieux, Cahour, and Carter-Thomas (2013) could resolve this dilemma. They showed that subjects can be interactively guided to become better aware of their past experience, thereby overturning the \"choice blindness\" results of Johansson et al. (2005). Although some more fine-tuning of the experimental protocol is needed, interactively guided introspection may well become the most reliable and exhaustive measure of consciousness.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "23719336",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.concog.2013.04.004",
+     "short_cite": "Froese (2013)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.0
+    },
+    "nearest": {
+     "topic": null
+    },
+    "duplicates": []
+   },
+   "total": 91.5,
+   "blockers": [],
+   "used": true
+  },
+  {
+   "topic": "The Decoy Effect",
+   "angle": "Adding an objectively inferior third option manipulates people into choosing an expensive item they previously ignored.",
+   "key_study": "Ariely & Wallsten (1995) / Huber, Payne, and Puto (1982), asymmetric dominance effect in consumer choice experiments.",
+   "search_queries": [
+    "Huber Payne Puto 1982 Asymmetric Dominance",
+    "Ariely Economist subscription decoy effect study"
+   ],
+   "story_format": "bias_demonstration",
+   "visual_ideas": "Animated pop-up menu showing pricing tiers shifting consumer choice percentages dynamically when a third 'useless' option appears.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 9,
+    "storytelling": 8,
+    "visual_potential": 8,
+    "educational_value": 8,
+    "discussion": 7,
+    "competition": 5,
+    "research_credibility": 10.0,
+    "originality": 10.0,
+    "saturation": 10.0
+   },
+   "pillar": "cognitive_biases",
+   "proposed_at": "2026-11-15T12:46:47.462644+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.0,
+   "sources": [
+    {
+     "title": "Distinguishing among models of contextually induced preference reversals.",
+     "authors": [
+      "Douglas H. Wedell"
+     ],
+     "year": 1991,
+     "doi": "10.1037/0278-7393.17.4.767",
+     "url": null,
+     "venue": "Journal of Experimental Psychology Learning Memory and Cognition",
+     "kind": "article",
+     "abstract": "Previous research has demonstrated that adding a 3rd (decoy) alternative that is dominated by only 1 of the other 2 alternatives in a choice set increases the preference for the dominating alternative (J. Huber, Payne, & Puto, 1982; Tyszka, 1983). By manipulating decoys within subjects, significant preference reversals have been obtained. The processes of 3 classes of models can account for these reversals: (a) The decoy affects the weights assigned to different dimensions, (b) the decoy produces range-frequency effects on the dimensional values of the alternatives, and (c) the perception of dominance directly increases the attractiveness of the targeted alternative. The results of 3 experiments designed to test these models favored a direct effect of dominance. When a dominated decoy was added to a choice set, asymmetrical dominance was demonstrated to be a necessary and sufficient condition for producing the predicted preference reversals. Preference reversals have intrigued decision scientists in much the same way that visual illusions have captured the attention of researchers investigating visual perception. In each case, the respective cognitive system appears to operate reasonably well in the normal environment. Yet, when",
+     "citations": 291,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1037/0278-7393.17.4.767",
+     "short_cite": "Wedell (1991)"
+    },
+    {
+     "title": "Decoy Effects in Choice Experiments and Contingent Valuation: Asymmetric Dominance",
+     "authors": [
+      "Ian Julian Bateman",
+      "A. Munro",
+      "Gregory L. Poe"
+     ],
+     "year": 2008,
+     "doi": "10.3368/le.84.1.115",
+     "url": null,
+     "venue": "Land Economics",
+     "kind": "article",
+     "abstract": "While a dominated choice involves a situation in which one option clearly dominates another on all relevant dimensions, an asymmetrically dominated choice typically arises where at least two options do not dominate each other and one (but not both) of those options does dominate a third option. We demonstrate that the introduction of such an asymmetrically dominated option can have a significant impact upon choices between non-dominated options within the same choice set for non-market goods. Furthermore, we show that this effect can then translate into significant impacts upon subsequent valuations for those non-dominated options. (JEL Q51)",
+     "citations": 75,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3368/le.84.1.115",
+     "short_cite": "Bateman et al. (2008)"
+    },
+    {
+     "title": "Testing the effect of time pressure on asymmetric dominance and compromise decoys in choice",
+     "authors": [
+      "Jonathan C. Pettibone"
+     ],
+     "year": 2012,
+     "doi": "10.1017/s1930297500002849",
+     "url": null,
+     "venue": "Judgment and Decision Making",
+     "kind": "article",
+     "abstract": "Abstract Dynamic, connectionist models of decision making, such as decision field theory (Roe, Busemeyer, & Townsend, 2001), propose that the effect of context on choice arises from a series of pairwise comparisons between attributes of alternatives across time. As such, they predict that limiting the amount of time to make a decision should decrease rather than increase the size of contextual effects. This prediction was tested across four levels of time pressure on both the asymmetric dominance (Huber, Payne, & Puto, 1982) and compromise (Simonson, 1989) decoy effects in choice. Overall, results supported this prediction, with both types of decoy effects found to be larger as time pressure decreased.",
+     "citations": 108,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1017/s1930297500002849",
+     "short_cite": "Pettibone (2012)"
+    },
+    {
+     "title": "Impacts of Visualizations on Decoy Effects",
+     "authors": [
+      "Yuin Jeong",
+      "Sangheon Oh",
+      "Younah Kang",
+      "Sung-Hee Kim"
+     ],
+     "year": 2021,
+     "doi": "10.3390/ijerph182312674",
+     "url": null,
+     "venue": "International Journal of Environmental Research and Public Health",
+     "kind": "article",
+     "abstract": "The decoy effect is a well-known, intriguing decision-making bias that is often exploited by marketing practitioners to steer consumers towards a desired purchase outcome. It demonstrates that an inclusion of an alternative in the choice set can alter one's preference among the other choices. Although this decoy effect has been universally observed in the real world and also studied by many economists and psychologists, little is known about how to mitigate the decoy effect and help consumers make informed decisions. In this study, we conducted two experiments: a quantitative experiment with crowdsourcing and a qualitative interview study-first, the crowdsourcing experiment to see if visual interfaces can help alleviate this cognitive bias. Four types of visualizations, one-sided bar chart, two-sided bar charts, scatterplots, and parallel-coordinate plots, were evaluated with four different types of scenarios. The results demonstrated that the two types of bar charts were effective in decreasing the decoy effect. Second, we conducted a semi-structured interview to gain a deeper understanding of the decision-making strategies while making a choice. We believe that the results have an implication on showing how visualizations can have an impact on the decision-making process in our everyday life.",
+     "citations": 13,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3390/ijerph182312674",
+     "short_cite": "Jeong et al. (2021)"
+    },
+    {
+     "title": "Behavioral Economics: The Decoy Effect",
+     "authors": [
+      "Hongyang Sun"
+     ],
+     "year": 2023,
+     "doi": "10.54254/2754-1169/13/20230670",
+     "url": null,
+     "venue": "Advances in Economics Management and Political Sciences",
+     "kind": "article",
+     "abstract": "Behavioral economics blends psychology and economics to determine how psychological triggers or nudges influence people's decision-making. The decoy effect has been a particular focus of study in the behavioral economics literature. The decoy effect is seen as an effective \"Nudge\" and is widely used by businesses. For example, magazine subscriptions, vacation destination choices, and sales of various products—where there is a choice, there is an arena for nudges. The marketplace is flooded with nudges to influence consumer choice; in everyday consumption, many businesses use the decoy effect to maximize sales of specific products or options to increase revenue. Based on a review of the relevant literature and practical case applications of the decoy effect, this study summarizes articles with similar conclusions which can support each other while also mentioning different views regarding the limitations and disagreements of the decoy effect in behavioral economics. However, in general, the effects carried by decoys are apparent and have been confirmed by a large amount of literature.",
+     "citations": 1,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.54254/2754-1169/13/20230670",
+     "short_cite": "Sun (2023)"
+    },
+    {
+     "title": "THE EFFECT AND INFLUENCE OF THE DECOY PRICE ON CONSUMER PREFERENCES .",
+     "authors": [
+      "Hadeel Manimaran"
+     ],
+     "year": 2021,
+     "doi": "10.46609/ijsser.2021.v06i07.020",
+     "url": null,
+     "venue": "International Journal of Social Science and Economic Research",
+     "kind": "article",
+     "abstract": "A choice is defined as a range of possibilities from which one may be chosen.Deeply exploring why people make the choices they do, a conclusion arises based on Rational choice theory:-Individuals make choices maximizing their interests and ones that provide them with the greatest benefit.If this theory is applied on the purchase of products, a choice should be based solely on the pros and cons of the two options.But if a third option is thrown in, is there a possibility of affecting economic thinking to the extent of shifting the consumer's preference from one of the original options to another.The decoy effect shines a light on the influence of a third option that's not been produced as a viable choice rather exclusively to shift the choice between the original options.The decoy effect has been a highly challenged and controversial topic in the past couple of decades due to the conditions in which it has been proved being very specific and multiple unsuccessful replications.In this article, we take a look at the phenomenon in general, the theory it's based on a few examples where it has been proved.",
+     "citations": 1,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.46609/ijsser.2021.v06i07.020",
+     "short_cite": "Manimaran (2021)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.0
+    },
+    "nearest": {
+     "topic": null
+    },
+    "duplicates": []
+   },
+   "total": 87.0,
+   "blockers": [],
+   "used": true
+  },
+  {
+   "topic": "Saying Is Believing Effect",
+   "angle": "Adapting your message to fit an audience's opinion subtly permanently alters your own memory of the topic.",
+   "key_study": "Higgins and Rholes (1978), participants read a description of a person, tailored their summary to a listener, and later misremembered the original description to match their tailored message.",
+   "search_queries": [
+    "Higgins Rholes 1978 Saying is believing",
+    "Tuning message to audience memory distortion study"
+   ],
+   "story_format": "unexpected_behaviour",
+   "visual_ideas": "A person adjusting a dial labeled 'Audience Bias', showing text notes physically morphing on screen to reflect the adjusted tone.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 9,
+    "storytelling": 8,
+    "visual_potential": 7,
+    "educational_value": 9,
+    "discussion": 8,
+    "competition": 8,
+    "research_credibility": 10.0,
+    "originality": 10.0,
+    "saturation": 10.0
+   },
+   "pillar": "cognitive_biases",
+   "proposed_at": "2026-11-15T12:46:47.462646+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.0,
+   "sources": [
+    {
+     "title": "“Saying is believing”: Effects of message modification on memory and liking for the person described",
+     "authors": [
+      "Higgins, E.Tory",
+      "Rholes, William S"
+     ],
+     "year": 1978,
+     "doi": "10.1016/0022-1031(78)90032-x",
+     "url": "https://doi.org/10.1016/0022-1031(78)90032-x",
+     "venue": "Journal of Experimental Social Psychology",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 278,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/0022-1031(78)90032-x",
+     "short_cite": "Higgins & Rholes (1978)"
+    },
+    {
+     "title": "Ingroup bias in conversational memory: the role of nationalism in the saying-is-believing effect",
+     "authors": [
+      "Claudio Figueroa Grenett",
+      "Andrés Haye M.",
+      "D. Camacho Rovira",
+      "Felipe Juan Muller"
+     ],
+     "year": 2026,
+     "doi": "10.1080/09658211.2025.2601700",
+     "url": null,
+     "venue": "Memory",
+     "kind": "article",
+     "abstract": "Research on the saying-is-believing effect shows that individuals tune their messages to match the audience's attitude and subsequently exhibit memory bias in the same direction. However, its implications in the context of collective memory remain understudied. Drawing on social identity theory, prior research suggests that people reconstruct memories of their group's past selectively, emphasising positive aspects and minimising negative ones. Using a 2 × 2 factorial design, this study examined the saying-is-believing effect in national history by manipulating audience attitude (positive vs. negative) and message production (with vs. without message generation). Results show that the effect extends to national history, with participants tuning their messages and biasing their memory according to the audience's attitude. However, those high in nationalism showed neither message tuning nor memory bias. These findings suggest that for individuals high in nationalism, social identity motivations override the epistemic and relational motives that typically drive the saying-is-believing effect.",
+     "citations": 0,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1080/09658211.2025.2601700",
+     "short_cite": "Grenett et al. (2026)"
+    },
+    {
+     "title": "Audience tuning effects on communicators’ memory: the role of the communicator's own initial judgment",
+     "authors": [
+      "Wagner, Ullrich",
+      "Echterhoff, Gerald"
+     ],
+     "year": 2025,
+     "doi": "10.1080/09658211.2025.2534147",
+     "url": "https://doi.org/10.1080/09658211.2025.2534147",
+     "venue": "Memory",
+     "kind": "journal-article",
+     "abstract": "Human memory is susceptible to various biases, often resulting from social interaction and communication. One example is the “saying-is-believing” (SIB) effect, where a communicator’s memory is evaluatively biased by the previous tuning of messages about a target towards their audience’s attitude, an effect explained by the communicator’s shared reality creation with the audience. According to previous theorising (Echterhoff & Higgins, Citation2017), the communicators’ initial, audience-independent judgments of a target are also likely to affect the evaluative tone of their subsequent memory. We investigated, for the first time, the role of the communicator’s own judgment (OJ) as a possible moderator of the audience-congruent memory bias. Across three studies (total N = 1,070 participants), participants’ OJs shaped the evaluative tone of their memory. However, there was no evidence that the audience-congruent recall bias depended on whether participants had initially formed a neutral or a valenced (positive or negative) own judgment of a target person. Hence, the audience-congruent memory bias persisted regardless of communicators’ own initial judgments. We discuss implications for the study of memory and social influence. The findings are relevant for everyday life, given that people often talk about topics about which they have already formed their own judgment.",
+     "citations": 1,
+     "found_via": [
+      "crossref",
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1080/09658211.2025.2534147",
+     "short_cite": "Wagner & Echterhoff (2025)"
+    },
+    {
+     "title": "You Are the One I Want to Communicate With! Relational Motives Driving Audience-Tuning Effects on Memory",
+     "authors": [
+      "Sabrina Pierucci",
+      "Olivier Klein",
+      "Andréa Carnaghi"
+     ],
+     "year": 2012,
+     "doi": "10.1027/1864-9335/a000097",
+     "url": null,
+     "venue": "Social Psychology",
+     "kind": "article",
+     "abstract": "This article investigates the role of relational motives in the saying-is-believing effect ( Higgins & Rholes, 1978 ). Building on shared reality theory, we expected this effect to be most likely when communicators were motivated to “get along” with the audience. In the current study, participants were asked to describe an ambiguous target to an audience who either liked or disliked the target. The audience had been previously evaluated as a desirable vs. undesirable communication partner. Only participants who communicated with a desirable audience tuned their messages to suit their audience’s attitude toward the target. In line with predictions, they also displayed an audience-congruent memory bias in later recall.",
+     "citations": 10,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1027/1864-9335/a000097",
+     "short_cite": "Pierucci et al. (2012)"
+    },
+    {
+     "title": "Components of engagement in saying-is-believing exercises",
+     "authors": [
+      "Hye Rin Lee",
+      "Lisabeth Marie Santana",
+      "Peter McPartlan",
+      "Jacquelynne S. Eccles"
+     ],
+     "year": 2022,
+     "doi": "10.1007/s12144-022-02782-z",
+     "url": null,
+     "venue": "Current Psychology",
+     "kind": "article",
+     "abstract": "The saying-is-believing effect is an important step for changing students' attitudes and beliefs in a wise intervention. However, most studies have not closely examined the process of the saying-is-believing effect when individuals are engaged in the activity. Using a qualitative approach, the present study uses an engagement framework to investigate (a) components of engagement in the saying-is-believing effect; and (b) how differently students may engage in a saying-is-believing exercise. Semi-structured interviews were conducted with 14 undergraduates in a scholarship program for low-income transfer students from community college. Analysis using inductive and deductive approaches found that students varied on the extent to which they experienced the effectiveness of the saying-is-believing effect through affective, cognitive, and behavioral experiences. The study offers examples of how people can indeed differ in the extent to which they experience the saying-is-believing effect, and the implications for designing more effective interventions. Specifically, students' positive affective experiences from seeing the larger goal of creating videos may be important components for the saying-is-believing effect to work. Behavioral experiences, such as learning soft skills, academic skills learned indirectly from the intervention, and academic skills learned directly from the intervention were accompanied by both positive affective and cognitive experiences. Findings show the importance of students' differential engagement in saying-is-believing exercises both for building more effective wise interventions and interpreting heterogeneity in intervention effectiveness.",
+     "citations": 11,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1007/s12144-022-02782-z",
+     "short_cite": "Lee et al. (2022)"
+    },
+    {
+     "title": "The Influence of Communication Modality on the “Saying-Is-Believing” Effect",
+     "authors": [
+      "Rui Yin",
+      "Xiyu Liu"
+     ],
+     "year": 2025,
+     "doi": "10.3390/bs15050639",
+     "url": null,
+     "venue": "Behavioral Sciences",
+     "kind": "article",
+     "abstract": "In communication, people adjust their information expression based on the audience's attitude toward a topic, which is known as the audience-tuning effect. This effect also leads individuals to develop memory biases favoring the audience's attitude, a process termed the \"saying-is-believing\" (SIB) effect. This study validates the SIB effect using a classical paradigm based on shared reality theory. Additionally, it explores the impact of different communication modalities on the SIB effect, considering the information dissemination context in the internet era and the unique characteristic of \"visual anonymity\" in online communication compared to offline communication. A two-factor mixed experimental design with 2 (audience's attitude: positive, negative) × 2 (communication modality: online, offline) was employed. The following results were found: (1) The SIB effect exists, meaning that people adjust their descriptions and recalls based on the audience's attitude. (2) Communication modality and the audience's attitude interactively influence the SIB effect, with a greater deviation in description and recall valence when the audience's attitude is negative (positive) in online (offline) compared to offline (online) communication. In summary, online communication is more likely to generate negative information than offline communication. This study enriches and expands the research field of the SIB effect, filling the gap in cross-media comparisons within this field. Moreover, it further enhances individuals' understanding of online and offline communication modalities, which has certain guiding significance for enhancing work and learning effectiveness, improving the internet environment, and supporting enterprise management. Future research can further subdivide communication modalities, improve the classical paradigm to make it more practical, and incorporate neural technologies to delve deeper into the influencing factors and underlying mechanisms of the SIB effect.",
+     "citations": 2,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3390/bs15050639",
+     "short_cite": "Yin & Liu (2025)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.0
+    },
+    "nearest": {
+     "topic": null
+    },
+    "duplicates": []
+   },
+   "total": 89.0,
+   "blockers": [],
+   "used": true
+  },
+  {
+   "topic": "Peak-End Rule",
+   "angle": "People prefer a longer painful experience over a shorter one, provided the very end is slightly less painful.",
+   "key_study": "Kahneman et al. (1993), ice-water immersion experiment comparing 60 seconds of cold water vs 60 seconds cold + 30 seconds slightly warmer water.",
+   "search_queries": [
+    "Kahneman 1993 When More Pain Is Preferred",
+    "Peak-end rule cold pressor task experiment"
+   ],
+   "story_format": "experiment_story",
+   "visual_ideas": "A timer ticking down next to a hand in ice water, with brain wave graphics showing memory rating spiking only at the final 5 seconds.",
+   "sensitivity": "low",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 8,
+    "storytelling": 9,
+    "visual_potential": 8,
+    "educational_value": 9,
+    "discussion": 8,
+    "competition": 6,
+    "research_credibility": 4.81,
+    "originality": 10.0,
+    "saturation": 10.0
+   },
+   "pillar": "cognitive_biases",
+   "proposed_at": "2026-11-15T12:46:47.462648+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.0,
+   "sources": [
+    {
+     "title": "Evaluations of pleasurable experiences: the peak-end rule.",
+     "authors": [
+      "Do, Amy M",
+      "Rupert, Alexander V",
+      "Wolford, George"
+     ],
+     "year": 2008,
+     "doi": "10.3758/pbr.15.1.96",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/18605486/",
+     "venue": "Psychonomic bulletin & review",
+     "kind": "journal-article",
+     "abstract": "Prior research suggests that the addition of mild pain to an aversive event may lead people to prefer and directly choose more pain over less pain (Kahneman, Fredrickson, Schreiber, & Redelmeier, 1993). Kahneman et al. suggest that pain ratings are based on a combination of peak pain and final pain. Similarly, people rate a happy life that ends suddenly as being better than one with additional years of mild happiness (Diener, Wirtz, & Oishi, 2001), even though the former objectively consists of less pleasure than the latter. Applying these concepts to material goods, we investigated the impact of positivity and timing on the retrospective evaluations of material goods. We found strong evidence that the peak-end rule applies to both material goods and pain.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "18605486",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3758/pbr.15.1.96",
+     "short_cite": "Do et al. (2008)"
+    },
+    {
+     "title": "Ending on a high note: adding a better end to effortful study.",
+     "authors": [
+      "Finn, Bridgid"
+     ],
+     "year": 2010,
+     "doi": "10.1037/a0020605",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/20854005/",
+     "venue": "Journal of experimental psychology. Learning, memory, and cognition",
+     "kind": "journal-article",
+     "abstract": "Remembered utility is the retrospective evaluation about the pleasure and pain associated with a past experience. It has been shown to influence prospective choices about whether to repeat or to avoid similar situations in the future (D. Kahneman 2000; D. Kahneman, D. L. Fredrickson, C. A. Schreiber, & D. A. Redelmeier, 1993). Evaluations about our hedonic past often disregard the duration of the experience and are influenced more by the peak and the final levels of discomfort (B. L. Fredrickson & D. Kahneman, 1993). Two experiments explored the remembered discomfort of an effortful learning experience and the influence of this evaluation on prospective study choices. The design of the studies mimicked D. Kahneman et al.'s (1993) cold-pressor study, but used an exceptionally challenging learning experience in place of the painful experience of submerging one's hand in ice water. An extremely effortful study episode extended by a more moderate interval was preferred to a shorter, unextended interval, despite better test performance following the shorter interval. Future study choices reflected this preference. These findings suggest that the act of acquiring knowledge has value in the learning process.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "20854005",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1037/a0020605",
+     "short_cite": "Finn (2010)"
+    },
+    {
+     "title": "A \"Better End\" to Exposure? Assessing the Effects of the Peak-End Rule on Viewing Blood-Injection-Injury Stimuli",
+     "authors": [
+      "Alexander Jonathan Williams"
+     ],
+     "year": 2016,
+     "doi": null,
+     "url": null,
+     "venue": "KU ScholarWorks (The University of Kansas)",
+     "kind": "dissertation",
+     "abstract": "Blood-injection-injury (BII) phobia is associated with avoidance of needed medical treatment. Exposure therapy lessens distress related to viewing BII stimuli. However, many clinicians report difficulty with clients not completing exposure therapy. This study assessed whether the peak-end rule of memory could be manipulated to encourage the acceptability of and lessen the distress associated with exposures to BII stimuli. 201 participants recruited via Amazon.com's MTurk were randomly assigned to view or not view a series of less distressing photos of BII at the end of an exposure session to BII stimuli. Participants who viewed the less distressing photos at the end of the exposure session rated it retrospectively less distressing overall. The results suggest promise for using the peak-end rule to improve exposure therapy outcomes for clients with BII phobia.",
+     "citations": 1,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "t:abetterendtoexposureassessingtheeffectsofthepeakendruleonvie:2016",
+     "short_cite": "Williams (2016)"
+    },
+    {
+     "title": "Sixty seconds on . . . water fluoridation",
+     "authors": [
+      "Kmietowicz, Zosia"
+     ],
+     "year": 2021,
+     "doi": "10.1136/bmj.n2359",
+     "url": "https://doi.org/10.1136/bmj.n2359",
+     "venue": "BMJ",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 1,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1136/bmj.n2359",
+     "short_cite": "Kmietowicz (2021)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.0
+    },
+    "nearest": {
+     "topic": null
+    },
+    "duplicates": []
+   },
+   "total": 79.62,
+   "blockers": []
+  },
+  {
+   "topic": "The IKEA Effect",
+   "angle": "Labor leads to love: people irrationally overvalue mediocre objects simply because they put effort into assembling them.",
+   "key_study": "Norton, Mochon, & Ariely (2012), participants valued their own folded origami and built IKEA boxes almost identically to expert creations.",
+   "search_queries": [
+    "Norton Mochon Ariely 2012 IKEA effect",
+    "Effort justification object valuation study origami"
+   ],
+   "story_format": "bias_demonstration",
+   "visual_ideas": "Side-by-side auction montage comparing a crude self-made paper crane with a professional masterpiece, highlighting the builder's inflated price tag.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 9,
+    "storytelling": 8,
+    "visual_potential": 8,
+    "educational_value": 8,
+    "discussion": 7,
+    "competition": 6,
+    "research_credibility": 6.58,
+    "originality": 10.0,
+    "saturation": 10.0
+   },
+   "pillar": "cognitive_biases",
+   "proposed_at": "2026-11-15T12:46:47.462650+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.0,
+   "sources": [
+    {
+     "title": "When and how does labour lead to love? The ontogeny and mechanisms of the IKEA effect",
+     "authors": [
+      "Lauren E. Marsh",
+      "Patricia Kanngießer",
+      "Bruce M. Hood"
+     ],
+     "year": 2017,
+     "doi": "10.1016/j.cognition.2017.10.012",
+     "url": null,
+     "venue": "Cognition",
+     "kind": "article",
+     "abstract": "We elevate our constructions to a special status in our minds. This 'IKEA' effect leads us to believe that our creations are more valuable than items that are identical, but constructed by another. This series of studies utilises a developmental perspective to explore why this bias exists. Study 1 elucidates the ontogeny of the IKEA effect, demonstrating an emerging bias at age 5, corresponding with key developmental milestones in self-concept formation. Study 2 assesses the role of effort, revealing that the IKEA effect is not moderated by the amount of effort invested in the task in 5-to-6-year olds. Finally, Study 3 examines whether feelings of ownership moderate the IKEA effect, finding that ownership alone cannot explain why children value their creations more. Altogether, results from this study series are incompatible with existing theories of the IKEA bias. Instead, we propose a new framework to examine biases in decision making. Perhaps the IKEA effect reflects a link between our creations and our self-concept, emerging at age 5, leading us to value them more positively than others' creations.",
+     "citations": 72,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.cognition.2017.10.012",
+     "short_cite": "Marsh et al. (2017)"
+    },
+    {
+     "title": "IKEA Effect in the Evaluation of Academic Assignments",
+     "authors": [
+      "Pini Davidov",
+      "Adel Nazzal"
+     ],
+     "year": 2026,
+     "doi": "10.17323/vo-2026-28767",
+     "url": null,
+     "venue": "Voprosy Obrazovaniya/ Educational Studies Moscow",
+     "kind": "article",
+     "abstract": "The IKEA effect refers to a cognitive bias whereby people tend to overvalue products or outcomes they have contributed effort to. This study examines how this bias manifests itself in academic settings, specifically in the evaluation of student assignments. The research consists of three studies: the first one analyzed 115 final projects and found that academic advisors consistently graded their own students' work higher than did external evaluators—on average, by about 5%. The second and third studies showed that students also tended to rate their own assignments more generously than their peers or instructors did. These findings point to a systematic bias in academic assessment that has implications not only for fairness but also for the long-term integrity of academic evaluation systems. By highlighting the role of subjective involvement in shaping evaluation outcomes, the study contributes to broader discussions about sustainability in education—particularly in the context of maintaining fair, transparent, and trust-based assessment practices.",
+     "citations": null,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.17323/vo-2026-28767",
+     "short_cite": "Davidov & Nazzal (2026)"
+    },
+    {
+     "title": "Bolstering and restoring feelings of competence via the IKEA effect",
+     "authors": [
+      "Mochon, Daniel",
+      "Norton, Michael I.",
+      "Ariely, Dan"
+     ],
+     "year": 2012,
+     "doi": "10.1016/j.ijresmar.2012.05.001",
+     "url": "https://doi.org/10.1016/j.ijresmar.2012.05.001",
+     "venue": "International Journal of Research in Marketing",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 225,
+     "found_via": [
+      "crossref",
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.ijresmar.2012.05.001",
+     "short_cite": "Mochon et al. (2012)"
+    },
+    {
+     "title": "The 'IKEA Effect': When Labor Leads to Love",
+     "authors": [
+      "Norton, Michael I.",
+      "Mochon, Daniel",
+      "Ariely, Dan"
+     ],
+     "year": 2011,
+     "doi": "10.2139/ssrn.1777100",
+     "url": "https://doi.org/10.2139/ssrn.1777100",
+     "venue": "Journal of Consumer Psychology",
+     "kind": "posted-content",
+     "abstract": "In a series of studies in which consumers assembled IKEA boxes, folded origami, and built sets of Legos, we demonstrate and investigate the boundary conditions for what we term the “IKEA effect” – the increase in valuation of self-made products. Participants saw their amateurish creations – of both utilitarian and hedonic products – as similar in value to the creations of experts, and expected others to share their opinions. Our account suggests that labor leads to increased valuation only when labor results in successful completion of tasks; thus when participants built and then destroyed their creations, or failed to complete them, the IKEA effect dissipated. Finally, we show that labor increases valuation of completed products not just for consumers who profess an interest in “do-it-yourself” projects, but even for those who are relatively uninterested. We discuss the implications of the IKEA effect for marketing managers and organizations more generally.",
+     "citations": 1265,
+     "found_via": [
+      "crossref",
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.2139/ssrn.1777100",
+     "short_cite": "Norton et al. (2011)"
+    },
+    {
+     "title": "The truth about the IKEA effect: when labor does not lead to love",
+     "authors": [
+      "Peyman Assadi"
+     ],
+     "year": 2014,
+     "doi": null,
+     "url": null,
+     "venue": "Mspace (University of Manitoba)",
+     "kind": "dissertation",
+     "abstract": "Managers’ increased interest in exploiting consumers’ labor in cook-your-own-food restaurants and harvest-your-own-vegetable fields is theoretically rooted in a stream of research called effort justification. For many years, research centered on effort justification has focused on the relationship between the effort one puts into a task and the resultant valuation of the task’s outcome arguing that effort increases the favorable valuation (e.g. Aronson and Mills 1959; Alessandri, Darcheville, and Zentall 2008; Lydall, Gilmour, and Dwyer 2010; and Norton, Mochon, Ariely 2012). However, little research has focused on the inverse phenomenon where the effort does not result in a heightened favorable valuation of the outcome. Extending the previous findings, it is asserted that effort does not always increase the favorable valuation of the outcome and it happens only when the effort is not a threatening factor to one’s resources. Results from three studies, one pretest and two main studies, show that threatening labor, the one that is coupled with expectation disconfirmation, reduces the favorable variation of the outcome, while non-threatening labor increases the favorable valuation.",
+     "citations": 0,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "t:thetruthabouttheikeaeffectwhenlabordoesnotleadtolove:2014",
+     "short_cite": "Assadi (2014)"
+    },
+    {
+     "title": "The \"IKEA effect\": Why labor leads to love",
+     "authors": [
+      "Norton, Michael I.",
+      "Ariely, Dan"
+     ],
+     "year": 2005,
+     "doi": "10.1037/e640112011-015",
+     "url": "https://doi.org/10.1037/e640112011-015",
+     "venue": "PsycEXTRA Dataset",
+     "kind": "dataset",
+     "abstract": null,
+     "citations": 0,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1037/e640112011-015",
+     "short_cite": "Norton & Ariely (2005)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.0
+    },
+    "nearest": {
+     "topic": null
+    },
+    "duplicates": []
+   },
+   "total": 80.66,
+   "blockers": []
+  },
+  {
+   "topic": "Illusion of Explanatory Depth",
+   "angle": "Most people think they understand how everyday objects work, until asked to write down the step-by-step causal mechanism.",
+   "key_study": "Keil & Rozenblit (2002), subjects rated their understanding of devices (like a toilet or bicycle) before and after attempting to explain the exact mechanics.",
+   "search_queries": [
+    "Rozenblit Keil 2002 Illusion of explanatory depth",
+    "Misunderstanding everyday mechanisms cognitive study"
+   ],
+   "story_format": "bias_demonstration",
+   "visual_ideas": "Quick cuts of people confidently claiming they know how a zipper works, followed by schematic drawings of zippers breaking down as their confidence score plummets.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 9,
+    "storytelling": 8,
+    "visual_potential": 9,
+    "educational_value": 9,
+    "discussion": 9,
+    "competition": 7,
+    "research_credibility": 10.0,
+    "originality": 10.0,
+    "saturation": 10.0
+   },
+   "pillar": "cognitive_biases",
+   "proposed_at": "2026-11-15T12:46:47.462659+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.0,
+   "sources": [
+    {
+     "title": "The misunderstood limits of folk science: an illusion of explanatory depth",
+     "authors": [
+      "Rozenblit, Leonid",
+      "Keil, Frank"
+     ],
+     "year": 2002,
+     "doi": "10.1207/s15516709cog2605_1",
+     "url": "https://doi.org/10.1207/s15516709cog2605_1",
+     "venue": "Cognitive Science",
+     "kind": "journal-article",
+     "abstract": "Abstract \n                   People feel they understand complex phenomena with far greater precision, coherence, and depth than they really do; they are subject to an illusion—an illusion of explanatory depth. The illusion is far stronger for explanatory knowledge than many other kinds of knowledge, such as that for facts, procedures or narratives. The illusion for explanatory knowledge is most robust where the environment supports real‐time explanations with visible mechanisms. We demonstrate the illusion of depth with explanatory knowledge in Studies 1–6. Then we show differences in overconfidence about knowledge across different knowledge domains in Studies 7–10. Finally, we explore the mechanisms behind the initial confidence and behind overconfidence in Studies 11 and 12, and discuss the implications of our findings for the roles of intuitive theories in concepts and cognition.",
+     "citations": 716,
+     "found_via": [
+      "crossref",
+      "pubmed"
+     ],
+     "pmid": "21442007",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1207/s15516709cog2605_1",
+     "short_cite": "Rozenblit & Keil (2002)"
+    },
+    {
+     "title": "The Illusion of Explanatory Depth [Microwave Bytes Back]",
+     "authors": [
+      "John Wood"
+     ],
+     "year": 2014,
+     "doi": "10.1109/mmm.2014.2356116",
+     "url": null,
+     "venue": "IEEE Microwave Magazine",
+     "kind": "article",
+     "abstract": "Examines how people feel that they understand complex phenomena with far greater precision, coherence, and depth than they actually do thus creating an \"illusion of understanding.\" Explores how this impacts experiences, outcomes, and knowledge.",
+     "citations": 1,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1109/mmm.2014.2356116",
+     "short_cite": "Wood (2014)"
+    },
+    {
+     "title": "Knowing the limits of one’s understanding: The development of an awareness of an illusion of explanatory depth",
+     "authors": [
+      "Mills, Candice M",
+      "Keil, Frank C"
+     ],
+     "year": 2004,
+     "doi": "10.1016/j.jecp.2003.09.003",
+     "url": "https://doi.org/10.1016/j.jecp.2003.09.003",
+     "venue": "Journal of Experimental Child Psychology",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 120,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.jecp.2003.09.003",
+     "short_cite": "Mills & Keil (2004)"
+    },
+    {
+     "title": "Types of Cognitive Content and the Role of Relational Processing in the Illusion of Explanatory Depth",
+     "authors": [
+      "Graham M.L. Eglit",
+      "Kenneth J. Kurtz"
+     ],
+     "year": 2011,
+     "doi": null,
+     "url": null,
+     "venue": "eScholarship (California Digital Library)",
+     "kind": "article",
+     "abstract": "Rozenblit and Keil (2002) claim that people are subject to an illusion of explanatory depth (IOED) whereby they believe they understand the world in greater detail, coherence and depth than they actually do.In the present research, we questioned Rozenblit and Keil's conclusions in two ways.First, we tested whether people might overestimate their explanatory knowledge as a result of misconstruing how to initially rate their understanding of stimuli.We found that when directed to consider the physical-mechanical processes of stimuli instead of their functional affordances, participants did in fact offer more accurate estimates of understanding relative to their explanatory performance.Second, we tested whether the explanations participants proffer are misleadingly shallow.We predicted that by encouraging a more relational encoding of stimuli, participants would be able to produce better explanations.However, the results showed that participants' explanations remained shallow after relationally encoding stimuli.",
+     "citations": 1,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "t:typesofcognitivecontentandtheroleofrelationalprocessinginthe:2011",
+     "short_cite": "Eglit & Kurtz (2011)"
+    },
+    {
+     "title": "The illusion of explanatory depth in patient consent",
+     "authors": [
+      "George Rarichan",
+      "Stephen Bacchi",
+      "Aashray K. Gupta",
+      "Weng Onn Chan"
+     ],
+     "year": 2023,
+     "doi": "10.1038/s41433-023-02825-0",
+     "url": null,
+     "venue": "Eye",
+     "kind": "article",
+     "abstract": null,
+     "citations": 0,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1038/s41433-023-02825-0",
+     "short_cite": "Rarichan et al. (2023)"
+    },
+    {
+     "title": "How Deep Is Their Understanding? The Illusion of Explanatory Depth in Pediatric Dentistry Training",
+     "authors": [
+      "Dušan Šurdilović",
+      "Vivek Padmanabhan",
+      "Md Sofiqul Islam",
+      "Muhammed Mustahsen Rahman"
+     ],
+     "year": 2025,
+     "doi": "10.21203/rs.3.rs-8262006/v1",
+     "url": null,
+     "venue": "Research Square",
+     "kind": "preprint",
+     "abstract": "Abstract Purpose: This study examined the Illusion of Explanatory Depth (IOED) among final-year dental students in pediatric dentistry by comparing perceived explanatory understanding with objectively evaluated explanatory performance and diagnostic accuracy. The goal was to determine whether IOED represents a metacognitive vulnerability that may contribute to diagnostic errors in pediatric dental decision-making. Methods: A cross-sectional explanatory design was used with 142 final-year Bachelor of Dental Surgery students across two academic years. Students rated their perceived explanatory understanding (PEUS) for three pediatric topics (caries risk assessment, pulp diagnosis, behaviour guidance). They then completed structured written explanations scored using a validated rubric to generate Observed Explanatory Performance Scores (OEPS). The Explanatory Calibration Index (ECI = PEUS - OEPS×2) quantified the degree of over- or underestimation. Diagnostic accuracy was assessed through six pediatric key-feature vignettes (DAS). Associations among PEUS, OEPS, ECI, and DAS were examined using paired comparisons and Pearson correlations. Results: Students consistently overestimated their explanatory understanding across all topics, with the largest IOED effect observed in behaviour guidance. Mean global ECI indicated substantial overestimation. OEPS showed a moderate positive correlation with diagnostic accuracy (r = 0.47, p < .001), whereas PEUS did not (r = 0.12, p = .14). Higher ECI values were negatively associated with diagnostic accuracy (r = –0.31, p < .001), suggesting that greater overestimation was linked to poorer clinical reasoning performance. Conclusions: Dental students systematically overestimate the depth of their understanding in pediatric dentistry, and IOED appears to function as a meaningful metacognitive risk factor. Explanatory performance - not perceived understanding, was the reliable predictor of diagnostic accuracy. Incorporating structured explanation tasks, metacognitive calibration activities, and targeted feedback into pediatric dental education may help align students’ perceived and actual understanding, improving diagnostic performance and supporting safer clinical practice.",
+     "citations": 0,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.21203/rs.3.rs-8262006/v1",
+     "short_cite": "Šurdilović et al. (2025)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.0
+    },
+    "nearest": {
+     "topic": null
+    },
+    "duplicates": []
+   },
+   "total": 92.0,
+   "blockers": [],
+   "used": true
+  }
+ ],
+ "rejected": []
+}

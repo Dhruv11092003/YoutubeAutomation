@@ -13,6 +13,7 @@ Secret names below are exact — copy them character for character. How to add a
 | 5 | `YOUTUBE_TOKEN_JSON` + `YOUTUBE_CLIENT_SECRET_JSON` | Required for analytics (after your first upload) | read-only performance data |
 | 6 | `PIXABAY_API_KEY` | Recommended if you have no Pexels key | stock footage |
 | 7 | `SEMANTIC_SCHOLAR_API_KEY` | Optional | extra research coverage |
+| 8 | `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` | **Required for the new video style** (free) | the AI illustrations in every scene |
 | — | Variable `GEMINI_MODEL` | Optional | pin a model (otherwise chosen automatically) |
 
 ## 1. Gemini — `GEMINI_API_KEY`
@@ -71,3 +72,17 @@ https://www.semanticscholar.org/product/api#api-key-form -> request a free key.
 python tools/check_setup.py
 ```
 `PASS` = real call succeeded. `SKIPPED` = secret not configured. `FAIL` = configured but not working (the line says why).
+
+## 8. Cloudflare Workers AI — `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`
+This generates the full-screen illustration for every scene with the FLUX image model. The free daily allowance
+covers roughly 100+ pictures (about 10 videos' worth). No card is needed.
+1. Sign up at https://dash.cloudflare.com/sign-up and verify your email.
+2. **Account ID:** in the dashboard's left menu open **AI → Workers AI** (or any account page). The Account ID is
+   shown on the right side of the page, or in the address bar: `dash.cloudflare.com/<ACCOUNT_ID>/...`. Copy it.
+3. **API token:** click your profile icon (top right) → **My Profile** → **API Tokens** → **Create Token**.
+   Find the **Workers AI** template → **Use template** → **Continue to summary** → **Create Token**. Copy the token
+   (it is shown once).
+4. Add two GitHub secrets: `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
+Without these, the pipeline falls back to free community services (Pollinations, AI Horde), which are slow and
+often refuse requests, so videos may use fewer illustrations.
+

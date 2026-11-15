@@ -94,5 +94,6 @@ class Drive:
         for folder, paths in extras.items():
             for p in paths:
                 if p and Path(p).exists():
-                    self.upload(Path(p), self.folders[folder], f"{production_id}_{Path(p).name}")
+                    name = Path(p).name
+                    self.upload(Path(p), self.folders[folder], name if name.startswith(production_id) else f"{production_id}_{name}")
         return {"folder": status_folder, "links": links}

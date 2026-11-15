@@ -1,0 +1,160 @@
+"""Market research: learn from what is ACTUALLY winning in psychology Shorts right now.
+
+Weekly (and on demand: `python hiddenmind.py market`):
+ 1. Find recent top psychology Shorts with the official YouTube Data API (read-only token already used for
+    analytics, or a YOUTUBE_API_KEY). Rank by "outlier" = views / channel subscribers, so a video that won on
+    its own merits counts more than a big channel's average upload.
+ 2. Gemini watches a few of them (YouTube URL input) and describes HOW they are made: hook pattern, cut
+    pace, caption style, visuals, music, length, what holds attention. Never their wording.
+ 3. A short rule list is written to data/market_patterns.json. The scriptwriter and storyboard read it as
+    guidance (patterns only; our accuracy, originality and safety rules always win).
+This complements the self-learning engine: market patterns work from day one; our own analytics take over
+as evidence accumulates.
+"""
+from __future__ import annotations
+
+import json
+import re
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from . import log
+from .settings import ROOT, secret
+
+L = log.get(__name__)
+PATH = ROOT / "data" / "market_patterns.json"
+QUERIES = ["psychology facts", "psychology explained", "cognitive bias", "human behavior psychology",
+           "dark psychology explained", "psychology experiment"]
+WATCH_PROMPT = """Analyze HOW this YouTube Short is made, not what it says. Return JSON only:
+{"hook_pattern": "one sentence describing the structure of the opening (no quotes from it)",
+ "seconds_per_shot": <average seconds between visual changes, number>,
+ "visual_style": "a few words, e.g. AI illustrations, stock footage, animation, talking head, text on screen",
+ "caption_style": "a few words, e.g. bold yellow word-by-word, none, small white",
+ "narrator": "male|female|none", "music": "a few words", "length_seconds": <number>,
+ "structure": "one sentence on how it is organised and how it ends",
+ "retention_notes": "one sentence on what keeps viewers watching (open loops, pattern interrupts, payoff)",
+ "accuracy_concern": "one sentence: anything misleading or overstated in how it presents psychology, or 'none'"}"""
+
+
+def _youtube():
+    from googleapiclient.discovery import build
+    key = secret("YOUTUBE_API_KEY")
+    if key:
+        return build("youtube", "v3", developerKey=key, cache_discovery=False)
+    tok = ROOT / "config" / "youtube_token.json"
+    if not tok.exists():
+        raise RuntimeError("no YouTube credentials (YOUTUBE_TOKEN_JSON or YOUTUBE_API_KEY)")
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+    creds = Credentials.from_authorized_user_file(str(tok))
+    if not creds.valid and creds.refresh_token:
+        creds.refresh(Request())
+    return build("youtube", "v3", credentials=creds, cache_discovery=False)
+
+
+def _seconds(iso: str | None) -> int:
+    m = re.fullmatch(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", iso or "")
+    return 0 if not m else int(m.group(1) or 0) * 3600 + int(m.group(2) or 0) * 60 + int(m.group(3) or 0)
+
+
+def top_shorts(queries: list[str] = QUERIES, days: int = 60, per_query: int = 25, keep: int = 15) -> list[dict]:
+    yt = _youtube()
+    after = (datetime.now(timezone.utc) - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    ids: list[str] = []
+    for q in queries:
+        found = yt.search().list(part="id", q=q, type="video", order="viewCount", maxResults=per_query, publishedAfter=after,
+                                 relevanceLanguage="en", regionCode="US", videoDuration="short").execute()
+        ids += [i["id"]["videoId"] for i in found.get("items", []) if i["id"].get("videoId")]
+    ids = list(dict.fromkeys(ids))
+    items = []
+    for i in range(0, len(ids), 50):
+        items += yt.videos().list(part="snippet,statistics,contentDetails", id=",".join(ids[i:i + 50])).execute().get("items", [])
+    chans = list({it["snippet"]["channelId"] for it in items})
+    subs = {}
+    for i in range(0, len(chans), 50):
+        for c in yt.channels().list(part="statistics", id=",".join(chans[i:i + 50])).execute().get("items", []):
+            subs[c["id"]] = int(c["statistics"].get("subscriberCount", 0) or 0)
+    now = datetime.now(timezone.utc)
+    out = []
+    for it in items:
+        secs = _seconds(it["contentDetails"].get("duration"))
+        if not 10 <= secs <= 180:
+            continue
+        views = int(it["statistics"].get("viewCount", 0) or 0)
+        age = max((now - datetime.fromisoformat(it["snippet"]["publishedAt"].replace("Z", "+00:00"))).days, 1)
+        out.append({"id": it["id"], "title": it["snippet"]["title"], "channel": it["snippet"]["channelTitle"], "views": views,
+                    "vpd": round(views / age), "seconds": secs, "likes": int(it["statistics"].get("likeCount", 0) or 0),
+                    "outlier": round(views / max(subs.get(it["snippet"]["channelId"], 0), 1000), 2)})
+    out.sort(key=lambda v: v["outlier"], reverse=True)
+    return out[:keep]
+
+
+def watch(llm, video_id: str) -> dict | None:
+    """Gemini watches a public YouTube video (URL input) and describes its construction."""
+    if not hasattr(llm, "client"):
+        return None
+    from google.genai import types
+    for model in getattr(llm, "fast_models", llm.models)[:3]:
+        try:
+            resp = llm.client.models.generate_content(
+                model=model, contents=types.Content(parts=[
+                    types.Part(file_data=types.FileData(file_uri=f"https://www.youtube.com/watch?v={video_id}")),
+                    types.Part(text=WATCH_PROMPT)]),
+                config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0))
+            return json.loads(resp.text)
+        except Exception as exc:
+            L.info(f"could not analyse {video_id} with {model}: {str(exc)[:120]}")
+    return None
+
+
+RULES_PROMPT = """These are currently top-performing psychology YouTube Shorts (ranked by views relative to channel size):
+{top}
+How some of them are made: {analysed}
+Write at most 8 short, concrete production rules for OUR psychology Shorts (hook construction, pacing / seconds per
+shot, captions, visuals, length, what keeps people watching, endings) that capture what works. Patterns only: never
+copy titles or wording. Never suggest misleading claims, fake suspense, diagnosing viewers or manipulation advice.
+Also list up to 5 topic AREAS that are clearly over-performing. Return {{"rules": ["..."], "hot_topics": ["..."]}}"""
+
+
+def run(llm, max_watch: int = 5) -> dict:
+    data = json.loads(PATH.read_text(encoding="utf-8")) if PATH.exists() else {"analysed": {}}
+    top = top_shorts()
+    analysed = data.get("analysed", {})
+    for v in [v for v in top if v["id"] not in analysed][:max_watch]:
+        info = watch(llm, v["id"])
+        if info:
+            analysed[v["id"]] = {**info, "outlier": v["outlier"], "seconds": v["seconds"]}
+            L.info(f"analysed top Short {v['id']} (outlier {v['outlier']})")
+    analysed = dict(list(analysed.items())[-40:])
+    recent = [analysed[v["id"]] for v in top if v["id"] in analysed]
+    r = llm.json(RULES_PROMPT.format(top=json.dumps([{k: v[k] for k in ("title", "views", "vpd", "seconds", "outlier")} for v in top]),
+                                     analysed=json.dumps(recent)), temperature=0.2, purpose="market_rules")
+    shots = [a.get("seconds_per_shot") for a in recent if isinstance(a.get("seconds_per_shot"), (int, float))]
+    out = {"updated_at": datetime.now(timezone.utc).isoformat(), "top": top, "analysed": analysed,
+           "rules": (r.get("rules") or [])[:8], "hot_topics": (r.get("hot_topics") or [])[:5],
+           "benchmark_views_per_day": sorted(v["vpd"] for v in top)[len(top) // 2] if top else None,
+           "median_seconds_per_shot": sorted(shots)[len(shots) // 2] if shots else None,
+           "median_length_seconds": sorted(v["seconds"] for v in top)[len(top) // 2] if top else None}
+    PATH.parent.mkdir(parents=True, exist_ok=True)
+    PATH.write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+    return out
+
+
+def guidance() -> str:
+    """Text injected into the script prompt (empty until the first research run)."""
+    if not PATH.exists():
+        return ""
+    d = json.loads(PATH.read_text(encoding="utf-8"))
+    if not d.get("rules"):
+        return ""
+    lines = ["WHAT TOP PSYCHOLOGY SHORTS ARE DOING RIGHT NOW (apply the patterns in our own style; never copy wording;"
+             " our accuracy and safety rules always win):"] + [f"- {r}" for r in d["rules"]]
+    if d.get("median_seconds_per_shot"):
+        lines.append(f"- Top Shorts change the picture about every {d['median_seconds_per_shot']} s.")
+    return "\n".join(lines)
+
+
+def hot_topics() -> list[str]:
+    if not PATH.exists():
+        return []
+    return json.loads(PATH.read_text(encoding="utf-8")).get("hot_topics", [])

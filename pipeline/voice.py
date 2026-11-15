@@ -34,8 +34,8 @@ KOKORO_FILES = {
 }
 KOKORO_BASE_WPM = 176.0   # measured on trimmed speech: am_michael at speed 1.0 ~ 184 wpm
 PAUSES = {"sentence": 0.30, "comma_heavy": 0.18, "scene": 0.45, "explicit": 0.60}
-DEFAULT_VOICE = "kokoro:am_michael"
-FALLBACK_VOICE = "edge:en-US-AndrewNeural"
+DEFAULT_VOICE = "edge:en-US-AndrewNeural"
+FALLBACK_VOICE = "kokoro:am_michael"
 
 
 @dataclass
@@ -101,6 +101,21 @@ def split_sentences(text: str) -> list[str]:
     return out
 
 
+def merge_short(sentences: list[str], min_words: int = 4) -> list[str]:
+    """Join very short sentences ("By a lot.") onto a neighbour: some TTS services return no audio for them,
+    and a fragment read on its own sounds clipped anyway."""
+    out: list[str] = []
+    for s in sentences:
+        if out and len(s.rstrip("⏸").split()) < min_words and not out[-1].endswith("⏸"):
+            out[-1] = out[-1] + " " + s
+        else:
+            out.append(s)
+    if len(out) > 1 and len(out[0].rstrip("⏸").split()) < min_words and not out[0].endswith("⏸"):
+        out[1] = out[0] + " " + out[1]
+        out.pop(0)
+    return out
+
+
 def _syllables(word: str) -> int:
     w = re.sub(r"[^a-z]", "", word.lower())
     if not w:
@@ -161,16 +176,39 @@ class EdgeEngine:
         tmp.mkdir(parents=True, exist_ok=True)
 
     def synth(self, text: str, voice: str, wpm: float) -> np.ndarray:
+        return self.synth_words(text, voice, wpm)[0]
+
+    def synth_words(self, text: str, voice: str, wpm: float) -> tuple[np.ndarray, list[tuple[float, float]]]:
+        """Audio plus EXACT word timings [(start_s, end_s)] reported by the service (WordBoundary events).
+        The free service occasionally returns no audio from datacenter IPs: retried with backoff."""
+        import time as _t
         import edge_tts
         rate = int(round((wpm / 165.0 - 1) * 100))
+        last = None
+        for attempt in range(4):
+            audio, bounds = bytearray(), []
+            async def run():
+                c = edge_tts.Communicate(text, voice, rate=f"{rate:+d}%", proxy=os.environ.get("HTTPS_PROXY"),
+                                         boundary="WordBoundary")
+                async for ch in c.stream():
+                    if ch["type"] == "audio":
+                        audio.extend(ch["data"])
+                    elif ch["type"] == "WordBoundary":
+                        bounds.append((ch["offset"] / 1e7, (ch["offset"] + ch["duration"]) / 1e7))
+            try:
+                asyncio.run(run())
+                if audio:
+                    break
+            except Exception as exc:
+                last = exc
+            _t.sleep(2 * (attempt + 1))
+        else:
+            raise RuntimeError(f"Edge TTS returned no audio: {last}")
         out = self.tmp / f"edge_{abs(hash((text, voice, rate)))}.mp3"
-        async def run():
-            c = edge_tts.Communicate(text, voice, rate=f"{rate:+d}%", proxy=os.environ.get("HTTPS_PROXY"))
-            await c.save(str(out))
-        asyncio.run(run())
+        out.write_bytes(bytes(audio))
         pcm = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(out), "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
                              capture_output=True, check=True).stdout
-        return np.frombuffer(pcm, dtype=np.float32).copy()
+        return np.frombuffer(pcm, dtype=np.float32).copy(), bounds
 
 
 def _engine_for(voice_id: str, models_dir: Path, tmp: Path):
@@ -216,22 +254,39 @@ def narrate(scenes: list[dict], out_dir: Path, models_dir: Path, voice: str = DE
     t += len(lead) / SR
     for si, scene in enumerate(scenes):
         s_start = t
-        for sent in split_sentences(scene["narration"]):
+        for sent in merge_short(split_sentences(scene["narration"])):
             explicit = sent.endswith("⏸")
             sent = sent.rstrip("⏸")
             spoken = apply_pronunciation(speakable(sent), table)
+            bounds = None
             try:
-                audio = eng.synth(spoken, vname, wpm)
+                if hasattr(eng, "synth_words"):
+                    audio, bounds = eng.synth_words(spoken, vname, wpm)
+                else:
+                    audio = eng.synth(spoken, vname, wpm)
             except Exception as exc:
                 if used == fallback:
                     raise
                 L.warning(f"{used} failed on a sentence ({exc}); switching whole narration to {fallback}")
                 return narrate(scenes, out_dir, models_dir, fallback, wpm, fallback, pause_style)
-            audio = _trim(audio)
-            start = t
-            chunks.append(audio)
-            t += len(audio) / SR
-            sentences.append(Sentence(sent, start, t, _word_times(sent, start, t)))
+            written = sent.split()
+            if bounds and len(bounds) == len(written):
+                # exact timings: trim only to just before the first word so offsets stay valid
+                lead = max(0, int((bounds[0][0] - 0.03) * SR))
+                audio = audio[lead:]
+                tail = int((bounds[-1][1] - lead / SR + 0.12) * SR)
+                audio = audio[:max(tail, 1)]
+                start = t
+                words = [Word(w, start + b0 - lead / SR, start + b1 - lead / SR) for w, (b0, b1) in zip(written, bounds)]
+                chunks.append(audio)
+                t += len(audio) / SR
+                sentences.append(Sentence(sent, start, t, words))
+            else:
+                audio = _trim(audio)
+                start = t
+                chunks.append(audio)
+                t += len(audio) / SR
+                sentences.append(Sentence(sent, start, t, _word_times(sent, start, t)))
             gap = PAUSES["sentence"] * scale
             if sent.rstrip().endswith("?"):
                 gap += 0.08

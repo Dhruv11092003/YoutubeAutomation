@@ -119,6 +119,114 @@ class TestEvidence(unittest.TestCase):
         self.assertTrue(any("contested" in f for f in rep.fixes))
 
 
+class TestBatchedEvidence(unittest.TestCase):
+    def test_batch_verifies_each_claim_mechanically(self):
+        p = Source.from_dict(F.PAPER.to_dict())
+        p.bibliographic_verified = True
+        llm = ReplayLLM({"claim_support_batch": {"main_finding": "x", "limitations": [], "results": [
+            {"i": 1, "supported": True, "quote": "Study 4 provided evidence that the spotlight effect results from an anchoring-and-adjustment process, with participants anchoring on their own phenomenological experience and insufficiently adjusting.", "overstated": False},
+            {"i": 2, "supported": True, "quote": "Eighty percent of people never notice anything.", "overstated": False}]}})
+        out = EV.check_claims([("People anchor on their own experience and adjust too little.", [p]),
+                               ("Eighty percent of people never notice anything.", [p])], llm)
+        self.assertEqual(out[0].status, "supported")
+        self.assertEqual(out[1].status, "unsupported")          # fabricated quote rejected
+        self.assertEqual(llm.calls.count("claim_support_batch"), 1)  # one call for both claims
+
+
+class TestModelTiers(unittest.TestCase):
+    def test_fast_order_prefers_lite(self):
+        from pipeline.llm import fast_order
+        self.assertEqual(fast_order(["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"])[0], "gemini-3.5-flash-lite")
+
+
+class TestGeminiFailover(unittest.TestCase):
+    def _gemini(self, behaviour):
+        from pipeline import llm as LLM
+        g = LLM.Gemini.__new__(LLM.Gemini)
+        g.models = ["gemini-3.8-flash", "gemini-3.7-flash"]
+        g.exhausted, g.slow, g.no_thinking_cfg, g.temperature = set(), [], set(), 0.5
+        g._call = lambda model, *a, **k: behaviour(model)
+        return g
+
+    def test_504_moves_to_next_model_and_demotes_slow_one(self):
+        def behaviour(model):
+            if model == "gemini-3.8-flash":
+                raise RuntimeError("504 DEADLINE_EXCEEDED. Deadline expired before operation could complete.")
+            return '{"ok": true}'
+        g = self._gemini(behaviour)
+        with mock.patch("pipeline.llm.time.sleep"):
+            self.assertEqual(g.generate("p", json_mode=True, purpose="topic_candidates", cache=False), '{"ok": true}')
+        self.assertEqual(g.slow, ["gemini-3.8-flash"])
+
+    def test_client_timeout_exception_is_transient(self):
+        from pipeline.llm import is_transient
+        class ReadTimeout(Exception):
+            pass
+        self.assertTrue(is_transient(ReadTimeout("")))
+        self.assertTrue(is_transient(RuntimeError("503 UNAVAILABLE model is overloaded")))
+        self.assertFalse(is_transient(RuntimeError("400 INVALID_ARGUMENT bad schema")))
+
+
+class TestRelevance(unittest.TestCase):
+    def test_irrelevant_papers_dropped_and_original_study_first(self):
+        orig = Source(title="Failure to detect mismatches between intention and outcome in a simple decision task",
+                      abstract="Participants chose the more attractive of two faces; on manipulated trials they received the face "
+                               "they did not choose and most failed to notice, a phenomenon we call choice blindness.",
+                      kind="journal-article", doi="10.1/orig", citations=414)
+        junk = Source(title="Non-arteritic anterior ischemic optic neuropathy: a comprehensive review",
+                      abstract="Sudden painless vision loss and blindness in older adults.", kind="review", doi="10.1/junk", citations=900)
+        with mock.patch.object(research, "crossref", return_value=[junk, orig]), \
+             mock.patch.object(research, "pubmed", return_value=[]), mock.patch.object(research, "openalex", return_value=[]), \
+             mock.patch.object(research, "semantic_scholar", return_value=[]), mock.patch.object(research, "crossref_by_doi", return_value=None):
+            r = research.search(["choice blindness"], topic="Choice Blindness", context="people fail to notice a swapped choice")
+        self.assertEqual([x.doi for x in r], ["10.1/orig"])
+
+
+class TestScoreGeneration(unittest.TestCase):
+    def test_any_duration_including_partial_bars(self):
+        from pipeline import audio_processor as A
+        for d in (1.0, 3.7, 38.0, 41.37, 52.9):
+            for style in ("ambient_minimal", "soft_piano", "low_pulse"):
+                x = A.generate_score(d, style, 11, "curious")
+                self.assertEqual(x.shape, (int(d * A.SR), 2))
+
+
+class TestIllustrationBudget(unittest.TestCase):
+    def test_refusing_provider_is_disabled_and_budget_is_respected(self):
+        import time as _t
+        from pipeline import illustrator as I
+        calls = {"n": 0}
+        def refuse(prompt, seed):
+            calls["n"] += 1
+            raise RuntimeError("402 Client Error: Payment Required")
+        tmp = Path(tempfile.mkdtemp())
+        with mock.patch.object(I, "PROVIDERS", (("pollinations", refuse),)), mock.patch.object(I, "_DISABLED", set()), \
+             mock.patch.object(I, "CACHE", tmp / "cache"):
+            t0 = _t.time()
+            res = I.illustrate_all(["a", "b", "c", "d"], "style", 1, tmp, workers=1, budget=5, use_horde=False)
+        self.assertTrue(all(p is None for p, _ in res))
+        self.assertLessEqual(calls["n"], 2)        # disabled after the first refusal
+        self.assertLess(_t.time() - t0, 5)
+        shutil.rmtree(tmp)
+
+
+class TestBareListAnswers(unittest.TestCase):
+    def test_bare_list_is_wrapped_under_expected_key(self):
+        from pipeline.llm import as_object
+        self.assertEqual(as_object([{"i": 1}], "claim_support_batch"), {"results": [{"i": 1}]})
+        self.assertEqual(as_object([{"verdict": "x"}], "editorial_rubric"), {"verdict": "x"})
+        self.assertEqual(as_object({"a": 1}, "metadata"), {"a": 1})
+
+    def test_batch_check_survives_bare_list(self):
+        p = Source.from_dict(F.PAPER.to_dict())
+        p.bibliographic_verified = True
+        quote = ("Study 4 provided evidence that the spotlight effect results from an anchoring-and-adjustment process, "
+                 "with participants anchoring on their own phenomenological experience and insufficiently adjusting.")
+        llm = ReplayLLM({"claim_support_batch": [{"i": 1, "supported": True, "quote": quote, "overstated": False}]})
+        out = EV.check_claims([("People anchor on their own experience and adjust too little.", [p])], llm)
+        self.assertEqual(out[0].status, "supported")
+
+
 class TestSourcesAndResearch(unittest.TestCase):
     def test_merge_by_doi(self):
         a = Source(title="A study", doi="https://doi.org/10.1037//0022-3514.78.2.211", found_via=["pubmed"], abstract="long abstract")

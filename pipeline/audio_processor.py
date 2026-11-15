@@ -43,8 +43,14 @@ def _freq(note: str, octave: int) -> float:
 
 
 def _env(n: int, a: float, r: float) -> np.ndarray:
-    e = np.ones(n)
+    """Attack/release envelope; fades shrink to fit segments shorter than attack + release."""
+    e = np.ones(max(0, n))
+    if n <= 0:
+        return e
     na, nr = int(a * SR), int(r * SR)
+    if na + nr > n:
+        scale = n / (na + nr)
+        na, nr = int(na * scale), int(nr * scale)
     if na:
         e[:na] = np.linspace(0, 1, na)
     if nr:
@@ -96,6 +102,25 @@ def generate_score(duration: float, style: str, seed: int, mood: str = "reflecti
                     pan = rng.uniform(0.3, 0.7)
                     left[p0:p0 + ln] += note * (1 - pan)
                     right[p0:p0 + ln] += note * pan
+        if style == "tension_pulse":  # driving documentary bed: sub pulse on every beat + soft off-beat hats
+            beat = 60 / bpm
+            for pb in range(8):
+                p0 = s0 + int(pb * beat / 2 * SR)
+                if p0 >= n:
+                    continue
+                if pb % 2 == 0:
+                    ln = min(n - p0, int(0.45 * SR))
+                    tt = np.arange(ln) / SR
+                    f = _freq(root, 1) * 2
+                    thump = np.sin(2 * np.pi * (f + 40 * np.exp(-tt * 30)) * tt) * np.exp(-tt * 7) * 0.22
+                    left[p0:p0 + ln] += thump
+                    right[p0:p0 + ln] += thump
+                else:
+                    ln = min(n - p0, int(0.06 * SR))
+                    hat = rng.normal(0, 1, ln) * np.exp(-np.arange(ln) / SR * 60) * 0.025
+                    hat = hat - np.convolve(hat, np.ones(8) / 8, mode="same")  # crude high-pass
+                    left[p0:p0 + ln] += hat * 0.8
+                    right[p0:p0 + ln] += hat
         if style == "low_pulse":
             beat = 60 / bpm
             for pb in range(4):
@@ -239,10 +264,12 @@ def music_to_voice_ratio(narration: Path, music_ducked_db: float = -15.0) -> flo
 def produce_audio(narration_raw: Path, duration: float, music_style: str, seed: int, mood: str,
                   sfx_events: list[dict], work: Path) -> dict:
     nar = process_narration(narration_raw, work / "narration.wav")
-    score = generate_score(duration, music_style, seed, mood)
+    bpm = 96 if music_style == "tension_pulse" else 64
+    score = generate_score(duration, music_style, seed, mood, bpm=bpm)
     music = write_stereo(work / "score.wav", score)
     sfx_path = build_sfx_track(sfx_events, duration, work / "sfx.wav") if sfx_events else None
-    final = mix(nar, music, sfx_path, work / "final_mix.wav")
+    final = mix(nar, music, sfx_path, work / "final_mix.wav",
+                music_gain_db=-11.0 if music_style == "tension_pulse" else -15.0)
     loud = measure_loudness(final)
     return {"final": final, "narration": nar, "music": music, "sfx": sfx_path,
             "loudness": {k: v for k, v in loud.items() if not k.startswith("_")},

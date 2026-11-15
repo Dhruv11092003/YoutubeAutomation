@@ -29,9 +29,9 @@ from pathlib import Path
 from . import asset_manager as AM
 from . import audio_processor as AP
 from . import brand_system as B
-from . import editorial_review, fact_checker, log, metadata, monetization_guard, originality_checker, planner
+from . import editorial_review, fact_checker, log, metadata, monetization_guard, motion_graphics, originality_checker, planner
 from . import quality_control as QC
-from . import research, scriptwriter, storyboard, subtitles, topic_history, topic_selector, video_editor, visual_retriever, voice
+from . import illustrator, research, scene_render, scriptwriter, storyboard, subtitles, topic_history, topic_selector, video_editor, visual_retriever, voice
 from .config import load_config
 from .db import Database
 from .llm import LLMUnavailable, get_llm
@@ -40,6 +40,10 @@ from .source_manager import Source, references_text
 from .strategy_manager import StrategyStore
 
 L = log.get("make_short")
+class TopicRejected(RuntimeError):
+    """The topic's evidence did not hold up; the production can continue with another topic."""
+
+
 STAGES = ("plan", "topic", "research", "script", "storyboard", "assets", "narration", "audio", "render", "qc",
           "monetization", "metadata", "package", "deliver", "record")
 
@@ -91,9 +95,15 @@ class Production:
     # -------------------------------------------------------------- stages
     def run(self) -> dict:
         try:
-            for st in STAGES:
-                if not self.done(st):
-                    getattr(self, f"stage_{st}")()
+            while True:
+                try:
+                    for st in STAGES:
+                        if not self.done(st):
+                            getattr(self, f"stage_{st}")()
+                    break
+                except TopicRejected as exc:
+                    if not self._next_topic(str(exc)):
+                        raise
             return {"production_id": self.pid, "status": self.d.get("final_status"), "dir": str(self.dir)}
         except Exception as exc:
             self.state["error"] = f"{exc.__class__.__name__}: {exc}"
@@ -110,7 +120,12 @@ class Production:
         ch = self.s.channel
         plan["narration_voice"] = plan.get("narration_voice") if ":" in str(plan.get("narration_voice")) else ch["voice"]["primary"]
         plan["narration_target_wpm"] = plan.get("narration_target_wpm") or ch["voice"]["target_wpm"]
-        plan["target_duration_range"] = plan.get("target_duration_range") or ch["production"]["duration_range"]
+        lo, hi = ch["production"]["duration_range"]
+        learned = plan.get("target_duration_range") or [lo, hi]
+        plan["target_duration_range"] = [max(lo, min(learned[0], hi - 8)), min(hi, max(learned[1], lo + 8))]
+        if ":" not in str(plan.get("narration_voice")) or str(plan.get("narration_voice")).startswith("kokoro") and \
+                not (plan.get("experiment") or {}).get("variable") == "narration_voice":
+            plan["narration_voice"] = ch["voice"]["primary"]
         for k, v in self.steer.items():
             if v:
                 plan[k] = v
@@ -128,18 +143,31 @@ class Production:
     def stage_research(self):
         t = self.d["topic"]
         queries = (t.get("search_queries") or [t["topic"]])[:3]
-        if t.get("key_study"):
-            queries.append(re.sub(r"[^\w\s]", " ", t["key_study"])[:150])
-        found = research.search(queries, per_source=5)
+        found = research.search(queries, per_source=5, topic=t["topic"], context=t.get("angle", ""),
+                                citation=t.get("key_study"))
         from .evidence_validator import verify_bibliographic
         good = [s for s in found if (s.kind or "") not in research.BAD_KINDS][:8]
         for s in good:
             verify_bibliographic(s)
         good = [s for s in good if s.bibliographic_verified]
         if not good:
-            raise RuntimeError(f"no verifiable peer-reviewed source found for '{t['topic']}'")
+            raise TopicRejected(f"no verifiable, relevant peer-reviewed source found for '{t['topic']}'")
         cred = research.credibility(good)
         self.mark("research", sources=[s.to_dict() for s in good], research_credibility=cred)
+
+    def _next_topic(self, reason: str) -> bool:
+        """The evidence did not hold up: remember why, and move on to the next-best topic (bounded)."""
+        attempts = self.state.setdefault("topic_attempts", [])
+        attempts.append({"topic": self.d.get("topic", {}).get("topic"), "reason": reason[:500]})
+        if self.d.get("topic", {}).get("steered") or len(attempts) >= self.s.channel["production"].get("max_topic_attempts", 3):
+            return False
+        topic_selector.reject(self.d.get("topic", {}), reason)
+        self.state["done"] = [st for st in self.state["done"] if st == "plan"]
+        for k in ("topic", "sources", "research_credibility", "script", "fact", "editorial", "script_attempts"):
+            self.d.pop(k, None)
+        self.save()
+        L.warning(f"[{self.pid}] topic rejected ({reason[:160]}); trying the next topic ({len(attempts) + 1})")
+        return True
 
     def _sources(self) -> list[Source]:
         return [Source.from_dict(s) for s in self.d["sources"]]
@@ -150,6 +178,8 @@ class Production:
                  "conclusions": [v.get("conclusion") for v in self.history["videos"] if v.get("conclusion")],
                  "examples": [e for v in self.history["videos"] for e in (v.get("examples") or [])]}
         plan = dict(plan)
+        from . import market_research
+        plan["market_guidance"] = market_research.guidance()
         if topic.get("story_format"):
             plan.setdefault("storytelling_format", topic["story_format"])
         script = scriptwriter.write(self.llm, topic, sources, plan, avoid)
@@ -173,17 +203,40 @@ class Production:
         self.mark("script", script=script, fact=fact.to_dict(), editorial=ed, script_attempts=attempts,
                   sources=[s.to_dict() for s in sources])
         if fact.verdict == "reject":
-            raise RuntimeError(f"fact-check rejected the topic: {fact.notes}")
+            for c in fact.checks:
+                L.warning(f"[{self.pid}] claim {c.status}: {c.claim[:140]} | {'; '.join(c.problems)[:300]}")
+            L.warning(f"[{self.pid}] sources: {[(x.short_cite, x.title[:60]) for x in sources[:8]]}")
+            raise TopicRejected(f"fact-check rejected the topic: {fact.notes}")
 
     def stage_storyboard(self):
         board = storyboard.build(self.llm, self.d["script"], self.d["fact"], self.strategy["preferences"])
         self.mark("storyboard", storyboard=board)
 
     def stage_assets(self):
+        """v2: an original AI illustration for every illustration scene (in parallel, one consistent art direction);
+        licensed stock only where the storyboard asked for real footage; graphics for verified numbers."""
         board = self.d["storyboard"]
         used, assets = set(), []
         recent = [v.get("accent") for v in self.history["videos"][-3:] if v.get("accent")]
         look = B.look_for(self.pid, self.d["plan"].get("subtitle_style", "phrase_based"), recent)
+        seed = illustrator.video_seed(self.pid)
+        ill_scenes = [sc for sc in board["scenes"] if sc["visual_type"] == "illustration"]
+        results = illustrator.illustrate_all([sc["image_prompt"] for sc in ill_scenes], board.get("art_direction", ""),
+                                             seed, self.dir / "illustrations")
+        for sc, (path, provider) in zip(ill_scenes, results):
+            if path is None:
+                L.warning(f"[{self.pid}] scene {sc['scene']}: illustration failed ({provider}); trying footage")
+                sc["visual_type"], sc["fallback_reason"] = "stock", f"illustration failed: {provider}"
+                fq = sc.get("fallback_query") or " ".join((sc.get("visual_description") or sc["narration"]).split()[:3])
+                sc["search_queries"] = [fq] + [" ".join(fq.split()[:2])]
+                continue
+            sc["image_path"] = str(path)
+            assets.append(AM.Asset(asset_id=f"ai:{self.pid}:scene{sc['scene']}", asset_type="image", source="original",
+                                   name=f"AI illustration scene {sc['scene']} (FLUX.1-schnell via {provider})",
+                                   license="original", creator="The Hidden Mind (AI-generated illustration)",
+                                   retrieval_date=datetime.now(timezone.utc).date().isoformat(), intended_scene=sc["scene"],
+                                   file=str(path), is_original_generated=True,
+                                   selection_notes=[f"prompt: {sc['image_prompt'][:300]}", "stylised, not photorealistic"]))
         for sc in board["scenes"]:
             sc["duration"] = sc["estimated_duration"]
             if sc["visual_type"] in ("stock", "still"):
@@ -195,14 +248,18 @@ class Production:
                     assets.append(a)
                     sc["asset_id"] = a.asset_id
                     continue
-                # nothing relevant enough: an ORIGINAL graphic replaces filler footage
-                sc["visual_type"], sc["template"] = "graphic", "text_reveal"
+                sc["visual_type"], sc["template"] = "graphic", "text_reveal"  # never filler footage
                 sc["spec"] = {"text": sc["narration"].split(".")[0][:110] + ".", "underline": True}
-                sc["fallback_reason"] = "no sufficiently relevant licensed footage"
-            assets.append(AM.original(f"original:{self.pid}:scene{sc['scene']}", "animation",
-                                      f"motion graphic '{sc.get('template')}' scene {sc['scene']}", sc["scene"]))
+                sc["fallback_reason"] = (sc.get("fallback_reason", "") + "; no sufficiently relevant licensed footage").strip("; ")
+            if sc["visual_type"] == "graphic":
+                assets.append(AM.original(f"original:{self.pid}:scene{sc['scene']}", "animation",
+                                          f"motion graphic '{sc.get('template')}' scene {sc['scene']}", sc["scene"]))
         assets.append(AM.original(f"original:{self.pid}:score", "music", "procedural score"))
         assets.append(AM.original(f"original:{self.pid}:sfx", "sfx", "synthesized sound design"))
+        n_ill = sum(1 for sc in board["scenes"] if sc["visual_type"] == "illustration")
+        L.info(f"[{self.pid}] visuals: {n_ill} illustrations, "
+               f"{sum(1 for sc in board['scenes'] if sc['visual_type'] == 'stock')} stock, "
+               f"{sum(1 for sc in board['scenes'] if sc['visual_type'] == 'graphic')} graphics")
         self.mark("assets", storyboard=board, assets=[asdict(a) for a in assets], look=asdict(look))
 
     def stage_narration(self):
@@ -213,43 +270,71 @@ class Production:
         self.mark("narration", narration=nar.to_json(), timing=timing)
 
     def stage_audio(self):
-        nar, board = self.d["narration"], self.d["storyboard"]
-        events = []
-        for sc, tm in zip(board["scenes"], self.d["timing"]):
-            if sc.get("sfx") in ("whoosh", "tick", "hit", "riser"):
-                events.append({"kind": sc["sfx"], "at": max(0.0, tm["start"] - (0.35 if sc["sfx"] in ("whoosh", "riser") else 0)),
-                               "gain": 0.8})
-        mood = board.get("music_mood", "reflective")
-        res = AP.produce_audio(Path(nar["path"]), nar["duration"], self.d["plan"].get("music_style", "ambient_minimal"),
-                               int(self.d["look"]["seed"]), mood, events[:6], self.dir / "audio")
+        nar, board, timing = self.d["narration"], self.d["storyboard"], self.d["timing"]
+        events = [{"kind": "hit", "at": 0.0, "gain": 0.9}]
+        for i, (sc, tm) in enumerate(zip(board["scenes"], timing)):
+            if i > 0:  # a whoosh on every cut carries the transition
+                events.append({"kind": "whoosh", "at": max(0.0, tm["start"] - 0.22), "gain": 0.75})
+            if sc.get("visual_type") == "graphic" or sc.get("sfx") == "tick":
+                events.append({"kind": "tick", "at": tm["start"] + 0.35, "gain": 0.7})
+            elif sc.get("sfx") == "hit" and i > 0:
+                events.append({"kind": "hit", "at": tm["start"], "gain": 0.6})
+        exp = self.d["plan"].get("experiment") or {}
+        style = self.d["plan"].get("music_style") if exp.get("variable") == "music_style" else "tension_pulse"
+        mood = board.get("music_mood", "curious")
+        res = AP.produce_audio(Path(nar["path"]), nar["duration"], style, int(self.d["look"]["seed"]), mood, events,
+                               self.dir / "audio")
+        res["music_style"] = style
         self.mark("audio", audio={k: (str(v) if isinstance(v, Path) else v) for k, v in res.items()})
 
     def stage_render(self):
+        """Each scene is rendered at an exact frame count taken from the narration timing, then joined with hard
+        cuts. The joined video is verified to match the audio before captions are burned in."""
         look = B.Look(**self.d["look"])
         board, timing, nar = self.d["storyboard"], self.d["timing"], self.d["narration"]
         assets = {a["asset_id"]: a for a in self.d["assets"]}
-        scenes = []
-        for i, (sc, tm) in enumerate(zip(board["scenes"], timing)):
-            end = timing[i + 1]["start"] if i + 1 < len(timing) else nar["duration"]
-            dur = max(1.2, end - tm["start"] + (0.15 if i == 0 else 0))
-            if sc["visual_type"] == "graphic":
-                vis = {"type": "graphic", "template": sc.get("template", "text_reveal"), "spec": sc.get("spec", {})}
+        fps = B.FPS
+        total_frames = int(round(nar["duration"] * fps))
+        bounds = [0] + [int(round(tm["start"] * fps)) for tm in timing[1:]] + [total_frames]
+        words_all = [(w[0], w[1], w[2]) for s_ in nar["sentences"] for w in s_["words"]]
+        work = self.dir / "scenes"
+        work.mkdir(exist_ok=True)
+        clips = []
+        for i, sc in enumerate(board["scenes"]):
+            nfr = max(1, bounds[i + 1] - bounds[i])
+            dur, t0 = nfr / fps, bounds[i] / fps
+            rel = [(w, a - t0, b - t0) for w, a, b in words_all if t0 <= a < t0 + dur]
+            out = work / f"scene_{i + 1:02d}.mp4"
+            vt = sc["visual_type"]
+            if vt == "illustration":
+                scene_render.render_image_scene(Path(sc["image_path"]), dur, rel, out, i, look, sc.get("callout", ""),
+                                                sc.get("camera") if sc.get("camera") in scene_render.MOVES else None)
+            elif vt == "graphic":
+                raw = work / f"raw_{i + 1:02d}.mp4"
+                motion_graphics.render_graphic(sc.get("template", "text_reveal"), sc.get("spec", {}), dur, look, raw)
+                scene_render.exact_length(raw, dur, out)
             else:
                 a = assets[sc["asset_id"]]
-                vis = {"type": "still" if a["asset_type"] == "image" else "stock", "path": a["file"], "camera": sc.get("camera", "static"),
-                       "label": sc.get("label") or None}
-            scenes.append({"duration": dur, "transition_out": sc.get("transition_out", "cut"), "visual": vis})
-            sc["duration"], sc["rendered"] = round(dur, 2), True
-        clips, durs, trans = video_editor.render_scenes(scenes, look, self.dir / "scenes")
-        joined = video_editor.join(clips, durs, trans, self.dir / "joined.mp4")
-        words = [(w[0], w[1], w[2]) for s in nar["sentences"] for w in s["words"]]
+                raw = work / f"raw_{i + 1:02d}.mp4"
+                if a["asset_type"] == "image":
+                    video_editor.render_still(Path(a["file"]), dur + 0.5, look, work, raw, sc.get("callout") or None)
+                else:
+                    video_editor.render_stock(Path(a["file"]), dur + 0.5, sc.get("camera", "push_in"), look, work, raw,
+                                              0.0, sc.get("callout") or None)
+                scene_render.exact_length(raw, dur, out)
+            clips.append(out)
+            sc["duration"], sc["rendered"] = round(dur, 3), True
+        joined = scene_render.concat(clips, self.dir / "joined.mp4")
+        vdur = float(video_editor.probe(joined)["format"]["duration"])
+        if abs(vdur - nar["duration"]) > 0.25:
+            raise RuntimeError(f"joined video is {vdur:.2f}s but narration is {nar['duration']:.2f}s")
         keys = {k for sc in board["scenes"] for k in sc.get("subtitle_emphasis", [])}
-        ass = subtitles.write_ass(self.dir / "subtitles.ass", words, look, keys)
-        srt = subtitles.write_srt(self.dir / "captions.srt", words)
+        ass = subtitles.write_ass(self.dir / "subtitles.ass", words_all, look, keys)
+        srt = subtitles.write_srt(self.dir / "captions.srt", words_all)
         name = f"{self.pid}_{slug(self.d['script'].get('working_title') or self.d['topic']['topic'])}.mp4"
         final = video_editor.finalize(joined, Path(self.d["audio"]["final"]), ass, nar["duration"], self.dir / name)
         thumb = self.dir / f"{self.pid}_thumbnail.jpg"
-        video_editor._run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{min(2.5, nar['duration'] / 3):.2f}", "-i", str(final),
+        video_editor._run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1.2", "-i", str(final),
                            "-frames:v", "1", "-q:v", "3", str(thumb)])
         self.mark("render", video=str(final), subtitles=str(ass), captions=str(srt), thumbnail=str(thumb), storyboard=board)
 
@@ -337,6 +422,12 @@ class Production:
                       ("\nWHY THIS NEEDS REVIEW\n- " + "\n- ".join(reasons) + "\n" if reasons else ""), encoding="utf-8")
         files["upload_txt"] = up
         self.mark("package", final_status=status, review_reasons=reasons, package={k: str(v) for k, v in files.items()})
+        L.info(f"[{self.pid}] result: {status}; QC {qc['score']}/100; monetization {mon['route']} (risk {mon['risk_score']})")
+        for c in qc["checks"]:
+            if not c["passed"]:
+                L.warning(f"[{self.pid}] QC failed {c['group']}/{c['name']}{' (critical)' if c['critical'] else ''}: {c['detail'][:200]}")
+        for r in reasons:
+            L.warning(f"[{self.pid}] review reason: {r[:300]}")
         self.db.upsert_production(self.pid, {"production_id": self.pid, "title": self.d["metadata"]["title"],
                                              "generation_date": datetime.now(timezone.utc).date().isoformat(),
                                              "attributes": self._attributes(), "segments": self._attributes()["segments"],

@@ -58,7 +58,21 @@ class OfflineProductionTest(unittest.TestCase):
             a.retrieval_date = "2026-11-14"
             return Path(a.file)
 
-        settings = Settings(channel=json.loads((ROOT / "channel.json").read_text()), work_dir=self.tmp / "work",
+        def fake_illustrate_all(prompts, art_direction, seed, out_dir, workers=3):
+            from PIL import Image, ImageDraw
+            out_dir.mkdir(parents=True, exist_ok=True)
+            res = []
+            for i, p in enumerate(prompts):
+                im = Image.new("RGB", (768, 1344), (40 + 30 * i, 90, 140))
+                ImageDraw.Draw(im).ellipse((200, 400, 560, 760), fill=(230, 180, 60))
+                path = out_dir / f"ill_{i}.jpg"
+                im.save(path)
+                res.append((path, "test"))
+            return res
+
+        channel = json.loads((ROOT / "channel.json").read_text())
+        channel["voice"]["primary"] = "kokoro:am_michael"  # offline: no network voice
+        settings = Settings(channel=channel, work_dir=self.tmp / "work",
                             output_dir=self.tmp / "output", cache_dir=self.tmp / "cache", models_dir=ROOT / ".cache" / "models",
                             offline=True)
         for d in (settings.work_dir, settings.output_dir):
@@ -67,6 +81,7 @@ class OfflineProductionTest(unittest.TestCase):
         with mock.patch.object(research, "search", return_value=[F.PAPER]), \
              mock.patch.object(research, "crossref_by_doi", return_value=F.PAPER), \
              mock.patch.object(visual_retriever, "find", side_effect=fake_find), \
+             mock.patch("pipeline.illustrator.illustrate_all", side_effect=fake_illustrate_all), \
              mock.patch.object(AM, "fetch", side_effect=fake_fetch), \
              mock.patch.object(AM, "USAGE", self.tmp / "data" / "asset_usage.json"), \
              mock.patch.object(topic_history, "PATH", self.tmp / "data" / "history.json"), \
@@ -86,8 +101,10 @@ class OfflineProductionTest(unittest.TestCase):
         # the rendered file meets the delivery spec
         qc = {c["name"]: c for c in d["qc"]["checks"]}
         for name in ("resolution", "aspect_ratio", "codec", "audio_present", "subtitles_present", "file_integrity",
-                     "black_frames", "clipping", "sync", "narration_present", "loudness"):
+                     "black_frames", "clipping", "sync", "narration_present", "loudness", "video_audio_length_match"):
             self.assertTrue(qc[name]["passed"], f"{name}: {qc[name]['detail']}")
+        # the fixture script has 6 long scenes (~7 s each): the pacing check must flag it
+        self.assertFalse(qc["visual_pace"]["passed"])
         # package contains the 8 required deliverables
         pkg = d["package"]
         for key in ("video", "upload_txt", "script", "storyboard", "research", "assets_manifest", "qc_report", "monetization_report"):
