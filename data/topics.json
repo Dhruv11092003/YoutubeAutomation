@@ -208,7 +208,8 @@
     "duplicates": []
    },
    "total": 91.5,
-   "blockers": []
+   "blockers": [],
+   "used": true
   },
   {
    "topic": "The Decoy Effect",
