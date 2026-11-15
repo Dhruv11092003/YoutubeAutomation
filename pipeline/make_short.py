@@ -363,6 +363,12 @@ class Production:
                       ("\nWHY THIS NEEDS REVIEW\n- " + "\n- ".join(reasons) + "\n" if reasons else ""), encoding="utf-8")
         files["upload_txt"] = up
         self.mark("package", final_status=status, review_reasons=reasons, package={k: str(v) for k, v in files.items()})
+        L.info(f"[{self.pid}] result: {status}; QC {qc['score']}/100; monetization {mon['route']} (risk {mon['risk_score']})")
+        for c in qc["checks"]:
+            if not c["passed"]:
+                L.warning(f"[{self.pid}] QC failed {c['group']}/{c['name']}{' (critical)' if c['critical'] else ''}: {c['detail'][:200]}")
+        for r in reasons:
+            L.warning(f"[{self.pid}] review reason: {r[:300]}")
         self.db.upsert_production(self.pid, {"production_id": self.pid, "title": self.d["metadata"]["title"],
                                              "generation_date": datetime.now(timezone.utc).date().isoformat(),
                                              "attributes": self._attributes(), "segments": self._attributes()["segments"],
