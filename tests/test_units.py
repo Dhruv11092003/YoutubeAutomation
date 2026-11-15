@@ -191,6 +191,25 @@ class TestScoreGeneration(unittest.TestCase):
                 self.assertEqual(x.shape, (int(d * A.SR), 2))
 
 
+class TestIllustrationBudget(unittest.TestCase):
+    def test_refusing_provider_is_disabled_and_budget_is_respected(self):
+        import time as _t
+        from pipeline import illustrator as I
+        calls = {"n": 0}
+        def refuse(prompt, seed):
+            calls["n"] += 1
+            raise RuntimeError("402 Client Error: Payment Required")
+        tmp = Path(tempfile.mkdtemp())
+        with mock.patch.object(I, "PROVIDERS", (("pollinations", refuse),)), mock.patch.object(I, "_DISABLED", set()), \
+             mock.patch.object(I, "CACHE", tmp / "cache"):
+            t0 = _t.time()
+            res = I.illustrate_all(["a", "b", "c", "d"], "style", 1, tmp, workers=1, budget=5, use_horde=False)
+        self.assertTrue(all(p is None for p, _ in res))
+        self.assertLessEqual(calls["n"], 2)        # disabled after the first refusal
+        self.assertLess(_t.time() - t0, 5)
+        shutil.rmtree(tmp)
+
+
 class TestSourcesAndResearch(unittest.TestCase):
     def test_merge_by_doi(self):
         a = Source(title="A study", doi="https://doi.org/10.1037//0022-3514.78.2.211", found_via=["pubmed"], abstract="long abstract")

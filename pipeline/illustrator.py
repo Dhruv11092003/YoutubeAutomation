@@ -108,50 +108,123 @@ def _to_portrait(img: Image.Image) -> Image.Image:
     return img
 
 
-PROVIDERS = (("cloudflare", _cloudflare), ("pollinations", _pollinations), ("horde", _horde))
+PROVIDERS = (("cloudflare", _cloudflare), ("pollinations", _pollinations))
+_DISABLED: set[str] = set()   # providers that refused this run (quota/payment): not retried until the next run
+BUDGET_SECONDS = 480          # a video never waits longer than this for pictures
+
+
+def _save(img: Image.Image, prompt: str, seed: int, out_dir: Path) -> Path:
+    key = _key(prompt, seed)
+    CACHE.mkdir(parents=True, exist_ok=True)
+    img.save(CACHE / f"{key}.jpg", quality=94)
+    dest = out_dir / f"ill_{key}.jpg"
+    img.save(dest, quality=94)
+    return dest
+
+
+def _cached(prompt: str, seed: int, out_dir: Path) -> Path | None:
+    key = _key(prompt, seed)
+    c = CACHE / f"{key}.jpg"
+    if not c.exists():
+        return None
+    dest = out_dir / f"ill_{key}.jpg"
+    dest.write_bytes(c.read_bytes())
+    return dest
+
+
+def _try_provider(name: str, fn, prompt: str, seed: int) -> Image.Image | None:
+    if name in _DISABLED:
+        return None
+    try:
+        img = fn(prompt, seed)
+        if img is not None and min(img.size) >= 400:
+            return img
+    except Exception as exc:
+        msg = str(exc)
+        if any(c in msg for c in ("402", "429", "Payment Required", "Too Many")):
+            _DISABLED.add(name)
+            L.warning(f"{name} refused ({msg[:60]}); not using it again this run")
+        else:
+            L.warning(f"illustration via {name} failed ({msg[:120]})")
+    return None
 
 
 def illustrate(scene_prompt: str, art_direction: str, seed: int, out_dir: Path) -> tuple[Path, str]:
-    """Return (image path, provider name). Cached by prompt+seed so a resumed run costs nothing."""
-    prompt = f"{scene_prompt}. {art_direction}. {STYLE}"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    key = _key(prompt, seed)
-    cached = CACHE / f"{key}.jpg"
-    if cached.exists():
-        dest = out_dir / f"ill_{key}.jpg"
-        dest.write_bytes(cached.read_bytes())
-        return dest, "cache"
-    last = None
-    for name, fn in PROVIDERS:
-        for attempt in range(2):
-            try:
-                img = fn(prompt, seed + attempt)
-                if img is None:
-                    break
-                if min(img.size) < 400:
-                    raise RuntimeError(f"image too small {img.size}")
-                CACHE.mkdir(parents=True, exist_ok=True)
-                img.save(cached, quality=94)
-                dest = out_dir / f"ill_{key}.jpg"
-                img.save(dest, quality=94)
-                return dest, name
-            except Exception as exc:
-                last = exc
-                L.warning(f"illustration via {name} failed ({str(exc)[:120]})")
-                time.sleep(2 + attempt * 3)
-    raise IllustrationUnavailable(f"no illustration provider worked: {last}")
+    """One picture through the fast providers (no slow queue). Raises if none worked."""
+    res = illustrate_all([scene_prompt], art_direction, seed, out_dir, budget=120, use_horde=False)
+    if res[0][0] is None:
+        raise IllustrationUnavailable(res[0][1])
+    return res[0]
 
 
-def illustrate_all(prompts: list[str], art_direction: str, seed: int, out_dir: Path, workers: int = 3) -> list[tuple[Path | None, str]]:
-    """Generate every scene's picture in parallel. A failed picture returns (None, reason)."""
-    def one(i_p):
-        i, p = i_p
+def _horde_batch(jobs: dict[int, tuple[str, int]], deadline: float) -> dict[int, Image.Image]:
+    """Submit every remaining picture to AI Horde at once and collect what finishes before the deadline."""
+    base = "https://aihorde.net/api/v2"
+    hdr = {"apikey": secret("HORDE_API_KEY") or "0000000000", "Client-Agent": "hidden-mind:2.0:anonymous"}
+    ids, done = {}, {}
+    for i, (prompt, seed) in jobs.items():
         try:
-            return illustrate(p, art_direction, seed + i * 17, out_dir)
+            r = requests.post(f"{base}/generate/async", headers=hdr, timeout=30, json={
+                "prompt": f"{prompt[:1200]} ### {NEGATIVE}", "models": ["Flux.1-Schnell fp8 (Compact)"], "nsfw": False,
+                "censor_nsfw": True, "r2": True, "params": {"width": 576, "height": 1024, "steps": 4, "n": 1,
+                                                             "sampler_name": "k_euler", "cfg_scale": 1, "seed": str(seed)}})
+            r.raise_for_status()
+            ids[i] = r.json()["id"]
         except Exception as exc:
-            return None, str(exc)[:200]
-    with cf.ThreadPoolExecutor(max_workers=workers) as ex:
-        return list(ex.map(one, enumerate(prompts)))
+            L.warning(f"AI Horde submit failed: {str(exc)[:80]}")
+    while ids and time.time() < deadline:
+        time.sleep(10)
+        for i, rid in list(ids.items()):
+            try:
+                st = requests.get(f"{base}/generate/check/{rid}", timeout=30).json()
+                if st.get("done"):
+                    g = requests.get(f"{base}/generate/status/{rid}", timeout=30).json()["generations"][0]
+                    data = requests.get(g["img"], timeout=60).content if str(g["img"]).startswith("http") else base64.b64decode(g["img"])
+                    done[i] = Image.open(io.BytesIO(data)).convert("RGB")
+                    del ids[i]
+                elif st.get("faulted") or st.get("is_possible") is False:
+                    del ids[i]
+            except Exception:
+                continue
+    for rid in ids.values():  # out of time: free the queue slots
+        try:
+            requests.delete(f"{base}/generate/status/{rid}", timeout=20)
+        except Exception:
+            pass
+    return done
+
+
+def illustrate_all(prompts: list[str], art_direction: str, seed: int, out_dir: Path, workers: int = 3,
+                   budget: float = BUDGET_SECONDS, use_horde: bool = True) -> list[tuple[Path | None, str]]:
+    """Every scene's picture within a fixed time budget. Scenes without a picture return (None, reason) and the
+    caller falls back to licensed footage or an original graphic: a video never hangs on an image service."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    deadline = time.time() + budget
+    full = [f"{p}. {art_direction}. {STYLE}" for p in prompts]
+    seeds = [seed + i * 17 for i in range(len(prompts))]
+    results: list[tuple[Path | None, str]] = [(None, "pending")] * len(prompts)
+    for i, (fp, sd) in enumerate(zip(full, seeds)):
+        c = _cached(fp, sd, out_dir)
+        if c:
+            results[i] = (c, "cache")
+    for name, fn in PROVIDERS:
+        todo = [i for i, r in enumerate(results) if r[0] is None]
+        if not todo or name in _DISABLED or time.time() > deadline:
+            continue
+        def one(i, name=name, fn=fn):
+            if time.time() > deadline or name in _DISABLED:
+                return i, None
+            return i, _try_provider(name, fn, full[i], seeds[i])
+        with cf.ThreadPoolExecutor(max_workers=workers) as ex:
+            for i, img in ex.map(lambda k: one(k), todo):
+                if img is not None:
+                    results[i] = (_save(img, full[i], seeds[i], out_dir), name)
+    todo = [i for i, r in enumerate(results) if r[0] is None]
+    if todo and use_horde and time.time() < deadline - 60:
+        L.info(f"{len(todo)} picture(s) left; trying AI Horde until the budget runs out")
+        for i, img in _horde_batch({i: (full[i], seeds[i]) for i in todo}, deadline).items():
+            results[i] = (_save(img, full[i], seeds[i], out_dir), "horde")
+    return [(p, n) if p else (None, "no illustration provider produced a picture in time") for p, n in results]
 
 
 def video_seed(production_id: str) -> int:
