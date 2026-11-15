@@ -26,9 +26,9 @@ from pipeline.db import Database, duration_bucket
 GROUND_TRUTH = {
     # effects in latent SD units on: ret = retention, subs = subscriber conversion, view = viewed-vs-swiped
     "content_pillar": {
-        "cognitive_biases": {"ret": 0.9, "subs": 0.5}, "classic_experiments": {"ret": 0.3, "subs": 0.6},
-        "memory_and_learning": {"ret": 0.0, "subs": 0.0}, "social_psychology": {"ret": 0.0, "subs": 0.1},
-        "emotions_and_behaviour": {"ret": -0.3, "subs": -0.2}, "everyday_decision_making": {"ret": -0.8, "subs": -0.6},
+        "cognitive_biases": {"ret": 0.9, "subs": 0.5}, "psych_experiments": {"ret": 0.3, "subs": 0.6},
+        "memory_perception": {"ret": 0.0, "subs": 0.0}, "social_psychology": {"ret": 0.0, "subs": 0.1},
+        "emotional_social": {"ret": -0.3, "subs": -0.2}, "decision_making": {"ret": -0.8, "subs": -0.6},
     },
     "hook_type": {
         "relatable_situation": {"view": 0.9, "ret": 0.4}, "experiment_opening": {"view": 0.5, "ret": 0.3},
@@ -36,8 +36,8 @@ GROUND_TRUTH = {
         "question": {"view": -1.0, "ret": -0.3}, "story_opening": {"view": 0.2},
     },
     "storytelling_format": {
-        "experiment_narrative": {"subs": 0.8, "ret": 0.2}, "concept_explanation": {"ret": -0.6, "subs": -0.2},
-        "story_driven": {"ret": 0.2}, "real_world_example": {"ret": 0.1}, "myth_vs_evidence": {"subs": 0.2},
+        "experiment_story": {"subs": 0.8, "ret": 0.2}, "neuroscience_explainer": {"ret": -0.6, "subs": -0.2},
+        "real_life_scenario": {"ret": 0.2}, "bias_demonstration": {"ret": 0.1}, "myth_vs_evidence": {"subs": 0.2},
         "practical_insight": {"subs": 0.1},
     },
     "visual_approach": {  # cinematic_stock deliberately 0 (TRAP 1)
@@ -47,10 +47,10 @@ GROUND_TRUTH = {
     "narration_pace": {"natural": {}, "fast": {"ret": -0.4}},
 }
 SEGMENT_LOSS = {"hook": 0.030, "explanation": 0.020, "example": 0.008, "experiment": 0.009, "conclusion": 0.010}
-BEST_DURATION = {"story_driven": 55, "experiment_narrative": 50, "concept_explanation": 34}
+BEST_DURATION = {"real_life_scenario": 55, "experiment_story": 50, "neuroscience_explainer": 34}
 
-PILLAR_PLAN = (["cognitive_biases"] * 7 + ["social_psychology"] * 5 + ["memory_and_learning"] * 5
-               + ["emotions_and_behaviour"] * 4 + ["classic_experiments"] * 5 + ["everyday_decision_making"] * 4)
+PILLAR_PLAN = (["cognitive_biases"] * 7 + ["social_psychology"] * 5 + ["memory_perception"] * 5
+               + ["emotional_social"] * 4 + ["psych_experiments"] * 5 + ["decision_making"] * 4)
 HOOKS = ["relatable_situation", "experiment_opening", "curiosity", "contradiction", "unexpected_fact", "question"]
 FORMATS = list(GROUND_TRUTH["storytelling_format"])
 VISUALS = ["original_animation", "animated_diagram", "kinetic_typography", "human_focused_scenes", "minimalist"]
@@ -59,26 +59,26 @@ TOPICS = {
                          "Planning fallacy", "Endowment effect", "Hindsight bias", "Zeigarnik effect"],
     "social_psychology": ["Bystander effect", "Mere exposure effect", "Pratfall effect", "Liking gap", "Reciprocity",
                           "Social proof", "Ben Franklin effect"],
-    "memory_and_learning": ["Testing effect", "Doorway effect", "Misinformation effect", "Spacing effect",
+    "memory_perception": ["Testing effect", "Doorway effect", "Misinformation effect", "Spacing effect",
                             "Generation effect", "Serial position effect", "Tip-of-the-tongue"],
-    "emotions_and_behaviour": ["Affect labelling", "Hedonic adaptation", "Emotional contagion", "Mood-congruent memory",
+    "emotional_social": ["Affect labelling", "Hedonic adaptation", "Emotional contagion", "Mood-congruent memory",
                                "Facial feedback"],
-    "classic_experiments": ["Marshmallow test, revisited", "Asch conformity", "Invisible gorilla", "Stroop effect",
+    "psych_experiments": ["Marshmallow test, revisited", "Asch conformity", "Invisible gorilla", "Stroop effect",
                             "Little Albert, critically", "Robbers Cave"],
-    "everyday_decision_making": ["Choice overload", "Default effect", "Decision fatigue", "Sunk cost at the cinema",
+    "decision_making": ["Choice overload", "Default effect", "Decision fatigue", "Sunk cost at the cinema",
                                  "Mental accounting"],
 }
 
 
 def _segments(fmt: str, duration: float) -> list[dict]:
     order = {
-        "concept_explanation": ["hook", "explanation", "explanation", "example", "conclusion"],
-        "experiment_narrative": ["hook", "experiment", "explanation", "example", "conclusion"],
-        "story_driven": ["hook", "example", "explanation", "example", "conclusion"],
-        "real_world_example": ["hook", "example", "explanation", "conclusion"],
+        "neuroscience_explainer": ["hook", "explanation", "explanation", "example", "conclusion"],
+        "experiment_story": ["hook", "experiment", "explanation", "example", "conclusion"],
+        "real_life_scenario": ["hook", "example", "explanation", "example", "conclusion"],
+        "bias_demonstration": ["hook", "example", "explanation", "conclusion"],
         "myth_vs_evidence": ["hook", "explanation", "experiment", "explanation", "conclusion"],
         "practical_insight": ["hook", "example", "explanation", "conclusion"],
-    }[fmt]
+    }.get(fmt, ["hook", "example", "explanation", "experiment", "conclusion"])
     body = duration - 3
     weights = [0] + [1.4 if t == "explanation" else 1.0 for t in order[1:]]
     tot = sum(weights)
@@ -134,7 +134,7 @@ def _attributes(i: int, pillar: str, rng: random.Random, used: set[str], choice:
     pace = choice["pace"]
     return {"topic": topic, "content_pillar": pillar, "hook_type": choice["hook"], "storytelling_format": choice["format"],
             "visual_approach": visual, "narration_pace": pace, "narration_wpm": 176 if pace == "fast" else 158,
-            "narration_voice": "voice_primary", "pause_style": "natural", "duration_seconds": choice["duration"],
+            "narration_voice": "kokoro:am_michael", "pause_style": "natural", "duration_seconds": choice["duration"],
             "subtitle_style": "phrase_based" if i % 2 else "keyword_emphasis",
             "music_style": ["ambient_minimal", "soft_piano", "low_pulse"][i % 3],
             "editing_style": ["calm_rhythm", "moderate_rhythm", "fast_rhythm"][(i // 3) % 3],

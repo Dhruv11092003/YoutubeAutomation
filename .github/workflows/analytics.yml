@@ -1,0 +1,52 @@
+name: Analytics and learning
+on:
+  schedule:
+    - cron: "41 14 * * *"          # daily: collect due performance snapshots (cheap, only due videos)
+  workflow_dispatch:
+    inputs:
+      learn:
+        description: "Also run the learning cycle and reports now"
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: hidden-mind-state
+  cancel-in-progress: false
+jobs:
+  analytics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Write YouTube read-only token
+        env:
+          YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
+          YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
+        run: |
+          umask 077
+          if [ -n "$YOUTUBE_TOKEN_JSON" ]; then printf '%s' "$YOUTUBE_TOKEN_JSON" > config/youtube_token.json; fi
+          if [ -n "$YOUTUBE_CLIENT_SECRET_JSON" ]; then printf '%s' "$YOUTUBE_CLIENT_SECRET_JSON" > config/client_secret.json; fi
+      - name: Collect due snapshots
+        run: |
+          if [ -f config/youtube_token.json ]; then python hiddenmind.py collect; else echo "YOUTUBE_TOKEN_JSON not set: skipping collection (see docs/API_SETUP.md)"; fi
+          python hiddenmind.py missed || true
+      - name: Weekly learning cycle (Mondays, or on demand)
+        if: github.event_name == 'workflow_dispatch' && inputs.learn || github.event_name == 'schedule'
+        run: |
+          if [ "$(date -u +%u)" = "1" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then python hiddenmind.py learn; fi
+          if [ "$(date -u +%d)" = "01" ]; then cp reports/monthly_strategy_report.md "reports/monthly_strategy_report_$(date -u +%Y-%m).md"; fi
+      - name: Remove credential files
+        if: always()
+        run: rm -f config/youtube_token.json config/client_secret.json
+      - name: Persist data and reports
+        run: |
+          git config user.name "hidden-mind-bot"
+          git config user.email "hidden-mind-bot@users.noreply.github.com"
+          git add data/performance.db data/strategy.json data/strategy_history data/next_video_plan.json data/pending_approvals.json reports 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "analytics: snapshots and learning [skip ci]" && git pull --rebase -X ours && git push)

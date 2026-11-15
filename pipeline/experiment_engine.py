@@ -209,7 +209,7 @@ def sync_to_strategy(db: Database, strategy: dict) -> dict:
 
 def apply_decisions(strategy: dict, decisions: list[dict], cfg: dict) -> list[dict]:
     """Translate concluded experiments into bounded Level-1 preference changes."""
-    from .strategy import DIMENSION_TO_PREF, _bounded_reweight
+    from .strategy_manager import DIMENSION_TO_PREF, _bounded_reweight
     changes: list[dict[str, Any]] = []
     for d in decisions:
         if d.get("status") != "concluded" or d["decision"] not in ("adopt_variant", "keep_control"):

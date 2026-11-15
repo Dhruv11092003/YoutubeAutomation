@@ -1,7 +1,7 @@
 {
   "_comment": "Self-learning engine configuration for The Hidden Mind. All thresholds are deliberately conservative. Edit with care; changes here are not made by the learning engine itself.",
 
-  "database_path": "data/hidden_mind.db",
+  "database_path": "data/performance.db",
   "strategy_path": "data/strategy.json",
   "strategy_history_dir": "data/strategy_history",
   "pending_approvals_path": "data/pending_approvals.json",
@@ -69,7 +69,7 @@
     "learning_rate": 0.6,
     "exploration_share": 0.20,
     "min_weight_floor": 0.05,
-    "pillar_min_weight_floor": 0.08,
+    "pillar_min_weight_floor": 0.035,
     "duration_step_seconds": 3,
     "max_duration_shift_per_update": 5,
     "duration_hard_bounds": [25, 60],

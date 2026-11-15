@@ -1,0 +1,211 @@
+"""Fast unit tests for the production modules (no network, no rendering).  python -m unittest tests.test_units -v"""
+from __future__ import annotations
+
+import io
+import json
+import logging
+import os
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from pipeline import brand_system as B
+from pipeline import embeddings as E
+from pipeline import evidence_validator as EV
+from pipeline import fact_checker, metadata, quality_control as QC, research, storyboard, subtitles, topic_history as TH, voice
+from pipeline.llm import ReplayLLM, rank_models
+from pipeline.scriptwriter import banned_hits, _normalise
+from pipeline.source_manager import Source, merge, norm_doi
+from tests import fixtures_production as F
+
+
+class TestLLMSelection(unittest.TestCase):
+    def test_ranks_stable_flash_first_and_skips_special_models(self):
+        names = ["models/gemini-2.5-pro", "models/gemini-2.5-flash", "models/gemini-3.5-flash", "models/gemini-3.5-flash-lite",
+                 "models/gemini-3.6-flash-preview", "models/gemini-embedding-001", "models/gemini-2.5-flash-preview-tts",
+                 "models/gemma-3-27b-it", "models/imagen-4"]
+        r = rank_models(names)
+        self.assertEqual(r[0], "gemini-3.5-flash")
+        self.assertLess(r.index("gemini-3.5-flash-lite"), r.index("gemini-2.5-pro"))
+        for bad in ("gemini-3.6-flash-preview", "gemini-embedding-001", "gemma-3-27b-it"):
+            self.assertNotIn(bad, r)
+        self.assertEqual(rank_models(names, preferred="gemini-2.5-pro")[0], "gemini-2.5-pro")
+
+
+class TestEmbeddings(unittest.TestCase):
+    def test_paraphrase_scores_higher_than_unrelated(self):
+        a = "People overestimate how much others notice their embarrassing shirt in a room."
+        b = "We think others notice our embarrassing shirt far more than they really do in the room."
+        c = "Dopamine neurons fire when a reward is better than predicted."
+        sab = E.cosine(E.local_embed(a), E.local_embed(b))
+        sac = E.cosine(E.local_embed(a), E.local_embed(c))
+        self.assertGreater(sab, sac + 0.15)
+
+
+class TestVoiceText(unittest.TestCase):
+    def test_pronunciation_and_symbols(self):
+        t = voice.apply_pronunciation(voice.speakable("Kahneman found 45% — later."), {"Kahneman": "Kahn-uh-mun"})
+        self.assertIn("Kahn-uh-mun", t)
+        self.assertIn("45 percent", t)
+
+    def test_explicit_pause_marker(self):
+        s = voice.split_sentences("First line. Second line. [pause] Third line.")
+        self.assertEqual(s, ["First line.", "Second line.⏸", "Third line."])
+
+    def test_word_times_cover_sentence(self):
+        w = voice._word_times("Psychology is surprisingly practical.", 1.0, 3.0)
+        self.assertAlmostEqual(w[0].start, 1.0)
+        self.assertAlmostEqual(w[-1].end, 3.0, places=5)
+        self.assertGreater(w[0].end - w[0].start, w[1].end - w[1].start)  # 'Psychology' longer than 'is'
+
+
+class TestBrandAndSubtitles(unittest.TestCase):
+    def test_look_is_deterministic_and_avoids_last_accent(self):
+        self.assertEqual(B.look_for("HM-1").accent_name, B.look_for("HM-1").accent_name)
+        last = B.look_for("HM-1").accent_name
+        self.assertNotEqual(B.look_for("HM-1", recent_accents=[last]).accent_name, last)
+
+    def test_ass_styles(self):
+        words = [("Your", 0.0, 0.3), ("brain", 0.3, 0.6), ("lies.", 0.6, 1.0), ("Nobody", 1.2, 1.6), ("noticed.", 1.6, 2.1)]
+        look = B.look_for("HM-2")
+        phrase = subtitles.build_ass(words, look, {"brain"}, "phrase_based")
+        self.assertIn("\\kf", phrase)
+        self.assertEqual(phrase.count("Dialogue:"), 2)  # breaks after "lies."
+        kw = subtitles.build_ass(words, look, {"brain"}, "keyword_emphasis")
+        self.assertIn("BRAIN", kw)
+
+
+class TestEvidence(unittest.TestCase):
+    def test_quote_must_exist_in_abstract(self):
+        self.assertTrue(EV.quote_in_text("participants anchoring on their own phenomenological experience and insufficiently adjusting",
+                                         F.ABSTRACT))
+        self.assertFalse(EV.quote_in_text("Ninety percent of people never notice anything about others.", F.ABSTRACT))
+
+    def test_numbers_must_be_in_source(self):
+        self.assertEqual(EV.numbers_supported("They guessed 46% noticed.", "observers estimated 46 percent"), [])
+        self.assertEqual(EV.numbers_supported("They guessed 46% noticed.", "observers overestimated"), ["46%"])
+        self.assertEqual(EV.numbers_supported("In 2000, researchers found it.", "no number"), [])  # years checked elsewhere
+
+    def test_design_and_sample(self):
+        self.assertEqual(EV.design_of(F.PAPER)[0], "experiment")
+        self.assertIsNone(EV.design_of(F.PAPER)[1])
+        self.assertEqual(EV.design_of(Source(title="x", abstract="A cross-sectional survey of 1,204 adults found an association."))[1], 1204)
+
+    def test_fabricated_support_rejected(self):
+        llm = ReplayLLM({"claim_support": {"supported": True, "quote": "Ninety percent of people never notice.", "overstated": False}})
+        p = Source.from_dict(F.PAPER.to_dict())
+        p.bibliographic_verified = True
+        cc = EV.check_claim("Nobody notices anything.", [p], llm)
+        self.assertEqual(cc.status, "unsupported")
+        self.assertTrue(any("fabricated" in x for x in cc.problems))
+
+    def test_causal_wording_on_correlational_study(self):
+        src = Source(title="Phone use and sleep", abstract="In a cross-sectional survey, phone use was associated with shorter sleep "
+                     "in 2,000 adults. This association held after controls for age and income." * 2, doi="10.1/x",
+                     bibliographic_verified=True)
+        llm = ReplayLLM({"claim_support": {"supported": True, "quote": "In a cross-sectional survey, phone use was associated with "
+                                           "shorter sleep in 2,000 adults.", "overstated": False, "safer_wording": "is linked to"}})
+        cc = EV.check_claim("Phone use causes shorter sleep.", [src], llm)
+        self.assertEqual(cc.status, "needs_hedging")
+
+    def test_contested_topic_requires_caveat(self):
+        llm = ReplayLLM({"claim_extract": {"central_claim": "Power posing changes hormones.", "assertions": []}})
+        script = {"scenes": [{"narration": "Stand like a superhero and your power pose changes your hormones."}], "claims": []}
+        with mock.patch.object(research, "search", return_value=[]):
+            rep = fact_checker.check_script(script, [], llm, "power pose")
+        self.assertNotEqual(rep.verdict, "pass")
+        self.assertTrue(any("contested" in f for f in rep.fixes))
+
+
+class TestSourcesAndResearch(unittest.TestCase):
+    def test_merge_by_doi(self):
+        a = Source(title="A study", doi="https://doi.org/10.1037//0022-3514.78.2.211", found_via=["pubmed"], abstract="long abstract")
+        b = Source(title="A study", doi="10.1037/0022-3514.78.2.211", found_via=["crossref"], citations=366)
+        m = merge([a, b])
+        self.assertEqual(len(m), 1)
+        self.assertEqual(m[0].citations, 366)
+        self.assertEqual(norm_doi("https://doi.org/10.1037//0022-3514.78.2.211"), "10.1037/0022-3514.78.2.211")
+
+    def test_score_prefers_articles(self):
+        art = Source(title="x", kind="journal-article", doi="10.1/a", abstract="y", citations=300)
+        ref = Source(title="x", kind="reference-entry", doi="10.1/b")
+        self.assertGreater(research.score_source(art), research.score_source(ref))
+
+
+class TestStoryboardValidation(unittest.TestCase):
+    def test_unverified_numbers_and_template_overuse(self):
+        script = {"scenes": [{"narration": "a"}] * 3, "claims": [{"text": "45 percent guessed", "source_ids": []}]}
+        board = {"scenes": [
+            {"scene": 1, "visual_type": "graphic", "template": "stat_counter", "spec": {"value": 73, "unit": "%"}},
+            {"scene": 2, "visual_type": "graphic", "template": "spectrum", "spec": {"marker_from": 0.2, "marker_to": 0.7}},
+            {"scene": 3, "visual_type": "graphic", "template": "stat_counter", "spec": {"value": 45, "unit": "%"}}]}
+        issues = storyboard.validate(board, script, None)
+        self.assertTrue(any("73" in i for i in issues))
+        self.assertFalse(any("0.2" in i or "0.7" in i for i in issues))
+
+
+class TestHistory(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def test_legacy_migration_with_backup(self):
+        p = self.tmp / "history.json"
+        p.write_text(json.dumps([{"topic": "Anchoring bias", "date": "2026-01-01"}, "Spotlight effect"]))
+        data = TH.load(p)
+        self.assertEqual(len(data["videos"]), 2)
+        self.assertTrue(any((self.tmp / "backups").iterdir()))
+
+    def test_duplicate_script_detected(self):
+        p = self.tmp / "h.json"
+        TH.add({"production_id": "A", "topic": "Spotlight effect", "hook": "You spill coffee before a meeting.",
+                "script": " ".join(s["narration"] for s in F.SCENES)}, p)
+        rewrite = " ".join(s["narration"] for s in F.SCENES).replace("spill", "drop").replace("students", "volunteers")
+        rep = TH.similarity_report({"production_id": "B", "topic": "Spotlight effect", "hook": "You drop coffee before a meeting.",
+                                    "script": rewrite}, TH.load(p))
+        self.assertTrue(any(d.startswith("script") for d in rep["duplicates"]), rep)
+
+
+class TestScriptAndQC(unittest.TestCase):
+    def test_banned_phrases(self):
+        self.assertEqual(banned_hits("Did you know your brain lies?"), ["did you know"])
+        s = _normalise({"scenes": [{"narration": "Hook [S1] text."}], "claims": [{"text": "x", "source_ids": ["S1"]}]},
+                       {"S1": "doi:1"}, "experiment_story", "curiosity")
+        self.assertEqual(s["scenes"][0]["narration"], "Hook text.")
+        self.assertEqual(s["claims"][0]["source_ids"], ["doi:1"])
+
+    def test_qc_routes_critical_failures_to_review(self):
+        good = [QC.Check("final", "codec", True, "", 2, True), QC.Check("audio", "loudness", True, "", 1)]
+        self.assertEqual(QC.evaluate(good)["status"], "ready_to_upload")
+        bad = good + [QC.Check("visual", "black_frames", False, "1.0-2.0", 0.1, True)]
+        self.assertEqual(QC.evaluate(bad)["status"], "needs_review")
+
+    def test_upload_txt_has_tracking_steps(self):
+        meta = {"title": "T", "alt_titles": [], "description": "D", "tags": ["a"], "pinned_comment": "Q?", "posting_time": "x",
+                "altered_content_disclosure": False}
+        txt = metadata.upload_txt("HM-1", meta, {"status": "ready_to_upload", "score": 92}, {"risk_score": 10}, ["a.mp4"])
+        self.assertIn("Register uploaded video", txt)
+        self.assertIn("HM-1", txt)
+
+
+class TestSecretsNeverLogged(unittest.TestCase):
+    def test_redaction(self):
+        from pipeline import log
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "AIzaFAKESECRET1234567890"}):
+            buf = io.StringIO()
+            h = logging.StreamHandler(buf)
+            h.addFilter(log._Redactor())
+            h.setFormatter(log._JsonFormatter())
+            lg = logging.getLogger("redaction-test")
+            lg.addHandler(h)
+            lg.error("request failed with key AIzaFAKESECRET1234567890")
+            self.assertNotIn("AIzaFAKESECRET", buf.getvalue())
+            self.assertIn("***", buf.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()

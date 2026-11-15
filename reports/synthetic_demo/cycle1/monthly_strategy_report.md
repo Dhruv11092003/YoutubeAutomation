@@ -10,12 +10,20 @@ Generated 2026-11-14 · strategy **v2** · phase **developing** · data: SYNTHET
 
 | Level | Weight | Confidence |
 |---|---|---|
-| cognitive_biases | 23.3% | moderate (n=7, effect +0.45) |
-| social_psychology | 15.3% | no clear difference (n=5, effect -0.10, possibly confounded) |
-| memory_and_learning | 15.3% | no clear difference (n=5, effect -0.06) |
-| emotions_and_behaviour | 15.3% | no clear difference (n=4, effect -0.17, possibly confounded) |
-| classic_experiments | 15.3% | no clear difference (n=5, effect +0.01) |
-| everyday_decision_making | 15.3% | low (n=4, effect -0.24) |
+| cognitive_biases | 10.5% | moderate (n=7, effect +0.45) |
+| social_psychology | 6.9% | no clear difference (n=5, effect -0.10, possibly confounded) |
+| human_behaviour | 6.9% | no data |
+| neuroscience | 6.9% | no data |
+| relationships | 6.9% | no data |
+| behavioural_economics | 6.9% | no data |
+| psych_experiments | 6.9% | no clear difference (n=5, effect +0.01) |
+| memory_perception | 6.9% | no clear difference (n=5, effect -0.06) |
+| habits_productivity | 6.9% | no data |
+| decision_making | 6.9% | low (n=4, effect -0.24) |
+| misconceptions | 6.9% | no data |
+| unusual_behaviour | 6.9% | no data |
+| attention_perception | 6.9% | no data |
+| emotional_social | 6.9% | no clear difference (n=4, effect -0.17, possibly confounded) |
 
 ### Hooks
 
@@ -33,12 +41,14 @@ Generated 2026-11-14 · strategy **v2** · phase **developing** · data: SYNTHET
 
 | Level | Weight | Confidence |
 |---|---|---|
-| story_driven | 16.7% | low (n=5, effect +0.19, possibly confounded) |
-| experiment_narrative | 16.7% | no clear difference (n=5, effect +0.07, possibly confounded) |
-| concept_explanation | 16.7% | moderate (n=5, effect -0.46, possibly confounded) |
-| real_world_example | 16.7% | no clear difference (n=5, effect +0.03) |
-| myth_vs_evidence | 16.7% | low (n=5, effect +0.31, possibly confounded) |
-| practical_insight | 16.7% | no clear difference (n=5, effect -0.15, possibly confounded) |
+| experiment_story | 12.5% | no clear difference (n=5, effect +0.07, possibly confounded) |
+| bias_demonstration | 12.5% | no clear difference (n=5, effect +0.03) |
+| unexpected_behaviour | 12.5% | no data |
+| myth_vs_evidence | 12.5% | low (n=5, effect +0.31, possibly confounded) |
+| real_life_scenario | 12.5% | low (n=5, effect +0.19, possibly confounded) |
+| neuroscience_explainer | 12.5% | moderate (n=5, effect -0.46, possibly confounded) |
+| misconception | 12.5% | no data |
+| practical_insight | 12.5% | no clear difference (n=5, effect -0.15, possibly confounded) |
 
 ### Visuals
 
@@ -77,15 +87,17 @@ Generated 2026-11-14 · strategy **v2** · phase **developing** · data: SYNTHET
 
 ### Narration
 
-- Primary voice `voice_primary`, approved fallback `voice_fallback`, target 160 wpm, pauses: natural
+- Primary voice `kokoro:am_michael`, approved fallback `edge:en-US-AndrewNeural`, target 160 wpm, pauses: natural
 
 ### Duration
 
-- story_driven: 38–52 s
-- experiment_narrative: 38–52 s
-- concept_explanation: 38–52 s
-- real_world_example: 38–52 s
+- experiment_story: 38–52 s
+- bias_demonstration: 38–52 s
+- unexpected_behaviour: 38–52 s
 - myth_vs_evidence: 38–52 s
+- real_life_scenario: 38–52 s
+- neuroscience_explainer: 38–52 s
+- misconception: 38–52 s
 - practical_insight: 38–52 s
 
 ### Script & visual guidelines
@@ -95,8 +107,8 @@ Generated 2026-11-14 · strategy **v2** · phase **developing** · data: SYNTHET
 
 ## Strategy version history
 
-- v1 · 2026-11-14T19:05:12+00:00 · initial default strategy
-- v2 · 2026-11-14T19:05:13+00:00 · learning cycle: 30 videos, phase developing [SYNTHETIC]
+- v1 · 2026-11-14T20:08:13+00:00 · initial default strategy
+- v2 · 2026-11-14T20:08:14+00:00 · learning cycle: 30 videos, phase developing [SYNTHETIC]
 
 ## Changes logged (most recent first)
 
@@ -137,10 +149,10 @@ Generated 2026-11-14 · strategy **v2** · phase **developing** · data: SYNTHET
 
 ## What the system still does not know
 
-- Topic / content pillar: apparent effect of emotions_and_behaviour, social_psychology may be caused by other factors.
+- Topic / content pillar: apparent effect of emotional_social, social_psychology may be caused by other factors.
 - Hook: too few videos to judge story_opening.
 - Hook: apparent effect of contradiction, story_opening may be caused by other factors.
-- Storytelling format: apparent effect of practical_insight, myth_vs_evidence, story_driven, experiment_narrative, concept_explanation may be caused by other factors.
+- Storytelling format: apparent effect of practical_insight, myth_vs_evidence, real_life_scenario, experiment_story, neuroscience_explainer may be caused by other factors.
 - Visual approach: too few videos to judge kinetic_typography, human_focused_scenes.
 - Visual approach: apparent effect of minimalist, cinematic_stock, human_focused_scenes may be caused by other factors.
 - Narration pace: apparent effect of fast may be caused by other factors.

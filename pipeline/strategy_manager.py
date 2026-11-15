@@ -57,12 +57,13 @@ def default_strategy() -> dict:
     def uniform(levels):
         return {"weights": {lv: round(1 / len(levels), 4) for lv in levels},
                 "confidence": {lv: "no data" for lv in levels}}
-    pillars = ["cognitive_biases", "social_psychology", "memory_and_learning", "emotions_and_behaviour",
-               "classic_experiments", "everyday_decision_making"]
+    pillars = ["cognitive_biases", "social_psychology", "human_behaviour", "neuroscience", "relationships",
+               "behavioural_economics", "psych_experiments", "memory_perception", "habits_productivity",
+               "decision_making", "misconceptions", "unusual_behaviour", "attention_perception", "emotional_social"]
     hooks = ["curiosity", "contradiction", "relatable_situation", "experiment_opening", "unexpected_fact",
              "question", "story_opening"]
-    formats = ["story_driven", "experiment_narrative", "concept_explanation", "real_world_example",
-               "myth_vs_evidence", "practical_insight"]
+    formats = ["experiment_story", "bias_demonstration", "unexpected_behaviour", "myth_vs_evidence",
+               "real_life_scenario", "neuroscience_explainer", "misconception", "practical_insight"]
     visuals = ["cinematic_stock", "original_animation", "animated_diagram", "kinetic_typography",
                "human_focused_scenes", "minimalist"]
     s = {
@@ -73,11 +74,13 @@ def default_strategy() -> dict:
         "core_identity": {
             "channel_name": "The Hidden Mind",
             "mission": "Evidence-based psychology Shorts that explain why people think and behave the way they do.",
-            "audience": "Curious general audience; not a clinical or diagnostic service.",
+            "handle": "@WatchHiddenMind", "audience": "United States, American English",
+            "positioning": "Curious general audience; not a clinical or diagnostic service.",
             "tone": "Calm, precise, curious; never sensational.",
         },
-        "brand": {"design_system": "hidden-mind-v1", "primary_colors": ["#0E1116", "#E8E3D9", "#C9A227"],
-                  "logo": "assets/brand/logo.svg", "intro_outro": "brand-standard"},
+        "brand": {"design_system": "pipeline/brand_system.py (hidden-mind-v1)", "ink": "#0E1116", "paper": "#EDE8DF",
+                  "accents": {"gold": "#C9A227", "teal": "#3E8E8A", "clay": "#C2643C", "violet": "#7C68C4"},
+                  "fonts": ["Fraunces", "Inter"], "logo": "aperture-eye monogram (brand_system.logo_mark)"},
         "safeguards": {
             "research_strictness": "strict", "citation_required_for_claims": True,
             "monetization_checks": "mandatory", "advertiser_checks": "mandatory", "copyright_checks": "mandatory",
@@ -95,8 +98,8 @@ def default_strategy() -> dict:
             "editing_styles": uniform(["calm_rhythm", "moderate_rhythm", "fast_rhythm"]),
             "music_styles": uniform(["ambient_minimal", "soft_piano", "low_pulse", "none"]),
             "subtitle_styles": uniform(["phrase_based", "keyword_emphasis"]),
-            "narration": {"approved_voices": ["voice_primary", "voice_fallback"], "primary_voice": "voice_primary",
-                          "fallback_voice": "voice_fallback", "target_wpm": 160, "pause_style": "natural",
+            "narration": {"approved_voices": ["kokoro:am_michael", "edge:en-US-AndrewNeural"], "primary_voice": "kokoro:am_michael",
+                          "fallback_voice": "edge:en-US-AndrewNeural", "target_wpm": 160, "pause_style": "natural",
                           "confidence": "no data"},
             "duration": {"default_range": [38, 52], "by_format": {f: [38, 52] for f in formats},
                          "confidence": "no data"},
@@ -236,6 +239,7 @@ def _bounded_reweight(weights: dict[str, float], effects: dict[str, float], lr: 
     """
     tot_w = sum(weights.values())
     w = {k: v / tot_w for k, v in weights.items()}
+    floor = min(floor, 0.5 / max(1, len(w)))  # a floor can never exceed half an even share
     target = {k: v * math.exp(lr * effects.get(k, 0.0)) for k, v in w.items()}
     tot = sum(target.values())
     delta = {k: target[k] / tot - w[k] for k in w}
@@ -253,7 +257,7 @@ def _bounded_reweight(weights: dict[str, float], effects: dict[str, float], lr: 
 
 def adapt_strategy(strategy: dict, analysis: dict, cfg: dict, store: StrategyStore | None = None) -> tuple[dict, list[dict]]:
     """Return (new_strategy, changes). Only acts on sample-gated, non-confounded, confident findings."""
-    from .learning import actionable, current_phase  # local import to avoid cycle
+    from .learning_engine import actionable, current_phase  # local import to avoid cycle
 
     s = copy.deepcopy(strategy)
     changes: list[dict] = []

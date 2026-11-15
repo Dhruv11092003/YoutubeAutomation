@@ -22,7 +22,7 @@ import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from pipeline import experiments as exps
+from pipeline import experiment_engine as exps
 from pipeline import planner
 from pipeline.analytics import collect_due_snapshots, missed_snapshots
 from pipeline.config import PROJECT_ROOT, load_config
@@ -30,7 +30,7 @@ from pipeline.db import Database
 from pipeline.feedback_loop import (human_approve_upload, human_resolve_review, mark_rendered, run_learning_cycle,
                                     submit_production)
 from pipeline.performance_import import import_manual, import_studio_csv, register_published_video
-from pipeline.strategy import StrategyStore
+from pipeline.strategy_manager import StrategyStore
 
 
 def _client(cfg, db, interactive=False):
