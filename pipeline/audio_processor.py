@@ -43,8 +43,14 @@ def _freq(note: str, octave: int) -> float:
 
 
 def _env(n: int, a: float, r: float) -> np.ndarray:
-    e = np.ones(n)
+    """Attack/release envelope; fades shrink to fit segments shorter than attack + release."""
+    e = np.ones(max(0, n))
+    if n <= 0:
+        return e
     na, nr = int(a * SR), int(r * SR)
+    if na + nr > n:
+        scale = n / (na + nr)
+        na, nr = int(na * scale), int(nr * scale)
     if na:
         e[:na] = np.linspace(0, 1, na)
     if nr:

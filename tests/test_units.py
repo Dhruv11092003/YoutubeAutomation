@@ -182,6 +182,15 @@ class TestRelevance(unittest.TestCase):
         self.assertEqual([x.doi for x in r], ["10.1/orig"])
 
 
+class TestScoreGeneration(unittest.TestCase):
+    def test_any_duration_including_partial_bars(self):
+        from pipeline import audio_processor as A
+        for d in (1.0, 3.7, 38.0, 41.37, 52.9):
+            for style in ("ambient_minimal", "soft_piano", "low_pulse"):
+                x = A.generate_score(d, style, 11, "curious")
+                self.assertEqual(x.shape, (int(d * A.SR), 2))
+
+
 class TestSourcesAndResearch(unittest.TestCase):
     def test_merge_by_doi(self):
         a = Source(title="A study", doi="https://doi.org/10.1037//0022-3514.78.2.211", found_via=["pubmed"], abstract="long abstract")
