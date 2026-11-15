@@ -27,6 +27,13 @@ inbox. You upload by hand. The analytics loop teaches the next video.
  weekly → learning_engine → strategy_manager (bounded, versioned) + experiment_engine → reports → next plan
 ```
 
+## Video style (v2, from 2026-11-15)
+Fast, visual Shorts: 8-12 scenes of 3-5 s, each a full-screen original AI illustration (stylised, never
+photorealistic) with camera motion and a beat on each spoken word; bold karaoke captions; a whoosh on every cut;
+a driving music bed; 30-45 s total. Graphics only for verified numbers. Scenes are rendered at exact frame counts
+and joined with hard cuts, and QC verifies the video track matches the narration. A weekly market-research step
+studies the top psychology Shorts (YouTube API + Gemini) and feeds its patterns to the scriptwriter.
+
 ## Modules (`pipeline/`)
 
 | Stage | Module | What it guarantees |
