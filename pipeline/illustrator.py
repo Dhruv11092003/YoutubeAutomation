@@ -54,11 +54,14 @@ def _cloudflare(prompt: str, seed: int) -> Image.Image | None:
         return None
     r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/black-forest-labs/flux-1-schnell",
                       headers={"Authorization": f"Bearer {tok}"},
-                      json={"prompt": prompt[:2000], "steps": 6, "seed": seed}, timeout=90)
+                      json={"prompt": prompt[:2000], "steps": 6}, timeout=90)  # schema: prompt + steps only
     if r.status_code == 429:
         L.warning("Cloudflare image allowance used up for today; using the next provider")
         return None
-    r.raise_for_status()
+    if r.status_code >= 400:
+        if r.status_code in (401, 403):
+            _DISABLED.add("cloudflare")
+        raise RuntimeError(f"Cloudflare {r.status_code}: {r.text[:300]}")
     img = Image.open(io.BytesIO(base64.b64decode(r.json()["result"]["image"]))).convert("RGB")
     return _to_portrait(img)
 

@@ -168,7 +168,7 @@ def write(llm, topic: dict, sources: list[Source], plan: dict, history_avoid: di
     return script
 
 
-def revise(llm, script: dict, fixes: list[str], sources: list[Source], plan: dict) -> dict:
+def revise(llm, script: dict, fixes: list[str], sources: list[Source], plan: dict, final: bool = False) -> dict:
     digest, idmap = source_digest(sources)
     back = {v: k for k, v in idmap.items()}
     draft = json.loads(json.dumps(script))
@@ -176,7 +176,10 @@ def revise(llm, script: dict, fixes: list[str], sources: list[Source], plan: dic
         c["source_ids"] = [back.get(i, i) for i in c.get("source_ids", [])]
     prompt = (f"Revise this Short script. Apply EVERY fix below; keep what already works; keep the same JSON shape.\n"
               f"FIXES:\n- " + "\n- ".join(fixes) + f"\n\nSOURCES:\n{digest}\n\nSCRIPT JSON:\n{json.dumps(draft)}\n"
-              f"Never use: {', '.join(BANNED)}. Return the full revised JSON.")
+              f"Never add a factual claim, number or study that is not in SOURCES. "
+              + ("FINAL ROUND: for every fix that says 'Remove or replace', DELETE that sentence (and its entry in claims) "
+                 "instead of rephrasing it; keep the scene count by tightening the remaining lines. " if final else "")
+              + f"Never use: {', '.join(BANNED)}. Return the full revised JSON.")
     new = llm.json(prompt, system=SYSTEM, temperature=0.6, purpose="script_revise")
     return _normalise(new, idmap, script.get("story_format"), script.get("hook_type"))
 

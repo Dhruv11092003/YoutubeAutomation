@@ -197,7 +197,8 @@ class Production:
                 break
             keep = dict(production_id=self.pid, topic=topic["topic"], angle=topic.get("angle", ""), pillar=topic["pillar"],
                         sensitivity=topic.get("sensitivity"))
-            script = scriptwriter.revise(self.llm, script, fact.fixes + ed["fixes"], sources, plan)
+            final = rnd == self.s.channel["production"]["max_script_revisions"] - 1
+            script = scriptwriter.revise(self.llm, script, fact.fixes + ed["fixes"], sources, plan, final=final)
             script.update(keep)
         script.pop("_similarity", None)
         self.mark("script", script=script, fact=fact.to_dict(), editorial=ed, script_attempts=attempts,
