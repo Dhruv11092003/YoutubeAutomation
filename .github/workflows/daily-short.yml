@@ -69,7 +69,7 @@ jobs:
           restore-keys: hm-work-${{ github.run_id }}-
       - name: Check image service
         continue-on-error: true
-        run: python tools/check_setup.py cloudflare
+        run: python tools/check_setup.py cloudflare youtube_upload
       - name: Produce
         env:
           IN_COUNT: ${{ inputs.count }}

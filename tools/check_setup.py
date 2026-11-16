@@ -114,7 +114,23 @@ def check_cloudflare():
     report("cloudflare", "PASS" if img else "FAIL", f"image {img.size}" if img else "no image (daily allowance used up?)")
 
 
-CHECKS = {"tools": check_tools, "cloudflare": check_cloudflare, "gemini": check_gemini, "pexels": check_pexels, "pixabay": check_pixabay,
+def check_youtube_upload():
+    """Signs in with the upload key and reads its permissions. Uploads nothing."""
+    if not secret("YOUTUBE_UPLOAD_TOKEN_JSON"):
+        return report("youtube_upload", "SKIPPED", "YOUTUBE_UPLOAD_TOKEN_JSON not set")
+    import json as _j
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+    from pipeline import youtube_upload as YU
+    info = _j.loads(secret("YOUTUBE_UPLOAD_TOKEN_JSON"))
+    creds = Credentials.from_authorized_user_info(info, [YU.UPLOAD_SCOPE])
+    creds.refresh(Request())
+    granted = set(getattr(creds, "granted_scopes", None) or [])
+    YU.check_scopes(granted)
+    report("youtube_upload", "PASS", f"key works; permissions: {sorted(s.rsplit('/', 1)[-1] for s in granted) or 'upload'}")
+
+
+CHECKS = {"tools": check_tools, "cloudflare": check_cloudflare, "youtube_upload": check_youtube_upload, "gemini": check_gemini, "pexels": check_pexels, "pixabay": check_pixabay,
           "research": check_research, "wikimedia": check_wikimedia, "voice": check_voice, "drive": check_drive,
           "youtube": check_youtube}
 
