@@ -178,6 +178,13 @@ def main(argv=None) -> int:
         for r in out["rules"]:
             print(" -", r)
         print("hot topics:", out["hot_topics"])
+        print("\nNICHE COMPARISON (median views/day | median views-per-subscriber | small-channel breakouts):")
+        for dom, d in out.get("domains", {}).items():
+            print(f"  {dom:16} {d['median_views_per_day']:>9,} | {d['median_outlier']:>6} | {d['breakouts']:>3}/{d['n']}")
+            for e in d["examples"]:
+                print(f"      - {e['title'][:70]} ({e['views']:,} views, {e['channel'][:30]})")
+        print("\nUS search breakouts:", [b["query"] for b in out.get("search_breakouts", [])][:15])
+        print("\nADVICE:", json.dumps(out.get("domain_advice", {}), indent=1))
     elif args.cmd == "policy-check":
         return policy_check(cfg, args.fetch, args.mark_verified)
     return 0

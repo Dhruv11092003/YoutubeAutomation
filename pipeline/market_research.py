@@ -25,6 +25,17 @@ L = log.get(__name__)
 PATH = ROOT / "data" / "market_patterns.json"
 QUERIES = ["psychology facts", "psychology explained", "cognitive bias", "human behavior psychology",
            "dark psychology explained", "psychology experiment"]
+# Adjacent educational niches compared against psychology every week (2 searches each, ~100 quota units per search).
+DOMAINS = {
+    "psychology": ["psychology facts", "human behavior psychology"],
+    "brain_science": ["brain facts", "neuroscience explained"],
+    "human_body": ["human body facts", "how your body works"],
+    "money_behaviour": ["money psychology", "economics explained"],
+    "science": ["science facts", "physics explained"],
+    "space": ["space facts", "universe explained"],
+    "history": ["history facts", "history explained"],
+    "nature": ["animal facts", "nature facts"],
+}
 WATCH_PROMPT = """Analyze HOW this YouTube Short is made, not what it says. Return JSON only:
 {"hook_pattern": "one sentence describing the structure of the opening (no quotes from it)",
  "seconds_per_shot": <average seconds between visual changes, number>,
@@ -89,6 +100,48 @@ def top_shorts(queries: list[str] = QUERIES, days: int = 60, per_query: int = 25
     return out[:keep]
 
 
+def _median(xs: list[float]) -> float:
+    xs = sorted(xs)
+    return xs[len(xs) // 2] if xs else 0.0
+
+
+def compare_domains(days: int = 45) -> dict:
+    """How strongly each niche is pulling right now: median views/day and median outlier (views per subscriber) of
+    its top recent Shorts, plus how many small channels broke out (outlier >= 1: more views than subscribers)."""
+    out = {}
+    for dom, qs in DOMAINS.items():
+        try:
+            vids = top_shorts(qs, days=days, per_query=25, keep=40)
+        except Exception as exc:
+            L.warning(f"domain {dom}: {str(exc)[:120]}")
+            continue
+        out[dom] = {"n": len(vids), "median_views_per_day": round(_median([v["vpd"] for v in vids])),
+                    "median_outlier": round(_median([v["outlier"] for v in vids]), 2),
+                    "breakouts": sum(1 for v in vids if v["outlier"] >= 1),
+                    "examples": [{k: v[k] for k in ("title", "channel", "views", "vpd", "outlier", "seconds")} for v in vids[:3]]}
+    return dict(sorted(out.items(), key=lambda kv: kv[1]["median_views_per_day"] * (1 + kv[1]["median_outlier"]), reverse=True))
+
+
+def search_breakouts(geo: str = "US", limit: int = 20) -> list[dict]:
+    """Google Trends 'Trending now' public RSS (pytrends is dead). What the US is searching for right now."""
+    import xml.etree.ElementTree as ET
+    import requests
+    try:
+        r = requests.get(f"https://trends.google.com/trending/rss?geo={geo}", timeout=30)
+        r.raise_for_status()
+        root = ET.fromstring(r.content)
+    except Exception as exc:
+        L.info(f"Google Trends RSS unavailable: {str(exc)[:100]}")
+        return []
+    ns = {"ht": "https://trends.google.com/trending/rss"}
+    items = []
+    for it in root.iter("item"):
+        items.append({"query": (it.findtext("title") or "").strip(),
+                      "traffic": (it.findtext("ht:approx_traffic", namespaces=ns) or "").strip(),
+                      "news": [(n.findtext("ht:news_item_title", namespaces=ns) or "")[:100] for n in it.findall("ht:news_item", ns)][:2]})
+    return items[:limit]
+
+
 def watch(llm, video_id: str) -> dict | None:
     """Gemini watches a public YouTube video (URL input) and describes its construction."""
     if not hasattr(llm, "client"):
@@ -115,9 +168,30 @@ shot, captions, visuals, length, what keeps people watching, endings) that captu
 copy titles or wording. Never suggest misleading claims, fake suspense, diagnosing viewers or manipulation advice.
 Also list up to 5 topic AREAS that are clearly over-performing. Return {{"rules": ["..."], "hot_topics": ["..."]}}"""
 
+DOMAIN_PROMPT = """You advise "The Hidden Mind", a new US educational Shorts channel (currently psychology: how the mind works,
+told with researched studies, stylized 3D illustrations and a calm narrator). Here is how different educational niches
+are performing on Shorts right now (median views/day of their top recent Shorts, median views-per-subscriber outlier
+score, number of small-channel breakouts, example titles):
+{domains}
+US search breakouts right now (Google Trends): {breakouts}
+Recommend where the channel should play. Weigh: demand now, how winnable it is for a NEW channel (breakouts), fit with
+the channel's identity and evidence-based style, advertiser friendliness, and YouTube's rule against inauthentic /
+mass-produced content (a coherent channel theme matters). Prefer expanding into adjacent niches under one umbrella over
+abandoning the brand, unless the data is overwhelming. Return JSON:
+{{"recommendation": "2-3 sentences", "keep_psychology": true|false,
+  "add_pillars": [{{"domain": "<domain key>", "share": <0-0.4>, "why": "<one sentence with the numbers>"}}],
+  "avoid": [{{"domain": "<domain key>", "why": "<one sentence>"}}],
+  "umbrella_positioning": "<one line channel positioning covering the chosen niches>"}}"""
+
 
 def run(llm, max_watch: int = 5) -> dict:
     data = json.loads(PATH.read_text(encoding="utf-8")) if PATH.exists() else {"analysed": {}}
+    domains = compare_domains()
+    breakouts = search_breakouts()
+    advice = {}
+    if domains:
+        advice = llm.json(DOMAIN_PROMPT.format(domains=json.dumps(domains), breakouts=json.dumps([b["query"] for b in breakouts])),
+                          temperature=0.2, purpose="market_domains")
     top = top_shorts()
     analysed = data.get("analysed", {})
     for v in [v for v in top if v["id"] not in analysed][:max_watch]:
@@ -131,6 +205,7 @@ def run(llm, max_watch: int = 5) -> dict:
                                      analysed=json.dumps(recent)), temperature=0.2, purpose="market_rules")
     shots = [a.get("seconds_per_shot") for a in recent if isinstance(a.get("seconds_per_shot"), (int, float))]
     out = {"updated_at": datetime.now(timezone.utc).isoformat(), "top": top, "analysed": analysed,
+           "domains": domains, "search_breakouts": breakouts, "domain_advice": advice,
            "rules": (r.get("rules") or [])[:8], "hot_topics": (r.get("hot_topics") or [])[:5],
            "benchmark_views_per_day": sorted(v["vpd"] for v in top)[len(top) // 2] if top else None,
            "median_seconds_per_shot": sorted(shots)[len(shots) // 2] if shots else None,
