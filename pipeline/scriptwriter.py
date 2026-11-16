@@ -59,6 +59,16 @@ PACING (this is a fast, visual YouTube Short for US viewers): {n_scenes} scenes,
 6-16 spoken words (about 3-5 seconds). Every scene must be something that can be SHOWN as a picture.
 Open a curiosity loop in scene 1 and pay it off near the end. Plain, punchy, conversational American English;
 short sentences; no throat-clearing. Never sacrifice accuracy for punch.
+CONNECTION (the viewer must feel this is about THEM, not a lecture):
+- Scene 1 puts the viewer inside a moment they have lived: second person, present tense, one sensory detail
+  ("You're at the checkout. Two jars of jam. You pick the strawberry."). Not a study, not a statistic.
+- Keep a "you" thread: every 2-3 scenes, tie the finding back to the viewer's own life in one short line.
+- Make the research human: show ONE person in the study doing something ("a volunteer tastes two jams") and how it
+  felt (surprised, embarrassed, sure of herself). Never "subjects", "participants", "paradigm", "condition",
+  "episode", "cohort" -- say people, volunteers, students, shoppers.
+- One emotional beat: name the feeling the viewer recognises (that sting, that certainty, that relief).
+- End by turning it back to the viewer: something they will notice tomorrow, or an honest question about their own
+  life they would want to answer in the comments. No "like and subscribe".
 GUIDELINES (learned from performance data): explanations max {max_expl}s each; first concrete example by ~{ex_by}s;
 end on a meaningful takeaway the viewer can use or notice, not a slogan.
 

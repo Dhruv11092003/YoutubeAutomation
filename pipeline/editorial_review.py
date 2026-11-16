@@ -63,6 +63,12 @@ def measurable_checks(script: dict, plan: dict, history: dict, llm=None) -> list
     hook_words = len(script["scenes"][0]["narration"].split())
     if hook_words > 22:
         issues.append(f"hook is {hook_words} words; make the first line land in under ~3 seconds (<=16 words)")
+    jargon = sorted({w for w in re.findall(r"\b(subjects|participants|paradigm|cohort|condition)\b",
+                                           " ".join(sc["narration"] for sc in script["scenes"]).lower())})
+    if jargon:
+        issues.append(f"lab jargon {jargon}: say people / volunteers / students and show what one of them did")
+    if not re.search(r"\byou(r|'re)?\b", script["scenes"][0]["narration"], re.I):
+        issues.append("scene 1 must put the viewer in a moment they have lived (second person, present tense)")
     long_scenes = [s["scene"] for s in script["scenes"] if len(s["narration"].split()) > 18]
     if long_scenes:
         issues.append(f"scenes {long_scenes} are over 18 words: split each into two scenes so the picture changes every 3-5 s")
