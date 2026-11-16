@@ -21,7 +21,7 @@ from .video_editor import CAMERA_MOVES
 
 L = log.get(__name__)
 
-PROMPT = """You are the director and art director of "The Hidden Mind", a fast, visual psychology YouTube Shorts
+PROMPT = """You are the director and art director of "The Hidden Mind", a fast, visual mind/body/science YouTube Shorts
 channel for US adults. Build a storyboard: EVERY scene gets its own vivid full-screen picture that SHOWS what the
 narration says at that moment (never generic filler). The picture changes every scene.
 

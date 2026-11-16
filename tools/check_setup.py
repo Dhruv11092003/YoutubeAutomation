@@ -106,7 +106,15 @@ def check_youtube():
     report("youtube", "PASS" if ch else "FAIL", ch[0]["snippet"]["title"] if ch else "no channel on this account")
 
 
-CHECKS = {"tools": check_tools, "gemini": check_gemini, "pexels": check_pexels, "pixabay": check_pixabay,
+def check_cloudflare():
+    if not (secret("CLOUDFLARE_ACCOUNT_ID") and secret("CLOUDFLARE_API_TOKEN")):
+        return report("cloudflare", "SKIPPED", "CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN not set")
+    from pipeline import illustrator as I
+    img = I._cloudflare("stylized 3D animated film still, a curious cat on a windowsill at sunset", 1)
+    report("cloudflare", "PASS" if img else "FAIL", f"image {img.size}" if img else "no image (daily allowance used up?)")
+
+
+CHECKS = {"tools": check_tools, "cloudflare": check_cloudflare, "gemini": check_gemini, "pexels": check_pexels, "pixabay": check_pixabay,
           "research": check_research, "wikimedia": check_wikimedia, "voice": check_voice, "drive": check_drive,
           "youtube": check_youtube}
 

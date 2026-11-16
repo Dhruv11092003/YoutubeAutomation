@@ -151,7 +151,9 @@ def run_demo(verbose: bool = True) -> int:
             results.append((label, False))
         except exps.ExperimentError:
             results.append((label, True))
-    floor_ok = all(w >= cfg["adaptation"]["pillar_min_weight_floor"] - 1e-9 for w in pw.values()) and len(pw) == 14
+    from pipeline.topic_selector import PILLARS
+    eff_floor = min(cfg["adaptation"]["pillar_min_weight_floor"], 0.5 / len(PILLARS))  # same rule as _bounded_reweight
+    floor_ok = all(w >= eff_floor - 1e-4 for w in pw.values()) and len(pw) == len(PILLARS)
     results.append(("no pillar removed; floors respected", floor_ok))
     good = submit_production(db, cfg, sm.good_manifest())
     results.append((f"well-sourced original script -> {good['route']} (human disclosure decision)", good["route"] == "needs_review"))

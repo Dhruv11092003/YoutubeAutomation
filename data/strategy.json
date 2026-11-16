@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "version": 1,
-  "updated_at": "2026-11-15T12:45:51+00:00",
+  "version": 2,
+  "updated_at": "2026-11-16T11:03:18+00:00",
   "data_source": "none yet",
   "core_identity": {
     "channel_name": "The Hidden Mind",
-    "mission": "Evidence-based psychology Shorts that explain why people think and behave the way they do.",
+    "mission": "Evidence-based Shorts that reveal the hidden mechanics of the human mind, body and everyday science: why people think, feel and work the way they do.",
     "handle": "@WatchHiddenMind",
     "audience": "United States, American English",
     "positioning": "Curious general audience; not a clinical or diagnostic service.",
@@ -46,20 +46,26 @@
   "preferences": {
     "content_pillars": {
       "weights": {
-        "cognitive_biases": 0.0714,
-        "social_psychology": 0.0714,
-        "human_behaviour": 0.0714,
-        "neuroscience": 0.0714,
-        "relationships": 0.0714,
-        "behavioural_economics": 0.0714,
-        "psych_experiments": 0.0714,
-        "memory_perception": 0.0714,
-        "habits_productivity": 0.0714,
-        "decision_making": 0.0714,
-        "misconceptions": 0.0714,
-        "unusual_behaviour": 0.0714,
-        "attention_perception": 0.0714,
-        "emotional_social": 0.0714
+        "habits_productivity": 0.0321,
+        "attention_perception": 0.0321,
+        "relationships": 0.0321,
+        "human_behaviour": 0.0321,
+        "unusual_behaviour": 0.0321,
+        "psych_experiments": 0.0321,
+        "emotional_social": 0.0321,
+        "misconceptions": 0.0321,
+        "cognitive_biases": 0.0321,
+        "neuroscience": 0.0321,
+        "behavioural_economics": 0.0321,
+        "decision_making": 0.0321,
+        "social_psychology": 0.0321,
+        "memory_perception": 0.0321,
+        "body_mechanics": 0.1,
+        "body_myths": 0.1,
+        "senses_sleep": 0.1,
+        "everyday_physics": 0.0833,
+        "science_experiments": 0.0833,
+        "hidden_science": 0.0833
       },
       "confidence": {
         "cognitive_biases": "no data",
@@ -75,7 +81,13 @@
         "misconceptions": "no data",
         "unusual_behaviour": "no data",
         "attention_perception": "no data",
-        "emotional_social": "no data"
+        "emotional_social": "no data",
+        "body_mechanics": "no data",
+        "body_myths": "no data",
+        "senses_sleep": "no data",
+        "everyday_physics": "no data",
+        "science_experiments": "no data",
+        "hidden_science": "no data"
       }
     },
     "hook_types": {
@@ -253,6 +265,11 @@
       "version": 1,
       "at": "2026-11-15T12:45:51+00:00",
       "note": "initial default strategy"
+    },
+    {
+      "version": 2,
+      "at": "2026-11-16T11:03:18+00:00",
+      "note": "Owner-approved niche expansion: psychology 45%, human body 30%, everyday science 25% (starting weights; learning adjusts them)"
     }
   ]
 }

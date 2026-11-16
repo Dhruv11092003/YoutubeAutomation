@@ -20,6 +20,7 @@ Templates
 """
 from __future__ import annotations
 
+import re
 import math
 import subprocess
 from pathlib import Path
@@ -358,7 +359,29 @@ def render_frame(name: str, t: float, dur: float, spec: dict, look: Look, frame:
     return B.apply_grain(out, look, frame)
 
 
+NUMERIC_KEYS = {"value", "marker_from", "marker_to", "rows", "cols", "highlight", "focus", "year", "min", "max", "total"}
+
+
+def _num(v):
+    if isinstance(v, str):
+        m = re.fullmatch(r"\s*([-+]?[\d,]*\.?\d+)\s*%?\s*", v)
+        if m:
+            f = float(m.group(1).replace(",", ""))
+            return int(f) if f.is_integer() else f
+    return v
+
+
+def coerce_spec(x, key=None):
+    """Models sometimes send numbers as text ("60", "60%"); the templates do arithmetic on them."""
+    if isinstance(x, dict):
+        return {k: coerce_spec(v, k) for k, v in x.items()}
+    if isinstance(x, list):
+        return [coerce_spec(v, key) for v in x]
+    return _num(x) if key in NUMERIC_KEYS else x
+
+
 def render_graphic(name: str, spec: dict, duration: float, look: Look, out: Path) -> Path:
+    spec = coerce_spec(spec or {})
     if name not in TEMPLATES:
         raise ValueError(f"unknown motion template '{name}'. Available: {sorted(TEMPLATES)}")
     out.parent.mkdir(parents=True, exist_ok=True)

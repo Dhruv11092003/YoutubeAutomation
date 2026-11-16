@@ -40,9 +40,18 @@ PILLARS = {
     "habits_productivity": "Habits and productivity", "decision_making": "Decision-making",
     "misconceptions": "Psychological misconceptions", "unusual_behaviour": "Unusual human behaviour",
     "attention_perception": "Human attention and perception", "emotional_social": "Emotional and social behaviour",
+    # added 2026-11-16 after the niche comparison (owner-approved expansion: mind + body + everyday science)
+    "body_mechanics": "How the human body really works (physiology you can feel)",
+    "body_myths": "Human body myths vs. evidence",
+    "senses_sleep": "Senses, sleep and the body clock",
+    "everyday_physics": "The physics and chemistry of everyday things",
+    "science_experiments": "Famous science experiments and discoveries",
+    "hidden_science": "Surprising science hiding in ordinary life",
 }
+PSYCHOLOGY = set(list(PILLARS)[:14])
 
-CANDIDATE_PROMPT = """You are the research editor of "The Hidden Mind", a US psychology Shorts channel that is
+CANDIDATE_PROMPT = """You are the research editor of "The Hidden Mind", a US Shorts channel about the hidden mechanics of the human mind,
+body and everyday science, that is
 researched, specific and never generic. Propose {n} candidate topics for the pillar "{pillar_name}".
 
 Each topic must rest on a specific, real, peer-reviewed finding (name the key study you have in mind so we can

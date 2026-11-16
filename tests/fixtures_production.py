@@ -22,9 +22,9 @@ SCENES = [
     {"scene": 1, "beat": "hook", "narration": "You spill coffee on your shirt before a meeting and feel every eye land on it."},
     {"scene": 2, "beat": "experiment", "narration": "At Cornell, Thomas Gilovich asked students to walk into a room wearing an embarrassing T-shirt."},
     {"scene": 3, "beat": "result", "narration": "The students overestimated how many people would be able to recall what was on the shirt."},
-    {"scene": 4, "beat": "explanation", "narration": "That's why it feels so loud: you anchor on your own experience, and you adjust too little for everyone else's."},
-    {"scene": 5, "beat": "example", "narration": "The same thing happens when you stumble on a word in class or wave at someone who was waving at somebody else."},
-    {"scene": 6, "beat": "conclusion", "narration": "Next time it feels like a spotlight, remember most people are busy starring in their own story, not watching yours."},
+    {"scene": 4, "beat": "explanation", "narration": "It feels loud because you anchor on your own experience and adjust too little for everyone else."},
+    {"scene": 5, "beat": "example", "narration": "Same when you stumble on a word, or wave back at someone who was waving at somebody else."},
+    {"scene": 6, "beat": "conclusion", "narration": "Next time it feels like a spotlight, remember: most people are starring in their own story."},
 ]
 CLAIMS = [
     {"text": SCENES[1]["narration"], "source_ids": ["S1"]},
@@ -100,3 +100,26 @@ RESPONSES = {
                  "hashtags": ["#psychology", "#spotlighteffect"], "tags": ["spotlight effect", "psychology", "social anxiety"],
                  "pinned_comment": "When did you last feel watched, and did anyone actually notice?"},
 }
+
+
+def _match_split_storyboard():
+    """The pipeline splits scenes over 12 words; give the canned storyboard one entry per resulting scene."""
+    import copy
+    from pipeline.scriptwriter import split_long_scenes
+    board = RESPONSES["storyboard"]
+    by_scene = {s["scene"]: s for s in board["scenes"]}
+    out = []
+    for orig in SCENES:
+        parts = split_long_scenes({"scenes": [dict(orig)]})["scenes"]
+        for k, _ in enumerate(parts):
+            e = copy.deepcopy(by_scene[orig["scene"]])
+            if k:  # continuation shot: a new camera angle on the same moment
+                e.update(visual_type="illustration", template=None, spec={},
+                         image_prompt=(e.get("image_prompt") or e.get("visual_description", "the same moment")) + ", wider angle")
+            out.append(e)
+    for i, e in enumerate(out, 1):
+        e["scene"] = i
+    board["scenes"] = out
+
+
+_match_split_storyboard()

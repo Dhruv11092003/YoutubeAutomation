@@ -42,7 +42,8 @@ HOOK_GUIDE = {
     "story_opening": "a short narrative beat about a real person or study, with a concrete detail",
 }
 
-SYSTEM = """You write for "The Hidden Mind", a premium psychology Shorts channel for a US audience.
+SYSTEM = """You write for "The Hidden Mind", a premium Shorts channel for a US audience about the hidden
+mechanics of the human mind, body and everyday science.
 Voice: an intelligent, warm, curious storyteller explaining something to a smart friend. Natural American English.
 Specific over general. Concrete details (who, where, what they measured). No hype, no fake suspense, no filler,
 no forced call to action, no diagnosing viewers, no manipulation advice. Short sentences that are easy to narrate.
@@ -59,6 +60,16 @@ PACING (this is a fast, visual YouTube Short for US viewers): {n_scenes} scenes,
 6-16 spoken words (about 3-5 seconds). Every scene must be something that can be SHOWN as a picture.
 Open a curiosity loop in scene 1 and pay it off near the end. Plain, punchy, conversational American English;
 short sentences; no throat-clearing. Never sacrifice accuracy for punch.
+CONNECTION (the viewer must feel this is about THEM, not a lecture):
+- Scene 1 puts the viewer inside a moment they have lived: second person, present tense, one sensory detail
+  ("You're at the checkout. Two jars of jam. You pick the strawberry."). Not a study, not a statistic.
+- Keep a "you" thread: every 2-3 scenes, tie the finding back to the viewer's own life in one short line.
+- Make the research human: show ONE person in the study doing something ("a volunteer tastes two jams") and how it
+  felt (surprised, embarrassed, sure of herself). Never "subjects", "participants", "paradigm", "condition",
+  "episode", "cohort" -- say people, volunteers, students, shoppers.
+- One emotional beat: name the feeling the viewer recognises (that sting, that certainty, that relief).
+- End by turning it back to the viewer: something they will notice tomorrow, or an honest question about their own
+  life they would want to answer in the comments. No "like and subscribe".
 GUIDELINES (learned from performance data): explanations max {max_expl}s each; first concrete example by ~{ex_by}s;
 end on a meaningful takeaway the viewer can use or notice, not a slogan.
 
@@ -159,8 +170,15 @@ def write(llm, topic: dict, sources: list[Source], plan: dict, history_avoid: di
                            avoid_hooks=json.dumps(history_avoid.get("hooks", [])[-12:]),
                            avoid_concl=json.dumps(history_avoid.get("conclusions", [])[-12:]),
                            avoid_ex=json.dumps(history_avoid.get("examples", [])[-20:]), banned=", ".join(BANNED))
-    script = llm.json(prompt, system=SYSTEM, temperature=0.85, purpose="script_write")
-    script = _normalise(script, idmap, fmt, hook_type)
+    for attempt in range(3):
+        try:
+            script = _normalise(llm.json(prompt + (" Every scene MUST have a \"narration\" string." if attempt else ""),
+                                         system=SYSTEM, temperature=0.85, purpose="script_write" + ("" if not attempt else f"_retry{attempt}")),
+                                idmap, fmt, hook_type, min_scenes=4)
+            break
+        except (ValueError, KeyError, TypeError) as exc:
+            if attempt == 2:
+                raise RuntimeError(f"the model returned an unusable script 3 times: {exc}") from exc
     if framing:
         script["framing"] = framing
         script.setdefault("thumbnail_text", framing.get("thumbnail_text"))
@@ -168,7 +186,7 @@ def write(llm, topic: dict, sources: list[Source], plan: dict, history_avoid: di
     return script
 
 
-def revise(llm, script: dict, fixes: list[str], sources: list[Source], plan: dict) -> dict:
+def revise(llm, script: dict, fixes: list[str], sources: list[Source], plan: dict, final: bool = False) -> dict:
     digest, idmap = source_digest(sources)
     back = {v: k for k, v in idmap.items()}
     draft = json.loads(json.dumps(script))
@@ -176,14 +194,29 @@ def revise(llm, script: dict, fixes: list[str], sources: list[Source], plan: dic
         c["source_ids"] = [back.get(i, i) for i in c.get("source_ids", [])]
     prompt = (f"Revise this Short script. Apply EVERY fix below; keep what already works; keep the same JSON shape.\n"
               f"FIXES:\n- " + "\n- ".join(fixes) + f"\n\nSOURCES:\n{digest}\n\nSCRIPT JSON:\n{json.dumps(draft)}\n"
-              f"Never use: {', '.join(BANNED)}. Return the full revised JSON.")
-    new = llm.json(prompt, system=SYSTEM, temperature=0.6, purpose="script_revise")
-    return _normalise(new, idmap, script.get("story_format"), script.get("hook_type"))
+              f"Never add a factual claim, number or study that is not in SOURCES. "
+              + ("FINAL ROUND: for every fix that says 'Remove or replace', DELETE that sentence (and its entry in claims) "
+                 "instead of rephrasing it; keep the scene count by tightening the remaining lines. " if final else "")
+              + f"Never use: {', '.join(BANNED)}. Return the full revised JSON.")
+    try:
+        new = llm.json(prompt, system=SYSTEM, temperature=0.6, purpose="script_revise")
+        return _normalise(new, idmap, script.get("story_format"), script.get("hook_type"), min_scenes=4)
+    except (ValueError, KeyError, TypeError):
+        return script  # unusable revision: keep the previous draft (QC will flag what is still wrong)
 
 
-def _normalise(script: dict, idmap: dict[str, str], fmt: str | None, hook_type: str | None) -> dict:
+def _normalise(script: dict, idmap: dict[str, str], fmt: str | None, hook_type: str | None, min_scenes: int = 1) -> dict:
     script["story_format"] = script.get("story_format") or fmt
     script["hook_type"] = script.get("hook_type") or hook_type
+    scenes = []
+    for s in script.get("scenes") or []:  # weaker fallback models sometimes rename or drop the field
+        if isinstance(s, dict):
+            s["narration"] = s.get("narration") or s.get("text") or s.get("line") or s.get("voiceover") or ""
+            if s["narration"].strip():
+                scenes.append(s)
+    if len(scenes) < min_scenes:
+        raise ValueError(f"script came back with {len(scenes)} usable scenes")
+    script["scenes"] = scenes
     for i, s in enumerate(script.get("scenes", []), 1):
         s["scene"] = i
         s["narration"] = re.sub(r"\s*\[S\d+\]", "", s["narration"]).strip()
@@ -193,4 +226,35 @@ def _normalise(script: dict, idmap: dict[str, str], fmt: str | None, hook_type: 
     script["structure"] = [s.get("beat", "") for s in script.get("scenes", [])]
     script["word_count"] = word_count(script) if script.get("scenes") else 0
     script["banned_phrases"] = banned_hits(" ".join(s["narration"] for s in script.get("scenes", [])))
+    return script
+
+
+def split_long_scenes(script: dict, max_words: int = 12) -> dict:
+    """Pacing guarantee: a scene longer than max_words is split at a sentence (or comma) boundary into two
+    scenes, so the picture changes every few seconds. Words are untouched, so the fact-check still holds."""
+    out = []
+    for s in script.get("scenes", []):
+        queue = [s]
+        while queue:
+            sc = queue.pop(0)
+            words = sc["narration"].split()
+            if len(words) <= max_words or len(out) + len(queue) >= 16:
+                out.append(sc)
+                continue
+            text = sc["narration"]
+            cuts = [m.end() for m in re.finditer(r"[.!?]\s+", text)] or [m.end() for m in re.finditer(r"[,;:\u2014]\s+", text)]
+            mid = len(text) / 2
+            cut = min(cuts, key=lambda c: abs(c - mid)) if cuts else None
+            if not cut or len(text[:cut].split()) < 3 or len(text[cut:].split()) < 3:
+                out.append(sc)
+                continue
+            a, b = dict(sc), dict(sc)
+            a["narration"], b["narration"] = text[:cut].strip(), text[cut:].strip()
+            b["beat"] = (sc.get("beat") or "") + " (cont.)"
+            queue[:0] = [a, b]
+    for i, sc in enumerate(out, 1):
+        sc["scene"] = i
+    script["scenes"] = out
+    script["hook"] = out[0]["narration"] if out else ""
+    script["structure"] = [x.get("beat", "") for x in out]
     return script

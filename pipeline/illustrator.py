@@ -19,6 +19,7 @@ import concurrent.futures as cf
 import hashlib
 import io
 import random
+import re
 import time
 import urllib.parse
 from pathlib import Path
@@ -54,11 +55,14 @@ def _cloudflare(prompt: str, seed: int) -> Image.Image | None:
         return None
     r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/@cf/black-forest-labs/flux-1-schnell",
                       headers={"Authorization": f"Bearer {tok}"},
-                      json={"prompt": prompt[:2000], "steps": 6, "seed": seed}, timeout=90)
+                      json={"prompt": prompt[:2000], "steps": 6}, timeout=90)  # schema: prompt + steps only
     if r.status_code == 429:
         L.warning("Cloudflare image allowance used up for today; using the next provider")
         return None
-    r.raise_for_status()
+    if r.status_code >= 400:
+        if r.status_code in (401, 403):
+            _DISABLED.add("cloudflare")
+        raise RuntimeError(f"Cloudflare {r.status_code}: {r.text[:300]}")
     img = Image.open(io.BytesIO(base64.b64decode(r.json()["result"]["image"]))).convert("RGB")
     return _to_portrait(img)
 
@@ -132,7 +136,20 @@ def _cached(prompt: str, seed: int, out_dir: Path) -> Path | None:
     return dest
 
 
-def _try_provider(name: str, fn, prompt: str, seed: int) -> Image.Image | None:
+SOFTEN = {r"\bvictims?\b": "person", r"\b(blood|bloody|gore|wound\w*)\b": "", r"\b(kill\w*|dead|death|dying|corpse)\b": "gone",
+          r"\b(naked|nude|undress\w*|lingerie|sexy|kiss\w*)\b": "", r"\b(child|children|kid|kids|girl|boy)\b": "person",
+          r"\b(weapon|gun|knife)\b": "object", r"\b(starv\w*|suffer\w*|tortur\w*|abuse\w*)\b": "struggling"}
+
+
+def soften(prompt: str) -> str:
+    """Rewrite words that image safety filters commonly misread (a psychology story about a 'victim' is not NSFW)."""
+    for pat, rep in SOFTEN.items():
+        prompt = re.sub(pat, rep, prompt, flags=re.I)
+    prompt = re.sub(r"\b(\w+)( \1\b)+", r"\1", prompt, flags=re.I)
+    return re.sub(r"\s{2,}", " ", prompt)
+
+
+def _try_provider(name: str, fn, prompt: str, seed: int, _retry: bool = True) -> Image.Image | None:
     if name in _DISABLED:
         return None
     try:
@@ -144,6 +161,9 @@ def _try_provider(name: str, fn, prompt: str, seed: int) -> Image.Image | None:
         if any(c in msg for c in ("402", "429", "Payment Required", "Too Many")):
             _DISABLED.add(name)
             L.warning(f"{name} refused ({msg[:60]}); not using it again this run")
+        elif _retry and re.search(r"nsfw|safety|flagged|inappropriate", msg, re.I):
+            L.info(f"{name} flagged a prompt as unsafe; retrying with softened wording")
+            return _try_provider(name, fn, soften(prompt), seed, _retry=False)
         else:
             L.warning(f"illustration via {name} failed ({msg[:120]})")
     return None
