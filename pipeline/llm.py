@@ -1,4 +1,4 @@
-"""LLM access with dynamic model selection (Google Gemini via google-genai).
+"""LLM access with dynamic model selection: Google Gemini first, then other free providers (Router).
 
 * No hard-coded model names: at run time we list the models this API key can use
   and rank them (env GEMINI_MODEL if available > newest stable Flash > newest
@@ -242,13 +242,209 @@ class ReplayLLM:
         return None
 
 
+# ------------------------------------------------------------------ other free providers
+# All speak the OpenAI chat-completions format and have free tiers that need no card. Each is used only when its key
+# is set; the router tries them in this order after Gemini. Models are listed at run time and ranked by PREFER.
+PROVIDERS = (
+    {"name": "groq", "key": "GROQ_API_KEY", "base": "https://api.groq.com/openai/v1",
+     "prefer": ("gpt-oss-120b", "llama-3.3-70b", "kimi-k2", "qwen3-32b", "llama-4", "gpt-oss-20b"),
+     "skip": ("whisper", "guard", "tts", "playai", "compound", "orpheus", "prompt-guard", "distil")},
+    {"name": "cerebras", "key": "CEREBRAS_API_KEY", "base": "https://api.cerebras.ai/v1",
+     "prefer": ("gpt-oss-120b", "qwen-3-235b", "llama-3.3-70b", "qwen-3-32b", "llama"), "skip": ()},
+    {"name": "mistral", "key": "MISTRAL_API_KEY", "base": "https://api.mistral.ai/v1",
+     "prefer": ("mistral-medium-latest", "mistral-small-latest", "open-mistral-nemo"),
+     "skip": ("embed", "moderation", "ocr", "codestral", "pixtral", "voxtral", "devstral"), "fixed": True},
+    {"name": "openrouter", "key": "OPENROUTER_API_KEY", "base": "https://openrouter.ai/api/v1",
+     "prefer": ("deepseek", "llama-3.3-70b", "qwen3", "gpt-oss", "gemma-3-27b", "mistral"), "skip": (), "free_only": True},
+    {"name": "cloudflare", "key": "CLOUDFLARE_API_TOKEN", "base": "https://api.cloudflare.com/client/v4/accounts/{acc}/ai/v1",
+     "prefer": ("@cf/openai/gpt-oss-120b", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"), "skip": (), "fixed": True},
+)
+THINK = re.compile(r"<think>.*?</think>", re.S)
+
+
+def _cache_key(prompt, system, json_mode, temp) -> Path:
+    return CACHE / f"{hashlib.sha256(json.dumps([prompt, system, json_mode, temp]).encode()).hexdigest()}.json"
+
+
+def _params_b(name: str) -> float:
+    """Total parameter count in billions from the model id ("gpt-oss-120b" -> 120, "qwen3-235b-a22b" -> 235)."""
+    m = re.findall(r"(?<![a-z])(\d+(?:\.\d+)?)b(?![a-z])", name.lower())
+    return max((float(x) for x in m), default=0.0)
+
+
+def rank_open_models(names: list[str], prefer: tuple, ctx: dict[str, int] | None = None) -> list[str]:
+    """Known-good families first (in PREFER order), then the rest by size and context window. Tiny models (< 14B)
+    and previews go last: free lineups change monthly, so the ranking must not depend on exact names."""
+    ctx = ctx or {}
+
+    def key(n):
+        low = n.lower()
+        p = next((i for i, x in enumerate(prefer) if x in low), None)
+        size = _params_b(low)
+        weak = 0 < size < 14 or "preview" in low or "mini" in low or "nano" in low
+        return (weak, p is None, p if p is not None else 0, -size, -ctx.get(n, 0), n)
+    return sorted(names, key=key)
+
+
+class OpenAICompat:
+    """One free OpenAI-compatible provider (Groq, Cerebras, Mistral, OpenRouter :free models, Cloudflare Workers AI)."""
+
+    def __init__(self, spec: dict):
+        import requests
+        self.spec, self.name, self.requests = spec, spec["name"], requests
+        self.key = secret(spec["key"])
+        if not self.key:
+            raise LLMUnavailable(f"{spec['key']} not set")
+        base = spec["base"]
+        if "{acc}" in base:
+            acc = secret("CLOUDFLARE_ACCOUNT_ID")
+            if not acc:
+                raise LLMUnavailable("CLOUDFLARE_ACCOUNT_ID not set")
+            base = base.format(acc=acc)
+        self.base = base
+        self.exhausted: set[str] = set()
+        self._models: list[str] | None = None
+
+    def _headers(self) -> dict:
+        return {"Authorization": f"Bearer {self.key}", "Content-Type": "application/json",
+                "X-Title": "hidden-mind", "HTTP-Referer": "https://github.com"}
+
+    @property
+    def models(self) -> list[str]:
+        if self._models is None:
+            names: list[str] = []
+            ctx: dict[str, int] = {}
+            if not self.spec.get("fixed"):
+                try:
+                    r = self.requests.get(f"{self.base}/models", headers=self._headers(), timeout=30)
+                    r.raise_for_status()
+                    for m in r.json().get("data", []):
+                        mid = m.get("id", "")
+                        if self.spec.get("free_only") and not mid.endswith(":free"):
+                            continue
+                        if any(x in mid.lower() for x in self.spec["skip"]):
+                            continue
+                        names.append(mid)
+                        ctx[mid] = int(m.get("context_length") or m.get("context_window") or 0)
+                except Exception as exc:
+                    L.warning(f"{self.name}: could not list models ({str(exc)[:80]})")
+            pref = self.spec["prefer"]
+            if self.spec.get("fixed") or not names:
+                names = list(pref)
+            self._models = rank_open_models(names, pref, ctx)[:6]
+        return self._models
+
+    def complete(self, prompt: str, system: str | None, json_mode: bool, temperature: float, fast: bool) -> str:
+        msgs = ([{"role": "system", "content": (system or "") + ("\nRespond with one valid JSON object only." if json_mode else "")}]
+                if (system or json_mode) else [])
+        msgs.append({"role": "user", "content": prompt})
+        last = None
+        for model in [m for m in self.models if m not in self.exhausted]:
+            body = {"model": model, "messages": msgs, "temperature": temperature, "max_tokens": 8000}
+            if json_mode:
+                body["response_format"] = {"type": "json_object"}
+            for attempt in range(3):
+                try:
+                    t0 = time.time()
+                    r = self.requests.post(f"{self.base}/chat/completions", headers=self._headers(), json=body,
+                                           timeout=(TIMEOUT_MS["fast" if fast else "quality"]) / 1000)
+                    if r.status_code == 429:
+                        wait = float(r.headers.get("retry-after", "0") or 0)
+                        if wait and wait <= 30 and attempt < 2:
+                            time.sleep(wait + 1)
+                            continue
+                        raise RuntimeError(f"429 rate/quota limit: {r.text[:120]}")
+                    if r.status_code == 400 and json_mode and "response_format" in body and "json" in r.text.lower():
+                        body.pop("response_format")  # this model has no JSON mode: rely on the instruction
+                        continue
+                    r.raise_for_status()
+                    text = THINK.sub("", r.json()["choices"][0]["message"].get("content") or "").strip()
+                    if not text:
+                        raise RuntimeError("empty answer")
+                    L.info(f"llm ok provider={self.name} model={model} {time.time() - t0:.1f}s")
+                    return text
+                except Exception as exc:
+                    last = exc
+                    msg = str(exc)
+                    if attempt < 2 and is_transient(exc) and "429" not in msg:
+                        time.sleep(3)
+                        continue
+                    L.warning(f"{self.name}/{model} failed ({msg[:100]}); trying next")
+                    self.exhausted.add(model)
+                    break
+        raise LLMUnavailable(f"{self.name}: no model answered ({last})")
+
+
+class Router:
+    """Gemini first (best quality, also watches videos), then the other free providers. Same interface as Gemini."""
+
+    def __init__(self, preferred: str | None = None, temperature: float = 0.8):
+        self.temperature = temperature
+        self.gemini = None
+        self.providers: list = []
+        notes = []
+        try:
+            self.gemini = Gemini(preferred, temperature)
+            self.providers.append(self.gemini)
+        except LLMUnavailable as exc:
+            notes.append(f"gemini: {exc}")
+        for spec in PROVIDERS:
+            try:
+                self.providers.append(OpenAICompat(spec))
+            except LLMUnavailable as exc:
+                notes.append(str(exc))
+        if not self.providers:
+            raise LLMUnavailable("no LLM provider configured: " + "; ".join(notes))
+        L.info(f"LLM providers in order: {[getattr(p, 'name', 'gemini') for p in self.providers]}")
+
+    def __getattr__(self, item):  # Gemini-only features (video understanding) when Gemini is configured
+        gem = self.__dict__.get("gemini")
+        if gem is not None:
+            return getattr(gem, item)
+        raise AttributeError(item)
+
+    def generate(self, prompt: str, system: str | None = None, json_mode: bool = False, temperature: float | None = None,
+                 purpose: str = "", cache: bool = True) -> str:
+        temp = self.temperature if temperature is None else temperature
+        path = _cache_key(prompt, system, json_mode, temp)
+        if cache and path.exists():
+            return json.loads(path.read_text(encoding="utf-8"))["text"]
+        fast = purpose.split(":")[0] in FAST_PURPOSES or purpose.endswith(":repair")
+        last = None
+        for p in self.providers:
+            try:
+                if p is self.gemini:
+                    return p.generate(prompt, system, json_mode, temp, purpose, cache)
+                text = p.complete(prompt, system, json_mode, temp, fast)
+                if cache:
+                    CACHE.mkdir(parents=True, exist_ok=True)
+                    path.write_text(json.dumps({"model": p.name, "text": text}), encoding="utf-8")
+                return text
+            except LLMUnavailable as exc:
+                last = exc
+                L.warning(f"{getattr(p, 'name', 'gemini')} unavailable for {purpose or 'request'}: {str(exc)[:120]}; next provider")
+        raise LLMUnavailable(f"every LLM provider failed: {last}")
+
+    def json(self, prompt: str, system: str | None = None, temperature: float | None = None, purpose: str = "") -> Any:
+        text = self.generate(prompt, system, json_mode=True, temperature=temperature, purpose=purpose)
+        try:
+            return as_object(_extract_json(text), purpose)
+        except json.JSONDecodeError:
+            fixed = self.generate("Return ONLY valid JSON, fixing this output:\n" + text[:12000], json_mode=True,
+                                  temperature=0.0, purpose=purpose + ":repair")
+            return as_object(_extract_json(fixed), purpose)
+
+    def embed(self, texts: list[str]) -> list[list[float]] | None:
+        return self.gemini.embed(texts) if self.gemini is not None else None
+
+
 _instance = None
 
 
 def get_llm(preferred: str | None = None):
     global _instance
     if _instance is None:
-        _instance = Gemini(preferred)
+        _instance = Router(preferred)
     return _instance
 
 

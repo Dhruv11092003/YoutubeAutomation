@@ -1,6 +1,6 @@
 # The Hidden Mind — monthly strategy report
 
-Generated 2026-11-15 · strategy **v3** · phase **developing** · data: SYNTHETIC SIMULATION — not real channel data
+Generated 2026-11-16 · strategy **v3** · phase **developing** · data: SYNTHETIC SIMULATION — not real channel data
 
 > **SYNTHETIC DATA — SIMULATION ONLY.** Every number below comes from a generated dataset used to demonstrate the learning engine. None of it describes The Hidden Mind's real channel.
 
@@ -10,80 +10,86 @@ Generated 2026-11-15 · strategy **v3** · phase **developing** · data: SYNTHET
 
 | Level | Weight | Confidence |
 |---|---|---|
-| cognitive_biases | 14.5% | moderate (n=7, effect +0.41) |
-| social_psychology | 6.6% | low (n=7, effect -0.16) |
-| human_behaviour | 6.6% | no data |
-| neuroscience | 6.6% | no data |
-| relationships | 6.6% | no data |
-| behavioural_economics | 6.6% | insufficient data (n=1, effect +0.22) |
-| psych_experiments | 6.6% | no clear difference (n=6, effect +0.10) |
-| memory_perception | 6.6% | no clear difference (n=7, effect -0.07) |
-| habits_productivity | 6.6% | insufficient data (n=2, effect +0.16, possibly confounded) |
-| decision_making | 6.6% | moderate (n=5, effect -0.34, possibly confounded) |
-| misconceptions | 6.6% | no data |
-| unusual_behaviour | 6.6% | no data |
-| attention_perception | 6.6% | insufficient data (n=1, effect +0.07) |
-| emotional_social | 5.9% | low (n=6, effect -0.26) |
+| cognitive_biases | 10.7% | moderate (n=7, effect +0.43) |
+| social_psychology | 4.8% | low (n=5, effect -0.18, possibly confounded) |
+| human_behaviour | 4.8% | insufficient data (n=1, effect -0.02) |
+| neuroscience | 4.8% | insufficient data (n=1, effect +0.08) |
+| relationships | 4.8% | no data |
+| behavioural_economics | 4.8% | no data |
+| psych_experiments | 4.8% | no clear difference (n=5, effect +0.10) |
+| memory_perception | 4.8% | no clear difference (n=5, effect -0.13) |
+| habits_productivity | 4.8% | no data |
+| misconceptions | 4.8% | insufficient data (n=1, effect -0.03) |
+| unusual_behaviour | 4.8% | insufficient data (n=2, effect +0.24) |
+| attention_perception | 4.8% | insufficient data (n=2, effect +0.16, possibly confounded) |
+| emotional_social | 4.8% | no clear difference (n=5, effect -0.15, possibly confounded) |
+| body_mechanics | 4.8% | no data |
+| body_myths | 4.8% | no data |
+| senses_sleep | 4.8% | no data |
+| everyday_physics | 4.8% | no data |
+| science_experiments | 4.8% | insufficient data (n=2, effect +0.06) |
+| hidden_science | 4.8% | no data |
+| decision_making | 3.0% | moderate (n=6, effect -0.48) |
 
 ### Hooks
 
 | Level | Weight | Confidence |
 |---|---|---|
-| relatable_situation | 16.9% | moderate (n=12, effect +0.33) |
-| curiosity | 13.9% | no clear difference (n=10, effect -0.04) |
-| contradiction | 13.9% | no clear difference (n=5, effect +0.02, possibly confounded) |
-| experiment_opening | 13.9% | no clear difference (n=5, effect -0.02, possibly confounded) |
-| unexpected_fact | 13.9% | no clear difference (n=4, effect +0.10) |
-| question | 13.9% | low (n=4, effect -0.31) |
-| story_opening | 13.9% | insufficient data (n=2, effect -0.42, possibly confounded) |
+| relatable_situation | 17.0% | moderate (n=11, effect +0.34) |
+| curiosity | 13.8% | no clear difference (n=11, effect -0.11) |
+| contradiction | 13.8% | no clear difference (n=5, effect +0.03, possibly confounded) |
+| experiment_opening | 13.8% | no clear difference (n=5, effect +0.01) |
+| unexpected_fact | 13.8% | no clear difference (n=4, effect +0.10) |
+| question | 13.8% | low (n=4, effect -0.26) |
+| story_opening | 13.8% | insufficient data (n=2, effect -0.37, possibly confounded) |
 
 ### Storytelling
 
 | Level | Weight | Confidence |
 |---|---|---|
-| myth_vs_evidence | 16.7% | moderate (n=8, effect +0.33) |
-| experiment_story | 11.9% | no clear difference (n=6, effect -0.04, possibly confounded) |
-| bias_demonstration | 11.9% | no clear difference (n=8, effect +0.14) |
-| unexpected_behaviour | 11.9% | insufficient data (n=2, effect -0.06, possibly confounded) |
-| real_life_scenario | 11.9% | no clear difference (n=5, effect +0.11, possibly confounded) |
-| neuroscience_explainer | 11.9% | moderate (n=5, effect -0.45, possibly confounded) |
-| misconception | 11.9% | insufficient data (n=3, effect +0.09, possibly confounded) |
-| practical_insight | 11.9% | low (n=5, effect -0.27, possibly confounded) |
+| experiment_story | 12.8% | no clear difference (n=6, effect +0.12) |
+| bias_demonstration | 12.8% | low (n=8, effect +0.15) |
+| unexpected_behaviour | 12.8% | insufficient data (n=2, effect -0.12) |
+| myth_vs_evidence | 12.8% | no clear difference (n=8, effect +0.13, possibly confounded) |
+| real_life_scenario | 12.8% | no clear difference (n=5, effect +0.12, possibly confounded) |
+| misconception | 12.8% | insufficient data (n=3, effect +0.08, possibly confounded) |
+| practical_insight | 12.8% | low (n=5, effect -0.23, possibly confounded) |
+| neuroscience_explainer | 10.1% | moderate (n=5, effect -0.40) |
 
 ### Visuals
 
 | Level | Weight | Confidence |
 |---|---|---|
-| original_animation | 20.5% | low (n=10, effect +0.26) |
-| cinematic_stock | 18.3% | moderate (n=8, effect +0.33, possibly confounded) |
-| kinetic_typography | 18.3% | insufficient data (n=2, effect +0.06) |
-| human_focused_scenes | 18.3% | no clear difference (n=8, effect -0.03) |
-| minimalist | 18.3% | no clear difference (n=6, effect -0.14, possibly confounded) |
-| animated_diagram | 6.5% | high (n=8, effect -0.55) |
+| cinematic_stock | 18.6% | moderate (n=8, effect +0.36, possibly confounded) |
+| original_animation | 18.6% | low (n=10, effect +0.16) |
+| kinetic_typography | 18.6% | insufficient data (n=3, effect -0.04) |
+| human_focused_scenes | 18.6% | no clear difference (n=7, effect -0.04) |
+| minimalist | 18.6% | no clear difference (n=6, effect -0.12, possibly confounded) |
+| animated_diagram | 7.3% | moderate (n=8, effect -0.42) |
 
 ### Editing
 
 | Level | Weight | Confidence |
 |---|---|---|
-| calm_rhythm | 33.3% | no clear difference (n=19, effect -0.05) |
-| moderate_rhythm | 33.3% | no clear difference (n=13, effect +0.06) |
-| fast_rhythm | 33.3% | no clear difference (n=10, effect +0.01) |
+| calm_rhythm | 33.3% | no clear difference (n=18, effect -0.09) |
+| moderate_rhythm | 33.3% | no clear difference (n=14, effect +0.05) |
+| fast_rhythm | 33.3% | no clear difference (n=10, effect +0.08) |
 
 ### Music
 
 | Level | Weight | Confidence |
 |---|---|---|
-| soft_piano | 35.3% | moderate (n=11, effect +0.28) |
-| low_pulse | 24.4% | no clear difference (n=15, effect +0.00) |
-| none | 24.4% | no clear difference (n=5, effect +0.08) |
-| ambient_minimal | 16.0% | moderate (n=11, effect -0.33) |
+| soft_piano | 35.6% | moderate (n=11, effect +0.31) |
+| low_pulse | 24.1% | no clear difference (n=16, effect -0.06) |
+| none | 24.1% | no clear difference (n=4, effect +0.06) |
+| ambient_minimal | 16.4% | moderate (n=11, effect -0.27) |
 
 ### Subtitles
 
 | Level | Weight | Confidence |
 |---|---|---|
-| phrase_based | 50.0% | no clear difference (n=18, effect -0.06) |
-| keyword_emphasis | 50.0% | no clear difference (n=24, effect +0.05) |
+| phrase_based | 50.0% | no clear difference (n=19, effect +0.03) |
+| keyword_emphasis | 50.0% | no clear difference (n=23, effect -0.02) |
 
 ### Narration
 
@@ -107,19 +113,20 @@ Generated 2026-11-15 · strategy **v3** · phase **developing** · data: SYNTHET
 
 ## Strategy version history
 
-- v1 · 2026-11-15T17:34:38+00:00 · initial default strategy
-- v2 · 2026-11-15T17:34:38+00:00 · learning cycle: 30 videos, phase developing [SYNTHETIC]
-- v3 · 2026-11-15T17:34:39+00:00 · learning cycle: 42 videos, phase developing [SYNTHETIC]
+- v1 · 2026-11-16T12:01:51+00:00 · initial default strategy
+- v2 · 2026-11-16T12:01:52+00:00 · learning cycle: 30 videos, phase developing [SYNTHETIC]
+- v3 · 2026-11-16T12:01:52+00:00 · learning cycle: 42 videos, phase developing [SYNTHETIC]
 
 ## Changes logged (most recent first)
 
 - v3 L1 `content_calendar` [applied] — calendar regenerated from current weights (with exploration slots)
+- v3 L2 `experiments` [applied] — experiment roster updated (started: none; proposals checked/queued: EXP-002)
 - v3 L1 `preferences.script_guidelines` [applied] — viewers leave 2.2x faster during explanation segments than during examples -> shorter explanations, examples earlier
-- v3 L1 `preferences.music_styles.weights` [applied] — evidence-weighted reprioritisation: soft_piano +0.28, ambient_minimal -0.33
-- v3 L1 `preferences.visual_approaches.weights` [applied] — evidence-weighted reprioritisation: original_animation +0.19, animated_diagram -0.88
-- v3 L1 `preferences.storytelling_formats.weights` [applied] — evidence-weighted reprioritisation: myth_vs_evidence +0.56
-- v3 L1 `preferences.hook_types.weights` [applied] — evidence-weighted reprioritisation: relatable_situation +0.33
-- v3 L1 `preferences.content_pillars.weights` [applied] — evidence-weighted reprioritisation: cognitive_biases +0.60, emotional_social -0.19
+- v3 L1 `preferences.music_styles.weights` [applied] — evidence-weighted reprioritisation: soft_piano +0.31, ambient_minimal -0.27
+- v3 L1 `preferences.visual_approaches.weights` [applied] — evidence-weighted reprioritisation: animated_diagram -0.70
+- v3 L1 `preferences.storytelling_formats.weights` [applied] — evidence-weighted reprioritisation: neuroscience_explainer -0.40
+- v3 L1 `preferences.hook_types.weights` [applied] — evidence-weighted reprioritisation: relatable_situation +0.34
+- v3 L1 `preferences.content_pillars.weights` [applied] — evidence-weighted reprioritisation: cognitive_biases +0.64, decision_making -0.78
 - v2 L1 `content_calendar` [applied] — calendar regenerated from current weights (with exploration slots)
 - v2 L2 `experiments` [applied] — experiment roster updated (started: EXP-001; proposals checked/queued: EXP-001, EXP-002, EXP-003, EXP-004, EXP-005)
 - v2 L1 `underexplored_topics` [applied] — explore within high-performing pillars
@@ -157,14 +164,13 @@ Generated 2026-11-15 · strategy **v3** · phase **developing** · data: SYNTHET
 
 ## What the system still does not know
 
-- Topic / content pillar: too few videos to judge habits_productivity, behavioural_economics, attention_perception.
-- Topic / content pillar: apparent effect of decision_making, habits_productivity may be caused by other factors.
+- Topic / content pillar: too few videos to judge science_experiments, attention_perception, human_behaviour, unusual_behaviour, misconceptions, neuroscience.
+- Topic / content pillar: apparent effect of emotional_social, social_psychology, attention_perception may be caused by other factors.
 - Hook: too few videos to judge story_opening.
-- Hook: apparent effect of contradiction, experiment_opening, story_opening may be caused by other factors.
+- Hook: apparent effect of contradiction, story_opening may be caused by other factors.
 - Storytelling format: too few videos to judge unexpected_behaviour, misconception.
-- Storytelling format: apparent effect of practical_insight, real_life_scenario, experiment_story, neuroscience_explainer, unexpected_behaviour, misconception may be caused by other factors.
+- Storytelling format: apparent effect of practical_insight, myth_vs_evidence, real_life_scenario, misconception may be caused by other factors.
 - Visual approach: too few videos to judge kinetic_typography.
 - Visual approach: apparent effect of minimalist, cinematic_stock may be caused by other factors.
-- Narration pace: apparent effect of fast may be caused by other factors.
 
 Rollback: `python hiddenmind.py strategy rollback <version>` restores any earlier version as a new version.

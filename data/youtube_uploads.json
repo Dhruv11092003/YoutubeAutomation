@@ -1,0 +1,21 @@
+{
+ "971646f60ace48dce229d323aecb2be7c16669d4a70f1aa2813a8bff47051659": {
+  "video_id": "BRMUjRptf5g",
+  "production_id": "HM-20261116-01",
+  "url": "https://youtube.com/shorts/BRMUjRptf5g",
+  "studio": "https://studio.youtube.com/video/BRMUjRptf5g/edit",
+  "privacy": "private",
+  "uploaded_at": "2026-11-16T11:58:17.334232+00:00",
+  "synthetic_disclosed": true
+ },
+ "sha-unrecorded:fg93wO-ADI0": {
+  "video_id": "fg93wO-ADI0",
+  "production_id": "HM-20261116-01",
+  "url": "https://youtube.com/shorts/fg93wO-ADI0",
+  "studio": "https://studio.youtube.com/video/fg93wO-ADI0/edit",
+  "privacy": "private",
+  "uploaded_at": "2026-11-16T12:10:00+00:00",
+  "synthetic_disclosed": true,
+  "note": "DRM false-memory sample; ledger write failed in run 43862340404, recorded by hand"
+ }
+}

@@ -106,6 +106,25 @@ def check_youtube():
     report("youtube", "PASS" if ch else "FAIL", ch[0]["snippet"]["title"] if ch else "no channel on this account")
 
 
+def check_llm_free():
+    """One tiny call to every configured non-Gemini free provider."""
+    from pipeline import llm as LLM
+    any_set = False
+    for spec in LLM.PROVIDERS:
+        try:
+            p = LLM.OpenAICompat(spec)
+        except LLM.LLMUnavailable:
+            continue
+        any_set = True
+        try:
+            out = LLM._extract_json(p.complete('Return JSON {"ok": true}', None, True, 0.0, True))
+            report(f"llm:{spec['name']}", "PASS" if out.get("ok") else "FAIL", f"models: {p.models[:3]}")
+        except Exception as exc:
+            report(f"llm:{spec['name']}", "FAIL", str(exc)[:160])
+    if not any_set:
+        report("llm_free", "SKIPPED", "no GROQ/CEREBRAS/MISTRAL/OPENROUTER key set (Gemini only)")
+
+
 def check_cloudflare():
     if not (secret("CLOUDFLARE_ACCOUNT_ID") and secret("CLOUDFLARE_API_TOKEN")):
         return report("cloudflare", "SKIPPED", "CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN not set")
@@ -114,7 +133,23 @@ def check_cloudflare():
     report("cloudflare", "PASS" if img else "FAIL", f"image {img.size}" if img else "no image (daily allowance used up?)")
 
 
-CHECKS = {"tools": check_tools, "cloudflare": check_cloudflare, "gemini": check_gemini, "pexels": check_pexels, "pixabay": check_pixabay,
+def check_youtube_upload():
+    """Signs in with the upload key and reads its permissions. Uploads nothing."""
+    if not secret("YOUTUBE_UPLOAD_TOKEN_JSON"):
+        return report("youtube_upload", "SKIPPED", "YOUTUBE_UPLOAD_TOKEN_JSON not set")
+    import json as _j
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+    from pipeline import youtube_upload as YU
+    info = _j.loads(secret("YOUTUBE_UPLOAD_TOKEN_JSON"))
+    creds = Credentials.from_authorized_user_info(info, [YU.UPLOAD_SCOPE])
+    creds.refresh(Request())
+    granted = set(getattr(creds, "granted_scopes", None) or [])
+    YU.check_scopes(granted)
+    report("youtube_upload", "PASS", f"key works; permissions: {sorted(s.rsplit('/', 1)[-1] for s in granted) or 'upload'}")
+
+
+CHECKS = {"tools": check_tools, "cloudflare": check_cloudflare, "youtube_upload": check_youtube_upload, "llm_free": check_llm_free, "gemini": check_gemini, "pexels": check_pexels, "pixabay": check_pixabay,
           "research": check_research, "wikimedia": check_wikimedia, "voice": check_voice, "drive": check_drive,
           "youtube": check_youtube}
 

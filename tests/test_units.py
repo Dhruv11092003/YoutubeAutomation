@@ -391,3 +391,80 @@ class TestPrivateUpload(unittest.TestCase):
         self.assertEqual(len(calls), 1)  # second call hit the ledger, no second upload
         self.assertEqual(calls[0]["body"]["status"]["privacyStatus"], "private")
         self.assertFalse(calls[0]["notifySubscribers"])
+
+
+class TestFreeProviderRouter(unittest.TestCase):
+    def _router(self, providers, gemini=None):
+        from pipeline import llm as LLM
+        r = LLM.Router.__new__(LLM.Router)
+        r.temperature, r.gemini, r.providers = 0.5, gemini, providers
+        return r
+
+    def test_falls_back_when_gemini_exhausted(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from pipeline import llm as LLM
+
+        class Gem:
+            def generate(self, *a, **k):
+                raise LLM.LLMUnavailable("all Gemini models failed or exhausted")
+
+        class Groq:
+            name = "groq"
+
+            def complete(self, prompt, system, json_mode, temperature, fast):
+                return '{"ok": true, "by": "groq"}'
+
+        g = Gem()
+        r = self._router([g, Groq()], gemini=g)
+        with mock.patch.object(LLM, "CACHE", Path(tempfile.mkdtemp())):
+            self.assertEqual(r.json("x", purpose="setup_check"), {"ok": True, "by": "groq"})
+
+    def test_all_fail_raises(self):
+        from pipeline import llm as LLM
+
+        class Bad:
+            name = "bad"
+
+            def complete(self, *a, **k):
+                raise LLM.LLMUnavailable("nope")
+
+        with self.assertRaises(LLM.LLMUnavailable):
+            self._router([Bad()]).generate("x", cache=False)
+
+    def test_gemini_only_features_absent_without_gemini(self):
+        r = self._router([object()])
+        self.assertFalse(hasattr(r, "client"))
+
+    def test_think_tags_stripped_and_free_only_listing(self):
+        from unittest import mock
+        from pipeline import llm as LLM
+        spec = next(s for s in LLM.PROVIDERS if s["name"] == "openrouter")
+        with mock.patch.object(LLM, "secret", lambda k: "k"):
+            p = LLM.OpenAICompat(spec)
+
+        class R:
+            status_code = 200
+            headers = {}
+            def __init__(self, data): self._d = data
+            def raise_for_status(self): pass
+            def json(self): return self._d
+
+        listing = {"data": [{"id": "deepseek/deepseek-chat:free"}, {"id": "openai/gpt-5"}, {"id": "meta-llama/llama-3.3-70b-instruct:free"}]}
+        answer = {"choices": [{"message": {"content": "<think>hmm</think>{\"a\": 1}"}}]}
+        with mock.patch.object(p.requests, "get", lambda *a, **k: R(listing)), \
+                mock.patch.object(p.requests, "post", lambda *a, **k: R(answer)):
+            self.assertNotIn("openai/gpt-5", p.models)
+            self.assertEqual(p.complete("q", None, True, 0.2, True), '{"a": 1}')
+
+
+class TestOpenModelRanking(unittest.TestCase):
+    def test_size_and_preference_ranking(self):
+        from pipeline.llm import rank_open_models
+        names = ["allam-2-7b", "openai/gpt-oss-20b", "inclusionai/ling-3.2-flash:free", "qwen/qwen3-235b-a22b:free",
+                 "openai/gpt-oss-120b", "meta-llama/llama-3.3-70b-instruct:free", "x/some-model-preview:free"]
+        out = rank_open_models(names, ("gpt-oss-120b", "llama-3.3-70b"), {"inclusionai/ling-3.2-flash:free": 128000})
+        self.assertEqual(out[:2], ["openai/gpt-oss-120b", "meta-llama/llama-3.3-70b-instruct:free"])
+        self.assertLess(out.index("qwen/qwen3-235b-a22b:free"), out.index("inclusionai/ling-3.2-flash:free"))
+        self.assertEqual(set(out[-2:]), {"allam-2-7b", "x/some-model-preview:free"})

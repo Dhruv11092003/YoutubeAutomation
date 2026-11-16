@@ -1,6 +1,6 @@
 # The Hidden Mind — monthly strategy report
 
-Generated 2026-11-15 · strategy **v2** · phase **developing** · data: SYNTHETIC SIMULATION — not real channel data
+Generated 2026-11-16 · strategy **v2** · phase **developing** · data: SYNTHETIC SIMULATION — not real channel data
 
 > **SYNTHETIC DATA — SIMULATION ONLY.** Every number below comes from a generated dataset used to demonstrate the learning engine. None of it describes The Hidden Mind's real channel.
 
@@ -10,20 +10,26 @@ Generated 2026-11-15 · strategy **v2** · phase **developing** · data: SYNTHET
 
 | Level | Weight | Confidence |
 |---|---|---|
-| cognitive_biases | 10.5% | moderate (n=7, effect +0.45) |
-| social_psychology | 6.9% | no clear difference (n=5, effect -0.10, possibly confounded) |
-| human_behaviour | 6.9% | no data |
-| neuroscience | 6.9% | no data |
-| relationships | 6.9% | no data |
-| behavioural_economics | 6.9% | no data |
-| psych_experiments | 6.9% | no clear difference (n=5, effect +0.01) |
-| memory_perception | 6.9% | no clear difference (n=5, effect -0.06) |
-| habits_productivity | 6.9% | no data |
-| decision_making | 6.9% | low (n=4, effect -0.24) |
-| misconceptions | 6.9% | no data |
-| unusual_behaviour | 6.9% | no data |
-| attention_perception | 6.9% | no data |
-| emotional_social | 6.9% | no clear difference (n=4, effect -0.17, possibly confounded) |
+| cognitive_biases | 7.4% | moderate (n=7, effect +0.45) |
+| social_psychology | 4.9% | no clear difference (n=5, effect -0.10, possibly confounded) |
+| human_behaviour | 4.9% | no data |
+| neuroscience | 4.9% | no data |
+| relationships | 4.9% | no data |
+| behavioural_economics | 4.9% | no data |
+| psych_experiments | 4.9% | no clear difference (n=5, effect +0.01) |
+| memory_perception | 4.9% | no clear difference (n=5, effect -0.06) |
+| habits_productivity | 4.9% | no data |
+| decision_making | 4.9% | low (n=4, effect -0.24) |
+| misconceptions | 4.9% | no data |
+| unusual_behaviour | 4.9% | no data |
+| attention_perception | 4.9% | no data |
+| emotional_social | 4.9% | no clear difference (n=4, effect -0.17, possibly confounded) |
+| body_mechanics | 4.9% | no data |
+| body_myths | 4.9% | no data |
+| senses_sleep | 4.9% | no data |
+| everyday_physics | 4.9% | no data |
+| science_experiments | 4.9% | no data |
+| hidden_science | 4.9% | no data |
 
 ### Hooks
 
@@ -107,8 +113,8 @@ Generated 2026-11-15 · strategy **v2** · phase **developing** · data: SYNTHET
 
 ## Strategy version history
 
-- v1 · 2026-11-15T17:34:38+00:00 · initial default strategy
-- v2 · 2026-11-15T17:34:38+00:00 · learning cycle: 30 videos, phase developing [SYNTHETIC]
+- v1 · 2026-11-16T12:01:51+00:00 · initial default strategy
+- v2 · 2026-11-16T12:01:52+00:00 · learning cycle: 30 videos, phase developing [SYNTHETIC]
 
 ## Changes logged (most recent first)
 
