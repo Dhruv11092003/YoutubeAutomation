@@ -47,6 +47,8 @@ def main(argv=None) -> int:
             meta["description"] = a.description.strip().replace("\\n", "\n")
         ok, why = YU.should_upload(d.get("qc", {}), d.get("monetization", {}))
         print(f"{pid}: {video.name} ({video.stat().st_size // 1024} KB) topic: {d.get('script', {}).get('topic')}")
+        print("NARRATION: " + " | ".join(sc["narration"] for sc in d.get("script", {}).get("scenes", [])))
+        print("CLAIMS: " + " || ".join(f"[{c.get('status')}] {c.get('claim')}" for c in d.get("fact", {}).get("checks", [])))
         print(f"TITLE: {meta['title']}\nDESCRIPTION:\n{meta['description']}\nTAGS: {meta.get('tags')}")
         if not ok:
             print(f"NOT uploading: {why}")
