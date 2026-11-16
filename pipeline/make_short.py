@@ -55,8 +55,18 @@ def slug(text: str, n: int = 40) -> str:
 def new_production_id(work_root: Path) -> str:
     day = datetime.now(timezone.utc).strftime("%Y%m%d")
     n = 1
-    while (work_root / f"HM-{day}-{n:02d}").exists():
+    used = set()
+    hist = ROOT / "data" / "history.json"  # survives between GitHub runs (the work folder does not)
+    if hist.exists():
+        used = set(re.findall(rf"HM-{day}-\d{{2}}", hist.read_text(encoding="utf-8")))
+    runs = ROOT / "data" / "production_ids.txt"
+    if runs.exists():
+        used |= set(runs.read_text(encoding="utf-8").split())
+    while (work_root / f"HM-{day}-{n:02d}").exists() or f"HM-{day}-{n:02d}" in used:
         n += 1
+    runs.parent.mkdir(parents=True, exist_ok=True)
+    with runs.open("a", encoding="utf-8") as fh:
+        fh.write(f"HM-{day}-{n:02d}\n")
     return f"HM-{day}-{n:02d}"
 
 
@@ -109,7 +119,7 @@ class Production:
             self.state["error"] = f"{exc.__class__.__name__}: {exc}"
             self.state["traceback"] = traceback.format_exc()[-4000:]
             self.save()
-            L.error(f"[{self.pid}] failed: {exc}")
+            L.error(f"[{self.pid}] failed: {exc}\n{traceback.format_exc()[-1500:]}")
             self._deliver_failure()
             raise
         finally:
