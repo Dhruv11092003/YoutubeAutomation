@@ -79,14 +79,21 @@ jobs:
         run: |
           git config user.name "hidden-mind-bot"
           git config user.email "hidden-mind-bot@users.noreply.github.com"
+          mkdir -p "$RUNNER_TEMP/mine"; cp data/youtube_uploads.json "$RUNNER_TEMP/mine/" 2>/dev/null || true
           [ -e data/youtube_uploads.json ] && git add data/youtube_uploads.json
-          git diff --cached --quiet || (git commit -m "data: youtube upload ledger [skip ci]" && git pull --rebase && git push)
+          git diff --cached --quiet || (git commit -m "data: youtube upload ledger [skip ci]" && git pull --rebase -X ours)
+          if [ "$(python tools/union_state.py "$RUNNER_TEMP/mine")" = changed ]; then git add data/youtube_uploads.json; git commit -m "data: merge upload ledger [skip ci]"; fi
+          git push
   produce:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.upload_saved_run == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
       HM_VISION_CHECKS: ${{ vars.HM_VISION_CHECKS }}
       PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
@@ -126,7 +133,7 @@ jobs:
           restore-keys: hm-work-${{ github.run_id }}-
       - name: Check image service
         continue-on-error: true
-        run: python tools/check_setup.py cloudflare youtube_upload
+        run: python tools/check_setup.py cloudflare youtube_upload llm_free
       - name: Produce
         env:
           IN_COUNT: ${{ inputs.count }}
@@ -177,4 +184,7 @@ jobs:
           git config user.name "hidden-mind-bot"
           git config user.email "hidden-mind-bot@users.noreply.github.com"
           for f in data/history.json data/topics.json data/asset_usage.json data/strategy.json data/strategy_history data/performance.db data/production_ids.txt data/youtube_uploads.json; do [ -e "$f" ] && git add "$f"; done; true
-          git diff --cached --quiet || (git commit -m "data: production state [skip ci]" && git pull --rebase -X ours && git push)
+          mkdir -p "$RUNNER_TEMP/mine"; cp data/youtube_uploads.json data/production_ids.txt "$RUNNER_TEMP/mine/" 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "data: production state [skip ci]" && git pull --rebase -X ours)
+          if [ "$(python tools/union_state.py "$RUNNER_TEMP/mine")" = changed ]; then git add data/youtube_uploads.json data/production_ids.txt; git commit -m "data: merge records [skip ci]"; fi
+          git push

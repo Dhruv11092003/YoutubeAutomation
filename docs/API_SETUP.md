@@ -109,3 +109,16 @@ Uses the same Google Cloud project and the same "playground" web client you made
 6. GitHub -> repository **Settings -> Secrets and variables -> Actions -> New repository secret**. Name
    `YOUTUBE_UPLOAD_TOKEN_JSON`, paste the line, **Add secret**. Delete the text file.
 Test: the next run's log shows `uploaded to YouTube as PRIVATE: https://studio.youtube.com/video/.../edit`.
+
+## 10. Backup AI models (free) — `GROQ_API_KEY`, `CEREBRAS_API_KEY`, `MISTRAL_API_KEY`, `OPENROUTER_API_KEY`
+Gemini stays first (best quality, and it can watch videos for market research). When Gemini's free daily quota runs
+out or it is overloaded, the system moves on to these, in this order, then to Cloudflare Workers AI (uses the
+Cloudflare keys you already added, no new key). Each is optional, free, and needs no card. Two keys are plenty.
+| Provider | Get a key | Notes |
+|---|---|---|
+| **Groq** (recommended) | https://console.groq.com/keys -> sign in -> **Create API Key** | very fast; open models (GPT-OSS 120B, Llama 3.3 70B) |
+| **Cerebras** (recommended) | https://cloud.cerebras.ai -> sign in -> **API Keys** -> create | large free daily token allowance |
+| Mistral | https://console.mistral.ai -> choose the free **Experiment** plan (phone check) -> **API Keys** | |
+| OpenRouter | https://openrouter.ai/keys -> **Create Key**. Do not add credits | only `:free` models are used (about 50 requests/day) |
+Add each as a GitHub secret with the exact name above. Test: the next run's "Check image service" step prints
+`PASS llm:groq ...` for every configured provider.

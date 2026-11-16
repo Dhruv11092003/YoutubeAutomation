@@ -106,6 +106,25 @@ def check_youtube():
     report("youtube", "PASS" if ch else "FAIL", ch[0]["snippet"]["title"] if ch else "no channel on this account")
 
 
+def check_llm_free():
+    """One tiny call to every configured non-Gemini free provider."""
+    from pipeline import llm as LLM
+    any_set = False
+    for spec in LLM.PROVIDERS:
+        try:
+            p = LLM.OpenAICompat(spec)
+        except LLM.LLMUnavailable:
+            continue
+        any_set = True
+        try:
+            out = LLM._extract_json(p.complete('Return JSON {"ok": true}', None, True, 0.0, True))
+            report(f"llm:{spec['name']}", "PASS" if out.get("ok") else "FAIL", f"models: {p.models[:3]}")
+        except Exception as exc:
+            report(f"llm:{spec['name']}", "FAIL", str(exc)[:160])
+    if not any_set:
+        report("llm_free", "SKIPPED", "no GROQ/CEREBRAS/MISTRAL/OPENROUTER key set (Gemini only)")
+
+
 def check_cloudflare():
     if not (secret("CLOUDFLARE_ACCOUNT_ID") and secret("CLOUDFLARE_API_TOKEN")):
         return report("cloudflare", "SKIPPED", "CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN not set")
@@ -130,7 +149,7 @@ def check_youtube_upload():
     report("youtube_upload", "PASS", f"key works; permissions: {sorted(s.rsplit('/', 1)[-1] for s in granted) or 'upload'}")
 
 
-CHECKS = {"tools": check_tools, "cloudflare": check_cloudflare, "youtube_upload": check_youtube_upload, "gemini": check_gemini, "pexels": check_pexels, "pixabay": check_pixabay,
+CHECKS = {"tools": check_tools, "cloudflare": check_cloudflare, "youtube_upload": check_youtube_upload, "llm_free": check_llm_free, "gemini": check_gemini, "pexels": check_pexels, "pixabay": check_pixabay,
           "research": check_research, "wikimedia": check_wikimedia, "voice": check_voice, "drive": check_drive,
           "youtube": check_youtube}
 

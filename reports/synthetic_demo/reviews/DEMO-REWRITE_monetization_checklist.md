@@ -1,6 +1,6 @@
 # Monetization review checklist — DEMO-REWRITE
 
-_The first number you hear always sticks_  ·  generated 2026-11-15
+_The first number you hear always sticks_  ·  generated 2026-11-16
 
 **Route:** `rejected`  ·  **Internal risk score:** 45/100
 
