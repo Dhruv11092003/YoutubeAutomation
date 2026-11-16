@@ -19,13 +19,70 @@ on:
       resume_id:
         description: "Optional: resume a failed production (e.g. HM-20261115-01)"
         default: ""
+      upload_saved_run:
+        description: "Instead of producing: upload the video saved by this earlier run ID as PRIVATE"
+        default: ""
+      upload_title:
+        description: "With upload_saved_run: optional replacement title"
+        default: ""
+      upload_description:
+        description: "With upload_saved_run: optional replacement description (\\n = new line)"
+        default: ""
+      upload_dry_run:
+        description: "With upload_saved_run: only show what would be uploaded"
+        type: boolean
+        default: false
 permissions:
   contents: write                  # commits data/ (history, topics, strategy, performance db) back to the repo
+  actions: read                    # read saved videos from earlier runs (upload_saved_run)
 concurrency:
   group: hidden-mind-state
   cancel-in-progress: false
 jobs:
+  upload_saved:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload_saved_run != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      YOUTUBE_UPLOAD_TOKEN_JSON: ${{ secrets.YOUTUBE_UPLOAD_TOKEN_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install google-api-python-client google-auth google-auth-oauthlib requests
+      - uses: actions/download-artifact@v4
+        with:
+          name: hidden-mind-videos-${{ inputs.upload_saved_run }}
+          path: saved/videos
+          run-id: ${{ inputs.upload_saved_run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: production-report-${{ inputs.upload_saved_run }}
+          path: saved/reports
+          run-id: ${{ inputs.upload_saved_run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upload as private
+        env:
+          IN_TITLE: ${{ inputs.upload_title }}
+          IN_DESC: ${{ inputs.upload_description }}
+          IN_DRY: ${{ inputs.upload_dry_run }}
+        run: |
+          args=(--videos saved/videos --reports saved/reports)
+          [ -n "$IN_TITLE" ] && args+=(--title "$IN_TITLE")
+          [ -n "$IN_DESC" ] && args+=(--description "$IN_DESC")
+          [ "$IN_DRY" = "true" ] && args+=(--dry-run)
+          python tools/upload_saved.py "${args[@]}"
+      - name: Remember the upload (never upload the same file twice)
+        if: ${{ success() && inputs.upload_dry_run != true }}
+        run: |
+          git config user.name "hidden-mind-bot"
+          git config user.email "hidden-mind-bot@users.noreply.github.com"
+          [ -e data/youtube_uploads.json ] && git add data/youtube_uploads.json
+          git diff --cached --quiet || (git commit -m "data: youtube upload ledger [skip ci]" && git pull --rebase && git push)
   produce:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.upload_saved_run == '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
