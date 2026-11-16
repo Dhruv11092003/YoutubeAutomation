@@ -14,6 +14,7 @@ Secret names below are exact — copy them character for character. How to add a
 | 6 | `PIXABAY_API_KEY` | Recommended if you have no Pexels key | stock footage |
 | 7 | `SEMANTIC_SCHOLAR_API_KEY` | Optional | extra research coverage |
 | 8 | `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` | **Required for the new video style** (free) | the AI illustrations in every scene |
+| 9 | `YOUTUBE_UPLOAD_TOKEN_JSON` | Optional (recommended) | puts each finished Short on your channel as **Private** for review |
 | — | Variable `GEMINI_MODEL` | Optional | pin a model (otherwise chosen automatically) |
 
 ## 1. Gemini — `GEMINI_API_KEY`
@@ -56,7 +57,7 @@ Needed once you have uploaded videos. Uses the same Google Cloud project as Driv
 5. Store secrets: `gh secret set YOUTUBE_TOKEN_JSON < config/youtube_token.json` and
    `gh secret set YOUTUBE_CLIENT_SECRET_JSON < config/client_secret.json`.
 6. Test: `python tools/check_setup.py youtube` -> shows your channel title.
-The system can never upload, edit or delete videos with these permissions.
+This token is read-only: it can never upload, edit or delete videos. Private uploads use a separate upload-only token (section 9).
 
 ## 6. Pixabay — `PIXABAY_API_KEY` (use this if Pexels is paused)
 1. Create a free account at https://pixabay.com/accounts/register/ (or sign in).
@@ -86,3 +87,25 @@ covers roughly 100+ pictures (about 10 videos' worth). No card is needed.
 Without these, the pipeline falls back to free community services (Pollinations, AI Horde), which are slow and
 often refuse requests, so videos may use fewer illustrations.
 
+
+## 9. Private uploads to your channel — `YOUTUBE_UPLOAD_TOKEN_JSON`
+Each finished Short is uploaded to @WatchHiddenMind as **Private** (nobody can see it). You watch it in YouTube Studio
+and switch it to Public or schedule it yourself. The code can only ever set "private", cannot edit or delete existing
+videos, and refuses a token with broader permissions than upload. Videos that fail fact-checking or technical checks are
+not uploaded (they stay in Drive). Turn it off any time with `"upload_private": false` in `channel.json`.
+
+Uses the same Google Cloud project and the same "playground" web client you made for Drive (GOOGLE_DRIVE_SETUP.md, 4A.1).
+1. Open https://developers.google.com/oauthplayground. Click the gear (top right): tick **Use your own OAuth
+   credentials** and paste the playground **Client ID** and **Client secret** (Google Auth Platform -> Clients ->
+   playground; if you no longer have the secret, add a new secret there).
+2. In **Input your own scopes** on the left, paste exactly this one scope and nothing else:
+   `https://www.googleapis.com/auth/youtube.upload` -> **Authorize APIs**.
+3. Sign in with the Google account that owns the channel. **If you are asked to choose an account or a channel, pick
+   The Hidden Mind (@WatchHiddenMind)**, not your personal name. "Google hasn't verified this app" -> **Advanced** ->
+   **Go to ... (unsafe)** (it is your own app) -> **Continue**.
+4. Click **Exchange authorization code for tokens** and copy the **Refresh token** (starts with `1//`).
+5. In a text editor, fill in this one line (no spaces added, keep the quotes):
+   `{"type": "authorized_user", "client_id": "PASTE_CLIENT_ID", "client_secret": "PASTE_CLIENT_SECRET", "refresh_token": "PASTE_REFRESH_TOKEN", "token_uri": "https://oauth2.googleapis.com/token", "scopes": ["https://www.googleapis.com/auth/youtube.upload"]}`
+6. GitHub -> repository **Settings -> Secrets and variables -> Actions -> New repository secret**. Name
+   `YOUTUBE_UPLOAD_TOKEN_JSON`, paste the line, **Add secret**. Delete the text file.
+Test: the next run's log shows `uploaded to YouTube as PRIVATE: https://studio.youtube.com/video/.../edit`.

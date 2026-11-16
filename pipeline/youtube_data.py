@@ -7,8 +7,9 @@ Scopes requested (minimum necessary):
   * https://www.googleapis.com/auth/youtube.readonly        -> video metadata (publish time, duration, title)
   * https://www.googleapis.com/auth/yt-analytics-monetary.readonly
         -> ONLY if config.youtube.monetization_enabled is true (revenue metrics).
-No write scope (youtube, youtube.upload, youtube.force-ssl) is ever requested. Publishing
-stays manual; changing that is a Level-3 decision (see strategy.GOVERNANCE).
+No write scope (youtube, youtube.upload, youtube.force-ssl) is ever requested by THIS client. Private uploads
+(owner-approved 2026-11-16) use a separate upload-only token in pipeline/youtube_upload.py; making a video public
+always stays a manual step in YouTube Studio.
 
 Metric availability (researched 2026-11; re-verify against the official metrics page,
 listed in config/policy_sources.json)

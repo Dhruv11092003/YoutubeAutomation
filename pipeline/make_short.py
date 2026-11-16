@@ -45,7 +45,7 @@ class TopicRejected(RuntimeError):
 
 
 STAGES = ("plan", "topic", "research", "script", "storyboard", "assets", "narration", "audio", "render", "qc",
-          "monetization", "metadata", "package", "deliver", "record")
+          "monetization", "metadata", "package", "deliver", "upload", "record")
 
 
 def slug(text: str, n: int = 40) -> str:
@@ -114,7 +114,8 @@ class Production:
                 except TopicRejected as exc:
                     if not self._next_topic(str(exc)):
                         raise
-            return {"production_id": self.pid, "status": self.d.get("final_status"), "dir": str(self.dir)}
+            return {"production_id": self.pid, "status": self.d.get("final_status"), "dir": str(self.dir),
+                    "youtube": self.d.get("youtube", {}).get("studio") or self.d.get("youtube", {}).get("status")}
         except Exception as exc:
             self.state["error"] = f"{exc.__class__.__name__}: {exc}"
             self.state["traceback"] = traceback.format_exc()[-4000:]
@@ -508,6 +509,26 @@ class Production:
         else:
             result["drive"] = "skipped: GDRIVE_TOKEN_JSON not configured (files kept in output/)"
         self.mark("deliver", delivery=result)
+
+    def stage_upload(self):
+        """Owner-approved: put the finished Short on the channel as PRIVATE for review in YouTube Studio."""
+        from . import youtube_upload as YU
+        if not self.s.channel.get("upload_private", True):
+            return self.mark("upload", youtube={"status": "off (channel.json upload_private=false)"})
+        if not YU.available():
+            return self.mark("upload", youtube={"status": "skipped: YOUTUBE_UPLOAD_TOKEN_JSON not configured"})
+        ok, why = YU.should_upload(self.d["qc"], self.d["monetization"])
+        if not ok:
+            L.warning(f"[{self.pid}] not uploaded to YouTube: {why} (the video is in Drive)")
+            return self.mark("upload", youtube={"status": f"not uploaded: {why}"})
+        policy = self.s.channel.get("disclosure_policy", {}).get("synthetic_narrator_voice", "undecided")
+        synthetic = bool(self.d["metadata"].get("altered_content_disclosure")) or str(policy).lower() not in ("no", "not_required", "false")
+        try:
+            rec = YU.upload_private(Path(self.d["package"]["video"]), self.d["metadata"], synthetic, self.pid)
+            self.mark("upload", youtube={"status": "uploaded_private", **rec})
+        except Exception as exc:  # never lose the production over an upload problem: it is already in Drive
+            L.error(f"[{self.pid}] YouTube private upload failed: {str(exc)[:300]}")
+            self.mark("upload", youtube={"status": f"failed: {str(exc)[:300]}"})
 
     def stage_record(self):
         sc, board = self.d["script"], self.d["storyboard"]

@@ -332,3 +332,62 @@ class TestPacingAndSafety(unittest.TestCase):
     def test_soften_prompt(self):
         from pipeline.illustrator import soften
         self.assertNotIn("victim", soften("a lone victim in the rain").lower())
+
+
+class TestPrivateUpload(unittest.TestCase):
+    def test_body_is_always_private(self):
+        from pipeline import youtube_upload as YU
+        b = YU.body_for({"title": "x" * 150, "description": "d", "tags": ["a", "b c"]}, synthetic=True)
+        self.assertEqual(b["status"]["privacyStatus"], "private")
+        self.assertFalse(b["status"]["selfDeclaredMadeForKids"])
+        self.assertTrue(b["status"]["containsSyntheticMedia"])
+        self.assertEqual(len(b["snippet"]["title"]), 100)
+        self.assertNotIn("publishAt", b["status"])
+
+    def test_broad_scopes_refused(self):
+        from pipeline import youtube_upload as YU
+        YU.check_scopes({YU.UPLOAD_SCOPE})
+        with self.assertRaises(YU.UploadRefused):
+            YU.check_scopes({YU.UPLOAD_SCOPE, "https://www.googleapis.com/auth/youtube"})
+        with self.assertRaises(YU.UploadRefused):
+            YU.check_scopes({"https://www.googleapis.com/auth/youtube.force-ssl"})
+
+    def test_blocking_failures_are_not_uploaded(self):
+        from pipeline import youtube_upload as YU
+        ok_qc = {"checks": [{"name": "editorial_gate", "passed": False}, {"name": "resolution", "passed": True}]}
+        self.assertTrue(YU.should_upload(ok_qc, {"route": "needs_review"})[0])
+        self.assertFalse(YU.should_upload({"checks": [{"name": "claim_accuracy", "passed": False}]}, {"route": "approved"})[0])
+        self.assertFalse(YU.should_upload(ok_qc, {"route": "rejected"})[0])
+
+    def test_upload_flow_private_and_deduplicated(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from pipeline import youtube_upload as YU
+        tmp = Path(tempfile.mkdtemp())
+        vid = tmp / "v.mp4"
+        vid.write_bytes(b"0" * 1000)
+        calls = []
+
+        class Req:
+            def next_chunk(self):
+                return None, {"id": "abcdefghijk", "status": {"privacyStatus": "private"}}
+
+        class Videos:
+            def insert(self, **kw):
+                calls.append(kw)
+                return Req()
+
+        class YT:
+            def videos(self):
+                return Videos()
+
+        with mock.patch.object(YU, "LEDGER", tmp / "ledger.json"), mock.patch.object(YU, "_client", lambda: YT()), \
+                mock.patch("googleapiclient.http.MediaFileUpload", lambda *a, **k: object()):
+            r1 = YU.upload_private(vid, {"title": "t", "description": "d", "tags": []}, True, "HM-X")
+            r2 = YU.upload_private(vid, {"title": "t", "description": "d", "tags": []}, True, "HM-X")
+        self.assertEqual(r1["video_id"], "abcdefghijk")
+        self.assertEqual(r2["video_id"], "abcdefghijk")
+        self.assertEqual(len(calls), 1)  # second call hit the ledger, no second upload
+        self.assertEqual(calls[0]["body"]["status"]["privacyStatus"], "private")
+        self.assertFalse(calls[0]["notifySubscribers"])
