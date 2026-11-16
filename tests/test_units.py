@@ -457,3 +457,14 @@ class TestFreeProviderRouter(unittest.TestCase):
                 mock.patch.object(p.requests, "post", lambda *a, **k: R(answer)):
             self.assertNotIn("openai/gpt-5", p.models)
             self.assertEqual(p.complete("q", None, True, 0.2, True), '{"a": 1}')
+
+
+class TestOpenModelRanking(unittest.TestCase):
+    def test_size_and_preference_ranking(self):
+        from pipeline.llm import rank_open_models
+        names = ["allam-2-7b", "openai/gpt-oss-20b", "inclusionai/ling-3.2-flash:free", "qwen/qwen3-235b-a22b:free",
+                 "openai/gpt-oss-120b", "meta-llama/llama-3.3-70b-instruct:free", "x/some-model-preview:free"]
+        out = rank_open_models(names, ("gpt-oss-120b", "llama-3.3-70b"), {"inclusionai/ling-3.2-flash:free": 128000})
+        self.assertEqual(out[:2], ["openai/gpt-oss-120b", "meta-llama/llama-3.3-70b-instruct:free"])
+        self.assertLess(out.index("qwen/qwen3-235b-a22b:free"), out.index("inclusionai/ling-3.2-flash:free"))
+        self.assertEqual(set(out[-2:]), {"allam-2-7b", "x/some-model-preview:free"})

@@ -266,6 +266,26 @@ def _cache_key(prompt, system, json_mode, temp) -> Path:
     return CACHE / f"{hashlib.sha256(json.dumps([prompt, system, json_mode, temp]).encode()).hexdigest()}.json"
 
 
+def _params_b(name: str) -> float:
+    """Total parameter count in billions from the model id ("gpt-oss-120b" -> 120, "qwen3-235b-a22b" -> 235)."""
+    m = re.findall(r"(?<![a-z])(\d+(?:\.\d+)?)b(?![a-z])", name.lower())
+    return max((float(x) for x in m), default=0.0)
+
+
+def rank_open_models(names: list[str], prefer: tuple, ctx: dict[str, int] | None = None) -> list[str]:
+    """Known-good families first (in PREFER order), then the rest by size and context window. Tiny models (< 14B)
+    and previews go last: free lineups change monthly, so the ranking must not depend on exact names."""
+    ctx = ctx or {}
+
+    def key(n):
+        low = n.lower()
+        p = next((i for i, x in enumerate(prefer) if x in low), None)
+        size = _params_b(low)
+        weak = 0 < size < 14 or "preview" in low or "mini" in low or "nano" in low
+        return (weak, p is None, p if p is not None else 0, -size, -ctx.get(n, 0), n)
+    return sorted(names, key=key)
+
+
 class OpenAICompat:
     """One free OpenAI-compatible provider (Groq, Cerebras, Mistral, OpenRouter :free models, Cloudflare Workers AI)."""
 
@@ -293,6 +313,7 @@ class OpenAICompat:
     def models(self) -> list[str]:
         if self._models is None:
             names: list[str] = []
+            ctx: dict[str, int] = {}
             if not self.spec.get("fixed"):
                 try:
                     r = self.requests.get(f"{self.base}/models", headers=self._headers(), timeout=30)
@@ -304,13 +325,13 @@ class OpenAICompat:
                         if any(x in mid.lower() for x in self.spec["skip"]):
                             continue
                         names.append(mid)
+                        ctx[mid] = int(m.get("context_length") or m.get("context_window") or 0)
                 except Exception as exc:
                     L.warning(f"{self.name}: could not list models ({str(exc)[:80]})")
             pref = self.spec["prefer"]
             if self.spec.get("fixed") or not names:
                 names = list(pref)
-            rank = lambda n: next((i for i, p in enumerate(pref) if p in n.lower()), len(pref))
-            self._models = sorted(names, key=rank)[:6]
+            self._models = rank_open_models(names, pref, ctx)[:6]
         return self._models
 
     def complete(self, prompt: str, system: str | None, json_mode: bool, temperature: float, fast: bool) -> str:
