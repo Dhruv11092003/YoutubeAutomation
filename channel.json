@@ -34,8 +34,8 @@
     "max_script_revisions": 2,
     "max_topic_attempts": 3,
     "duration_range": [
-      30,
-      45
+      40,
+      60
     ]
   },
   "style_version": "v2-fast-illustrated"

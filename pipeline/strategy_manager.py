@@ -59,7 +59,8 @@ def default_strategy() -> dict:
                 "confidence": {lv: "no data" for lv in levels}}
     pillars = ["cognitive_biases", "social_psychology", "human_behaviour", "neuroscience", "relationships",
                "behavioural_economics", "psych_experiments", "memory_perception", "habits_productivity",
-               "decision_making", "misconceptions", "unusual_behaviour", "attention_perception", "emotional_social"]
+               "decision_making", "misconceptions", "unusual_behaviour", "attention_perception", "emotional_social",
+               "body_mechanics", "body_myths", "senses_sleep", "everyday_physics", "science_experiments", "hidden_science"]
     hooks = ["curiosity", "contradiction", "relatable_situation", "experiment_opening", "unexpected_fact",
              "question", "story_opening"]
     formats = ["experiment_story", "bias_demonstration", "unexpected_behaviour", "myth_vs_evidence",

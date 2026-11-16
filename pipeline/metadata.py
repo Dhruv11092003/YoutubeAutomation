@@ -7,13 +7,13 @@ import re
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-PROMPT = """Write YouTube metadata for a psychology Short from "The Hidden Mind" (US audience).
+PROMPT = """Write YouTube metadata for a Short from "The Hidden Mind" (mind, body and everyday science) (US audience).
 Script: \"\"\"{script}\"\"\"
 Central finding: {claim}
 Rules: honest, specific, curiosity without clickbait; no ALL CAPS words, no emojis, no "You won't believe",
 no promises the video doesn't deliver, no diagnosing viewers. Title <= 60 characters.
 Return JSON {{"title": "", "alt_titles": ["", ""], "summary": "<2 sentences for the description>",
- "hashtags": ["#psychology", "<2-3 specific>"], "tags": ["<10-15 search tags>"],
+ "hashtags": ["<2-3 specific>"], "tags": ["<10-15 search tags>"],
  "pinned_comment": "<one thoughtful question that invites real discussion (not 'comment below if...')>"}}"""
 
 SENSITIVE = re.compile(r"anxiety|depress|trauma|ptsd|adhd|autis|suicid|self-harm|eating disorder|addict|ocd|bipolar|schizo", re.I)
@@ -40,7 +40,9 @@ def generate(llm, script: dict, fact: dict, attributions: list[str], channel: di
     m = llm.json(PROMPT.format(script=text, claim=fact.get("central_claim", "")), temperature=0.6, purpose="metadata")
     title = re.sub(r"\s+", " ", m.get("title", script.get("working_title", ""))).strip()[:90]
     hashtags = []
-    for h in ["#Shorts", "#psychology"] + m.get("hashtags", []):
+    from .topic_selector import PSYCHOLOGY
+    niche = "#psychology" if script.get("pillar") in PSYCHOLOGY or not script.get("pillar") else "#science"
+    for h in ["#Shorts", niche] + m.get("hashtags", []):
         h = "#" + re.sub(r"[^A-Za-z0-9]", "", h)
         if h.lower() not in [x.lower() for x in hashtags] and len(h) > 2:
             hashtags.append(h)

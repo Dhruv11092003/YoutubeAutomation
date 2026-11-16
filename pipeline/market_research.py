@@ -24,7 +24,7 @@ from .settings import ROOT, secret
 L = log.get(__name__)
 PATH = ROOT / "data" / "market_patterns.json"
 QUERIES = ["psychology facts", "psychology explained", "cognitive bias", "human behavior psychology",
-           "dark psychology explained", "psychology experiment"]
+           "dark psychology explained", "psychology experiment", "human body facts", "everyday science explained"]
 # Adjacent educational niches compared against psychology every week (2 searches each, ~100 quota units per search).
 DOMAINS = {
     "psychology": ["psychology facts", "human behavior psychology"],
@@ -91,6 +91,9 @@ def top_shorts(queries: list[str] = QUERIES, days: int = 60, per_query: int = 25
         secs = _seconds(it["contentDetails"].get("duration"))
         if not 10 <= secs <= 180:
             continue
+        letters = [c for c in it["snippet"]["title"] if c.isalpha()]
+        if letters and sum(not c.isascii() for c in letters) / len(letters) > 0.3:
+            continue  # non-English title: not our US audience
         views = int(it["statistics"].get("viewCount", 0) or 0)
         age = max((now - datetime.fromisoformat(it["snippet"]["publishedAt"].replace("Z", "+00:00"))).days, 1)
         out.append({"id": it["id"], "title": it["snippet"]["title"], "channel": it["snippet"]["channelTitle"], "views": views,

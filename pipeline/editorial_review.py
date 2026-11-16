@@ -19,7 +19,7 @@ from . import topic_history as TH
 from .guardrails.editorial import FAKE_SUSPENSE, GENERIC_AI_PHRASES, HYPE_WORDS, INTERPRETATION_MARKERS, _specificity
 from .guardrails.text import find_phrases
 
-RUBRIC = """You are the strict senior editor of a premium psychology channel. Most AI-written Shorts are generic,
+RUBRIC = """You are the strict senior editor of a premium mind, body and science channel. Most AI-written Shorts are generic,
 hyped and forgettable; your job is to stop those. Evaluate this script honestly.
 
 SCRIPT:
