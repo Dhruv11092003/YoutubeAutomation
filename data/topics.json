@@ -1953,6 +1953,812 @@
    },
    "total": 69.41,
    "blockers": []
+  },
+  {
+   "topic": "The Choice Blindness Jam Test",
+   "angle": "People routinely defend preferences for things they didn't actually choose when a simple sleight of hand swaps their selection.",
+   "key_study": "Johansson et al. (2005), Failure to detect mismatches between intention and outcome in a simple decision task.",
+   "search_queries": [
+    "Johansson et al 2005 Choice Blindness",
+    "Johansson Hall choice blindness jam experiment"
+   ],
+   "story_format": "experiment_story",
+   "visual_ideas": "Card magic-style close-up showing two jars of jam, a double-bottomed spoon secretly swapping the taste, and a participant elaborately explaining why they love the flavor they actually rejected.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 9,
+    "storytelling": 10,
+    "visual_potential": 9,
+    "educational_value": 8,
+    "discussion": 8,
+    "competition": 8,
+    "research_credibility": 9.6,
+    "originality": 2.6,
+    "saturation": 10.0
+   },
+   "pillar": "psych_experiments",
+   "proposed_at": "2026-11-16T09:39:42.974958+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.0,
+   "sources": [
+    {
+     "title": "Failure to Detect Mismatches Between Intention and Outcome in a Simple Decision Task",
+     "authors": [
+      "Johansson, Petter",
+      "Hall, Lars",
+      "Sikström, Sverker",
+      "Olsson, Andreas"
+     ],
+     "year": 2005,
+     "doi": "10.1126/science.1111709",
+     "url": "https://doi.org/10.1126/science.1111709",
+     "venue": "Science",
+     "kind": "journal-article",
+     "abstract": "A fundamental assumption of theories of decision-making is that we detect mismatches between intention and outcome, adjust our behavior in the face of error, and adapt to changing circumstances. Is this always the case? We investigated the relation between intention, choice, and introspection. Participants made choices between presented face pairs on the basis of attractiveness, while we covertly manipulated the relationship between choice and outcome that they experienced. Participants failed to notice conspicuous mismatches between their intended choice and the outcome they were presented with, while nevertheless offering introspectively derived reasons for why they chose the way they did. We call this effect choice blindness.",
+     "citations": 414,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1126/science.1111709",
+     "short_cite": "Johansson et al. (2005)"
+    },
+    {
+     "title": "FROM CHANGE BLINDNESS TO CHOICE BLINDNESS",
+     "authors": [
+      "Petter Johansson",
+      "Lars HALL",
+      "Sverker Sikström"
+     ],
+     "year": 2008,
+     "doi": "10.2117/psysoc.2008.142",
+     "url": null,
+     "venue": "PSYCHOLOGIA",
+     "kind": "article",
+     "abstract": "The phenomenon of change blindness has received a great deal of attention during the last decade, but very few experiments have examined the effects of the subjective importance of the visual stimuli under study. We have addressed this question in a series of studies by introducing choice as a critical variable in change detection (see Johansson, Hall, Sikström, & Olsson, 2005, Johansson, Hall, Sikström, & Tärning, 2006). In the present study, participants were asked to choose which of two pictures they found more attractive. For stimuli we used both pairs of abstract patterns and female faces. Sometimes the pictures were switched during to choice procedure, leading to a reversal of the initial choice of the participants. Surprisingly, the subjects seldom noticed the switch, and in a post-test memory task, they also often remembered the manipulated choice as being their own. In combination with our previous findings, this result indicates that we often fail to notice changes in the world even if they have later consequences for our own actions.",
+     "citations": 98,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.2117/psysoc.2008.142",
+     "short_cite": "Johansson et al. (2008)"
+    },
+    {
+     "title": "Magic at the marketplace: Choice blindness for the taste of jam and the smell of tea",
+     "authors": [
+      "Hall, Lars",
+      "Johansson, Petter",
+      "Tärning, Betty",
+      "Sikström, Sverker",
+      "Deutgen, Thérèse"
+     ],
+     "year": 2010,
+     "doi": "10.1016/j.cognition.2010.06.010",
+     "url": "https://doi.org/10.1016/j.cognition.2010.06.010",
+     "venue": "Cognition",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 136,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.cognition.2010.06.010",
+     "short_cite": "Hall et al. (2010)"
+    },
+    {
+     "title": "Haptic Choice Blindness",
+     "authors": [
+      "Catherine Steenfeldt-Kristensen",
+      "Ian Michael Thornton"
+     ],
+     "year": 2013,
+     "doi": "10.1068/i0581sas",
+     "url": null,
+     "venue": "i-Perception",
+     "kind": "article",
+     "abstract": "Choice blindness is the failure to notice a mismatch between intention and outcome when making decisions. It is unknown whether choice blindness occurs when participants have extended interaction with real objects. Here, we examined the case when objects could be touched but not seen. Participants examined pairs of common, everyday objects inside a specially constructed box where a silent turntable was used to switch objects between initial choice and later justification. For similar pairs of objects, we found detection rates of around 22%, consistent with previous studies of choice blindness. For pairs consisting of more distinctive exemplars, the detection rate rose to 70%. Our results indicate that choice blindness does occur after haptic interaction with real objects, but is strongly modulated by similarity.",
+     "citations": 19,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1068/i0581sas",
+     "short_cite": "Steenfeldt-Kristensen & Thornton (2013)"
+    },
+    {
+     "title": "Choice blindness without deception: failures to notice false-feedbacks persist in explicit detection tasks",
+     "authors": [
+      "Vogel, Gabriel",
+      "Pärnamets, Philip",
+      "Hall, Lars",
+      "Johansson, Petter"
+     ],
+     "year": 2023,
+     "doi": "10.31234/osf.io/amqwy",
+     "url": "https://doi.org/10.31234/osf.io/amqwy",
+     "venue": null,
+     "kind": "posted-content",
+     "abstract": "Choice blindness is a puzzling phenomenon, showing how people often fail to detect a mismatch between their intentions and outcomes and then confabulate reasons for choices they never made. Choice blindness studies have mostly involved an element of deception, in which participants are not informed about the occurrence of false feedbacks on their choice. We report an online experiment showing for the first time that people still illusorily self-attribute unchosen outcomes despite being explicitly instructed to detect manipulations. Comparing standard implicit choice blindness with our new explicit task, we show how prior beliefs about manipulations and stimuli discriminability influence detection-rate. We discuss how these findings can be interpreted within a framework suggesting that choice blindness results from the interplay of error detection and inferential mechanisms, as well as practical advantages of explicit tasks to study choice blindness and the sense of agency.",
+     "citations": 2,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.31234/osf.io/amqwy",
+     "short_cite": "Vogel et al. (2023)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.636
+    },
+    "nearest": {
+     "topic": "HM-20261115-01"
+    },
+    "duplicates": []
+   },
+   "total": 81.1,
+   "blockers": []
+  },
+  {
+   "topic": "The Lying Memory of Red Lights",
+   "angle": "A single word change in a question can alter a person's recollection of a car crash, inserting non-existent broken glass into their memory.",
+   "key_study": "Loftus & Palmer (1974), Reconstruction of automobile destruction: An example of the interaction between language and memory.",
+   "search_queries": [
+    "Loftus Palmer 1974 Reconstruction automobile destruction",
+    "Loftus Palmer smashed vs hit glass memory"
+   ],
+   "story_format": "experiment_story",
+   "visual_ideas": "Fast-paced editing of film footage showing a car collision, transitioning to a text box altering 'hit' to 'smashed', followed by an animation of broken glass appearing in a brain icon.",
+   "sensitivity": "low",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 9,
+    "storytelling": 9,
+    "visual_potential": 8,
+    "educational_value": 10,
+    "discussion": 9,
+    "competition": 6,
+    "research_credibility": 10.0,
+    "originality": 3.15,
+    "saturation": 10.0
+   },
+   "pillar": "psych_experiments",
+   "proposed_at": "2026-11-16T09:39:42.974961+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.0,
+   "sources": [
+    {
+     "title": "Reconstruction of automobile destruction: An example of the interaction between language and memory",
+     "authors": [
+      "Loftus, Elizabeth F.",
+      "Palmer, John C."
+     ],
+     "year": 1974,
+     "doi": "10.1016/s0022-5371(74)80011-3",
+     "url": "https://doi.org/10.1016/s0022-5371(74)80011-3",
+     "venue": "Journal of Verbal Learning and Verbal Behavior",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 1161,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/s0022-5371(74)80011-3",
+     "short_cite": "Loftus & Palmer (1974)"
+    },
+    {
+     "title": "Appraising Loftus and Palmer (1974) post-event information versus concurrent commentary in the context of sport.",
+     "authors": [
+      "Goldschmied, Nadav",
+      "Sheptock, Mark",
+      "Kim, Kacey",
+      "Galily, Yair"
+     ],
+     "year": 2017,
+     "doi": "10.1080/17470218.2016.1237980",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/27643483/",
+     "venue": "Quarterly journal of experimental psychology (2006)",
+     "kind": "journal-article",
+     "abstract": "Two experiments were conducted to examine framing effects in sport. In Experiment 1, a conceptual replication [Loftus, E. F., & Palmer, J. C. (1974). Reconstruction of automobile destruction: An example of the interaction between language and memory. Journal of Verbal Learning and Verbal Behavior, 13(5), 585-589], participants watched a hockey collision, with the hit described later in a written format as a \"contact\", \"bump\", or \"smash\". This manipulation resulted in no differences in participants' report of how fast the players were skating, their intentions, and the outcome of the hit. In Experiment 2, participants watched the same video clip with ongoing commentary. Those who heard the announcer describing the event as \"contact\" estimated a higher skating speed than participants who were exposed to the \"smash\" commentary. Participants who were exposed to the \"bump\" commentary rated the repercussions of the collision as less severe than did those exposed to the other commentaries. These findings show that the perception of magnitude hierarchy may be domain specific and suggest future avenues for exploring framing effects when one is exposed to visual stimuli.",
+     "citations": 13,
+     "found_via": [
+      "openalex",
+      "pubmed"
+     ],
+     "pmid": "27643483",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1080/17470218.2016.1237980",
+     "short_cite": "Goldschmied et al. (2017)"
+    },
+    {
+     "title": "Working title: Further reconstructing Loftus & Palmer’s 1974 automobile destruction.",
+     "authors": [
+      "Michelle Blunt",
+      "Tim Rakow"
+     ],
+     "year": 2025,
+     "doi": "10.17605/osf.io/wvmk9",
+     "url": null,
+     "venue": null,
+     "kind": "preprint",
+     "abstract": "Loftus and Palmer’s 1974 iconic “car crash” experiment is used by educators to illustrate various foundational concepts including the limitations of eyewitness testimony, the influence of leading questions and the vagaries of memory function. Inspired by the various ways that Loftus and Palmers results are described in different textbooks, we are interested in using this classic study by Loftus & Palmer to explore a different question. To what extent does the manner in which results are presented influence the perception of those results, specifically how big and/or important the effect demonstrated is perceived to be? Loftus, E.F., & Palmer, J.C. (1974). Reconstruction of automobile destruction: An example of the interaction between language and memory. Journal of Verbal Learning and Verbal Behavior, 13(5), 585-589. https://doi.org/10.1016/S0022-5371(74)80011-3.",
+     "citations": 0,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.17605/osf.io/wvmk9",
+     "short_cite": "Blunt & Rakow (2025)"
+    },
+    {
+     "title": "Loftus &amp; Palmer 1974 Reconstructive Memory Study Replication",
+     "authors": [
+      "Zhou, Chenyi"
+     ],
+     "year": 2026,
+     "doi": "10.63313/ssh.9104",
+     "url": "https://doi.org/10.63313/ssh.9104",
+     "venue": "Social Sciences and Humanities",
+     "kind": "journal-article",
+     "abstract": "This study replicated Loftus and Palmer’s (1974) classic experiment on reconstructive memory and misinformation effect, examining whether the verb used in a question, “smashed” vs “hit”, affects speed estimates and false memory for broken glass. Sixty high school students from Hangzhou Basis International School, aged 16‑18, with 35 being males and 25 being females, watched a short YouTube video of a car accident and were randomly assigned to answer a question about the car’s speed in the accident containing either “smashed” or “hit.” Immediately afterward, they gave their estimation for the car’s speed in km/h. One week later, they were asked whether they had seen broken glass, which is not present in the actual video. Results showed that participants in the “smashed” condition gave statistically significantly higher speed estimates, with a mean of 87.93 km/h, than those in the “hit” condition, with a mean of 54.16 km/h, as t= 3.82 and p &lt; 0.05 in the t-test. Additionally, participants who were asked with “smashed” were significantly more likely to falsely report seeing broken glass, 69.0% in “smashed” group, compared to those asked with “hit”, 32.3% in “hit” group, as  χ² (1) = 8.08 and p &lt; 0.05 in the chi-square test. These findings support hypotheses and the fact that memory can be reconstructed. It demonstrates that subtle wording changes can distort eyewitness memory for both numerical estimates and details. The experiment applies to real-world settings, reminding people that neutral, non-leading questioning in legal settings, especially in eyewitness testimony is essential.",
+     "citations": null,
+     "found_via": [
+      "crossref",
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.63313/ssh.9104",
+     "short_cite": "Zhou (2026)"
+    },
+    {
+     "title": "Destruction-Reconstruction of Language and Forms of Interaction",
+     "authors": [
+      "Hoppe, Klaus D."
+     ],
+     "year": 1977,
+     "doi": "10.1080/00107530.1977.10745466",
+     "url": "https://doi.org/10.1080/00107530.1977.10745466",
+     "venue": "Contemporary Psychoanalysis",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 3,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1080/00107530.1977.10745466",
+     "short_cite": "Hoppe (1977)"
+    },
+    {
+     "title": "Raw Data",
+     "authors": [
+      "John P. McCutcheon"
+     ],
+     "year": 2021,
+     "doi": "10.6084/m9.figshare.16395294",
+     "url": null,
+     "venue": "Figshare",
+     "kind": "dataset",
+     "abstract": "Raw data produced using the experimentum software. This was a recreation of the 1974 study \"Reconstruction of Automobile Destruction: An Example of the Interaction Between Language and Memory\" by Loftus and Palmer so details of methodology can be found in that paper.",
+     "citations": 0,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.6084/m9.figshare.16395294",
+     "short_cite": "McCutcheon (2021)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.589
+    },
+    "nearest": {
+     "topic": "HM-20261115-01"
+    },
+    "duplicates": []
+   },
+   "total": 81.22,
+   "blockers": [],
+   "used": true
+  },
+  {
+   "topic": "The Copy Machine Trigger Word",
+   "angle": "The human brain often processes compliance requests using automatic shortcuts, agreeing simply because the word 'because' was used—even with nonsense reasons.",
+   "key_study": "Langer, Blank, & Chanowitz (1978), The mindlessness of ostensively thoughtful action: The role of 'placebic' information in interpersonal interaction.",
+   "search_queries": [
+    "Langer 1978 mindlessness xerox copy machine",
+    "Langer placebic information because experiment"
+   ],
+   "story_format": "experiment_story",
+   "visual_ideas": "Retro 1970s office aesthetic showing a line at a copier, an actor holding 5 papers, with animated text highlighting the exact word 'BECAUSE' glowing in neon green as people step aside.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 9,
+    "storytelling": 9,
+    "visual_potential": 7,
+    "educational_value": 9,
+    "discussion": 7,
+    "competition": 7,
+    "research_credibility": 10.0,
+    "originality": 3.13,
+    "saturation": 10.0
+   },
+   "pillar": "psych_experiments",
+   "proposed_at": "2026-11-16T09:39:42.974967+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.0,
+   "sources": [
+    {
+     "title": "The mindlessness of ostensibly thoughtful action: The role of \"placebic\" information in interpersonal interaction.",
+     "authors": [
+      "Langer, Ellen J.",
+      "Blank, Arthur",
+      "Chanowitz, Benzion"
+     ],
+     "year": 1978,
+     "doi": "10.1037/0022-3514.36.6.635",
+     "url": "https://doi.org/10.1037/0022-3514.36.6.635",
+     "venue": "Journal of Personality and Social Psychology",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 546,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1037/0022-3514.36.6.635",
+     "short_cite": "Langer et al. (1978)"
+    },
+    {
+     "title": "The concept of mindfulness in information systems research: a multi-dimensional analysis",
+     "authors": [
+      "Sabine Dernbecher",
+      "Roman Beck"
+     ],
+     "year": 2017,
+     "doi": "10.1057/s41303-016-0032-z",
+     "url": null,
+     "venue": "European Journal of Information Systems",
+     "kind": "article",
+     "abstract": "The concept of mindfulness has garnered increasing attention during the last decade. Initially proposed within the scope of information systems (IS) research as a means of creating a deeper knowledge foundation for decision making regarding information technology (IT) innovations, it soon became broadly applied throughout IS research. To gain a better understanding of the evolved diversity of this concept, this paper reviews and analyzes extant IS research by means of (a) the investigated IS themes, (b) the purpose of using the concept, (c) the level of application of the concept, and (d) the tendency to focus either on mindfulness, mindlessness, or both. By synthesizing research findings, we derive a high-level IS mindfulness theory. We then propose future research opportunities, such as the explanation of the relationships between different levels of mindfulness, applying mindfulness to bridge the different phases of the software development process, and the identification of guidelines for designing information systems that facilitate mindfulness. As the first review on the application of mindfulness in IS research, we contribute to the overall understanding of mindfulness and address the four abovementioned dimensions from which mindfulness emerges in order to demonstrate that mindfulness provides a meaningful platform for generating knowledge.",
+     "citations": 93,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1057/s41303-016-0032-z",
+     "short_cite": "Dernbecher & Beck (2017)"
+    },
+    {
+     "title": "Dump-and-Chase: The Effectiveness of Persistence as a Sequential Request Compliance-Gaining Strategy",
+     "authors": [
+      "Franklin J. Boster",
+      "Allison S. Shaw",
+      "Mikayla Hughes",
+      "Michael R. Kotowski",
+      "Renee E. Strom",
+      "Leslie M. Deatrick"
+     ],
+     "year": 2009,
+     "doi": "10.1080/10510970902955976",
+     "url": null,
+     "venue": "Communication Studies",
+     "kind": "article",
+     "abstract": "Two field experiments were performed assessing the effectiveness of the dump-and-chase, a compliance-gaining technique employing strategic persistence. These two experiments demonstrate the effectiveness of the dump-and-chase relative to other known compliance-gaining techniques. Experiment 1 found the dump-and-chase more effective than pooled data from the door-in-the-face and placebic information technique. Experiment 2 found the dump-and-chase more effective than the door-in-the-face, placebic information, and foot-in-the-door. The dump-and-chase produced consistently higher compliance-gaining proportions across experiments. Moreover, because the contextual features of two experiments differed substantially, the effect was robust to important contextual differences.",
+     "citations": 11,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1080/10510970902955976",
+     "short_cite": "Boster et al. (2009)"
+    },
+    {
+     "title": "Mindlessness attacks",
+     "authors": [
+      "Feng W. Zhu",
+      "Sandra Carpenter",
+      "Swapna Kolimi"
+     ],
+     "year": 2015,
+     "doi": "10.1016/j.promfg.2015.07.174",
+     "url": null,
+     "venue": "Procedia Manufacturing",
+     "kind": "article",
+     "abstract": "In our daily life, we complete many tasks without paying much attention and thinking actively. We have the tendency to be in this automatic cognitive state, which is known as mindlessness. Mindlessness can occur in interpersonal communication and can even occur when people interact with computers. We identify that mindlessness may be used as an attack. A website, for example, may exploit mindless behavior and acquire personal identity information. In our experiment, we designed a car insurance website that requested participants to provide their identity information. The mindlessness attacks successfully acquired identity information from more participants than the control condition. To the best of our knowledge, this is the first experimental study of mindlessness attacks in personal information requests.",
+     "citations": 1,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.promfg.2015.07.174",
+     "short_cite": "Zhu et al. (2015)"
+    },
+    {
+     "title": "When Placebic Information Differs From Real Information",
+     "authors": [
+      "Lee, Eun-Ju"
+     ],
+     "year": 2005,
+     "doi": "10.1177/0093650205279351",
+     "url": "https://doi.org/10.1177/0093650205279351",
+     "venue": "Communication Research",
+     "kind": "journal-article",
+     "abstract": "The present experiments investigated how individuals’ cognitive thinking styles and the influence agent’s sex would affect the extent to which people mindfully respond to informational social influence. In Study 1, participants played a trivia game with an ostensible partner via computer and were presented with either real information that provided a rationale for the partner’s choice or placebic information that merely restated accompanying self-confidence ratings in verbal format. As predicted, real information was more likely than was placebic information to elicit conformity (a) among high compared to low rationals, (b) when the partner expressed the highest ambiguity (50% confident), and (c) when a female compared to a male character represented the partner, albeit only among men. By employing more direct measures of information processing, reaction time and perceived validity of the partner’s claims, Study 2 confirmed that greater acceptance of real rather than placebic information stemmed from more effortful message decoding.",
+     "citations": 4,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1177/0093650205279351",
+     "short_cite": "Lee (2005)"
+    },
+    {
+     "title": "The Effect of Excuses on Customers' Perceptions of Service Agents rollowing Service Delays",
+     "authors": [
+      "Nicholas L. Mills"
+     ],
+     "year": 1990,
+     "doi": null,
+     "url": null,
+     "venue": "DigitalCommons@UNO",
+     "kind": "article",
+     "abstract": "The purpose of this study is twofold. The first purpose is to determine whether a service agent, using impression, management techniques, can change the attributions customers make and thereby reduce or even eliminate the negative emotions experienced by customers who are forced to wait longer than they had expected. The second purpose is to determine whether the subjects attend to information contained in the accounts provided by the service agent, or whether an \"excuse\" script is activated and verbal content ignored. In other words, are accounts offered for a delay subject to Langer et al.'s (1978) concept of mindlessness.",
+     "citations": 0,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "t:theeffectofexcusesoncustomersperceptionsofserviceagentsrollo:1990",
+     "short_cite": "Mills (1990)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.591
+    },
+    "nearest": {
+     "topic": "HM-20261116-01"
+    },
+    "duplicates": []
+   },
+   "total": 78.69,
+   "blockers": []
+  },
+  {
+   "topic": "The Warm Cup Kindness Trick",
+   "angle": "Holding a warm coffee cup for just a few seconds subconsciously leads people to judge a stranger as having a warmer, more trustworthy personality.",
+   "key_study": "Williams & Bargh (2008), Experiencing physical warmth promotes interpersonal warmth.",
+   "search_queries": [
+    "Williams Bargh 2008 physical warmth interpersonal warmth",
+    "Bargh coffee cup personality judgment warm cold"
+   ],
+   "story_format": "bias_demonstration",
+   "visual_ideas": "Thermal camera footage of a hand holding hot coffee vs. iced coffee, transitioning to a rating scale overlay showing trait sliders for 'generous' and 'caring' moving in real time.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 9,
+    "storytelling": 8,
+    "visual_potential": 9,
+    "educational_value": 8,
+    "discussion": 8,
+    "competition": 7,
+    "research_credibility": 10.0,
+    "originality": 2.53,
+    "saturation": 10.0
+   },
+   "pillar": "psych_experiments",
+   "proposed_at": "2026-11-16T09:39:42.974969+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.0,
+   "sources": [
+    {
+     "title": "Experiencing Physical Warmth Promotes Interpersonal Warmth",
+     "authors": [
+      "Williams, Lawrence E.",
+      "Bargh, John A."
+     ],
+     "year": 2008,
+     "doi": "10.1126/science.1162548",
+     "url": "https://doi.org/10.1126/science.1162548",
+     "venue": "Science",
+     "kind": "journal-article",
+     "abstract": "“Warmth” is the most powerful personality trait in social judgment, and attachment theorists have stressed the importance of warm physical contact with caregivers during infancy for healthy relationships in adulthood. Intriguingly, recent research in humans points to the involvement of the insula in the processing of both physical temperature and interpersonal warmth (trust) information. Accordingly, we hypothesized that experiences of physical warmth (or coldness) would increase feelings of interpersonal warmth (or coldness), without the person's awareness of this influence. In study 1, participants who briefly held a cup of hot (versus iced) coffee judged a target person as having a “warmer” personality (generous, caring); in study 2, participants holding a hot (versus cold) therapeutic pad were more likely to choose a gift for a friend instead of for themselves.",
+     "citations": 915,
+     "found_via": [
+      "crossref",
+      "pubmed"
+     ],
+     "pmid": "18948544",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1126/science.1162548",
+     "short_cite": "Williams & Bargh (2008)"
+    },
+    {
+     "title": "No Evidence That Experiencing Physical Warmth Promotes Interpersonal \t\t\t\t\tWarmth",
+     "authors": [
+      "Chabris, Christopher F.",
+      "Heck, Patrick R.",
+      "Mandart, Jaclyn",
+      "Benjamin, Daniel J.",
+      "Simons, Daniel J."
+     ],
+     "year": 2019,
+     "doi": "10.1027/1864-9335/a000361",
+     "url": "https://doi.org/10.1027/1864-9335/a000361",
+     "venue": "Social Psychology",
+     "kind": "journal-article",
+     "abstract": "Abstract. Williams and Bargh (2008) reported that holding a hot cup of coffee caused participants to judge a person’s personality as warmer and that holding a therapeutic heat pad caused participants to choose rewards for other people rather than for themselves. These experiments featured large effects ( r = .28 and .31), small sample sizes (41 and 53 participants), and barely statistically significant results. We attempted to replicate both experiments in field settings with more than triple the sample sizes (128 and 177) and double-blind procedures, but found near-zero effects ( r = −.03 and .02). In both cases, Bayesian analyses suggest there is substantially more evidence for the null hypothesis of no effect than for the original physical warmth priming hypothesis.",
+     "citations": 46,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1027/1864-9335/a000361",
+     "short_cite": "Chabris et al. (2019)"
+    },
+    {
+     "title": "The ‘warm’ side of coldness: Cold promotes interpersonal warmth in negative contexts",
+     "authors": [
+      "Wenqi Wei",
+      "Jingjing Ma",
+      "Lei Wang"
+     ],
+     "year": 2015,
+     "doi": "10.1111/bjso.12108",
+     "url": null,
+     "venue": "British Journal of Social Psychology",
+     "kind": "article",
+     "abstract": "The concrete experience of physical warmth has been demonstrated to promote interpersonal warmth. This well-documented link, however, tells only half of the story. In the current study, we thus examined whether physical coldness can also increase interpersonal warmth under certain circumstances. We conducted three experiments to demonstrate that the relationship between the experience of physical temperature and interpersonal outcomes is context dependent. Experiment 1 showed that participants touching cold (vs. warm) objects were more willing to forgive a peer's dishonest behaviour. Experiment 2 demonstrated the fully interactive effect of temperature and context on interpersonal warmth: Participants touching cold (vs. warm) objects were less likely to assist an individual who had provided them with good service (positive social context), but more likely to assist an individual who had provided them with poor service (negative social context). Experiment 3 replicated the results of Experiment 2 using the likelihood to complain, a hostility-related indicator, as the dependent variable: In a pleasant queue (positive social context), participants touching cold objects were more likely to complain and those touching warm objects were less likely to complain compared with the control group. This pattern was reversed in an annoying queue (negative social context).",
+     "citations": 8,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1111/bjso.12108",
+     "short_cite": "Wei et al. (2015)"
+    },
+    {
+     "title": "Does Physical Warmth Prime Social Warmth?",
+     "authors": [
+      "Bargh, John A.",
+      "Melnikoff, David"
+     ],
+     "year": 2019,
+     "doi": "10.1027/1864-9335/a000387",
+     "url": "https://doi.org/10.1027/1864-9335/a000387",
+     "venue": "Social Psychology",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 12,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1027/1864-9335/a000387",
+     "short_cite": "Bargh & Melnikoff (2019)"
+    },
+    {
+     "title": "B-1 Experiencing physical warmth promotes interpersonal warmth : A replication study of Williams & Bargh(2008)",
+     "authors": [
+      "萌 塩沢",
+      "朋子 大江",
+      "要 望月"
+     ],
+     "year": 2012,
+     "doi": null,
+     "url": null,
+     "venue": "日本行動分析学会年次大会プログラム・発表論文集",
+     "kind": "article",
+     "abstract": null,
+     "citations": 0,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "t:b1experiencingphysicalwarmthpromotesinterpersonalwarmtharepl:2012",
+     "short_cite": "塩沢 et al. (2012)"
+    },
+    {
+     "title": "A Warm Cup of Coffee",
+     "authors": [],
+     "year": 2024,
+     "doi": "10.2307/jj.11981222.10",
+     "url": "https://doi.org/10.2307/jj.11981222.10",
+     "venue": "Peep Light",
+     "kind": "book-chapter",
+     "abstract": null,
+     "citations": 0,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.2307/jj.11981222.10",
+     "short_cite": "Unknown (2024)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.642
+    },
+    "nearest": {
+     "topic": "HM-20261116-01"
+    },
+    "duplicates": []
+   },
+   "total": 79.3,
+   "blockers": []
   }
  ],
  "rejected": [
@@ -1961,6 +2767,20 @@
    "pillar": "cognitive_biases",
    "blockers": [
     "fact-check rejected the topic: [\"uncited assertion; independent search found ['Tiehen (2022)', 'Davidov & Nazzal (2026)', 'Assadi (2014)']\", 'central claim is unsupported by the verified evidence']"
+   ]
+  },
+  {
+   "topic": "The Invisible Gorilla of Touch",
+   "pillar": "psych_experiments",
+   "blockers": [
+    "research credibility 3.9 < 4"
+   ]
+  },
+  {
+   "topic": "The Unearned Expertise Illusion",
+   "pillar": "psych_experiments",
+   "blockers": [
+    "research credibility 2.27 < 4"
    ]
   }
  ]
