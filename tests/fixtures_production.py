@@ -100,3 +100,26 @@ RESPONSES = {
                  "hashtags": ["#psychology", "#spotlighteffect"], "tags": ["spotlight effect", "psychology", "social anxiety"],
                  "pinned_comment": "When did you last feel watched, and did anyone actually notice?"},
 }
+
+
+def _match_split_storyboard():
+    """The pipeline splits scenes over 12 words; give the canned storyboard one entry per resulting scene."""
+    import copy
+    from pipeline.scriptwriter import split_long_scenes
+    board = RESPONSES["storyboard"]
+    by_scene = {s["scene"]: s for s in board["scenes"]}
+    out = []
+    for orig in SCENES:
+        parts = split_long_scenes({"scenes": [dict(orig)]})["scenes"]
+        for k, _ in enumerate(parts):
+            e = copy.deepcopy(by_scene[orig["scene"]])
+            if k:  # continuation shot: a new camera angle on the same moment
+                e.update(visual_type="illustration", template=None, spec={},
+                         image_prompt=(e.get("image_prompt") or e.get("visual_description", "the same moment")) + ", wider angle")
+            out.append(e)
+    for i, e in enumerate(out, 1):
+        e["scene"] = i
+    board["scenes"] = out
+
+
+_match_split_storyboard()

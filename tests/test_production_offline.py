@@ -103,8 +103,9 @@ class OfflineProductionTest(unittest.TestCase):
         for name in ("resolution", "aspect_ratio", "codec", "audio_present", "subtitles_present", "file_integrity",
                      "black_frames", "clipping", "sync", "narration_present", "loudness", "video_audio_length_match"):
             self.assertTrue(qc[name]["passed"], f"{name}: {qc[name]['detail']}")
-        # the fixture script has 6 long scenes (~7 s each): the pacing check must flag it
-        self.assertFalse(qc["visual_pace"]["passed"])
+        # the fixture script has 6 long scenes (~7 s each); the pipeline splits them, so pacing must now pass
+        self.assertGreater(len(d["script"]["scenes"]), 6)
+        self.assertTrue(qc["visual_pace"]["passed"], qc["visual_pace"]["detail"])
         # package contains the 8 required deliverables
         pkg = d["package"]
         for key in ("video", "upload_txt", "script", "storyboard", "research", "assets_manifest", "qc_report", "monetization_report"):
