@@ -1411,7 +1411,8 @@
     "duplicates": []
    },
    "total": 79.56,
-   "blockers": []
+   "blockers": [],
+   "used": true
   },
   {
    "topic": "Choice Overload and Jam",
