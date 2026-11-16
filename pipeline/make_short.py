@@ -55,8 +55,18 @@ def slug(text: str, n: int = 40) -> str:
 def new_production_id(work_root: Path) -> str:
     day = datetime.now(timezone.utc).strftime("%Y%m%d")
     n = 1
-    while (work_root / f"HM-{day}-{n:02d}").exists():
+    used = set()
+    hist = ROOT / "data" / "history.json"  # survives between GitHub runs (the work folder does not)
+    if hist.exists():
+        used = set(re.findall(rf"HM-{day}-\d{{2}}", hist.read_text(encoding="utf-8")))
+    runs = ROOT / "data" / "production_ids.txt"
+    if runs.exists():
+        used |= set(runs.read_text(encoding="utf-8").split())
+    while (work_root / f"HM-{day}-{n:02d}").exists() or f"HM-{day}-{n:02d}" in used:
         n += 1
+    runs.parent.mkdir(parents=True, exist_ok=True)
+    with runs.open("a", encoding="utf-8") as fh:
+        fh.write(f"HM-{day}-{n:02d}\n")
     return f"HM-{day}-{n:02d}"
 
 
@@ -109,7 +119,7 @@ class Production:
             self.state["error"] = f"{exc.__class__.__name__}: {exc}"
             self.state["traceback"] = traceback.format_exc()[-4000:]
             self.save()
-            L.error(f"[{self.pid}] failed: {exc}")
+            L.error(f"[{self.pid}] failed: {exc}\n{traceback.format_exc()[-1500:]}")
             self._deliver_failure()
             raise
         finally:
@@ -200,6 +210,9 @@ class Production:
             final = rnd == self.s.channel["production"]["max_script_revisions"] - 1
             script = scriptwriter.revise(self.llm, script, fact.fixes + ed["fixes"], sources, plan, final=final)
             script.update(keep)
+        if fact.verdict == "rewrite":
+            script, fact = self._cut_unverified(script, fact, sources, topic)
+        script = scriptwriter.split_long_scenes(script)
         script.pop("_similarity", None)
         self.mark("script", script=script, fact=fact.to_dict(), editorial=ed, script_attempts=attempts,
                   sources=[s.to_dict() for s in sources])
@@ -208,6 +221,32 @@ class Production:
                 L.warning(f"[{self.pid}] claim {c.status}: {c.claim[:140]} | {'; '.join(c.problems)[:300]}")
             L.warning(f"[{self.pid}] sources: {[(x.short_cite, x.title[:60]) for x in sources[:8]]}")
             raise TopicRejected(f"fact-check rejected the topic: {fact.notes}")
+
+    def _cut_unverified(self, script, fact, sources, topic):
+        """Last resort after the revision rounds: delete the sentences that carry claims we could not verify
+        (never the central claim), then re-check. Honest and shorter beats fluent and unverified."""
+        from .source_manager import title_similarity
+        bad = [c.claim for c in fact.checks if c.status in ("unsupported", "unverifiable")]
+        if not bad:
+            return script, fact
+        draft = json.loads(json.dumps(script))
+        removed = 0
+        for sc in draft["scenes"]:
+            sents = re.split(r"(?<=[.!?])\s+", sc["narration"])
+            keep = [x for x in sents if not any(title_similarity(x, b) > 0.55 or b.lower() in x.lower() for b in bad)]
+            removed += len(sents) - len(keep)
+            sc["narration"] = " ".join(keep).strip()
+        draft["scenes"] = [sc for sc in draft["scenes"] if sc["narration"]]
+        if not removed or len(draft["scenes"]) < 5:
+            return script, fact
+        draft["claims"] = [c for c in draft.get("claims", []) if not any(title_similarity(c.get("text", ""), b) > 0.55 for b in bad)]
+        for i, sc in enumerate(draft["scenes"], 1):
+            sc["scene"] = i
+        draft["hook"] = draft["scenes"][0]["narration"]
+        draft["word_count"] = scriptwriter.word_count(draft)
+        again = fact_checker.check_script(draft, sources, self.llm, topic["topic"])
+        L.info(f"[{self.pid}] removed {removed} unverified sentence(s); fact-check now {again.verdict}")
+        return (draft, again) if again.verdict != "reject" else (script, fact)
 
     def stage_storyboard(self):
         board = storyboard.build(self.llm, self.d["script"], self.d["fact"], self.strategy["preferences"])

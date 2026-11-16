@@ -216,3 +216,34 @@ def _normalise(script: dict, idmap: dict[str, str], fmt: str | None, hook_type: 
     script["word_count"] = word_count(script) if script.get("scenes") else 0
     script["banned_phrases"] = banned_hits(" ".join(s["narration"] for s in script.get("scenes", [])))
     return script
+
+
+def split_long_scenes(script: dict, max_words: int = 12) -> dict:
+    """Pacing guarantee: a scene longer than max_words is split at a sentence (or comma) boundary into two
+    scenes, so the picture changes every few seconds. Words are untouched, so the fact-check still holds."""
+    out = []
+    for s in script.get("scenes", []):
+        queue = [s]
+        while queue:
+            sc = queue.pop(0)
+            words = sc["narration"].split()
+            if len(words) <= max_words or len(out) + len(queue) >= 16:
+                out.append(sc)
+                continue
+            text = sc["narration"]
+            cuts = [m.end() for m in re.finditer(r"[.!?]\s+", text)] or [m.end() for m in re.finditer(r"[,;:\u2014]\s+", text)]
+            mid = len(text) / 2
+            cut = min(cuts, key=lambda c: abs(c - mid)) if cuts else None
+            if not cut or len(text[:cut].split()) < 3 or len(text[cut:].split()) < 3:
+                out.append(sc)
+                continue
+            a, b = dict(sc), dict(sc)
+            a["narration"], b["narration"] = text[:cut].strip(), text[cut:].strip()
+            b["beat"] = (sc.get("beat") or "") + " (cont.)"
+            queue[:0] = [a, b]
+    for i, sc in enumerate(out, 1):
+        sc["scene"] = i
+    script["scenes"] = out
+    script["hook"] = out[0]["narration"] if out else ""
+    script["structure"] = [x.get("beat", "") for x in out]
+    return script

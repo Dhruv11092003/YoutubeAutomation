@@ -317,3 +317,18 @@ class TestSecretsNeverLogged(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPacingAndSafety(unittest.TestCase):
+    def test_long_scene_is_split_at_sentence(self):
+        from pipeline.scriptwriter import split_long_scenes
+        s = {"scenes": [{"scene": 1, "beat": "hook", "narration": "One two three four five six seven. Eight nine ten eleven twelve thirteen fourteen."},
+                        {"scene": 2, "beat": "end", "narration": "Short line here."}]}
+        out = split_long_scenes(s)
+        self.assertEqual([x["narration"] for x in out["scenes"]],
+                         ["One two three four five six seven.", "Eight nine ten eleven twelve thirteen fourteen.", "Short line here."])
+        self.assertEqual([x["scene"] for x in out["scenes"]], [1, 2, 3])
+
+    def test_soften_prompt(self):
+        from pipeline.illustrator import soften
+        self.assertNotIn("victim", soften("a lone victim in the rain").lower())
