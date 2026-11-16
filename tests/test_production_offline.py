@@ -118,7 +118,8 @@ class OfflineProductionTest(unittest.TestCase):
         self.assertEqual(hist["videos"][-1]["production_id"], "HM-TEST-01")
         self.assertIn("local", hist["videos"][-1]["embeddings"])
         # checkpoint recovery: a second run does no work
-        self.assertEqual(len(prod.state["done"]), 15)
+        self.assertEqual(len(prod.state["done"]), 16)
+        self.assertIn("skipped", prod.d["youtube"]["status"])  # no upload token in tests: nothing is uploaded
 
 
 if __name__ == "__main__":
