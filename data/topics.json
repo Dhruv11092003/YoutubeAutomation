@@ -1826,7 +1826,8 @@
     "duplicates": []
    },
    "total": 77.36,
-   "blockers": []
+   "blockers": [],
+   "used": true
   },
   {
    "topic": "Restraint Bias",
