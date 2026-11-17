@@ -17,5 +17,14 @@
   "uploaded_at": "2026-11-16T12:10:00+00:00",
   "synthetic_disclosed": true,
   "note": "DRM false-memory sample; ledger write failed in run 43862340404, recorded by hand"
+ },
+ "c5903abc7702d5a36cb331d85e6cb9b080bf1e9736f9490a59b091be5aef6464": {
+  "video_id": "buWafHVNQ-g",
+  "production_id": "HM-20261117-01",
+  "url": "https://youtube.com/shorts/buWafHVNQ-g",
+  "studio": "https://studio.youtube.com/video/buWafHVNQ-g/edit",
+  "privacy": "private",
+  "uploaded_at": "2026-11-17T08:54:16.167283+00:00",
+  "synthetic_disclosed": true
  }
 }
