@@ -217,6 +217,11 @@ def _normalise(script: dict, idmap: dict[str, str], fmt: str | None, hook_type: 
     if len(scenes) < min_scenes:
         raise ValueError(f"script came back with {len(scenes)} usable scenes")
     script["scenes"] = scenes
+    from .topic_history import _as_text
+    script["examples"] = [_as_text(x) for x in (script.get("examples") or []) if _as_text(x).strip()] \
+        if isinstance(script.get("examples"), list) else ([_as_text(script["examples"])] if script.get("examples") else [])
+    if not isinstance(script.get("conclusion"), str):
+        script["conclusion"] = _as_text(script.get("conclusion"))
     for i, s in enumerate(script.get("scenes", []), 1):
         s["scene"] = i
         s["narration"] = re.sub(r"\s*\[S\d+\]", "", s["narration"]).strip()

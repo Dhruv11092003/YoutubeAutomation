@@ -468,3 +468,19 @@ class TestOpenModelRanking(unittest.TestCase):
         self.assertEqual(out[:2], ["openai/gpt-oss-120b", "meta-llama/llama-3.3-70b-instruct:free"])
         self.assertLess(out.index("qwen/qwen3-235b-a22b:free"), out.index("inclusionai/ling-3.2-flash:free"))
         self.assertEqual(set(out[-2:]), {"allam-2-7b", "x/some-model-preview:free"})
+
+
+class TestObjectListItems(unittest.TestCase):
+    def test_examples_as_objects_do_not_crash(self):
+        from pipeline.topic_history import _texts
+        t = _texts({"topic": "t", "examples": [{"example": "coffee spill"}, "plain"], "hook": "h", "script": "s"})
+        self.assertIn("coffee spill", t["examples"])
+
+    def test_run_number_seeds_unique_ids(self):
+        import os, tempfile
+        from pathlib import Path
+        from unittest import mock
+        from pipeline import make_short as MS
+        with mock.patch.dict(os.environ, {"GITHUB_RUN_NUMBER": "215"}), mock.patch.object(MS, "ROOT", Path(tempfile.mkdtemp())):
+            pid = MS.new_production_id(Path(tempfile.mkdtemp()))
+        self.assertTrue(pid.endswith("-45"), pid)

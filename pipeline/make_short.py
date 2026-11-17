@@ -54,7 +54,9 @@ def slug(text: str, n: int = 40) -> str:
 
 def new_production_id(work_root: Path) -> str:
     day = datetime.now(timezone.utc).strftime("%Y%m%d")
-    n = 1
+    # Runs started together check out the same commit and cannot see each other's IDs: start from the GitHub run
+    # number so concurrent runs differ, then step past anything already used.
+    n = int(os.environ["GITHUB_RUN_NUMBER"]) % 90 + 10 if os.environ.get("GITHUB_RUN_NUMBER", "").isdigit() else 1
     used = set()
     hist = ROOT / "data" / "history.json"  # survives between GitHub runs (the work folder does not)
     if hist.exists():
