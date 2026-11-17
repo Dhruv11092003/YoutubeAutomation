@@ -2762,6 +2762,1151 @@
     "duplicates": []
    },
    "total": 79.3,
+   "blockers": [],
+   "used": true
+  },
+  {
+   "topic": "The Illusion of Asymmetric Insight",
+   "angle": "You believe you understand your friends and political opponents far deeper than they understand you, entirely due to an asymmetry in how we weigh private thoughts versus public actions.",
+   "key_study": "Pronin, Kruger, Savitsky, & Ross (2001), 'You don't know me, but I know you: The illusion of asymmetric insight', Journal of Personality and Social Psychology.",
+   "search_queries": [
+    "Pronin Kruger Savitsky Ross 2001 illusion asymmetric insight",
+    "illusion of asymmetric insight interpersonal perception"
+   ],
+   "story_format": "bias_demonstration",
+   "visual_ideas": "Split-screen close-up of two people in an argument, showing thought bubbles filled with complex internal nuance for oneself, but flat, simplistic cartoon labels projected onto the other person.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 9,
+    "storytelling": 8,
+    "visual_potential": 8,
+    "educational_value": 9,
+    "discussion": 9,
+    "competition": 8,
+    "research_credibility": 5.55,
+    "originality": 2.7,
+    "saturation": 6.67
+   },
+   "pillar": "psych_experiments",
+   "proposed_at": "2026-11-17T08:56:54.396672+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "You don't know me, but I know you: The illusion of asymmetric insight.",
+     "authors": [
+      "Pronin, Emily",
+      "Kruger, Justin",
+      "Savtisky, Kenneth",
+      "Ross, Lee"
+     ],
+     "year": 2001,
+     "doi": "10.1037/0022-3514.81.4.639",
+     "url": "https://doi.org/10.1037/0022-3514.81.4.639",
+     "venue": "Journal of Personality and Social Psychology",
+     "kind": "journal-article",
+     "abstract": "People, it is hypothesized, show an asymmetry in assessing their own interpersonal and intrapersonal knowledge relative to that of their peers. Six studies suggested that people perceive their knowledge of their peers to surpass their peers' knowledge of them. Several of the studies explored sources of this perceived asymmetry, especially the conviction that while observable behaviors (e.g., interpersonal revelations or idiosyncratic word completions) are more revealing of others than self, private thoughts and feelings are more revealing of self than others. Study 2 also found that college roommates believe they know themselves better than their peers know themselves. Study 6 showed that group members display a similar bias-they believe their groups know and understand relevant out-groups better than vice versa. The relevance of such illusions of asymmetric insight for interpersonal interaction and our understanding of \"naive realism\" is discussed.",
+     "citations": 92,
+     "found_via": [
+      "crossref",
+      "pubmed"
+     ],
+     "pmid": "11642351",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1037/0022-3514.81.4.639",
+     "short_cite": "Pronin et al. (2001)"
+    },
+    {
+     "title": "Explaining the Illusion of Asymmetric Insight",
+     "authors": [
+      "Steglich-Petersen, Asbjørn",
+      "Skipper, Mattias"
+     ],
+     "year": 2019,
+     "doi": "10.1007/s13164-019-00435-y",
+     "url": "https://doi.org/10.1007/s13164-019-00435-y",
+     "venue": "Review of Philosophy and Psychology",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 16,
+     "found_via": [
+      "crossref",
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1007/s13164-019-00435-y",
+     "short_cite": "Steglich-Petersen & Skipper (2019)"
+    },
+    {
+     "title": "The illusion of contact: Insights from Winnicott's 1952 letter to Klein.",
+     "authors": [
+      "Taipale, Joona"
+     ],
+     "year": 2021,
+     "doi": "10.1080/00207578.2021.1878005",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/33952009/",
+     "venue": "The International journal of psycho-analysis",
+     "kind": "journal-article",
+     "abstract": "Using Winnicott's theory, this article produces an account of the individual's relation to a given conceptual framework. Whereas Winnicott's ideas have been almost exclusively discussed in developmental and psychopathological contexts, the present article extends Winnicott's theory and applies it to the problem of interpersonal understanding. Taking a lead from one of Winnicott's letters to Klein, the article investigates the problem of expressing one's idiosyncratic insights in the confines of a given conceptual framework. The article examines Winnicott's theory of compliance and creativity, discusses the plea that Winnicott makes to Klein, analyses the encounter with a \"dead language\", and investigates the asymmetrical structure of interpersonal understanding. Cashing out the latter in terms of an \"illusion of contact\", the article enhances our interpretation of the successes and shortcomings of interpersonal encounters - in everyday life, in clinical settings, and in the historical community of researchers. By focusing on the last mentioned in particular, the article brings forth neglected aspects of Winnicott's thinking and uses these to assess the conditions of an open dialogue within the psychoanalytic community.",
+     "citations": 17,
+     "found_via": [
+      "openalex",
+      "pubmed"
+     ],
+     "pmid": "33952009",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1080/00207578.2021.1878005",
+     "short_cite": "Taipale (2021)"
+    },
+    {
+     "title": "The three illusions on interpersonal perception: Effects of relationship intimacy on two types of illusion of transparency and the illusion of asymmetric insight",
+     "authors": [
+      "Takeda, Mia",
+      "Numazaki, Makoto"
+     ],
+     "year": 2005,
+     "doi": "10.1037/e529412014-118",
+     "url": "https://doi.org/10.1037/e529412014-118",
+     "venue": "PsycEXTRA Dataset",
+     "kind": "dataset",
+     "abstract": null,
+     "citations": 1,
+     "found_via": [
+      "crossref",
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1037/e529412014-118",
+     "short_cite": "Takeda & Numazaki (2005)"
+    },
+    {
+     "title": "Alone in a Crowd of Sheep: Asymmetric Perceptions of Conformity and Their Roots in an Introspection Illusion",
+     "authors": [
+      "Pronin, Emily",
+      "Berger, Jonah A.",
+      "Molouki, Sarah"
+     ],
+     "year": 2007,
+     "doi": "10.2139/ssrn.977085",
+     "url": "https://doi.org/10.2139/ssrn.977085",
+     "venue": null,
+     "kind": "posted-content",
+     "abstract": "Five studies show that people see others as more conforming than themselves. This asymmetry is documented in domains ranging from consumer purchases to political views. Participants claimed to be less susceptible than their average peers to broad descriptions of social influences, and they also claimed to be less susceptible than specific peers to specific instances of conformity. These studies further demonstrated that this asymmetry is not simply the result of social desirability, but it is also rooted in people's attention to introspective vs. behavioral information when making conformity assessments. Our participants displayed an introspection illusion, placing more weight on introspective evidence of conformity (relative to behavioral evidence) when judging their own susceptibility to social influence as opposed to someone else's. Implications for selfother asymmetries, implicit social influence, and interpersonal conflict are discussed.",
+     "citations": 3,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.2139/ssrn.977085",
+     "short_cite": "Pronin et al. (2007)"
+    },
+    {
+     "title": "The Ecology of Language: Insight and Illusion",
+     "authors": [],
+     "year": null,
+     "doi": "10.1007/springerreference_60127",
+     "url": "https://doi.org/10.1007/springerreference_60127",
+     "venue": "SpringerReference",
+     "kind": "reference-entry",
+     "abstract": null,
+     "citations": 0,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1007/springerreference_60127",
+     "short_cite": "Unknown (n.d.)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.628
+    },
+    "nearest": {
+     "topic": "HM-20261116-02"
+    },
+    "duplicates": []
+   },
+   "total": 44.93,
+   "blockers": []
+  },
+  {
+   "topic": "The T-Shirt Spotlight Experiment",
+   "angle": "Wearing an embarrassing Barry Manilow t-shirt into a crowded room revealed that we overestimate how many people notice our social blunders by more than double.",
+   "key_study": "Gilovich, Medvec, & Savitsky (2000), 'The spotlight effect in social judgment: An egocentric bias in estimates of the salience of one's own actions and appearance', Journal of Personality and Social Psychology.",
+   "search_queries": [
+    "Gilovich Medvec Savitsky 2000 spotlight effect",
+    "spotlight effect Barry Manilow t-shirt experiment"
+   ],
+   "story_format": "experiment_story",
+   "visual_ideas": "First-person POV entering a seminar room wearing a gaudy retro t-shirt with a literal blazing theatrical spotlight beaming down, which suddenly cuts to wide surveillance footage showing everyone looking at their phones.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 10,
+    "storytelling": 9,
+    "visual_potential": 9,
+    "educational_value": 8,
+    "discussion": 7,
+    "competition": 7,
+    "research_credibility": 10.0,
+    "originality": 2.63,
+    "saturation": 6.67
+   },
+   "pillar": "psych_experiments",
+   "proposed_at": "2026-11-17T08:56:54.396691+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "The spotlight effect in social judgment: An egocentric bias in estimates of the salience of one's own actions and appearance.",
+     "authors": [
+      "Gilovich, Thomas",
+      "Medvec, Victoria Husted",
+      "Savitsky, Kenneth"
+     ],
+     "year": 2000,
+     "doi": "10.1037/0022-3514.78.2.211",
+     "url": "https://doi.org/10.1037/0022-3514.78.2.211",
+     "venue": "Journal of Personality and Social Psychology",
+     "kind": "journal-article",
+     "abstract": "This research provides evidence that people overestimate the extent to which their actions and appearance are noted by others, a phenomenon dubbed the spotlight effect. In Studies 1 and 2, participants who were asked to don a T-shirt depicting either a flattering or potentially embarrassing image overestimated the number of observers who would be able to recall what was pictured on the shirt. In Study 3, participants in a group discussion overestimated how prominent their positive and negative utterances were to their fellow discussants. Studies 4 and 5 provide evidence supporting an anchoring-and-adjustment interpretation of the spotlight effect. In particular, people appear to anchor on their own rich phenomenological experience and then adjust--insufficiently--to take into account the perspective of others. The discussion focuses on the manifestations and implications of the spotlight effect across a host of everyday social phenomena.",
+     "citations": 366,
+     "found_via": [
+      "crossref",
+      "pubmed"
+     ],
+     "pmid": "10707330",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1037/0022-3514.78.2.211",
+     "short_cite": "Gilovich et al. (2000)"
+    },
+    {
+     "title": "The spotlight effect and the illusion of transparency in social anxiety.",
+     "authors": [
+      "Brown, Michael A",
+      "Stopa, Lusia"
+     ],
+     "year": 2007,
+     "doi": "10.1016/j.janxdis.2006.11.006",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/17166695/",
+     "venue": "Journal of anxiety disorders",
+     "kind": "journal-article",
+     "abstract": "[Clark, D. M., & Wells, A. (1995). A cognitive model of social phobia. In: R. G. Heimberg, M. R. Liebowitz, D. A. Hope, & F. R. Schneier (Eds.), Social phobia: diagnosis, assessment, and treatment (pp. 69-93). New York: Guildford Press] cognitive model of social phobia suggests that both public and private sources of information contribute to the construction of the self as a social object, which is thought to maintain the disorder. This study used two concepts developed in social psychology that might help to explain the processes that contribute to the development of this constructed self. These two concepts are the spotlight effect [Gilovich, T., Medvec, V. H., & Savitsky, K. (2000). The spotlight effect in social judgment: an egocentric bias in estimates of the salience of one's own actions and appearance. Journal of Personality and Social Psychology, 78(2), 211-222] and the illusion of transparency [Gilovich, T., Medvec, V. H., & Savitsky, K. (1998). The Illusion of transparency: biased assessments of others' ability to read one's own emotional states. Journal of personality and social psychology, 75(2), 332-346]. Participants performed a memory task under either a low or a high social-evaluative condition. In the high social-evaluative condition, participants reported higher levels of the spotlight effect and more negative evaluation of task performance, compared to participants in the low social-evaluative condition. There were no differences between the two conditions in levels of the illusion of transparency. Surprisingly, however, in the low social-evaluative condition, participants reported higher levels of the illusion of transparency than the spotlight effect, whereas, in the high social-evaluative condition, they reported the opposite. Results suggest that the spotlight effect may be specific to social-evaluative concerns, whereas, the illusion of transparency may represent more general features of social anxiety concerns. Implications of the results for Clark and Wells' cognitive model of social phobia model are discussed.",
+     "citations": 41,
+     "found_via": [
+      "openalex",
+      "pubmed"
+     ],
+     "pmid": "17166695",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.janxdis.2006.11.006",
+     "short_cite": "Brown & Stopa (2007)"
+    },
+    {
+     "title": "Using spotlight effect to curb counterfeit consumption – an experimental investigation",
+     "authors": [
+      "Lingjing Zhan",
+      "Piyush Sharma",
+      "Ricky Y. K. Chan"
+     ],
+     "year": 2015,
+     "doi": "10.1108/mip-04-2014-0076",
+     "url": null,
+     "venue": "Marketing Intelligence & Planning",
+     "kind": "article",
+     "abstract": "Purpose – The purpose of this paper is to investigate how counterfeit users estimate the probability of being detected and how this probability affects their counterfeit consumption behaviour. Specifically, it addresses three questions: do perceived social consequences influence counterfeit users’ probability estimate of being detected? What is the psychological mechanism underlying the estimation of this probability? And how does this probability estimate affect counterfeit purchase and usage intentions? Design/methodology/approach – The authors used three scenario-based experimental studies with university students in Hong Kong, a place where counterfeit products are widely available. First study used a factitious brand of jeans as the stimulus and the other two studies used a Ralph Lauren polo shirt. In each study, the authors measured participants’ responses towards counterfeit purchase and the probability of being detected after they read the relevant brand information and had a close-up view of the attributes in the genuine and counterfeit versions. Findings – The authors found that counterfeit users are susceptible to a pessimism bias such that they estimate a higher probability of being detected when they judge the outcome of being detected as more severe and this bias is driven by the spotlight effect in that counterfeit users judging the outcome as more severe tend to perceive that others pay more attention to their counterfeit usage. Moreover, this pessimism bias is mitigated when the target user is another person instead of oneself, thus suggesting the egocentric nature of the bias. Research limitations/implications – The authors used undergraduate students and scenario-based experimental approach in all the studies that may limit the generalisability of the findings. Practical implications – The results suggest that brand managers should emphasise the importance of negative social consequences and highlight the role of outcome severity and egocentric bias in their advertising and communication programmes in order to curb counterfeit consumption. Originality/value – The research contributes to the growing literature on counterfeit consumption by studying the process underlying estimation of the probability of being detected by others, an important but often neglected factor that influences counterfeit purchase decision. The authors also highlight the role of outcome severity and egocentric bias in this process.",
+     "citations": 13,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1108/mip-04-2014-0076",
+     "short_cite": "Zhan et al. (2015)"
+    },
+    {
+     "title": "Noticing Future Me: Reducing Egocentrism Through Mental Imagery",
+     "authors": [
+      "C. Neil Macrae",
+      "Jason P. Mitchell",
+      "Diana L. McNamara",
+      "Marius Golubickis",
+      "Konstantina Andreou",
+      "Sarah Møller",
+      "Katrin Peytcheva",
+      "Johanna K. Falbén",
+      "Brittany M. Christian"
+     ],
+     "year": 2016,
+     "doi": "10.1177/0146167216644961",
+     "url": null,
+     "venue": "Personality and Social Psychology Bulletin",
+     "kind": "article",
+     "abstract": "People drastically overestimate how often others attend to them or notice their unusual features, a phenomenon termed the spotlight effect Despite the prevalence of this egocentric bias, little is known about how to reduce the tendency to see oneself as the object of others' attention. Here, we tested the hypothesis that a basic property of mental imagery-the visual perspective from which an event is viewed-may alleviate a future-oriented variant of the spotlight effect. The results of three experiments supported this prediction. Experiment 1 revealed a reduction in egocentric spotlighting when participants imagined an event in the far compared with near future. Experiments 2 and 3 demonstrated reduced spotlighting and feelings of embarrassment when participants viewed an impending event from a third-person (vs. first-person) vantage point. Simple changes in one's visual perspective may be sufficient to diminish the illusion of personal salience.",
+     "citations": 39,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1177/0146167216644961",
+     "short_cite": "Macrae et al. (2016)"
+    },
+    {
+     "title": "Exploring the role of spotlight effect in pay‐what‐you‐want (PWYW) pricing—An anchoring and adjustment perspective",
+     "authors": [
+      "Rajat Roy",
+      "Piyush Sharma",
+      "Ricky Y. K. Chan",
+      "Vidyasagar M. Potdar"
+     ],
+     "year": 2021,
+     "doi": "10.1002/mar.21474",
+     "url": null,
+     "venue": "Psychology and Marketing",
+     "kind": "article",
+     "abstract": "Abstract This paper investigates social influences on Pay‐What‐You‐Want (PWYW) pricing decisions by combining a socio‐psychological phenomenon, called “spotlight effect” (defined as an egocentric bias while estimating the salience of one's own behavior and external appearance), with the well‐established “anchoring and adjustment” perspective. We test our hypotheses with one field study and two lab experiments. Findings show that when making a payment in PWYW setting, customers perceive greater attention on self (vs. others) and in the presence of distant (vs. close) others, which makes them initially anchor the price they are willing to pay on their internal reference price. However, this anchoring effect is adjusted downwards (i.e., reduced) in the presence of external reference prices. Our findings would help managers understand the factors influencing customers' PWYW pricing decisions, based on their internal and external reference prices. Managers can further use this knowledge to develop more effective strategies to drive higher PWYW prices.",
+     "citations": 41,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1002/mar.21474",
+     "short_cite": "Roy et al. (2021)"
+    },
+    {
+     "title": "The Spotlight Effect Revisited: Overestimating the Manifest Variability of Our Actions and Appearance",
+     "authors": [
+      "Gilovich, Thomas",
+      "Kruger, Justin",
+      "Medvec, Victoria Husted"
+     ],
+     "year": 2002,
+     "doi": "10.1006/jesp.2001.1490",
+     "url": "https://doi.org/10.1006/jesp.2001.1490",
+     "venue": "Journal of Experimental Social Psychology",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 44,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1006/jesp.2001.1490",
+     "short_cite": "Gilovich et al. (2002)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.634
+    },
+    "nearest": {
+     "topic": "HM-20261116-02"
+    },
+    "duplicates": []
+   },
+   "total": 50.26,
+   "blockers": []
+  },
+  {
+   "topic": "The Cluttered-Mind Speedup (Attribute Substitution)",
+   "angle": "Holding an 8-digit number in your working memory instantly strips away your ability to make reflective decisions, turning your cognitive choices into raw, impulsive reflex.",
+   "key_study": "Shiv & Fedorikhin (1999), 'Heart and mind in conflict: The interplay of cognitive busyness and affective response in consumer choice', Journal of Consumer Research.",
+   "search_queries": [
+    "Shiv Fedorikhin 1999 heart mind conflict",
+    "cognitive load chocolate cake fruit salad Shiv"
+   ],
+   "story_format": "experiment_story",
+   "visual_ideas": "A subject rehearsing digits hovering in glowing augmented-reality text while walking down a hallway, arriving at a cart to blindly grab chocolate cake over fruit, paired with brain-overlay animations.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 9,
+    "storytelling": 8,
+    "visual_potential": 8,
+    "educational_value": 9,
+    "discussion": 8,
+    "competition": 8,
+    "research_credibility": 6.0,
+    "originality": 2.57,
+    "saturation": 6.67
+   },
+   "pillar": "psych_experiments",
+   "proposed_at": "2026-11-17T08:56:54.396695+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "Heart and Mind in Conflict: the Interplay of Affect and Cognition in Consumer Decision Making",
+     "authors": [
+      "Shiv, Baba",
+      "Fedorikhin, Alexander"
+     ],
+     "year": 1999,
+     "doi": "10.1086/209563",
+     "url": "https://doi.org/10.1086/209563",
+     "venue": "Journal of Consumer Research",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 1554,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1086/209563",
+     "short_cite": "Shiv & Fedorikhin (1999)"
+    },
+    {
+     "title": "Cognitive Biases and Design Research: Using Insights from Behavioral Economics and Cognitive Psychology to Re-evaluate Design Research Methods",
+     "authors": [
+      "Nikki Pfarr",
+      "Judith Gregory"
+     ],
+     "year": 2010,
+     "doi": "10.21606/drs.2008.95",
+     "url": null,
+     "venue": "Proceedings of DRS",
+     "kind": "conference-paper",
+     "abstract": "In light of well-established principles in behavioral economics and cognitive psychology, we consider how minor variants in the structure, framing, and phrasing of several common design research activities may unintentionally elicit more biased participant responses than currently recognized. To begin investigating the relationship between minor modifications to design research activities and changes in participant responses, we propose designs for three experiments, and then explore their weaknesses and limitations through a short-term pilot study. In our discussion, we suggest that a better understanding of cognitive biases may be used to produce more accurate and salient participant responses – either by minimizing or by explicitly eliciting activity- and context-induced biases as appropriate to the research at hand. Additionally, we propose that recognition of context-dependent preferences could lead to more holistic models of user behavior. This early research is a work in progress. The principle aim of this paper is to provide a conceptual foundation for additional research into how participants’ cognitive biases might influence the outcome of design research activities, and related implications for research activity design.",
+     "citations": 10,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.21606/drs.2008.95",
+     "short_cite": "Pfarr & Gregory (2010)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.639
+    },
+    "nearest": {
+     "topic": "HM-20261116-02"
+    },
+    "duplicates": []
+   },
+   "total": 45.06,
+   "blockers": []
+  },
+  {
+   "topic": "Haptic Warmth and Interpersonal Trust",
+   "angle": "Holding a warm cup of coffee for just thirty seconds primes people to perceive a stranger as significantly more generous, caring, and trustworthy than holding iced coffee does.",
+   "key_study": "Williams & Bargh (2008), 'Experiencing physical warmth promotes interpersonal warmth', Science.",
+   "search_queries": [
+    "Williams Bargh 2008 physical warmth interpersonal warmth",
+    "experiencing physical warmth promotes interpersonal warmth Science"
+   ],
+   "story_format": "unexpected_behaviour",
+   "visual_ideas": "Macro shot of hands accepting an elevator coffee handoff with thermal heat-map camera footage fading to reveal a warm psychological halo around an otherwise neutral actor.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 8,
+    "storytelling": 8,
+    "visual_potential": 9,
+    "educational_value": 9,
+    "discussion": 9,
+    "competition": 7,
+    "research_credibility": 10.0,
+    "originality": 2.97,
+    "saturation": 6.67
+   },
+   "pillar": "psych_experiments",
+   "proposed_at": "2026-11-17T08:56:54.396699+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "Experiencing Physical Warmth Promotes Interpersonal Warmth",
+     "authors": [
+      "Williams, Lawrence E.",
+      "Bargh, John A."
+     ],
+     "year": 2008,
+     "doi": "10.1126/science.1162548",
+     "url": "https://doi.org/10.1126/science.1162548",
+     "venue": "Science",
+     "kind": "journal-article",
+     "abstract": "“Warmth” is the most powerful personality trait in social judgment, and attachment theorists have stressed the importance of warm physical contact with caregivers during infancy for healthy relationships in adulthood. Intriguingly, recent research in humans points to the involvement of the insula in the processing of both physical temperature and interpersonal warmth (trust) information. Accordingly, we hypothesized that experiences of physical warmth (or coldness) would increase feelings of interpersonal warmth (or coldness), without the person's awareness of this influence. In study 1, participants who briefly held a cup of hot (versus iced) coffee judged a target person as having a “warmer” personality (generous, caring); in study 2, participants holding a hot (versus cold) therapeutic pad were more likely to choose a gift for a friend instead of for themselves.",
+     "citations": 915,
+     "found_via": [
+      "crossref",
+      "pubmed"
+     ],
+     "pmid": "18948544",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1126/science.1162548",
+     "short_cite": "Williams & Bargh (2008)"
+    },
+    {
+     "title": "No Evidence That Experiencing Physical Warmth Promotes Interpersonal \t\t\t\t\tWarmth",
+     "authors": [
+      "Chabris, Christopher F.",
+      "Heck, Patrick R.",
+      "Mandart, Jaclyn",
+      "Benjamin, Daniel J.",
+      "Simons, Daniel J."
+     ],
+     "year": 2019,
+     "doi": "10.1027/1864-9335/a000361",
+     "url": "https://doi.org/10.1027/1864-9335/a000361",
+     "venue": "Social Psychology",
+     "kind": "journal-article",
+     "abstract": "Abstract. Williams and Bargh (2008) reported that holding a hot cup of coffee caused participants to judge a person’s personality as warmer and that holding a therapeutic heat pad caused participants to choose rewards for other people rather than for themselves. These experiments featured large effects ( r = .28 and .31), small sample sizes (41 and 53 participants), and barely statistically significant results. We attempted to replicate both experiments in field settings with more than triple the sample sizes (128 and 177) and double-blind procedures, but found near-zero effects ( r = −.03 and .02). In both cases, Bayesian analyses suggest there is substantially more evidence for the null hypothesis of no effect than for the original physical warmth priming hypothesis.",
+     "citations": 46,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1027/1864-9335/a000361",
+     "short_cite": "Chabris et al. (2019)"
+    },
+    {
+     "title": "The effects of temperature priming on cooperation in the iterated prisoner's dilemma.",
+     "authors": [
+      "Storey, Simon",
+      "Workman, Lance"
+     ],
+     "year": 2013,
+     "doi": "10.1177/147470491301100106",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/23348419/",
+     "venue": "Evolutionary psychology : an international journal of evolutionary approaches to psychology and behavior",
+     "kind": "journal-article",
+     "abstract": "Based on initial research findings by Williams and Bargh (2008) and Kang, Williams, Clark, Gray and Bargh (2011) on the interaction between interpersonal and physical warmth, theoretical models such as cognitive scaffolding and the importance of evaluations of interpersonal warmth in trust-based decisions, this experiment investigated the effect of temperature priming on 30 pairs of British university students with hot and cold objects on frequency of cooperation in a game of iterated Prisoner's Dilemma. Participants were found to cooperate significantly more frequently when primed with hot objects than with cold objects, supporting the assertion that physical warmth sensation positively affects interpersonal trust evaluation. No support was found for the prediction that male-male pairs would cooperate less than female-female pairs. The implications of these findings to evolutionary and developmental theories of interpersonal warmth are discussed.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "23348419",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1177/147470491301100106",
+     "short_cite": "Storey & Workman (2013)"
+    },
+    {
+     "title": "B-1 Experiencing physical warmth promotes interpersonal warmth : A replication study of Williams & Bargh(2008)",
+     "authors": [
+      "萌 塩沢",
+      "朋子 大江",
+      "要 望月"
+     ],
+     "year": 2012,
+     "doi": null,
+     "url": null,
+     "venue": "日本行動分析学会年次大会プログラム・発表論文集",
+     "kind": "article",
+     "abstract": null,
+     "citations": 0,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "t:b1experiencingphysicalwarmthpromotesinterpersonalwarmtharepl:2012",
+     "short_cite": "塩沢 et al. (2012)"
+    },
+    {
+     "title": "Replikacija studije \"Doživljavanje fizičke topline podstiče interpersonalnu toplinu\" autora Williams i Bargh (2018) / Replication of the study \"Experiencing Physical Warmth Promotes Interpersonal Warmth\" by Williams and Bargh (2008)",
+     "authors": [
+      "Bojana M. Dinić",
+      "Bojana Bodroža",
+      "Dušica Lazović",
+      "Srđan Stojanović",
+      "Leontij Sivč",
+      "Milica Klajn"
+     ],
+     "year": 2026,
+     "doi": "10.17605/osf.io/y3ubj",
+     "url": null,
+     "venue": null,
+     "kind": "preprint",
+     "abstract": "Replikacija studije „Experiencing Physical Warmth Promotes Interpersonal Warmth“ autora Lawrence E. Williams i John A. Bargh (2008). Replikacija kombinuje elemente prve i druge eksperimentalne studije, testirajući osnovnu hipotezu da taktilno iskustvo fizičke toplote utiče na interpersonalnu toplinu i prosocijalno ponašanje, odnosno da će izlaganje fizički toplim stimulusima dovesti do pozitivnije procene drugih osoba i veće sklonosti ka prosocijalnim izborima. Pored testiranja osnovne hipoteze iz originalne studije, naša studija uključuje i ekstenziju kojom se ispituje uloga individualnih razlika u interpersonalnoj toplini (u okviru cirkumpleks modela ličnosti) kao kovarijate, kao i proširenje mere prosocijalnog ponašanja uvođenjem dodatne opcije donacije (više informacija u preregistraciji). Williams, L. E., & Bargh, J. A. (2008). Experiencing physical warmth promotes interpersonal warmth. Science, 322(5901), 606–607. https://doi.org/10.1126/science.1162548",
+     "citations": null,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.17605/osf.io/y3ubj",
+     "short_cite": "Dinić et al. (2026)"
+    },
+    {
+     "title": "Does Physical Warmth Prime Social Warmth?",
+     "authors": [
+      "Bargh, John A.",
+      "Melnikoff, David"
+     ],
+     "year": 2019,
+     "doi": "10.1027/1864-9335/a000387",
+     "url": "https://doi.org/10.1027/1864-9335/a000387",
+     "venue": "Social Psychology",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 12,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1027/1864-9335/a000387",
+     "short_cite": "Bargh & Melnikoff (2019)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.605
+    },
+    "nearest": {
+     "topic": "HM-20261116-02"
+    },
+    "duplicates": []
+   },
+   "total": 50.58,
+   "blockers": []
+  },
+  {
+   "topic": "The Illusion of Explanatory Depth",
+   "angle": "Most adults believe they fully understand how everyday mechanisms like zippers and flush toilets work, until forced to draw the step-by-step physical interaction.",
+   "key_study": "Keil & Wilson (2001) / Rozenblit & Keil (2002), 'The misunderstood limits of folk science: An illusion of explanatory depth', Cognitive Science.",
+   "search_queries": [
+    "Rozenblit Keil 2002 illusion explanatory depth",
+    "cognitive science illusion of explanatory depth zipper"
+   ],
+   "story_format": "bias_demonstration",
+   "visual_ideas": "Rapid montage of confident people rating their understanding a 7 out of 7, immediately followed by top-down desk footage of their pens hesitating and drawing bizarre, broken zipper teeth diagrams.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 9,
+    "storytelling": 8,
+    "visual_potential": 9,
+    "educational_value": 10,
+    "discussion": 8,
+    "competition": 8,
+    "research_credibility": 10.0,
+    "originality": 2.34,
+    "saturation": 6.67
+   },
+   "pillar": "psych_experiments",
+   "proposed_at": "2026-11-17T08:56:54.396702+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "The misunderstood limits of folk science: an illusion of explanatory depth",
+     "authors": [
+      "Rozenblit, Leonid",
+      "Keil, Frank"
+     ],
+     "year": 2002,
+     "doi": "10.1207/s15516709cog2605_1",
+     "url": "https://doi.org/10.1207/s15516709cog2605_1",
+     "venue": "Cognitive Science",
+     "kind": "journal-article",
+     "abstract": "Abstract \n                   People feel they understand complex phenomena with far greater precision, coherence, and depth than they really do; they are subject to an illusion—an illusion of explanatory depth. The illusion is far stronger for explanatory knowledge than many other kinds of knowledge, such as that for facts, procedures or narratives. The illusion for explanatory knowledge is most robust where the environment supports real‐time explanations with visible mechanisms. We demonstrate the illusion of depth with explanatory knowledge in Studies 1–6. Then we show differences in overconfidence about knowledge across different knowledge domains in Studies 7–10. Finally, we explore the mechanisms behind the initial confidence and behind overconfidence in Studies 11 and 12, and discuss the implications of our findings for the roles of intuitive theories in concepts and cognition.",
+     "citations": 719,
+     "found_via": [
+      "crossref",
+      "pubmed"
+     ],
+     "pmid": "21442007",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1207/s15516709cog2605_1",
+     "short_cite": "Rozenblit & Keil (2002)"
+    },
+    {
+     "title": "Understanding, fast and shallow: Individual differences in memory performance associated with cognitive load predict the illusion of explanatory depth",
+     "authors": [
+      "Christian David Gaviria Martínez",
+      "Javier Corredor"
+     ],
+     "year": 2024,
+     "doi": "10.3758/s13421-024-01616-6",
+     "url": null,
+     "venue": "Memory & Cognition",
+     "kind": "article",
+     "abstract": "People are often overconfident about their ability to explain how everyday phenomena and artifacts work (devices, natural processes, historical events, etc.). However, the metacognitive mechanisms involved in this bias have not been fully elucidated. The aim of this study was to establish whether the ability to perform deliberate and analytic processes moderates the effect of informational cues such as the social desirability of knowledge on the Illusion of Explanatory Depth (IOED). To this purpose, the participants' cognitive load was manipulated as they provided initial estimates of causal understanding of national historical events in the standard IOED paradigm. The results showed that neither the social desirability of specific causal knowledge nor the cognitive load manipulations had direct effects on the IOED. However, subsequent exploratory analyses indicated that high cognitive load was related to lower performance on concurrent memory tasks, which in turn was associated with a higher IOED magnitude. Higher analytical processing was also related to lower IOED. Implications for both dual-process models of metacognition and the design of task environments that help to reduce this bias are discussed.",
+     "citations": 6,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3758/s13421-024-01616-6",
+     "short_cite": "Martínez & Corredor (2024)"
+    },
+    {
+     "title": "Broad effects of shallow understanding: Explaining an unrelated phenomenon exposes the illusion of explanatory depth",
+     "authors": [
+      "Ethan Andrew Meyers",
+      "Jeremy David Gretton",
+      "Joshua R. C. Budge",
+      "Jonathan Albert Fugelsang",
+      "Derek J. Koehler"
+     ],
+     "year": 2023,
+     "doi": "10.1017/jdm.2023.24",
+     "url": null,
+     "venue": "Judgment and Decision Making",
+     "kind": "article",
+     "abstract": "Abstract People often overestimate their understanding of how things work. For instance, people believe that they can explain even ordinary phenomena such as the operation of zippers and speedometers in greater depth than they really can. This is called the illusion of explanatory depth. Fortunately, a person can expose the illusion by attempting to generate a causal explanation for how the phenomenon operates (e.g., how a zipper works). This might be because explanation makes salient the gaps in a person’s knowledge of that phenomenon. However, recent evidence suggests that people might be able to expose the illusion by instead explaining a different phenomenon. Across three preregistered experiments, we tested whether the process of explaining one phenomenon (e.g., how a zipper works) would lead someone to report knowing less about a completely different phenomenon (e.g., how snow forms). In each experiment, we found that attempting to explain one phenomenon led participants to report knowing less about various phenomena. For example, participants reported knowing less about how snow forms after attempting to explain how a zipper works. We discuss alternative accounts of the illusion of explanatory depth that might better fit our results. We also consider the utility of explanation as an indirect, non-confrontational debiasing method in which a person generalizes a feeling of ignorance about one phenomenon to their knowledge base more generally.",
+     "citations": 10,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1017/jdm.2023.24",
+     "short_cite": "Meyers et al. (2023)"
+    },
+    {
+     "title": "Knowing the limits of one’s understanding: The development of an awareness of an illusion of explanatory depth",
+     "authors": [
+      "Mills, Candice M",
+      "Keil, Frank C"
+     ],
+     "year": 2004,
+     "doi": "10.1016/j.jecp.2003.09.003",
+     "url": "https://doi.org/10.1016/j.jecp.2003.09.003",
+     "venue": "Journal of Experimental Child Psychology",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 120,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.jecp.2003.09.003",
+     "short_cite": "Mills & Keil (2004)"
+    },
+    {
+     "title": "The Illusion of Explanatory Depth [Microwave Bytes Back]",
+     "authors": [
+      "John Wood"
+     ],
+     "year": 2014,
+     "doi": "10.1109/mmm.2014.2356116",
+     "url": null,
+     "venue": "IEEE Microwave Magazine",
+     "kind": "article",
+     "abstract": "Examines how people feel that they understand complex phenomena with far greater precision, coherence, and depth than they actually do thus creating an \"illusion of understanding.\" Explores how this impacts experiences, outcomes, and knowledge.",
+     "citations": 1,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1109/mmm.2014.2356116",
+     "short_cite": "Wood (2014)"
+    },
+    {
+     "title": "Types of Cognitive Content and the Role of Relational Processing in the Illusion of Explanatory Depth",
+     "authors": [
+      "Graham M.L. Eglit",
+      "Kenneth J. Kurtz"
+     ],
+     "year": 2011,
+     "doi": null,
+     "url": null,
+     "venue": "eScholarship (California Digital Library)",
+     "kind": "article",
+     "abstract": "Rozenblit and Keil (2002) claim that people are subject to an illusion of explanatory depth (IOED) whereby they believe they understand the world in greater detail, coherence and depth than they actually do.In the present research, we questioned Rozenblit and Keil's conclusions in two ways.First, we tested whether people might overestimate their explanatory knowledge as a result of misconstruing how to initially rate their understanding of stimuli.We found that when directed to consider the physical-mechanical processes of stimuli instead of their functional affordances, participants did in fact offer more accurate estimates of understanding relative to their explanatory performance.Second, we tested whether the explanations participants proffer are misleadingly shallow.We predicted that by encouraging a more relational encoding of stimuli, participants would be able to produce better explanations.However, the results showed that participants' explanations remained shallow after relationally encoding stimuli.",
+     "citations": 1,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "t:typesofcognitivecontentandtheroleofrelationalprocessinginthe:2011",
+     "short_cite": "Eglit & Kurtz (2011)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.659
+    },
+    "nearest": {
+     "topic": "HM-20261116-02"
+    },
+    "duplicates": []
+   },
+   "total": 51.26,
+   "blockers": []
+  },
+  {
+   "topic": "Extraneous Factors in Judicial Decisions",
+   "angle": "Favorable parole rulings plummet from roughly 65% to nearly 0% right before a judge takes a meal break, resetting immediately after eating.",
+   "key_study": "Danziger, Levav, & Avnaim-Pesso (2011), 'Extraneous factors in judicial decisions', PNAS.",
+   "search_queries": [
+    "Danziger Levav Avnaim-Pesso 2011 extraneous factors judicial decisions",
+    "PNAS judicial decisions food breaks parole"
+   ],
+   "story_format": "unexpected_behaviour",
+   "visual_ideas": "A ticking courtroom clock synchronized with a plunging statistical graph overlaying a judge's bench, where an untouched gavel sits next to a growling stomach and an empty lunch plate.",
+   "sensitivity": "low",
+   "scores": {
+    "curiosity": 10,
+    "audience_relevance": 8,
+    "storytelling": 9,
+    "visual_potential": 8,
+    "educational_value": 9,
+    "discussion": 10,
+    "competition": 7,
+    "research_credibility": 10.0,
+    "originality": 3.29,
+    "saturation": 6.67
+   },
+   "pillar": "psych_experiments",
+   "proposed_at": "2026-11-17T08:56:54.396705+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "Extraneous factors in judicial decisions",
+     "authors": [
+      "Danziger, Shai",
+      "Levav, Jonathan",
+      "Avnaim-Pesso, Liora"
+     ],
+     "year": 2011,
+     "doi": "10.1073/pnas.1018033108",
+     "url": "https://doi.org/10.1073/pnas.1018033108",
+     "venue": "Proceedings of the National Academy of Sciences",
+     "kind": "journal-article",
+     "abstract": "Are judicial rulings based solely on laws and facts? Legal formalism holds that judges apply legal reasons to the facts of a case in a rational, mechanical, and deliberative manner. In contrast, legal realists argue that the rational application of legal reasons does not sufficiently explain the decisions of judges and that psychological, political, and social factors influence judicial rulings. We test the common caricature of realism that justice is \"what the judge ate for breakfast\" in sequential parole decisions made by experienced judges. We record the judges' two daily food breaks, which result in segmenting the deliberations of the day into three distinct \"decision sessions.\" We find that the percentage of favorable rulings drops gradually from ≈ 65% to nearly zero within each decision session and returns abruptly to ≈ 65% after a break. Our findings suggest that judicial rulings can be swayed by extraneous variables that should have no bearing on legal decisions.",
+     "citations": 970,
+     "found_via": [
+      "crossref",
+      "pubmed"
+     ],
+     "pmid": "21482790",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1073/pnas.1018033108",
+     "short_cite": "Danziger et al. (2011)"
+    },
+    {
+     "title": "The irrational hungry judge effect revisited: Simulations reveal that the magnitude of the effect is overestimated",
+     "authors": [
+      "Andreas Glöckner"
+     ],
+     "year": 2016,
+     "doi": "10.1017/s1930297500004812",
+     "url": null,
+     "venue": "Judgment and Decision Making",
+     "kind": "article",
+     "abstract": "Abstract Danziger, Levav and Avnaim-Pesso (2011) analyzed legal rulings of Israeli parole boards concerning the effect of serial order in which cases are presented within ruling sessions. They found that the probability of a favorable decision drops from about 65% to almost 0% from the first ruling to the last ruling within each session and that the rate of favorable rulings returns to 65% in a session following a food break. The authors argue that these findings provide support for extraneous factors influencing judicial decisions and cautiously speculate that the effect might be driven by mental depletion. A simulation shows that the observed influence of order can be alternatively explained by a statistical artifact resulting from favorable rulings taking longer than unfavorable ones. An effect of similar magnitude would be produced by a (hypothetical) rational judge who plans ahead minimally and ends a session instead of starting cases that he or she assumes will take longer directly before the break. One methodological detail further increased the magnitude of the artifact and generates it even without assuming any foresight concerning the upcoming case. Implications for this article are discussed and the increased application of simulations to identify nonobvious rational explanations is recommended.",
+     "citations": 116,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1017/s1930297500004812",
+     "short_cite": "Glöckner (2016)"
+    },
+    {
+     "title": "Reply to Weinshall-Margel and Shapard: Extraneous factors in judicial decisions persist",
+     "authors": [
+      "Danziger, Shai",
+      "Levav, Jonathan",
+      "Avnaim-Pesso, Liora"
+     ],
+     "year": 2011,
+     "doi": "10.1073/pnas.1112190108",
+     "url": "https://doi.org/10.1073/pnas.1112190108",
+     "venue": "Proceedings of the National Academy of Sciences",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 12,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1073/pnas.1112190108",
+     "short_cite": "Danziger et al. (2011)"
+    },
+    {
+     "title": "Legal Realism and the Predictability of Judicial Decisions",
+     "authors": [
+      "Matthew Angelosanto"
+     ],
+     "year": 2023,
+     "doi": "10.61838/kman.isslp.2.3.2",
+     "url": null,
+     "venue": "Interdisciplinary Studies in Society, Law, and Politics",
+     "kind": "article",
+     "abstract": "This review article explores the profound implications of legal realism on the predictability of judicial decisions, challenging the conventional notion that legal outcomes can be precisely anticipated through the application of statutes and precedents alone. Legal realism, advocating for a more nuanced understanding of the law, emphasizes the significance of external, social, and psychological factors in shaping judicial behavior. Through a comprehensive analysis of the literature, this article explores the origins and development of legal realism, its theoretical underpinnings, and the debates surrounding its contrast with legal formalism. It further examines the challenges in predicting judicial decisions, highlighting the influence of external factors, the intricacies of legal reasoning and discretion, and the inherent complexity and uncertainty of the law. The implications of legal realism extend to legal education, practice, policy, and reform, advocating for an approach that integrates practical skills, embraces interdisciplinary insights, and fosters a reflective and context-aware practice of law. The review concludes with a discussion on future directions for research and exploration within the legal realist framework, underscoring the importance of empirical studies, technological advancements, and interdisciplinary approaches in enriching our understanding of the law and promoting justice and fairness. This article contributes to the ongoing dialogue on the impact of legal realism, offering insights that are essential for scholars, practitioners, and policymakers in navigating the complexities of modern legal systems.",
+     "citations": 12,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.61838/kman.isslp.2.3.2",
+     "short_cite": "Angelosanto (2023)"
+    },
+    {
+     "title": "Sumerian Judicial Decisions",
+     "authors": [
+      "Lafont, Bertrand"
+     ],
+     "year": 2023,
+     "doi": "10.2307/jj.8784672.9",
+     "url": "https://doi.org/10.2307/jj.8784672.9",
+     "venue": "Judicial Decisions in the Ancient Near East",
+     "kind": "book-chapter",
+     "abstract": null,
+     "citations": 1,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.2307/jj.8784672.9",
+     "short_cite": "Lafont (2023)"
+    },
+    {
+     "title": "Neo-Assyrian Judicial Decisions",
+     "authors": [
+      "Villard, Pierre"
+     ],
+     "year": 2023,
+     "doi": "10.2307/jj.8784672.15",
+     "url": "https://doi.org/10.2307/jj.8784672.15",
+     "venue": "Judicial Decisions in the Ancient Near East",
+     "kind": "book-chapter",
+     "abstract": null,
+     "citations": 1,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.2307/jj.8784672.15",
+     "short_cite": "Villard (2023)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.577
+    },
+    "nearest": {
+     "topic": "HM-20261116-02"
+    },
+    "duplicates": []
+   },
+   "total": 51.85,
    "blockers": []
   },
   {
