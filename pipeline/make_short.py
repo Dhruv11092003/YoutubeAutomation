@@ -214,7 +214,10 @@ class Production:
             script = scriptwriter.revise(self.llm, script, fact.fixes + ed["fixes"], sources, plan, final=final)
             script.update(keep)
         if fact.verdict == "rewrite":
+            before = script
             script, fact = self._cut_unverified(script, fact, sources, topic)
+            if script is not before and fact.verdict == "pass":
+                script, fact = self._smooth_after_cut(script, fact, sources, topic, plan)
         script = scriptwriter.split_long_scenes(script)
         script.pop("_similarity", None)
         self.mark("script", script=script, fact=fact.to_dict(), editorial=ed, script_attempts=attempts,
@@ -250,6 +253,29 @@ class Production:
         again = fact_checker.check_script(draft, sources, self.llm, topic["topic"])
         L.info(f"[{self.pid}] removed {removed} unverified sentence(s); fact-check now {again.verdict}")
         return (draft, again) if again.verdict != "reject" else (script, fact)
+
+    def _smooth_after_cut(self, script, fact, sources, topic, plan):
+        """Cutting unverified sentences can leave gaps and an abrupt ending. One constrained rewrite: fix transitions,
+        plain words instead of jargon, and a closing line that turns it back to the viewer, with NO new facts.
+        Kept only if the fact-check still passes; otherwise the cut version stands."""
+        fixes = ["Sentences were removed because they could not be verified. Smooth the transitions so it flows.",
+                 "Replace technical jargon with plain words a curious 14-year-old understands (keep any term the "
+                 "video is about, but explain it in the same sentence).",
+                 "If the video ends abruptly, add ONE closing line that turns it back to the viewer (what they will "
+                 "notice next time), stating no new fact.",
+                 "Do NOT add any new factual claim, number, study, name or date. Keep every verified sentence's meaning."]
+        try:
+            new = scriptwriter.revise(self.llm, script, fixes, sources, plan)
+            new.update({k: script[k] for k in ("production_id", "topic", "angle", "pillar", "sensitivity") if k in script})
+            again = fact_checker.check_script(new, sources, self.llm, topic["topic"])
+        except Exception as exc:
+            L.info(f"[{self.pid}] smoothing skipped ({str(exc)[:100]})")
+            return script, fact
+        if again.verdict == "pass":
+            L.info(f"[{self.pid}] smoothed the script after cuts ({script.get('word_count')} -> {new.get('word_count')} words)")
+            return new, again
+        L.info(f"[{self.pid}] smoothing added unverifiable wording ({again.verdict}); keeping the cut version")
+        return script, fact
 
     def stage_storyboard(self):
         board = storyboard.build(self.llm, self.d["script"], self.d["fact"], self.strategy["preferences"])
