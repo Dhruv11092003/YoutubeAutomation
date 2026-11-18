@@ -197,8 +197,9 @@ class EdgeEngine:
         for attempt in range(4):
             audio, bounds = bytearray(), []
             async def run():
-                c = edge_tts.Communicate(text, voice, rate=f"{rate:+d}%", proxy=os.environ.get("HTTPS_PROXY"),
-                                         boundary="WordBoundary")
+                name, _, pitch = voice.partition("|")  # "hi-IN-MadhurNeural|+15Hz" = same voice, higher pitch
+                c = edge_tts.Communicate(text, name, rate=f"{rate:+d}%", pitch=pitch or "+0Hz",
+                                         proxy=os.environ.get("HTTPS_PROXY"), boundary="WordBoundary")
                 async for ch in c.stream():
                     if ch["type"] == "audio":
                         audio.extend(ch["data"])
@@ -268,14 +269,17 @@ def narrate(scenes: list[dict], out_dir: Path, models_dir: Path, voice: str = DE
             explicit = sent.endswith("⏸")
             sent = sent.rstrip("⏸")
             spoken = apply_pronunciation(speakable(sent), table)
+            sv = scene.get("voice") or ""
+            vn = sv.partition(":")[2] if sv.partition(":")[0] == used.partition(":")[0] and sv else vname
+            sw = wpm * float(scene.get("speed", 1.0))
             try:
-                audio, bounds = _synth(eng, spoken, vname, wpm)
+                audio, bounds = _synth(eng, spoken, vn, sw)
             except Exception as exc:
                 plain = re.sub(r"\s+", " ", re.sub(r"[^\w\s.,!?'\u0900-\u097F-]", " ", spoken)).strip()
                 try:  # once more as plain words and basic punctuation before changing the narrator's voice
                     if not plain or plain == spoken:
                         raise
-                    audio, bounds = _synth(eng, plain, vname, wpm)
+                    audio, bounds = _synth(eng, plain, vn, sw)
                     if bounds and len(bounds) != len(sent.split()):
                         bounds = None
                 except Exception:

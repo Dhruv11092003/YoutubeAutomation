@@ -1,11 +1,17 @@
 {
-  "_comment": "Overlay on channel.json for the Hindi channel (HM_LANG=hi). Set channel_name/handle once the channel exists.",
-  "channel_name": "The Hidden Mind Hindi",
+  "_comment": "Overlay on channel.json for the Hindi channel (HM_LANG=hi): its OWN niche, a stick-figure comedy built on verified facts. Set channel_name/handle/hero_name once you decide them.",
+  "channel_name": "Hindi stick-figure comedy (name TBD)",
   "handle": "",
+  "format": "stickman_comedy",
+  "hero_name": "चिंटू",
   "language": "hi",
-  "audience": "India, Hindi (Devanagari), conversational Hindustani",
-  "voice": {"primary": "edge:hi-IN-MadhurNeural", "fallback": "edge:hi-IN-SwaraNeural", "target_wpm": 150, "pause_style": "brisk"},
-  "drive": {"root_folder": "HiddenMind Hindi"},
+  "audience": "India; Hindi-speaking teens and young adults",
+  "samples_approved": false,
+  "voice": {"primary": "edge:hi-IN-MadhurNeural", "fallback": "edge:hi-IN-SwaraNeural", "target_wpm": 165, "pause_style": "brisk"},
+  "voices": {"hero": "edge:hi-IN-MadhurNeural|+18Hz", "female": "edge:hi-IN-SwaraNeural|+4Hz",
+             "low": "edge:hi-IN-MadhurNeural|-14Hz", "male": "edge:hi-IN-MadhurNeural|+8Hz"},
+  "production": {"duration_range": [22, 45]},
+  "drive": {"root_folder": "HiddenMind Hindi Comedy"},
   "upload_secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
-  "posting_times_et": ["07:30", "09:30"]
+  "posting_times_ist": ["19:15", "20:45"]
 }

@@ -671,7 +671,7 @@ def main(argv=None) -> int:
         L.error(str(exc))
         return 2
     count = a.count or s.channel.get("videos_per_run", 1)
-    if a.group and not a.pillar:
+    if a.group and not a.pillar and s.channel.get("format") != "stickman_comedy":
         import random
         from .topic_selector import GROUPS
         w = {}
@@ -685,11 +685,16 @@ def main(argv=None) -> int:
     steer = {"content_pillar": a.pillar, "storytelling_format": a.storytelling_format, "hook_type": a.hook, "topic": a.topic}
     results, rc = [], 0
     ids = [a.resume] if a.resume else []
+    cls, suffix = Production, ""
+    if s.channel.get("format") == "stickman_comedy":  # the Hindi comedy channel: its own niche and production line
+        from .comedy import ComedyProduction as cls
+        suffix = "-HI"
+        steer["content_pillar"] = None if a.group else steer["content_pillar"]
     for i in range(count if not a.resume else 1):
-        pid = ids[0] if ids else new_production_id(s.work_dir)
+        pid = ids[0] if ids else new_production_id(s.work_dir) + suffix
         (s.work_dir / pid).mkdir(parents=True, exist_ok=True)
         try:
-            results.append(Production(pid, s, llm, steer).run())
+            results.append(cls(pid, s, llm, steer).run())
         except Exception as exc:
             results.append({"production_id": pid, "status": "failed", "error": str(exc)[:300]})
             rc = 1

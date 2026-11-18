@@ -135,7 +135,8 @@ class OfflineProductionTest(unittest.TestCase):
                             "localize_check:0": lambda p: {"results": []},
                             "metadata_hi": {**F.RESPONSES["metadata"], "title": "क्या सब आपको देख रहे हैं?"}})
         overlay = json.loads((ROOT / "channels" / "hi.json").read_text())
-        hi_channel = {**channel, **{k: ({**channel[k], **v} if isinstance(v, dict) else v) for k, v in overlay.items()}}
+        hi_channel = {**channel, **{k: ({**channel[k], **v} if isinstance(v, dict) and isinstance(channel.get(k), dict) else v)
+                                     for k, v in overlay.items()}}
         hi_settings = Settings(channel=hi_channel, work_dir=settings.work_dir, output_dir=settings.output_dir,
                                cache_dir=settings.cache_dir, models_dir=settings.models_dir, offline=True)
         with mock.patch.dict(os.environ, {"HM_LANG": "hi"}), mock.patch.object(make_short, "load_config", return_value=cfg), \
