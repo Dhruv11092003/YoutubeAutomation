@@ -9300,6 +9300,1291 @@
    },
    "total": 52.4,
    "blockers": []
+  },
+  {
+   "topic": "Evening phone glow pushes your bedtime",
+   "angle": "Evening exposure to blue‑light from smartphones suppresses melatonin and delays sleep onset by ~30 minutes.",
+   "key_study": "Lockley SW et al., 2006, Short-wavelength light exposure and melatonin suppression in humans",
+   "search_queries": [
+    "blue light melatonin suppression 2006",
+    "Lockley 2006 short wavelength light"
+   ],
+   "story_format": "experiment_story",
+   "visual_ideas": "Show a person scrolling phone at night, a glowing blue overlay, a clock ticking later, and a melatonin molecule fading.",
+   "sensitivity": "low",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 9,
+    "storytelling": 8,
+    "visual_potential": 9,
+    "educational_value": 9,
+    "discussion": 7,
+    "competition": 5,
+    "research_credibility": 10.0,
+    "originality": 2.95,
+    "saturation": 10.0
+   },
+   "pillar": "senses_sleep",
+   "proposed_at": "2026-11-18T16:00:30.586824+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.5,
+   "sources": [
+    {
+     "title": "Non-Visual Effects of Light on Melatonin, Alertness and Cognitive Performance: Can Blue-Enriched Light Keep Us Alert?",
+     "authors": [
+      "Sarah L. Chellappa",
+      "Roland Steiner",
+      "Peter Blattner",
+      "Peter Oelhafen",
+      "Thomas Götz",
+      "Christian Cajochen"
+     ],
+     "year": 2011,
+     "doi": "10.1371/journal.pone.0016429",
+     "url": null,
+     "venue": "PLoS ONE",
+     "kind": "article",
+     "abstract": "BACKGROUND: Light exposure can cascade numerous effects on the human circadian process via the non-imaging forming system, whose spectral relevance is highest in the short-wavelength range. Here we investigated if commercially available compact fluorescent lamps with different colour temperatures can impact on alertness and cognitive performance. METHODS: Sixteen healthy young men were studied in a balanced cross-over design with light exposure of 3 different light settings (compact fluorescent lamps with light of 40 lux at 6500K and at 2500K and incandescent lamps of 40 lux at 3000K) during 2 h in the evening. RESULTS: Exposure to light at 6500K induced greater melatonin suppression, together with enhanced subjective alertness, well-being and visual comfort. With respect to cognitive performance, light at 6500K led to significantly faster reaction times in tasks associated with sustained attention (Psychomotor Vigilance and GO/NOGO Task), but not in tasks associated with executive function (Paced Visual Serial Addition Task). This cognitive improvement was strongly related with attenuated salivary melatonin levels, particularly for the light condition at 6500K. CONCLUSIONS: Our findings suggest that the sensitivity of the human alerting and cognitive response to polychromatic light at levels as low as 40 lux, is blue-shifted relative to the three-cone visual photopic system. Thus, the selection of commercially available compact fluorescent lights with different colour temperatures significantly impacts on circadian physiology and cognitive performance at home and in the workplace.",
+     "citations": 641,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1371/journal.pone.0016429",
+     "short_cite": "Chellappa et al. (2011)"
+    },
+    {
+     "title": "High Sensitivity of the Human Circadian Melatonin Rhythm to Resetting by Short Wavelength Light",
+     "authors": [
+      "Lockley, Steven W.",
+      "Brainard, George C.",
+      "Czeisler, Charles A."
+     ],
+     "year": 2003,
+     "doi": "10.1210/jc.2003-030570",
+     "url": "https://doi.org/10.1210/jc.2003-030570",
+     "venue": "The Journal of Clinical Endocrinology &amp; Metabolism",
+     "kind": "journal-article",
+     "abstract": "The endogenous circadian oscillator in mammals, situated in the suprachiasmatic nuclei, receives environmental photic input from specialized subsets of photoreceptive retinal ganglion cells. The human circadian pacemaker is exquisitely sensitive to ocular light exposure, even in some people who are otherwise totally blind. The magnitude of the resetting response to white light depends on the timing, intensity, duration, number and pattern of exposures. We report here that the circadian resetting response in humans, as measured by the pineal melatonin rhythm, is also wavelength dependent. Exposure to 6.5 h of monochromatic light at 460 nm induces a two-fold greater circadian phase delay than 6.5 h of 555 nm monochromatic light of equal photon density. Similarly, 460 nm monochromatic light causes twice the amount of melatonin suppression compared to 555 nm monochromatic light, and is dependent on the duration of exposure in addition to wavelength. These studies demonstrate that the peak of sensitivity of the human circadian pacemaker to light is blue-shifted relative to the three-cone visual photopic system, the sensitivity of which peaks at ∼555 nm. Thus photopic lux, the standard unit of illuminance, is inappropriate when quantifying the photic drive required to reset the human circadian pacemaker.",
+     "citations": 663,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1210/jc.2003-030570",
+     "short_cite": "Lockley et al. (2003)"
+    },
+    {
+     "title": "Melatonin suppression by melanopsin-weighted light in patients with bipolar I disorder compared to healthy controls",
+     "authors": [
+      "Philipp S. Ritter",
+      "Falk Wieland",
+      "Debra Jean Skene",
+      "Andrea Pfennig",
+      "Maria Weiss",
+      "Michael Bauer",
+      "Emanuel Severus",
+      "Henry Güldner",
+      "Cathrin Sauer",
+      "Bettina Soltmann",
+      "Stefanie Neumann"
+     ],
+     "year": 2020,
+     "doi": "10.1503/jpn.190005",
+     "url": null,
+     "venue": "Journal of Psychiatry and Neuroscience",
+     "kind": "article",
+     "abstract": "Background: Multiple lines of evidence suggest that the onset and course of bipolar disorder is influenced by environmental light conditions. Increased suppression of melatonin by light (supersensitivity) in patients with bipolar disorder has been postulated as an endophenotype by several studies. However, due to methodological shortcomings, the results of these studies remain inconclusive. This study investigated melatonin suppression in euthymic patients with bipolar I disorder using evening blue light specifically targeting the melanopsin system. Methods: Melatonin suppression was assessed in euthymic patients with bipolar I disorder and healthy controls by exposure to monochromatic blue light (λmax = 475 nm; photon density = 1.6 × 1013 photons/cm2/s) for 30 minutes at 2300 h, administered via a ganzfeld dome for highly uniform light exposure. Serum melatonin concentrations were determined from serial blood sampling via radioimmunoassay. All participants received mydriatic eye drops and were genotyped for the PER3 VNTR polymorphism to avoid or adjust for potential confounding. As secondary outcomes, serum melatonin concentrations during dark conditions and after monochromatic red light exposure (λmax = 624 nm; photon density = 1.6 × 1013 photons/cm2/s) were also investigated. Changes in subjective alertness were investigated for all 3 lighting conditions. Results: A total of 90 participants (57 controls, 33 bipolar I disorder) completed the study. Melatonin suppression by monochromatic blue light did not differ between groups (F1,80 = 0.56; p = 0.46). Moreover, there were no differences in melatonin suppression by monochromatic red light (F1,82 = 1.80; p = 0.18) or differences in melatonin concentrations during dark conditions (F1,74 = 1.16; p = 0.29). Healthy controls displayed a stronger increase in subjective alertness during exposure to blue light than patients with bipolar I disorder (t85 = 2.28; p = 0.027). Limitations: Large interindividual differences in melatonin kinetics may have masked a true difference. Conclusion: Despite using a large cohort and highly controlled laboratory conditions, we found no differences in melatonin suppression between euthymic patients with bipolar I disorder and healthy controls. These findings do not support the notion that supersensitivity is a valid endophenotype in bipolar I disorder.",
+     "citations": 26,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1503/jpn.190005",
+     "short_cite": "Ritter et al. (2020)"
+    },
+    {
+     "title": "Light Pollution, Circadian Photoreception, and Melatonin in Vertebrates",
+     "authors": [
+      "Maja Grubisić",
+      "Abraham Haim",
+      "Pramod Bhusal",
+      "Davide M. Dominoni",
+      "Katharina M. A. Gabriel",
+      "Andreas Jechow",
+      "Franziska Kupprat",
+      "Amit Lerner",
+      "Paul Marchant",
+      "William D. Riley",
+      "Katarína Stebelová",
+      "Roy H. A. van Grunsven",
+      "Michal Zeman",
+      "Abed Elsalam Zubidat",
+      "Franz Hölker"
+     ],
+     "year": 2019,
+     "doi": "10.3390/su11226400",
+     "url": null,
+     "venue": "Sustainability",
+     "kind": "article",
+     "abstract": "Artificial light at night (ALAN) is increasing exponentially worldwide, accelerated by the transition to new efficient lighting technologies. However, ALAN and resulting light pollution can cause unintended physiological consequences. In vertebrates, production of melatonin—the “hormone of darkness” and a key player in circadian regulation—can be suppressed by ALAN. In this paper, we provide an overview of research on melatonin and ALAN in vertebrates. We discuss how ALAN disrupts natural photic environments, its effect on melatonin and circadian rhythms, and different photoreceptor systems across vertebrate taxa. We then present the results of a systematic review in which we identified studies on melatonin under typical light-polluted conditions in fishes, amphibians, reptiles, birds, and mammals, including humans. Melatonin is suppressed by extremely low light intensities in many vertebrates, ranging from 0.01–0.03 lx for fishes and rodents to 6 lx for sensitive humans. Even lower, wavelength-dependent intensities are implied by some studies and require rigorous testing in ecological contexts. In many studies, melatonin suppression occurs at the minimum light levels tested, and, in better-studied groups, melatonin suppression is reported to occur at lower light levels. We identify major research gaps and conclude that, for most groups, crucial information is lacking. No studies were identified for amphibians and reptiles and long-term impacts of low-level ALAN exposure are unknown. Given the high sensitivity of vertebrate melatonin production to ALAN and the paucity of available information, it is crucial to research impacts of ALAN further in order to inform effective mitigation strategies for human health and the wellbeing and fitness of vertebrates in natural ecosystems.",
+     "citations": 261,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3390/su11226400",
+     "short_cite": "Grubisić et al. (2019)"
+    },
+    {
+     "title": "Wavelength-dependent effects of evening light exposure on sleep architecture and sleep EEG power density in men.",
+     "authors": [
+      "Münch, Mirjam",
+      "Kobialka, Szymon",
+      "Steiner, Roland",
+      "Oelhafen, Peter",
+      "Wirz-Justice, Anna",
+      "Cajochen, Christian"
+     ],
+     "year": 2006,
+     "doi": "10.1152/ajpregu.00478.2005",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/16439671/",
+     "venue": "American journal of physiology. Regulatory, integrative and comparative physiology",
+     "kind": "journal-article",
+     "abstract": "Light strongly influences the circadian timing system in humans via non-image-forming photoreceptors in the retinal ganglion cells. Their spectral sensitivity is highest in the short-wavelength range of the visible light spectrum as demonstrated by melatonin suppression, circadian phase shifting, acute physiological responses, and subjective alertness. We tested the impact of short wavelength light (460 nm) on sleep EEG power spectra and sleep architecture. We hypothesized that its acute action on sleep is similar in magnitude to reported effects for polychromatic light at higher intensities and stronger than longer wavelength light (550 nm). The sleep EEGs of eight young men were analyzed after 2-h evening exposure to blue (460 nm) and green (550 nm) light of equal photon densities (2.8 x 10(13) photons x cm(-2) x s(-1)) and to dark (0 lux) under constant posture conditions. The time course of EEG slow-wave activity (SWA; 0.75-4.5 Hz) across sleep cycles after blue light at 460 nm was changed such that SWA was slightly reduced in the first and significantly increased during the third sleep cycle in parietal and occipital brain regions. Moreover, blue light significantly shortened rapid eye movement (REM) sleep duration during these two sleep cycles. Thus the light effects on the dynamics of SWA and REM sleep durations were blue shifted relative to the three-cone visual photopic system probably mediated by the circadian, non-image-forming visual system. Our results can be interpreted in terms of an induction of a circadian phase delay and/or repercussions of a stronger alerting effect after blue light, persisting into the sleep episode.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "16439671",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1152/ajpregu.00478.2005",
+     "short_cite": "Münch et al. (2006)"
+    },
+    {
+     "title": "Light-induced melatonin suppression: age-related reduction in response to short wavelength light",
+     "authors": [
+      "HERLJEVIC, M",
+      "MIDDLETON, B",
+      "THAPAN, K",
+      "SKENE, D"
+     ],
+     "year": 2005,
+     "doi": "10.1016/j.exger.2004.12.001",
+     "url": "https://doi.org/10.1016/j.exger.2004.12.001",
+     "venue": "Experimental Gerontology",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 146,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.exger.2004.12.001",
+     "short_cite": "HERLJEVIC et al. (2005)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.606
+    },
+    "nearest": {
+     "topic": "HM-20261118-44"
+    },
+    "duplicates": []
+   },
+   "total": 117.64,
+   "blockers": [],
+   "used": true
+  },
+  {
+   "topic": "Cold feet, faster sleep",
+   "angle": "Warming your feet then cooling them triggers peripheral vasodilation that drops core temperature, making you fall asleep faster.",
+   "key_study": "Kräuchi K et al., 2000, Core body temperature and sleep onset latency",
+   "search_queries": [
+    "foot cooling sleep onset latency 2000",
+    "Krauchi 2000 body temperature sleep"
+   ],
+   "story_format": "practical_insight",
+   "visual_ideas": "Animation of foot temperature sensor, blood vessels expanding, core temperature chart dropping, person drifting off.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 7,
+    "audience_relevance": 8,
+    "storytelling": 7,
+    "visual_potential": 8,
+    "educational_value": 8,
+    "discussion": 6,
+    "competition": 4,
+    "research_credibility": 10.0,
+    "originality": 2.73,
+    "saturation": 10.0
+   },
+   "pillar": "senses_sleep",
+   "proposed_at": "2026-11-18T16:00:30.586838+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.5,
+   "sources": [
+    {
+     "title": "Diminished Capability to Recognize the Optimal Temperature for Sleep Initiation May Contribute to Poor Sleep in Elderly People",
+     "authors": [
+      "Roy J E M Raymann",
+      "Eus J.W. Van Someren"
+     ],
+     "year": 2008,
+     "doi": "10.5665/sleep/31.9.1301",
+     "url": null,
+     "venue": "SLEEP",
+     "kind": "article",
+     "abstract": "STUDY OBJECTIVES: Sleep propensity and skin temperature are functionally related. In young adults, changes of skin temperature within the comfortable thermoneutral zone affect sleep-onset latency and vigilance performance. Aging is associated with both decreased thermosensitivity and poorer sleep. Our goal was to test whether subtle manipulations of core body and skin temperature affect sleep onset in elderly people without sleep complaints and in elderly insomniacs and whether the subjective perception of these mild body temperature manipulations is preserved with aging and insomnia. DESIGN: In a 2-day semiconstant-routine protocol, 288 sleep-onset latencies were polysomnographically determined while manipulating core body and skin temperatures differentially in warm and cold directions within a comfortable thermoneutral range. SETTING: Sleep laboratory of the Netherlands Institute for Neuroscience. PATIENTS OR PARTICIPANTS: Eight elderly subjects without sleep complaints (65.8 +/- 2.8 years, mean +/- SEM) and 8 elderly insomniacs (59.1 +/- 1.9 years). MEASUREMENTS AND RESULTS: Warming the proximal skin by 0.4 degrees C facilitates sleep onset equally effective in healthy elderly (by 18% ie, by 1.84 minutes [95% confidence interval [CI], 0.76-2.92]) and elderly insomniacs (28%, 2.85 minutes [CI: 2.55-3.18]). These effects were comparable to the results in healthy young subjects, in spite of a marked decrease in the subjective perception of temperature changes in elderly subjects, especially in insomniacs. CONCLUSION: The findings show that mild changes in skin temperature have an effect on sleep propensity in elderly and indicate that elderly insomniacs may have a diminished capability to recognize that a slight increase in bed temperature facilitates the initiation or reinitiation of sleep.",
+     "citations": 114,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.5665/sleep/31.9.1301",
+     "short_cite": "Raymann & Someren (2008)"
+    },
+    {
+     "title": "Effects of feet warming using bed socks on sleep quality and thermoregulatory responses in a cool environment",
+     "authors": [
+      "Yelin Ko",
+      "Joo‐Young Lee"
+     ],
+     "year": 2018,
+     "doi": "10.1186/s40101-018-0172-z",
+     "url": null,
+     "venue": "Journal of PHYSIOLOGICAL ANTHROPOLOGY",
+     "kind": "article",
+     "abstract": "BACKGROUND: As a way of helping to sleep in winter, methods of warming the feet through footbaths or heating pads before bedtime are tried. In particular, bed socks are popular during winter sleeping in Korea, but scientific evidence about the physiological effects of bed socks on sleep quality is rarely reported. The purpose of this study was to evaluate the effect of feet warming using bed socks on sleep quality and thermoregulatory responses during sleep in a cool environment. METHODS: Six young males (22.7 ± 2.0 years in age, 175.6 ± 3.5 cm in height, and 73.1 ± 8.5 kg in body weight) participated in two experimental conditions (with and without feet warming) in a random order. The following variables on sleep quality using a wrist actigraphy were measured during a 7-h sleep at an air temperature of 23 °C with 50% RH: sleep-onset latency, sleep efficiency, total sleep time, number of awakenings, wake after sleep onset, average awakening length, movement index, and fragmentation index. Heart rate and rectal and skin temperatures were monitored during the 7-h sleep. Questionnaire on sleep quality was obtained after awakening in the morning. RESULTS: The results showed that sleep-onset latency was on average 7.5 min shorter, total sleep time was 32 min longer, the number of awakenings was 7.5 times smaller, and sleep efficiency was 7.6% higher for those wearing feet-warming bed socks during a 7-h sleep than control (no bed socks) (all P < 0.05). Also, their foot temperature was maintained on average 1.3 °C higher and the value in the distal-proximal skin temperature gradient was higher for those wearing feet warming bed socks when compared to the control condition (P < 0.05). However, there were no significant differences in heart rate, rectal and mean skin temperature, or in the questionnaire-based subjective evaluations between the two conditions. CONCLUSIONS: Feet warming using bed socks during sleep in a cool environment had positive effects on sleep quality by shortened sleep onset, lengthened sleep time, and lessened awakenings during sleep but had no significant influence on core body temperature. These results imply that sleep quality could be improved by manipulation of the foot temperature throughout sleeping.",
+     "citations": 58,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1186/s40101-018-0172-z",
+     "short_cite": "Ko & Lee (2018)"
+    },
+    {
+     "title": "Functional link between distal vasodilation and sleep-onset latency?",
+     "authors": [
+      "Kräuchi, Kurt",
+      "Cajochen, Christian",
+      "Werth, Esther",
+      "Wirz-Justice, Anna"
+     ],
+     "year": 2000,
+     "doi": "10.1152/ajpregu.2000.278.3.r741",
+     "url": "https://doi.org/10.1152/ajpregu.2000.278.3.r741",
+     "venue": "American Journal of Physiology-Regulatory, Integrative and Comparative Physiology",
+     "kind": "journal-article",
+     "abstract": "Thermoregulatory processes have long been implicated in initiation of human sleep. The purpose of this study was to evaluate the role of heat loss in sleep initiation, under the controlled conditions of a constant-routine protocol modified to permit nocturnal sleep. Heat loss was indirectly measured by means of the distal-to-proximal skin temperature gradient (DPG). A stepwise regression analysis revealed that the DPG was the best predictor variable for sleep-onset latency (compared with core body temperature or its rate of change, heart rate, melatonin onset, and subjective sleepiness ratings). This study provides evidence that selective vasodilation of distal skin regions (and hence heat loss) promotes the rapid onset of sleep.",
+     "citations": 295,
+     "found_via": [
+      "crossref",
+      "pubmed"
+     ],
+     "pmid": "10712296",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1152/ajpregu.2000.278.3.r741",
+     "short_cite": "Kräuchi et al. (2000)"
+    },
+    {
+     "title": "The Temperature Dependence of Sleep",
+     "authors": [
+      "Edward C. Harding",
+      "Nicholas P. Franks",
+      "William Wisden"
+     ],
+     "year": 2019,
+     "doi": "10.3389/fnins.2019.00336",
+     "url": null,
+     "venue": "Frontiers in Neuroscience",
+     "kind": "review",
+     "abstract": "Mammals have evolved a range of behavioural and neurological mechanisms that coordinate cycles of thermoregulation and sleep. Whether diurnal or nocturnal, sleep onset and a reduction in core temperature occur together. Non-rapid eye movement (NREM) sleep episodes are also accompanied by core and brain cooling. Thermoregulatory behaviours, like nest building and curling up, accompany this circadian temperature decline in preparation for sleeping. This could be a matter of simply comfort as animals seek warmth to compensate for lower temperatures. However, in both humans and other mammals, direct skin warming can shorten sleep-latency and promote NREM sleep. We discuss the evidence that body cooling and sleep are more fundamentally connected and that thermoregulatory behaviours, prior to sleep, form warm microclimates that accelerate NREM directly through neuronal circuits. Paradoxically, this warmth might also induce vasodilation and body cooling. In this way, warmth seeking and nesting behaviour might enhance the circadian cycle by activating specific circuits that link NREM initiation to body cooling. We suggest that these circuits explain why NREM onset is most likely when core temperature is at its steepest rate of decline and why transitions to NREM are accompanied by a decrease in brain temperature. This connection may have implications for energy homeostasis and the function of sleep.",
+     "citations": 318,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3389/fnins.2019.00336",
+     "short_cite": "Harding et al. (2019)"
+    },
+    {
+     "title": "The effects of distal limb warming on sleep latency.",
+     "authors": [
+      "Ebben, Matthew R",
+      "Spielman, Arthur J"
+     ],
+     "year": 2006,
+     "doi": "10.1207/s15327558ijbm1303_5",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/17078772/",
+     "venue": "International journal of behavioral medicine",
+     "kind": "journal-article",
+     "abstract": "Sleep onset is best predicted by an increase in the amount of hand and foot warming relative to more proximal areas (Krauchi, Cajochen, Werth, & Wirz-Justice, 1999; Krauchi, Cajochen,Werth,& Wirz-Justice, 2000).We assessed if an increase in sleepiness would also occur if the distal limbs were warmed through an external manipulation. In this study, 5 min before participants (N = 11) attempted to fall asleep on a multiple sleep latency test (Carskadon et al., 1986) their hands and feet were immersed in water heated to either 42 degrees C or heated to the temperature of the warmest limbs. The results show no difference in sleep latency between the warm and control water conditions. There was a decrease in sleep latency in the control and warm water conditions compared to the initial (noncounterbalanced) baseline multiple sleep latency test. Further studies are necessary to determine if any degree of limb warming hastens sleep onset.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "17078772",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1207/s15327558ijbm1303_5",
+     "short_cite": "Ebben & Spielman (2006)"
+    },
+    {
+     "title": "Sleep and Temperature",
+     "authors": [
+      "Hye-Geum Kim",
+      "Wan Seok Seo"
+     ],
+     "year": 2016,
+     "doi": "10.14401/kasmed.2016.23.2.47",
+     "url": null,
+     "venue": "Sleep Medicine and Psychophysiology",
+     "kind": "article",
+     "abstract": "Changes in core body temperature are closely related to initiation and maintenance of sleep, and are influenced by various factors such as air temperature, room temperature, clothing, human activities, and medications. These factors are closely related to sleep fragments, insomnia and other sleep disorders. Understanding the effect of the temperature related to human surroundings on the core body temperature and sleep, will be useful for understanding the physiology of sleep and to treat sleep disorders.",
+     "citations": 6,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.14401/kasmed.2016.23.2.47",
+     "short_cite": "Kim & Seo (2016)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.625
+    },
+    "nearest": {
+     "topic": "HM-20261118-45"
+    },
+    "duplicates": []
+   },
+   "total": 108.14,
+   "blockers": []
+  },
+  {
+   "topic": "Sniffing rosemary while napping boosts memory",
+   "angle": "Re‑exposure to a learned odor (rosemary) during a nap reactivates memory traces, improving recall the next day.",
+   "key_study": "Rasch B et al., 2007, Odor cues during sleep enhance memory consolidation",
+   "search_queries": [
+    "odor cue sleep memory 2007",
+    "Rasch 2007 odor sleep"
+   ],
+   "story_format": "experiment_story",
+   "visual_ideas": "Show a student studying with rosemary scent, then sleeping with a diffuser, waking up and recalling test answers.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 8,
+    "storytelling": 8,
+    "visual_potential": 9,
+    "educational_value": 9,
+    "discussion": 7,
+    "competition": 5,
+    "research_credibility": 10.0,
+    "originality": 2.41,
+    "saturation": 10.0
+   },
+   "pillar": "senses_sleep",
+   "proposed_at": "2026-11-18T16:00:30.586840+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.5,
+   "sources": [
+    {
+     "title": "Odor Cues During Slow-Wave Sleep Prompt Declarative Memory Consolidation",
+     "authors": [
+      "Rasch, Björn",
+      "Büchel, Christian",
+      "Gais, Steffen",
+      "Born, Jan"
+     ],
+     "year": 2007,
+     "doi": "10.1126/science.1138581",
+     "url": "https://doi.org/10.1126/science.1138581",
+     "venue": "Science",
+     "kind": "journal-article",
+     "abstract": "Sleep facilitates memory consolidation. A widely held model assumes that this is because newly encoded memories undergo covert reactivation during sleep. We cued new memories in humans during sleep by presenting an odor that had been presented as context during prior learning, and so showed that reactivation indeed causes memory consolidation during sleep. Re-exposure to the odor during slow-wave sleep (SWS) improved the retention of hippocampus-dependent declarative memories but not of hippocampus-independent procedural memories. Odor re-exposure was ineffective during rapid eye movement sleep or wakefulness or when the odor had been omitted during prior learning. Concurring with these findings, functional magnetic resonance imaging revealed significant hippocampal activation in response to odor re-exposure during SWS.",
+     "citations": 1081,
+     "found_via": [
+      "crossref",
+      "pubmed"
+     ],
+     "pmid": "17347444",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1126/science.1138581",
+     "short_cite": "Rasch et al. (2007)"
+    },
+    {
+     "title": "Reactivating Memories during Sleep by Odors: Odor Specificity and Associated Changes in Sleep Oscillations",
+     "authors": [
+      "Rihm, Julia S.",
+      "Diekelmann, Susanne",
+      "Born, Jan",
+      "Rasch, Björn"
+     ],
+     "year": 2014,
+     "doi": "10.1162/jocn_a_00579",
+     "url": "https://doi.org/10.1162/jocn_a_00579",
+     "venue": "Journal of Cognitive Neuroscience",
+     "kind": "journal-article",
+     "abstract": "Abstract \n                Memories are reactivated during sleep. Re-exposure to olfactory cues during sleep triggers this reactivation and improves later recall performance. Here, we tested if the effects of odor-induced memory reactivations are odor-specific, that is, requiring the same odor during learning and subsequent sleep. We also tested whether odor-induced memory reactivation affects oscillatory EEG activity during sleep, as a putative mechanism underlying memory processing during sleep. Participants learned a visuospatial memory task under the presence of an odor. During subsequent SWS, the same odor, a different odor, or an odorless vehicle was presented. We found that odor re-exposure during sleep significantly improves memory only when the same odor was presented again, whereas exposure to a new odor or the odorless vehicle had no effect. The memory-enhancing effect of the congruent odor was accompanied by significant increases in frontal delta (1.5–4.5 Hz) and parietal fast spindle (13.0–15.0 Hz) power as well as by an increased negative-to-positive slope of the frontal slow oscillation. Our results indicate that odor-induced memory reactivations are odor specific and trigger changes in slow-wave and spindle power possibly reflecting a bottom–up influence of hippocampal memory replay on cortical slow oscillations as well as thalamo-cortical sleep spindles.",
+     "citations": 113,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1162/jocn_a_00579",
+     "short_cite": "Rihm et al. (2014)"
+    },
+    {
+     "title": "Odor cueing during sleep improves consolidation of a history lesson in a school setting",
+     "authors": [
+      "Vanessa Vidal",
+      "Alejo R. Barbuzza",
+      "Leonela M. Tassone",
+      "Luis Ignacio Brusco",
+      "Fabricio Ballarini",
+      "Cecilia Forcato"
+     ],
+     "year": 2022,
+     "doi": "10.1038/s41598-022-14588-x",
+     "url": null,
+     "venue": "Scientific Reports",
+     "kind": "article",
+     "abstract": "Sleep is a key factor in memory consolidation. During sleep, information is reactivated, transferred, and redistributed to neocortical areas, thus favoring memory consolidation and integration. Although these reactivations occur spontaneously, they can also be induced using external cues, such as sound or odor cues, linked to the acquired information. Hence, targeted memory reactivation during sleep represents an advantageous tool for improving memory consolidation in real-life settings. In this study, our goal was to improve the consolidation of complex information such as that of a history lesson, using a school study session in the presence of an odor, and a reactivation round while sleeping at home on the same night of the acquisition, without using additional study sessions. We found that complex information can be associated with an odor in the classroom and that one session of reactivation during the first night of sleep in the students' houses improves its consolidation. These results bring new evidence for the implementation of reactivation during sleep in real-life settings.",
+     "citations": 15,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1038/s41598-022-14588-x",
+     "short_cite": "Vidal et al. (2022)"
+    },
+    {
+     "title": "Odor cueing during slow-wave sleep benefits memory independently of low cholinergic tone",
+     "authors": [
+      "Jens G. Klinzing",
+      "Sabine Kugler",
+      "Surjo Raphael Soekadar",
+      "Björn Rasch",
+      "Jan Born",
+      "Susanne Diekelmann"
+     ],
+     "year": 2017,
+     "doi": "10.1007/s00213-017-4768-5",
+     "url": null,
+     "venue": "Psychopharmacology",
+     "kind": "article",
+     "abstract": "RATIONALE: Sleep-dependent memory consolidation depends on the concerted reactivation of memories in the hippocampo-neocortical system. The communication of reactivated information from the hippocampus to the neocortex is assumed to be enabled by low levels of acetylcholine, particularly during slow-wave sleep (SWS). Recent studies suggest that the reactivation of memories does not only occur spontaneously but can also be externally triggered by re-presenting learning-associated cues during sleep. OBJECTIVES: Here we investigated whether the beneficial effect of cued memory reactivation during sleep depends on similar mechanisms as spontaneous reactivation, and specifically on low cholinergic tone. METHODS: In two experimental nights, healthy volunteers learned a visuo-spatial memory task in the presence of an odor before going to sleep for 40 min. In one night, subjects were presented with the odor again during SWS, whereas in the other night they received an odorless vehicle. In half of the subjects, the availability of acetylcholine during sleep was increased by administering the acetylcholine-esterase inhibitor physostigmine. RESULTS: Contrary to our hypothesis, increased cholinergic tone during sleep did not abolish the beneficial effect of odor cueing: memory performance was better after odor cueing compared to odorless vehicle, independent of physostigmine or placebo administration. CONCLUSIONS: This finding challenges the assumption that odor-cued and spontaneous memory reactivation rely on the same neuropharmacological mechanisms.",
+     "citations": 35,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1007/s00213-017-4768-5",
+     "short_cite": "Klinzing et al. (2017)"
+    },
+    {
+     "title": "Odor‐Cued Targeted Reactivation Was Unable to Selectively Benefit Declarative Memories During Sleep",
+     "authors": [
+      "Gautam Narayan",
+      "George Babineaux",
+      "Matthew Cho",
+      "Sandhya Murugavel",
+      "Tiange Lu",
+      "Nicholas Lew",
+      "Sarvia Aquino Argueta",
+      "Eitan Schechtman"
+     ],
+     "year": 2026,
+     "doi": "10.1111/jsr.70281",
+     "url": null,
+     "venue": "Journal of Sleep Research",
+     "kind": "article",
+     "abstract": "Declarative memories are reactivated-and thereby consolidated-during sleep. Real-life memories are typically nested hierarchically (e.g., memory for making coffee nested within memory for one's morning routine). We tested the specificity of memory reactivation during sleep in humans: is it limited to low-tier items or does it extend to wider contexts? To test this, we adapted a well-replicated design using targeted memory reactivation, which uses non-invasive sensory cues to preferentially reactivate memories during sleep. Thirty-two participants (18 women and 14 men) learned two sets of object locations, each paired with a unique odour. By cueing one odour during non-REM sleep, we tested whether reactivation would benefit the entire learning context or selectively enhance the cued set. Our results show no overall benefit for the cued set over the non-cued one. A more nuanced, encoding-strength-dependent reactivation effect was observed for the cued category relative to the non-cued one. Whereas previous studies showed that odour presentation increased spectral activity in the sigma range, putatively reflecting sleep spindles, we found a sustained (~15 s) inhibition following presentation. The results indicate that cueing did not uniformly benefit the targeted memories. One explanation for these results is that cueing benefits may have generalised across the learning context as a whole rather than impacting a single set of memories. Moreover, our results provide more evidence that initial encoding strength dictates the extent of reactivation effectiveness.",
+     "citations": 2,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1111/jsr.70281",
+     "short_cite": "Narayan et al. (2026)"
+    },
+    {
+     "title": "Reinstatement of odour context cues veridical memories but not false memories.",
+     "authors": [
+      "Tamminen, Jakke",
+      "Mebude, Mariam"
+     ],
+     "year": 2019,
+     "doi": "10.1080/09658211.2018.1513041",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/30138046/",
+     "venue": "Memory (Hove, England)",
+     "kind": "journal-article",
+     "abstract": "The sense of smell has made a recent return to the forefront of research on episodic memory. Odour context cues can reactivate recently encoded memories during sleep-dependent memory consolidation [e.g., Rasch, B., Buchel, C., Gais, S., & Born, J. (2007). Odor cues during slow-wave sleep prompt declarative memory consolidation. Science, 315, 1426-1429], and reinstating the odour experienced during encoding at test results in superior recall and recognition [e.g., Isarida, T., Sakai, T., Kubota, T., Koga, M., Katayama, Y., & Isarida, T. K. (2014). Odor-context effects in free recall after a short retention interval: A new methodology for controlling adaptation. Memory & Cognition, 42, 421-433]. However, whether the impact of odour cues is restricted to the specific memories studied in the presence of the odour, or whether reinstating the odour also cues unstudied memories that are semantically related to the studied memories (i.e., false memories) is unknown. We used the Deese-Roediger-McDermott false memory paradigm to quantify the impact of odour cues on both veridical memory and false memory. Reinstating the odour presented during the study of the DRM word lists at the test phase resulted in better free recall of the studied words, but had no statistically significant impact on the number of false memories produced. We argue that odour cues influence recall of the memories they co-occurred with during study but potentially not semantically related memories.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "30138046",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1080/09658211.2018.1513041",
+     "short_cite": "Tamminen & Mebude (2019)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.653
+    },
+    "nearest": {
+     "topic": "HM-20261116-01"
+    },
+    "duplicates": []
+   },
+   "total": 114.92,
+   "blockers": []
+  },
+  {
+   "topic": "Late dinner pushes your internal clock",
+   "angle": "Eating within two hours of bedtime delays melatonin rise and shifts circadian phase later, making mornings harder.",
+   "key_study": "Morris CJ et al., 2015, Timing of food intake and circadian rhythms in humans",
+   "search_queries": [
+    "meal timing circadian phase 2015",
+    "Morris 2015 food intake melatonin"
+   ],
+   "story_format": "real_life_scenario",
+   "visual_ideas": "Clock shows 9 pm dinner, animated gut, melatonin waveform lagging, person groggy at 7 am alarm.",
+   "sensitivity": "low",
+   "scores": {
+    "curiosity": 7,
+    "audience_relevance": 9,
+    "storytelling": 7,
+    "visual_potential": 8,
+    "educational_value": 8,
+    "discussion": 6,
+    "competition": 4,
+    "research_credibility": 10.0,
+    "originality": 3.01,
+    "saturation": 10.0
+   },
+   "pillar": "senses_sleep",
+   "proposed_at": "2026-11-18T16:00:30.586842+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.5,
+   "sources": [
+    {
+     "title": "Meal Timing Regulates the Human Circadian System",
+     "authors": [
+      "Sophie M. T. Wehrens",
+      "Skevoulla Christou",
+      "C Isherwood",
+      "Benita Middleton",
+      "Michelle A. Gibbs",
+      "Simon N Archer",
+      "Debra Jean Skene",
+      "Jonathan D. Johnston"
+     ],
+     "year": 2017,
+     "doi": "10.1016/j.cub.2017.04.059",
+     "url": null,
+     "venue": "Current Biology",
+     "kind": "article",
+     "abstract": "Circadian rhythms, metabolism, and nutrition are intimately linked [1, 2], although effects of meal timing on the human circadian system are poorly understood. We investigated the effect of a 5-hr delay in meals on markers of the human master clock and multiple peripheral circadian rhythms. Ten healthy young men undertook a 13-day laboratory protocol. Three meals (breakfast, lunch, dinner) were given at 5-hr intervals, beginning either 0.5 (early) or 5.5 (late) hr after wake. Participants were acclimated to early meals and then switched to late meals for 6 days. After each meal schedule, participants' circadian rhythms were measured in a 37-hr constant routine that removes sleep and environmental rhythms while replacing meals with hourly isocaloric snacks. Meal timing did not alter actigraphic sleep parameters before circadian rhythm measurement. In constant routines, meal timing did not affect rhythms of subjective hunger and sleepiness, master clock markers (plasma melatonin and cortisol), plasma triglycerides, or clock gene expression in whole blood. Following late meals, however, plasma glucose rhythms were delayed by 5.69 ± 1.29 hr (p < 0.001), and average glucose concentration decreased by 0.27 ± 0.05 mM (p < 0.001). In adipose tissue, PER2 mRNA rhythms were delayed by 0.97 ± 0.29 hr (p < 0.01), indicating that human molecular clocks may be regulated by feeding time and could underpin plasma glucose changes. Timed meals therefore play a role in synchronizing peripheral circadian rhythms in humans and may have particular relevance for patients with circadian rhythm disorders, shift workers, and transmeridian travelers.",
+     "citations": 679,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.cub.2017.04.059",
+     "short_cite": "Wehrens et al. (2017)"
+    },
+    {
+     "title": "Chrononutrition and Energy Balance: How Meal Timing and Circadian Rhythms Shape Weight Regulation and Metabolic Health",
+     "authors": [
+      "Claudia Reytor-González",
+      "Daniel Simancas‐Racines",
+      "Náthaly Mercedes Román-Galeano",
+      "Giuseppe Annunziata",
+      "Martina Galasso",
+      "Raynier Zambrano-Villacres",
+      "Ludovica Verde",
+      "Giovanna Muscogiuri",
+      "Evelyn Frías-Toral",
+      "Luigi Barrea"
+     ],
+     "year": 2025,
+     "doi": "10.3390/nu17132135",
+     "url": null,
+     "venue": "Nutrients",
+     "kind": "review",
+     "abstract": "Obesity and metabolic disorders remain major global health concerns, traditionally attributed to excessive caloric intake and poor diet quality. Recent studies emphasize that the timing of meals plays a crucial role in determining metabolic health. This review explores chrononutrition, a growing field that examines how food intake patterns interact with endogenous circadian rhythms to influence energy balance, glucose and lipid metabolism, and cardiometabolic risk. The circadian system, which includes a central clock in the suprachiasmatic nucleus and peripheral clocks in metabolic tissues, regulates physiological functions on a 24 h cycle. While light entrains the central clock, feeding schedules act as key synchronizers for peripheral clocks. Disrupting this alignment-common in modern lifestyles involving shift work or late-night eating-can impair hormonal rhythms, reduce insulin sensitivity, and promote adiposity. Evidence from clinical and preclinical studies suggests that early time-restricted eating, where food intake is confined to the morning or early afternoon, offers significant benefits for weight control, glycemic regulation, lipid profiles, and mitochondrial efficiency, even in the absence of caloric restriction. These effects are particularly relevant for populations vulnerable to circadian disruption, such as adolescents, older adults, and night-shift workers. In conclusion, aligning food intake with circadian biology represents a promising, low-cost, and modifiable strategy to improve metabolic outcomes. Integrating chrononutrition into clinical and public health strategies may enhance dietary adherence and treatment efficacy. Future large-scale studies are needed to define optimal eating windows, assess long-term sustainability, and establish population-specific chrononutritional guidelines.",
+     "citations": 130,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3390/nu17132135",
+     "short_cite": "Reytor-González et al. (2025)"
+    },
+    {
+     "title": "Later circadian timing of food intake is associated with increased body fat",
+     "authors": [
+      "Andrew W. McHill",
+      "Andrew J. K. Phillips",
+      "Charles Andrew Czeisler",
+      "Leigh Keating",
+      "Karen Yee",
+      "Laura K. Barger",
+      "Marta Garaulet",
+      "Frank A. J. L. Scheer",
+      "Elizabeth B. Klerman"
+     ],
+     "year": 2017,
+     "doi": "10.3945/ajcn.117.161588",
+     "url": null,
+     "venue": "American Journal of Clinical Nutrition",
+     "kind": "article",
+     "abstract": null,
+     "citations": 468,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3945/ajcn.117.161588",
+     "short_cite": "McHill et al. (2017)"
+    },
+    {
+     "title": "[Circadian clocks and energy metabolism in rodents].",
+     "authors": [
+      "Challet, Etienne"
+     ],
+     "year": 2014,
+     "doi": "10.1051/jbio/2015002",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/25840453/",
+     "venue": "Biologie aujourd'hui",
+     "kind": "review",
+     "abstract": "Circadian rhythmicity is an important component of physiological processes which provides them with a 24-hour temporal organization and adjustment to cyclical changes in the environment. Circadian rhythms are controlled by a network of endogenous clocks, comprising the main clock in the suprachiasmatic nuclei of the hypothalamus and many secondary clocks in the brain and peripheral tissues. All aspects of energy metabolism, from food intake to intracellular signaling pathways, are strongly influenced by circadian rhythmicity. In turn, meal timing is an efficient synchronizer (time-giver) to set the phase of the peripheral clocks, while the suprachiasmatic clock is synchronized by ambient light. In certain nutritional conditions (i.e., low- or high-calory diets), metabolic factors remaining to be identified modulate the functioning of the suprachiasmatic clock. Animal models of obesity and diabetes show circadian alterations. Conversely, when circadian rhythmicity is disturbed, either due to genetically defective circadian clocks, or to circadian desynchronization (chronic light exposure or repeated meals at odd times of the cycle), lipid and glucose metabolism is deregulated. The metabolic impact of circadian desynchronization justifies the development of preventive or therapeutic strategies that could rely, among others, on dietary interventions combining timed meals and specific composition.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "25840453",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1051/jbio/2015002",
+     "short_cite": "Challet (2014)"
+    },
+    {
+     "title": "Exploring circadian rhythms, food intake, and their interactions in marine invertebrates",
+     "authors": [
+      "",
+      "Berger, Cory A."
+     ],
+     "year": null,
+     "doi": "10.1575/1912/67247",
+     "url": "https://doi.org/10.1575/1912/67247",
+     "venue": null,
+     "kind": "dissertation",
+     "abstract": "Circadian rhythms and energy metabolism are critical and interconnected components of animal physiology. Metabolic inputs like time of feeding modulate circadian clocks and behavioral and molecular rhythms. In turn, circadian clocks regulate metabolic processes, allowing animals to optimize energy usage on daily timescales. On longer timescales, animals require physiological responses to tolerate variation in food availability. Most of our mechanistic knowledge of these processes comes from terrestrial mammals and insects, while there are major knowledge gaps for marine invertebrates. My dissertation focuses on the interactions of circadian rhythms and metabolism in three marine invertebrate systems using a combination of behavioral, molecular, and bioinformatic approaches. In Chapter 2, to understand how sensory signals are integrated into circadian clocks, I test the effects of various light and temperature regimes on circadian rhythms in the sea anemone Nematostella vectensis. Misaligned light and temperature cycles severely disrupt behavioral rhythms and substantially alter the rhythmic transcriptome, particularly the expression of genes mediating metabolic processes. This illustrates how interactions between environmental cues shape circadian behavior and physiology. In Chapter 3, I develop a high-throughput behavioral system to study diel vertical migration (DVM) in the copepod Acartia tonsa. DVM is driven by tradeoffs related to food availability, but we do not fully understand how food availability affects this circadian process. Using high-resolution tracking software, I find that Acartia possesses group-level DVM-like circadian rhythms in the lab, and that these swimming rhythms are altered by time-restricted feeding. This illustrates that food availability can impact DVM via effects on circadian clocks. In Chapter 4, I analyze how polar copepods respond to starvation at the molecular level. I find that two species with distinct dietary strategies partially share a genetic toolkit to respond to starvation, whereas differences in their starvation responses may reflect different modes of lipid storage. I also use evolutionary analyses to show that starvation response genes are under selective constraint, underlining their importance to organismal fitness. In aggregate, this thesis provides insights into the circadian rhythms of marine organisms, explores how metabolism modulates circadian rhythms, and sheds lights on the physiological consequences of food availability in zooplankton.",
+     "citations": 0,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1575/1912/67247",
+     "short_cite": "Berger (n.d.)"
+    },
+    {
+     "title": "Meal-Timing, Circadian Rhythms and Life Span of Mice",
+     "authors": [
+      "Nelson, Walter",
+      "Halberg, Franz"
+     ],
+     "year": 1986,
+     "doi": "10.1093/jn/116.11.2244",
+     "url": "https://doi.org/10.1093/jn/116.11.2244",
+     "venue": "The Journal of Nutrition",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 65,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1093/jn/116.11.2244",
+     "short_cite": "Nelson & Halberg (1986)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.601
+    },
+    "nearest": {
+     "topic": "HM-20261118-44"
+    },
+    "duplicates": []
+   },
+   "total": 110.27,
+   "blockers": []
+  },
+  {
+   "topic": "Why we yawn: brain cooling hack",
+   "angle": "Yawning increases blood flow and draws cool air, acting as a rapid brain‑temperature regulator.",
+   "key_study": "Gallup AC & Gallup GG, 2008, Yawning as a thermoregulatory response",
+   "search_queries": [
+    "yawning brain temperature 2008",
+    "Gallup 2008 yawning thermoregulation"
+   ],
+   "story_format": "misconception",
+   "visual_ideas": "Close‑up of brain heating, a yawn opening, cool air flow animation, temperature gauge dropping.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 7,
+    "storytelling": 7,
+    "visual_potential": 9,
+    "educational_value": 8,
+    "discussion": 8,
+    "competition": 6,
+    "research_credibility": 10.0,
+    "originality": 2.93,
+    "saturation": 10.0
+   },
+   "pillar": "senses_sleep",
+   "proposed_at": "2026-11-18T16:00:30.586844+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.5,
+   "sources": [
+    {
+     "title": "Yawning and thermoregulation",
+     "authors": [
+      "Gallup, Andrew C.",
+      "Gallup, Gordon G."
+     ],
+     "year": 2008,
+     "doi": "10.1016/j.physbeh.2008.05.003",
+     "url": "https://doi.org/10.1016/j.physbeh.2008.05.003",
+     "venue": "Physiology &amp; Behavior",
+     "kind": "journal-article",
+     "abstract": "We review a growing body of medical and physiological evidence indicating that yawning may be a thermoregulatory mechanism, providing compensatory cooling when other provisions fail to operate favorably. Conditions such as multiple sclerosis, migraine headaches, epilepsy, stress and anxiety, and schizophrenia have all be linked to thermoregulatory dysfunction and are often associated with instances of atypical yawning. Excessive yawning appears to be symptomatic of conditions that increase brain and/or core temperature, such as central nervous system damage, sleep deprivation and specific serotonin reuptake inhibitors. Yawning is also associated with drowsiness, and subjective ratings of sleepiness are correlated with increases in body temperature. This view of yawning has widespread application for the basic physiological understanding of thermoregulation as well as for the improved diagnosis and treatment of diseases associated with abnormal thermoregulation.",
+     "citations": 106,
+     "found_via": [
+      "crossref",
+      "pubmed"
+     ],
+     "pmid": "18550130",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.physbeh.2008.05.003",
+     "short_cite": "Gallup & Gallup (2008)"
+    },
+    {
+     "title": "A thermal window for yawning in humans: Yawning as a brain cooling mechanism",
+     "authors": [
+      "Jorg J. M. Massen",
+      "Kim Dusch",
+      "Omar Tonsi Eldakar",
+      "Andrew C. Gallup"
+     ],
+     "year": 2014,
+     "doi": "10.1016/j.physbeh.2014.03.032",
+     "url": null,
+     "venue": "Physiology & Behavior",
+     "kind": "article",
+     "abstract": "The thermoregulatory theory of yawning posits that yawns function to cool the brain in part due to counter-current heat exchange with the deep inhalation of ambient air. Consequently, yawning should be constrained to an optimal thermal zone or range of temperature, i.e., a thermal window, in which we should expect a lower frequency at extreme temperatures. Previous research shows that yawn frequency diminishes as ambient temperatures rise and approach body temperature, but a lower bound to the thermal window has not been demonstrated. To test this, a total of 120 pedestrians were sampled for susceptibly to self-reported yawn contagion during distinct temperature ranges and seasons (winter: 1.4°C, n=60; summer: 19.4°C, n=60). As predicted, the proportion of pedestrians reporting yawning was significantly lower during winter than in summer (18.3% vs. 41.7%), with temperature being the only significant predictor of these differences across seasons. The underlying mechanism for yawning in humans, both spontaneous and contagious, appears to be involved in brain thermoregulation.",
+     "citations": 61,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.physbeh.2014.03.032",
+     "short_cite": "Massen et al. (2014)"
+    },
+    {
+     "title": "Yawning as a Brain Cooling Mechanism: Nasal Breathing and Forehead Cooling Diminish the Incidence of Contagious Yawning",
+     "authors": [
+      "Gallup, Andrew C.",
+      "Gallup, Gordon G."
+     ],
+     "year": 2007,
+     "doi": "10.1177/147470490700500109",
+     "url": "https://doi.org/10.1177/147470490700500109",
+     "venue": "Evolutionary Psychology",
+     "kind": "journal-article",
+     "abstract": "We conducted two experiments that implicate yawning as a thermoregulatory mechanism. The first experiment demonstrates that different patterns of breathing influence susceptibility to contagious yawning. When participants were not directed how to breathe or were instructed to breathe orally (inhaling and exhaling through their mouth), the incidence of contagious yawning in response to seeing videotapes of people yawning was about 48%. When instructed to breathe nasally (inhaling and exhaling through their nose), no participants exhibited contagious yawning. In a second experiment, applying temperature packs to the forehead also influenced the incidence of contagious yawning. When participants held a warm pack (46\n                     0 \n                    C) or a pack at room temperature to their forehead while watching people yawn, contagious yawning occurred 41% of the time. When participants held a cold pack (4\n                     0 \n                    C) to their forehead, contagious yawning dropped to 9%. These findings suggest that yawning has an adaptive/functional component that it is not merely the derivative of selection for other forms of behavior.",
+     "citations": 94,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1177/147470490700500109",
+     "short_cite": "Gallup & Gallup (2007)"
+    },
+    {
+     "title": "Yawning reduces facial temperature in the high-yawning subline of Sprague-Dawley rats",
+     "authors": [
+      "José Ramón Eguibar",
+      "Carlos A. Uribe",
+      "Carmen María Aránzazu Cejudo Cortés",
+      "Amando Bautista",
+      "Andrew C. Gallup"
+     ],
+     "year": 2017,
+     "doi": "10.1186/s12868-016-0330-3",
+     "url": null,
+     "venue": "BMC Neuroscience",
+     "kind": "article",
+     "abstract": "BACKGROUND: Yawning is a stereotyped behavior that enhances blood flow to the skull, and the resulting counterflow has been hypothesized as a mechanism for brain cooling. Studies have shown that yawns are strongly associated with physiological and pathological conditions that increase brain temperature, and that they are followed by equivalent decreases in brain temperature. However, measured reductions in cranial or facial temperatures following yawning have yet to be reported, to our knowledge. To accomplish this, we used a subline of Sprague-Dawley rats that yawn at a much greater rate (20 yawns/h) than do outbred Sprague-Dawley rats (2 yawns/h). RESULTS: Using an infrared camera, we effectively evaluated thermal changes in the cornea and concha of these rats before, during, and after yawns. The maximum temperature in both regions significantly decreased 10 s following yawns (concha: -0.3 °C, cornea: -0.4 °C), with a return to basal temperatures after 20 s. CONCLUSIONS: This study is the first clear demonstration of yawning-induced thermal cooling on the surface of the face, providing convergent evidence that this behavior plays a functional role in thermoregulation. As other studies have demonstrated that yawning is capable of reducing cortical brain temperature, our current data support the idea that yawning functions as a thermoregulator, affecting all structures within the head.",
+     "citations": 29,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1186/s12868-016-0330-3",
+     "short_cite": "Eguibar et al. (2017)"
+    },
+    {
+     "title": "Yawning and stretching predict brain temperature changes in rats: Support for the thermoregulatory hypothesis",
+     "authors": [
+      "Shoup-Knox, Melanie L."
+     ],
+     "year": 2010,
+     "doi": "10.3389/fnevo.2010.00108",
+     "url": "https://doi.org/10.3389/fnevo.2010.00108",
+     "venue": "Frontiers in Evolutionary Neuroscience",
+     "kind": "journal-article",
+     "abstract": "Recent research suggests that yawning is an adaptive behavior that functions to promote brain thermoregulation among homeotherms. To explore the relationship between brain temperature and yawning we implanted thermocoupled probes in the frontal cortex of rats to measure brain temperature before, during and after yawning. Temperature recordings indicate that yawns and stretches occurred during increases in brain temperature, with brain temperatures being restored to baseline following the execution of each of these behaviors. The circulatory changes that accompany yawning and stretching may explain some of the thermal similarities surrounding these events. These results suggest that yawning and stretching may serve to maintain brain thermal homeostasis.",
+     "citations": 72,
+     "found_via": [
+      "crossref",
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3389/fnevo.2010.00108",
+     "short_cite": "Shoup-Knox (2010)"
+    },
+    {
+     "title": "Yawns Are Cool",
+     "authors": [
+      "Andrew C. Gallup",
+      "Omar Tonsi Eldakar"
+     ],
+     "year": 2017,
+     "doi": "10.3389/frym.2017.00052",
+     "url": null,
+     "venue": "Frontiers for Young Minds",
+     "kind": "article",
+     "abstract": "Although we yawn each and every day, most people have little understanding of why we do it. In fact, the function of yawning has remained mysterious for centuries, even among scientists, and this has only changed quite recently. Contrary to what people have believed for a long time, it is now understood that yawns have nothing to do with breathing or the amount of oxygen we are taking in. Instead, new and growing research has revealed that yawns serve as a brain cooling mechanism. This new perspective on yawning as a response to elevated brain temperature has transformed our understanding of this commonly overlooked and misinterpreted behavior. This information might be useful for treating and diagnosing medical conditions that are accompanied by frequent yawning and for monitoring and improving our brain’s performance throughout the day.",
+     "citations": 5,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3389/frym.2017.00052",
+     "short_cite": "Gallup & Eldakar (2017)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.608
+    },
+    "nearest": {
+     "topic": "HM-20261118-45"
+    },
+    "duplicates": []
+   },
+   "total": 114.59,
+   "blockers": []
+  },
+  {
+   "topic": "Total darkness makes dreams brighter",
+   "angle": "Sleeping in a sensory‑deprived environment (dark, quiet, scentless) leads to higher dream vividness and recall.",
+   "key_study": "Schredl M et al., 2018, Sensory isolation and dream recall",
+   "search_queries": [
+    "sensory deprivation dream vividness 2018",
+    "Schredl 2018 dream recall"
+   ],
+   "story_format": "experiment_story",
+   "visual_ideas": "Side‑by‑side of a regular bedroom vs. an isolation pod, dream bubbles more colorful from the pod, narrator describing recall.",
+   "sensitivity": "low",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 7,
+    "storytelling": 8,
+    "visual_potential": 8,
+    "educational_value": 8,
+    "discussion": 6,
+    "competition": 5,
+    "research_credibility": 7.69,
+    "originality": 2.76,
+    "saturation": 10.0
+   },
+   "pillar": "senses_sleep",
+   "proposed_at": "2026-11-18T16:00:30.586846+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.5,
+   "sources": [
+    {
+     "title": "The individual determinants of morning dream recall",
+     "authors": [
+      "Valentina Elce",
+      "Damiana Bergamo",
+      "Giorgia Bontempi",
+      "Bianca Pedreschi",
+      "Michele Bellesi",
+      "Giacomo Handjaras",
+      "Giulio Bernardi"
+     ],
+     "year": 2025,
+     "doi": "10.1038/s44271-025-00191-z",
+     "url": null,
+     "venue": "Communications Psychology",
+     "kind": "article",
+     "abstract": "Evidence suggests that (almost) everyone dreams during their sleep and may actually do so for a large part of the night. Yet, dream recall shows large interindividual variability. Understanding the factors that influence dream recall is crucial for advancing our knowledge regarding dreams' origin, significance, and functions. Here, we tackled this issue by prospectively collecting dream reports along with demographic information and psychometric, cognitive, actigraphic, and electroencephalographic measures in 217 healthy adults (18-70 y, 116 female participants, 101 male participants). We found that attitude towards dreaming, proneness to mind wandering, and sleep patterns are associated with the probability of reporting a dream upon morning awakening. The likelihood of recalling dream content was predicted by age and vulnerability to interference. Moreover, dream recall appeared to be influenced by night-by-night changes in sleep patterns and showed seasonal fluctuations. Our results provide an account for previous observations regarding inter- and intra-individual variability in morning dream recall.",
+     "citations": 15,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1038/s44271-025-00191-z",
+     "short_cite": "Elce et al. (2025)"
+    },
+    {
+     "title": "Spotlight on dream recall: the ages of dreams",
+     "authors": [
+      "Anastasia Mangiaruga",
+      "Serena Scarpelli",
+      "Chiara Bartolacci",
+      "Luigi De Gennaro"
+     ],
+     "year": 2018,
+     "doi": "10.2147/nss.s135762",
+     "url": null,
+     "venue": "Nature and Science of Sleep",
+     "kind": "review",
+     "abstract": "Brain and sleep maturation covary across different stages of life. At the same time, dream generation and dream recall are intrinsically dependent on the development of neural systems. The aim of this paper is to review the existing studies about dreaming in infancy, adulthood, and the elderly stage of life, assessing whether dream mentation may reflect changes of the underlying cerebral activity and cognitive processes. It should be mentioned that some evidence from childhood investigations, albeit still weak and contrasting, revealed a certain correlation between cognitive skills and specific features of dream reports. In this respect, infantile amnesia, confabulatory reports, dream-reality discerning, and limitation in language production and emotional comprehension should be considered as important confounding factors. Differently, growing evidence in adults suggests that the neurophysiological mechanisms underlying the encoding and retrieval of episodic memories may remain the same across different states of consciousness. More directly, some studies on adults point to shared neural mechanisms between waking cognition and corresponding dream features. A general decline in the dream recall frequency is commonly reported in the elderly, and it is explained in terms of a diminished interest in dreaming and in its emotional salience. Although empirical evidence is not yet available, an alternative hypothesis associates this reduction to an age-related cognitive decline. The state of the art of the existing knowledge is partially due to the variety of methods used to investigate dream experience. Very few studies in elderly and no investigations in childhood have been performed to understand whether dream recall is related to specific electrophysiological pattern at different ages. Most of all, the lack of longitudinal psychophysiological studies seems to be the main issue. As a main message, we suggest that future longitudinal studies should collect dream reports upon awakening from different sleep states and include neurobiological measures with cognitive performances.",
+     "citations": 47,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.2147/nss.s135762",
+     "short_cite": "Mangiaruga et al. (2018)"
+    },
+    {
+     "title": "Dream recall frequency and sensory-processing sensitivity.",
+     "authors": [
+      "Schredl, Michael",
+      "Blamo, Agnes Elisabeth",
+      "Ehrenfeld, Felix",
+      "Olivier, Pauline Sophie"
+     ],
+     "year": 2022,
+     "doi": "10.1037/drm0000185",
+     "url": "https://doi.org/10.1037/drm0000185",
+     "venue": "Dreaming",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 3,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1037/drm0000185",
+     "short_cite": "Schredl et al. (2022)"
+    },
+    {
+     "title": "Dream Recall",
+     "authors": [
+      "Schredl, Michael"
+     ],
+     "year": 2018,
+     "doi": "10.1007/978-3-319-95453-0_2",
+     "url": "https://doi.org/10.1007/978-3-319-95453-0_2",
+     "venue": "Researching Dreams",
+     "kind": "book-chapter",
+     "abstract": null,
+     "citations": 2,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1007/978-3-319-95453-0_2",
+     "short_cite": "Schredl (2018)"
+    },
+    {
+     "title": "Common factors in Sensory Deprivation, Sensory Distortion, and Sensory overload",
+     "authors": [],
+     "year": 1961,
+     "doi": "10.4159/harvard.9780674864818.c12",
+     "url": "https://doi.org/10.4159/harvard.9780674864818.c12",
+     "venue": "Sensory Deprivation",
+     "kind": "book-chapter",
+     "abstract": null,
+     "citations": 15,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.4159/harvard.9780674864818.c12",
+     "short_cite": "Unknown (1961)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.623
+    },
+    "nearest": {
+     "topic": "HM-20261116-01"
+    },
+    "duplicates": []
+   },
+   "total": 103.53,
+   "blockers": []
   }
  ],
  "rejected": [
