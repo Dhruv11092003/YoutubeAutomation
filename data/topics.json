@@ -8121,6 +8121,1185 @@
    "total": 119.48,
    "blockers": [],
    "used": true
+  },
+  {
+   "topic": "The Decoy Effect in Grocery Aisles",
+   "angle": "How introducing a useless, overpriced third option silently rewires your brain into buying the most expensive item on the shelf.",
+   "key_study": "Ariely, D., & Wallsten, T. S. (1995) - Seeking subjective dominance in multidimensional space: A explanation of asymmetric dominance effects.",
+   "search_queries": [
+    "asymmetric dominance effect decoy effect pricing study",
+    "Ariely decoy effect experiments choice architecture"
+   ],
+   "story_format": "bias_demonstration",
+   "visual_ideas": "Show three coffee sizes where the middle one makes the large seem like a bargain, using physical coffee cups on a split screen.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 9,
+    "storytelling": 8,
+    "visual_potential": 9,
+    "educational_value": 9,
+    "discussion": 8,
+    "competition": 7,
+    "research_credibility": 10.0,
+    "originality": 2.27,
+    "saturation": 10.0
+   },
+   "pillar": "decision_making",
+   "proposed_at": "2026-11-18T15:35:07.522885+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "Seeking Subjective Dominance in Multidimensional Space: An Explanation of the Asymmetric Dominance Effect",
+     "authors": [
+      "Ariely, Dan",
+      "Wallsten, Thomas S."
+     ],
+     "year": 1995,
+     "doi": "10.1006/obhd.1995.1075",
+     "url": "https://doi.org/10.1006/obhd.1995.1075",
+     "venue": "Organizational Behavior and Human Decision Processes",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 168,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1006/obhd.1995.1075",
+     "short_cite": "Ariely & Wallsten (1995)"
+    },
+    {
+     "title": "Decoy Effects in Choice Experiments and Contingent Valuation: Asymmetric Dominance",
+     "authors": [
+      "Ian Julian Bateman",
+      "A. Munro",
+      "Gregory L. Poe"
+     ],
+     "year": 2008,
+     "doi": "10.3368/le.84.1.115",
+     "url": null,
+     "venue": "Land Economics",
+     "kind": "article",
+     "abstract": "While a dominated choice involves a situation in which one option clearly dominates another on all relevant dimensions, an asymmetrically dominated choice typically arises where at least two options do not dominate each other and one (but not both) of those options does dominate a third option. We demonstrate that the introduction of such an asymmetrically dominated option can have a significant impact upon choices between non-dominated options within the same choice set for non-market goods. Furthermore, we show that this effect can then translate into significant impacts upon subsequent valuations for those non-dominated options. (JEL Q51)",
+     "citations": 92,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3368/le.84.1.115",
+     "short_cite": "Bateman et al. (2008)"
+    },
+    {
+     "title": "Context-effect bias in capuchin monkeys (Sapajus spp.): exploring decoy influences in a value-based food choice task",
+     "authors": [
+      "Marco Marini",
+      "Chiara Boschetti",
+      "Serena Gastaldi",
+      "Elsa Addessi",
+      "Fabio Paglieri"
+     ],
+     "year": 2022,
+     "doi": "10.1007/s10071-022-01670-0",
+     "url": null,
+     "venue": "Animal Cognition",
+     "kind": "article",
+     "abstract": "Decision making is known to be liable to several context effects. In particular, adding a seemingly irrelevant alternative (decoy) to a set of options can modify preferences: typically, by increasing choices towards whatever option clearly dominates the decoy (attraction effect), but occasionally also decreasing its appeal and generating a shift in the opposite direction (repulsion effect). Both types of decoy effects violate rational choice theory axioms and suggest dynamic processes of preference-formation, in which the value of each alternative is not determined a priori, but it is instead constructed by comparing options during the decision process. These effects are well documented, both in humans and in other species: e.g., amoebas, ants, honeybees, frogs, birds, cats, dogs. However, evidence of decoy effects in non-human primates remains surprisingly mixed. This study investigates decoy effects in capuchin monkeys (Sapajus spp.), manipulating time pressure across different conditions, to test whether such effects require time-consuming comparative processes among available alternatives. Whereas the time-dependent nature of decoy effects is a robust finding in the human literature, this is its first investigation in non-human animals. Our results show that capuchins exhibit an attraction effect with decoys targeting their preferred food, and that this effect disappears under time pressure; moreover, we observe preliminary evidence of a repulsion effect when decoys target instead the less-preferred food, possibly due to the larger distance between decoy and target in the attribute space. Taken together, these results provide valuable insight on the evolutionary roots of comparative decision making.",
+     "citations": 11,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1007/s10071-022-01670-0",
+     "short_cite": "Marini et al. (2022)"
+    },
+    {
+     "title": "Beyond choice architecture: toward understanding the role of the decoy effect in sustainable tourism recommender systems",
+     "authors": [
+      "Diana Chvirova",
+      "Robert Keller",
+      "Lotta Stöbe",
+      "Linda Wolf"
+     ],
+     "year": 2025,
+     "doi": "10.1007/s40558-025-00347-x",
+     "url": null,
+     "venue": "Information Technology & Tourism",
+     "kind": "article",
+     "abstract": "Abstract The increasing strain of overtourism on popular destinations calls for data-driven strategies that can subtly influence tourist behavior without limiting freedom of choice. This study investigates the use of digital nudges, particularly the decoy effect, within recommender systems to guide visitor flows spatially or temporally. Through a series of focus group-based experiments, this study examines how introducing asymmetrically dominated options can alter destination preferences. The results suggest that spatial steering benefits more consistently from decoy-based interventions than temporal steering. Furthermore, the findings reveal that while nudging has a measurable impact, individual factors and personal preferences play a substantial role in shaping decisions. The study underscores the value of behaviorally informed recommender systems as tools for promoting sustainable tourism by facilitating more balanced visitor flows. It concludes with a call for further development of adaptive, user-aware digital strategies to address the multifaceted nature of tourist decision-making.",
+     "citations": 6,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1007/s40558-025-00347-x",
+     "short_cite": "Chvirova et al. (2025)"
+    },
+    {
+     "title": "Revisiting the Decoy Effect under Attribute Transparency: Evidence from Digital Learning Platforms",
+     "authors": [
+      "Pakistan Journal of Social Sciences Review"
+     ],
+     "year": 2026,
+     "doi": "10.5281/zenodo.20072885",
+     "url": null,
+     "venue": "Pakistan Journal of Social Science Review",
+     "kind": "article",
+     "abstract": "This research paper examines the decoy effect on the choice of online courses when the course factors are displayed transparently over online learning platforms. With the behavioral decision-making theory, the study will analyze how consumers react to transparent course information in an online learning setting. The survey design was experimental with two questionnaires; Questionnaire X showed the respondents the target courses and the competitor courses; Questionnaire Y added a decoy choice. The sample population of 217 university students in Pakistan was used to gather data. The exact test and Chi-square were used to compare the difference in choice behavior under conditions and measure the association between demographic variables (age and employment status) and decision outcome. The findings show no decoy effect when the course features are specified well, meaning that the attribute transparency is less prone to manipulation of choices. In addition, age and employment status did not play a big role in determining the direction of decisions. This research broadens the decoy effect literature to a less-researched area of consumption by targeting online courses presented via digital learning platforms. The results have significant consumer policy implications by demonstrating how information disclosure can help to improve rational decision-making and consumer protection in digital markets.",
+     "citations": 1,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.5281/zenodo.20072885",
+     "short_cite": "Review (2026)"
+    },
+    {
+     "title": "Effect of Asymmetric Dominance on Consumer Choice of Selected Stores in Abuja Municipal Area Council, FCT, Nigeria",
+     "authors": [
+      "Akinrele Stephen Oluwatosin"
+     ],
+     "year": 2026,
+     "doi": "10.64388/irev10i1-1719894",
+     "url": null,
+     "venue": "Iconic Research and Engineering Journals",
+     "kind": "article",
+     "abstract": "This study examines the effect of asymmetric dominance (the decoy effect) on consumer choice among customers of selected stores in the Abuja Municipal Area Council (AMAC), Federal Capital Territory, Nigeria. Anchored on nudge theory, the study adopts a quasi-experimental design and a difference-in-differences (DID) regression framework, estimated by ordinary least squares (OLS), using primary data drawn from a population of 1,995 customers across seven offline and online stores. Of 333 questionnaires administered to treatment and control groups, 317 were retrieved and analysed. The dependent variable, consumer choice, is proxied by planned expenditure, while the explanatory variables are price, decoy effect, compromise effect, income level and product brand. From the results, price, product brand and income have a significant effect on the consumer expenditure (p < 0.05), while the decoy effect and the compromise effect do not have statistical significance. The model accounts for approximately 91.7 percent of variance in the consumer expenditure (R² = 0.917). From the results, it is evident that the asymmetric dominance, which is widely prevalent in Western countries, is difficult to reproduce in the case of AMAC consumers, where price, brand name and income continue to play the dominant role in shaping their consumption habits. It has been suggested that the business operating in the Nigerian environment should give priority to pricing, brand and income-based marketing over decoy effects.",
+     "citations": 0,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.64388/irev10i1-1719894",
+     "short_cite": "Oluwatosin (2026)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.665
+    },
+    "nearest": {
+     "topic": "HM-20261116-02"
+    },
+    "duplicates": []
+   },
+   "total": 51.3,
+   "blockers": []
+  },
+  {
+   "topic": "The Morning Judicial Parole Bias",
+   "angle": "Your hardest life decisions should never be made on an empty stomach, proven by how parole judges deny freedom twice as often before lunch.",
+   "key_study": "Danziger, S., Levav, J., & Avnaim-Pesso, L. (2011) - Extraneous factors in judicial decisions, Proceedings of the National Academy of Sciences.",
+   "search_queries": [
+    "Danziger Levav Avnaim Pesso judicial parole decision fatigue study",
+    "glucose levels judicial rulings PNAS"
+   ],
+   "story_format": "unexpected_behaviour",
+   "visual_ideas": "A ticking clock over a gavel, showing a sharp drop-off in favorable rulings right before the 12 PM lunch break icon appears.",
+   "sensitivity": "low",
+   "scores": {
+    "curiosity": 10,
+    "audience_relevance": 9,
+    "storytelling": 9,
+    "visual_potential": 8,
+    "educational_value": 9,
+    "discussion": 9,
+    "competition": 8,
+    "research_credibility": 7.8,
+    "originality": 3.22,
+    "saturation": 10.0
+   },
+   "pillar": "decision_making",
+   "proposed_at": "2026-11-18T15:35:07.522897+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "Extraneous factors in judicial decisions",
+     "authors": [
+      "Danziger, Shai",
+      "Levav, Jonathan",
+      "Avnaim-Pesso, Liora"
+     ],
+     "year": 2011,
+     "doi": "10.1073/pnas.1018033108",
+     "url": "https://doi.org/10.1073/pnas.1018033108",
+     "venue": "Proceedings of the National Academy of Sciences",
+     "kind": "journal-article",
+     "abstract": "Are judicial rulings based solely on laws and facts? Legal formalism holds that judges apply legal reasons to the facts of a case in a rational, mechanical, and deliberative manner. In contrast, legal realists argue that the rational application of legal reasons does not sufficiently explain the decisions of judges and that psychological, political, and social factors influence judicial rulings. We test the common caricature of realism that justice is “what the judge ate for breakfast” in sequential parole decisions made by experienced judges. We record the judges’ two daily food breaks, which result in segmenting the deliberations of the day into three distinct “decision sessions.” We find that the percentage of favorable rulings drops gradually from ≈65% to nearly zero within each decision session and returns abruptly to ≈65% after a break. Our findings suggest that judicial rulings can be swayed by extraneous variables that should have no bearing on legal decisions.",
+     "citations": 970,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1073/pnas.1018033108",
+     "short_cite": "Danziger et al. (2011)"
+    },
+    {
+     "title": "On Gastronomic Jurisprudence and Judicial Wellness as a Matter of Competence",
+     "authors": [
+      "Alan C. Logan",
+      "Colleen M. Berryessa",
+      "Pragya Mishra",
+      "Susan L. Prescott"
+     ],
+     "year": 2025,
+     "doi": "10.3390/laws14030039",
+     "url": null,
+     "venue": "Laws",
+     "kind": "article",
+     "abstract": "For over a century, critics have postulated that a judge’s state of hunger or post-prandial mental state is a determinant of judicial outcomes. This idea, known in contemporary discourse as the ‘judicial breakfast,’ is used as a surrogate of the larger ways in which biases, even if the individual is not aware of them, influence judicial outcomes. In 2011, the publication of a landmark study paired parole decisions with judicial meal breaks, inviting a literal interpretation of the judicial breakfast. Since that publication, the literature on nutritional neuropsychology has grown rapidly. The findings of these studies are highly relevant to judges experiencing high stress levels, including workload demands and activities within the adversarial system. This stress represents significant harm to an individual judge’s wellbeing, and based on updated findings within neuropsychology, has potential relevance to judicial outcomes. Emergent research indicates that dietary choices and blood/brain glucose have the potential to act as important mediators of decision-making under conditions of stress and fatigue. With proper evidence-based attention, we can better understand the extent to which diet and lifestyle can positively influence judicial wellness and, by extension, support or refute the longstanding assumptions surrounding the “hungry judge effect” and gastronomic jurisprudence.",
+     "citations": 10,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3390/laws14030039",
+     "short_cite": "Logan et al. (2025)"
+    },
+    {
+     "title": "Reply to Weinshall-Margel and Shapard: Extraneous factors in judicial decisions persist",
+     "authors": [
+      "Danziger, Shai",
+      "Levav, Jonathan",
+      "Avnaim-Pesso, Liora"
+     ],
+     "year": 2011,
+     "doi": "10.1073/pnas.1112190108",
+     "url": "https://doi.org/10.1073/pnas.1112190108",
+     "venue": "Proceedings of the National Academy of Sciences",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 12,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1073/pnas.1112190108",
+     "short_cite": "Danziger et al. (2011)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.583
+    },
+    "nearest": {
+     "topic": "HM-20261117-41"
+    },
+    "duplicates": []
+   },
+   "total": 50.67,
+   "blockers": []
+  },
+  {
+   "topic": "The Default Option Trap in Organ Donation",
+   "angle": "Changing a single checkmark on a form from opt-in to opt-out instantly alters life-or-death national decisions without changing anyone's personal beliefs.",
+   "key_study": "Johnson, E. J., & Goldstein, D. (2003) - Do defaults save lives?, Science.",
+   "search_queries": [
+    "Johnson Goldstein defaults save lives organ donation Science",
+    "opt in opt out default effect decision making"
+   ],
+   "story_format": "real_life_scenario",
+   "visual_ideas": "Two identical driver's license application forms where only a pre-checked box shifts consent percentages from 15% to 99%.",
+   "sensitivity": "low",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 8,
+    "storytelling": 8,
+    "visual_potential": 7,
+    "educational_value": 10,
+    "discussion": 9,
+    "competition": 8,
+    "research_credibility": 10.0,
+    "originality": 2.38,
+    "saturation": 10.0
+   },
+   "pillar": "decision_making",
+   "proposed_at": "2026-11-18T15:35:07.522900+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "The meaning of default options for potential organ donors",
+     "authors": [
+      "Shai Davidai",
+      "Thomas D. Gilovich",
+      "Lee D. Ross"
+     ],
+     "year": 2012,
+     "doi": "10.1073/pnas.1211695109",
+     "url": null,
+     "venue": "Proceedings of the National Academy of Sciences",
+     "kind": "article",
+     "abstract": "Rates of participation in organ donation programs are known to be powerfully influenced by the relevant default policy in effect (\"opt-in\" vs. \"opt-out\"). Three studies provide evidence that this difference in participation may occur in part because the requirement to opt-in or opt-out results in large differences in the meaning that individuals attach to participation. American participants in Study 1 rated participation as a significantly more substantial action when agreement was purportedly obtained under opt-in rather than opt-out conditions, and nonagreement as a greater abrogation of responsibility when that decision was made under opt-out rather than under opt-in conditions. Study 2 replicated these findings with respondents who live in Germany, which employs an opt-in donation policy, and in Austria, which has an opt-out policy. Study 3 required American participants to rate various actions that differ in the effort and self-sacrifice they demand. As predicted, the placement of organ donation on the resulting multidimensional scaling dimension differed significantly depending on whether it purportedly was made in an opt-in country (where it was considered roughly akin to giving away half of one's wealth to charity upon one's death) or an opt-out country (where it fell between letting others get ahead of one in line and volunteering some time to help the poor). We discuss the relationship between this change of meaning account and two other mechanisms-behavioral inertia and implicit norms-that we believe underlie the default effect in decision making and other effects of policies designed to influence decision-makers.",
+     "citations": 198,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1073/pnas.1211695109",
+     "short_cite": "Davidai et al. (2012)"
+    },
+    {
+     "title": "Opt-out defaults do not increase organ donation rates",
+     "authors": [
+      "Mattea Dallacker",
+      "L Appelius",
+      "Andreas M. Brandmaier",
+      "A.S. Morais",
+      "Ralph Hertwig"
+     ],
+     "year": 2024,
+     "doi": "10.1016/j.puhe.2024.08.009",
+     "url": null,
+     "venue": "Public Health",
+     "kind": "article",
+     "abstract": "OBJECTIVES: To increase organ donation rates, many countries have switched from an opt-in ('explicit consent') default for organ donation to an opt-out ('presumed consent') default. This study sought to determine the extent to which this change in default has led to an increase in the number of deceased individuals who become organ donors. STUDY DESIGN: Longitudinal retrospective analysis. METHODS: We conducted a retrospective analysis of within-country longitudinal data to assess the effect of changing the organ donation default policy from opt-in to opt-out. Our analysis focused on the longitudinal deceased donor rates in five countries (Argentina, Chile, Sweden, Uruguay, Wales) that had adopted this change. Using a Bayesian aggregated binomial regression model, we estimated the odds of organ donation within each country over time, as well as the effect of the policy switch. RESULTS: Switching from an opt-in to an opt-out default did not result in an increase in donation rates when averaged across countries. Moreover, the opt-out default did not lead to even a gradual increase in donations: there was no discernible difference in the linear rate of change of donations after the change in default. Finally, the COVID-19 pandemic was associated with a reduction in the odds of donation across all five countries. CONCLUSIONS: Our longitudinal analysis suggests that changing to an opt-out default does not increase organ donation rates. Unless flanked by investments in healthcare, public awareness campaigns, and efforts to address the concerns of the deceased's relatives, a shift to an opt-out default is unlikely to increase organ donations.",
+     "citations": 45,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.puhe.2024.08.009",
+     "short_cite": "Dallacker et al. (2024)"
+    },
+    {
+     "title": "Assessing Global Organ Donation Policies: Opt-In vs Opt-Out",
+     "authors": [
+      "Harriet Rosanne Etheredge"
+     ],
+     "year": 2021,
+     "doi": "10.2147/rmhp.s270234",
+     "url": null,
+     "venue": "Risk Management and Healthcare Policy",
+     "kind": "review",
+     "abstract": "This paper argues that there is little difference between opt-in and opt-out organ donation systems for increasing donor numbers when used in isolation. Independently diverting to an opt-out system confers no obvious advantage and can harm efforts to bolster donations. Rather, it is essential to address barriers to organ donation on several levels along with a switch in system. Moreover, for many countries, it may be more beneficial to adequately capacitate the donation system already in place, rather than entertain a significant change with its attendant resource requirements. For decades, the international transplant community has been involved in vigorous debate as to the merits of moving from default opt-in systems to opt-out policies to grow organ donor numbers and better meet the ever-increasing demand for lifesaving transplants. Opt-out is certainly en vogue, with Wales, England and Nova Scotia recently switching over, Scotland due to become opt-out in March 2021 and Northern Ireland and Canada seriously considering a similar move. Thanks to several countries making the switch from opt-in to opt-out over the last 20-30 years, there are sets of robust longitudinal data that aid in analysing the efficacy of donation systems. However, these data are often contradictory and largely inconclusive, suggesting other factors may be in play. This paper reviews some emerging trends in opt-in versus opt-out organ donation policies and considers recent data that elucidates some of the main contentions across each. Ethical frameworks underpinning donation systems, such as informed consent, trust and transparency, are discussed in detail. Substantial time is also devoted to opt-in vs opt-out systems in developing countries, which tend to be excluded from many analyses, and where the challenges faced are magnified by socio-economic constraints. This constitutes a major gap in recently published literature, as developing countries often lag far behind their developed counterparts in donor and transplant numbers.",
+     "citations": 165,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.2147/rmhp.s270234",
+     "short_cite": "Etheredge (2021)"
+    },
+    {
+     "title": "Does changing defaults save lives? Effects of presumed consent organ donation policies",
+     "authors": [
+      "Steffel, Mary",
+      "Williams, Elanor F.",
+      "Tannenbaum, David"
+     ],
+     "year": 2019,
+     "doi": "10.1353/bsp.2019.0005",
+     "url": "https://doi.org/10.1353/bsp.2019.0005",
+     "venue": "Behavioral Science &amp; Policy",
+     "kind": "journal-article",
+     "abstract": "In this review, we examine whether presumed consent organ donation policies save lives. We compare presumed consent defaults (where people are considered organ donors by default but can opt out of donation) with explicit consent defaults (where people are considered nondonors by default but can opt in to be considered donors). Experimental, cross-sectional, and longitudinal evidence indicates that rates of consent, donation, and transplantation are higher under presumed consent policies than under explicit consent policies. The evidence also suggests, however, that presumed consent is one factor among many that determine the number of organs donated and lives saved; policymakers must balance a number of other considerations to ensure that shifting to a presumed consent system will boost donation and transplantation rates. We underscore the importance of investing in health care infrastructure to support organ procurement and transplantation and offer empirically informed recommendations to enable consent policies to save the most lives.",
+     "citations": 21,
+     "found_via": [
+      "crossref",
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1353/bsp.2019.0005",
+     "short_cite": "Steffel et al. (2019)"
+    },
+    {
+     "title": "Improving acceptability of nudges: Learning from attitudes towards opt-in and opt-out policies",
+     "authors": [
+      "Yan, Haoyang",
+      "Yates, J. Frank"
+     ],
+     "year": 2019,
+     "doi": "10.1017/s1930297500002886",
+     "url": "https://doi.org/10.1017/s1930297500002886",
+     "venue": "Judgment and Decision Making",
+     "kind": "journal-article",
+     "abstract": "Abstract  Policy makers should understand people’s attitudes towards opt-out nudges to smoothly promote and implement the policies. Our research compares people’s perceptions of opt-in and three improved versions of opt-out (transparency, emphasis on the low-cost opt-out option, education) in pro-social and pro-self policy domains, e.g., organ donation ( N =610), carbon emission offset ( N =613), and retirement saving ( N =602). We found that people acknowledged more practical and societal benefits of opt-out than opt-in in organ donation and retirement saving but less so in carbon emission offset. Improved opt-out policies failed to address ethical concerns and most emotional discomfort concerns in organ donation whereas opt-out transparency and emphasis on low-cost opt-out were more successful than education at addressing concerns in retirement saving and carbon emission offset. Nonetheless, transparency and education may raise consciousness of policies’ aims. The results suggest that 1) acceptability of opt-out approaches may be more difficult to enhance in some domains than others; 2) policy makers should ensure the public understands that opt-out is a convenient choice and may consider combining all forms of improvement to increase people’s acceptance of opt-out nudges.",
+     "citations": 48,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1017/s1930297500002886",
+     "short_cite": "Yan & Yates (2019)"
+    },
+    {
+     "title": "Comparing the effects of defaults in organ donation systems",
+     "authors": [
+      "H.P. van Dalen",
+      "Kène Henkens"
+     ],
+     "year": 2014,
+     "doi": "10.1016/j.socscimed.2014.01.052",
+     "url": null,
+     "venue": "Social Science & Medicine",
+     "kind": "article",
+     "abstract": null,
+     "citations": 98,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.socscimed.2014.01.052",
+     "short_cite": "Dalen & Henkens (2014)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.655
+    },
+    "nearest": {
+     "topic": "HM-20261116-02"
+    },
+    "duplicates": []
+   },
+   "total": 50.76,
+   "blockers": []
+  },
+  {
+   "topic": "The Sunk Cost Fallacy in Casino Play",
+   "angle": "Why doubling down on a failing bet feels like a rational choice when your own physical energy and past time are on the line.",
+   "key_study": "Arkes, H. R., & Blumer, C. (1985) - The psychology of sunk cost, Organizational Behavior and Human Decision Processes.",
+   "search_queries": [
+    "Arkes Blumer psychology of sunk cost theater season ticket experiment",
+    "sunk cost fallacy decision making studies"
+   ],
+   "story_format": "experiment_story",
+   "visual_ideas": "A person holding onto a burning ticket stub while walking past a free, better show, illustrating throwing good money after bad.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 9,
+    "storytelling": 9,
+    "visual_potential": 8,
+    "educational_value": 9,
+    "discussion": 7,
+    "competition": 7,
+    "research_credibility": 10.0,
+    "originality": 2.93,
+    "saturation": 10.0
+   },
+   "pillar": "decision_making",
+   "proposed_at": "2026-11-18T15:35:07.522903+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "Demystifying the \"Sunk Cost Fallacy\": When Considering Fixed Cost in Decision-Making is Reasonable",
+     "authors": [
+      "Krämer, Andreas"
+     ],
+     "year": 2017,
+     "doi": "10.17722/jorm.v7i1.167",
+     "url": "https://doi.org/10.17722/jorm.v7i1.167",
+     "venue": "Journal of Research in Marketing",
+     "kind": "journal-article",
+     "abstract": "Economic theory explains that when making decisions, historical costs should be irrelevant. When people are influenced by sunk costs in their decision-making, they are said to be committing the “sunk cost fallacy”, summarized by Kelly (2004) as the conjunction of two claims: (1) Individuals often do give weight to sunk costs in their decision-making, and (2) it is irrational for them to do so. Based on three studies both aspects are investigated (Amazons loyalty program Prime, German railways discount card BahnCard and decisions to use the own car when making long-haul trips). There are strong indicators that in all three examples fixed costs play a crucial role when consumers make decisions; and doing so is not necessarily irrational.",
+     "citations": 19,
+     "found_via": [
+      "crossref",
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.17722/jorm.v7i1.167",
+     "short_cite": "Krämer (2017)"
+    },
+    {
+     "title": "The psychology of sunk cost",
+     "authors": [
+      "Arkes, Hal R",
+      "Blumer, Catherine"
+     ],
+     "year": 1985,
+     "doi": "10.1016/0749-5978(85)90049-4",
+     "url": "https://doi.org/10.1016/0749-5978(85)90049-4",
+     "venue": "Organizational Behavior and Human Decision Processes",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 1904,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/0749-5978(85)90049-4",
+     "short_cite": "Arkes & Blumer (1985)"
+    },
+    {
+     "title": "Are Older Adults Less Subject to the Sunk-Cost Fallacy Than Younger Adults?",
+     "authors": [
+      "JoNell Strough",
+      "Clare Marie Mehta",
+      "Joseph Patrick McFall",
+      "Kelly L. Schuller"
+     ],
+     "year": 2008,
+     "doi": "10.1111/j.1467-9280.2008.02138.x",
+     "url": null,
+     "venue": "Psychological Science",
+     "kind": "article",
+     "abstract": "The sunk-cost fallacy is a decision-making bias that reflects the tendency to invest more future resources in a situation in which a prior investment has been made, as compared with a similar situation in which a prior investment has not been made (e.g., the tendency to spend more time watching a boring movie one paid to watch than to watch a boring, but free, movie). Most research on this fallacy has been conducted with college students (Arkes & Ayton, 1999). Although a growing number of studies have investigated the sunk-cost fallacy in children, adolescents (Klaczynski, 2001), and nonhuman animals (Navarro & Fantino, 2005), no research has investigated whether older adults are less likely than younger adults to commit the sunk-cost fallacy (cf. Bruine de Bruin, Parker, & Fischhoff, 2007). Drawing from prior research on age differences in negativity and positivity biases in information processing, we hypothesized that older adults would be less likely than younger adults to commit the sunk-cost fallacy. Soman (2004) offered loss aversion as a potential explanation for the sunk-cost fallacy. Supporting evidence comes from research in which young adults have reported that their sunk-cost decisions are motivated by loss avoidance (Frisch, 1993). This focus on losses may reflect younger adults’ negativity bias in information processing. Younger adults weigh negative information more heavily than positive information (Baumeister, Bratslavsky, Finkenauer, & Vohs, 2001). In contrast, older adults demonstrate a positivity effect (Carstensen & Mikels, 2005). Their decisions reflect a more balanced view of gains and losses (Wood, Busemeyer, Koling, Cox, & Davis, 2005). If older adults are less likely than younger adults to focus exclusively on losses, and loss aversion contributes to the sunk-cost fallacy, then older adults may be less likely than younger adults to commit the sunkcost fallacy.",
+     "citations": 173,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1111/j.1467-9280.2008.02138.x",
+     "short_cite": "Strough et al. (2008)"
+    },
+    {
+     "title": "Apparent sunk cost effect in rational agents.",
+     "authors": [
+      "Ott, Torben",
+      "Masset, Paul",
+      "Gouvêa, Thiago S",
+      "Kepecs, Adam"
+     ],
+     "year": 2022,
+     "doi": "10.1126/sciadv.abi7004",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/35148186/",
+     "venue": "Science advances",
+     "kind": "journal-article",
+     "abstract": "Rational decision makers aim to maximize their gains, but humans and other animals often fail to do so, exhibiting biases and distortions in their choice behavior. In a recent study of economic decisions, humans, mice, and rats were reported to succumb to the sunk cost fallacy, making decisions based on irrecoverable past investments to the detriment of expected future returns. We challenge this interpretation because it is subject to a statistical fallacy, a form of attrition bias, and the observed behavior can be explained without invoking a sunk cost-dependent mechanism. Using a computational model, we illustrate how a rational decision maker with a reward-maximizing decision strategy reproduces the reported behavioral pattern and propose an improved task design to dissociate sunk costs from fluctuations in decision valuation. Similar statistical confounds may be common in analyses of cognitive behaviors, highlighting the need to use causal statistical inference and generative models for interpretation.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "35148186",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1126/sciadv.abi7004",
+     "short_cite": "Ott et al. (2022)"
+    },
+    {
+     "title": "The feeling of throwing good money after bad: The role of affective reaction in the sunk-cost fallacy.",
+     "authors": [
+      "Dijkstra, Koen A",
+      "Hong, Ying-Yi"
+     ],
+     "year": 2019,
+     "doi": "10.1371/journal.pone.0209900",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/30620741/",
+     "venue": "PloS one",
+     "kind": "journal-article",
+     "abstract": "Continuing investing in a failing plan (i.e., the sunk-cost fallacy) is a common error that people are inclined to make when making decisions. It is impossible to get resources back that already have been invested. Hence, economic theory implies that decision makers' decisions should only be guided by future gains and losses. According to the literature, the sunk-cost fallacy is driven by negative affect. Previous studies focused on negative incidental affect. We investigated, in contrast, whether the sunk-cost fallacy is caused by integral affect elicited by the specific decision context. Study 1 demonstrated a positive relationship between affective reaction and the sunk-cost fallacy. Study 2 replicated the finding in Study 1 in a within-subjects design, and demonstrated a full mediation of type of scenario (invest vs. non-invest) on the sunk-cost effect, mediated by integral affective reaction. A mediation using a within-subjects design additionally demonstrated that the effect is mediated by integral emotional responses experienced in relation to each scenario, and not by incidental emotional states that are unrelated to the scenarios. Study 3 replicated findings in the previous studies, and demonstrated that the relation between the sunk-cost fallacy and affect is moderated by justification. Participants who justified their decision were more resistant to the sunk-cost fallacy, and showed less negative affect elicited by the scenarios, than participants who did not justify their decision. Study 4 provided supporting evidence for our hypothesis by hindering conscious deliberation, and promoting reliance on affect, via cognitive load. The results showed that the relation between affect and the sunk-cost fallacy was stronger for participants under high cognitive load, than under low-load. The paper discussed how this research leads to new ways to protect against the sunk-cost fallacy in the discussion.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "30620741",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1371/journal.pone.0209900",
+     "short_cite": "Dijkstra & Hong (2019)"
+    },
+    {
+     "title": "Determinants of Susceptibility to Sunk-Cost Fallacy: A Nigerian Case Study",
+     "authors": [
+      "Musa Ilias Biala"
+     ],
+     "year": 2022,
+     "doi": "10.48100/merj.2022.231",
+     "url": null,
+     "venue": "Management & Economics Research Journal",
+     "kind": "article",
+     "abstract": "A general economic principle is that when evaluating the costs of a decision, sunk costs should not be considered, and the decision-maker should consider only those costs that are incurred as a result of making that decision. However, both anecdotal and empirical evidence has shown that when making decisions, people are influenced by sunk costs, thereby committing the sunk-cost fallacy. A corpus of research has established that this fallacy occurs among different nations and cultures to differing extents or degrees. However, none of the previous research was conducted on Nigerians. This study, therefore, investigates whether Nigerians, too, commit this fallacy and then identifies factors that affect Nigerians’ susceptibility to the fallacy. Employing a binary logit model, it was found that about 49 per cent of the respondents to questions based on a decision-making vignette committed the sunk-cost fallacy. The results also showed that locus of cost responsibility (whether the cost was borne by the decision maker or another person on behalf of the decision maker) and ethnicity (whether the decision maker is Yoruba or not) were significant determinants of susceptibility to sunk-cost fallacy. This suggests that in Nigeria, the sunk-cost fallacy is intrapersonal and more prevalent among the Yorubas than among the Hausas or the Igbos. Therefore, the sunk-cost fallacy is ubiquitous and more likely in personal decisions than decisions made on behalf of others.",
+     "citations": 1,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.48100/merj.2022.231",
+     "short_cite": "Biala (2022)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.608
+    },
+    "nearest": {
+     "topic": "HM-20261116-02"
+    },
+    "duplicates": []
+   },
+   "total": 50.97,
+   "blockers": []
+  },
+  {
+   "topic": "The Identifiable Victim Effect",
+   "angle": "Your brain will mathematically ignore statistics of a million starving children while emptying your wallet for a single named face.",
+   "key_study": "Small, D. A., Loewenstein, G., & Slovic, P. (2007) - Sympathy and callousness: The impact of deliberative thought on donations to identifiable and statistical victims, Organizational Behavior and Human Decision Processes.",
+   "search_queries": [
+    "Small Loewenstein Slovic identifiable victim effect charity study",
+    "statistical vs identifiable victim decision making experiment"
+   ],
+   "story_format": "bias_demonstration",
+   "visual_ideas": "A massive pile of abstract numbers on one side of the screen shrinking against a single detailed photo of a child on the other.",
+   "sensitivity": "medium",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 8,
+    "storytelling": 10,
+    "visual_potential": 9,
+    "educational_value": 9,
+    "discussion": 9,
+    "competition": 8,
+    "research_credibility": 10.0,
+    "originality": 2.94,
+    "saturation": 10.0
+   },
+   "pillar": "decision_making",
+   "proposed_at": "2026-11-18T15:35:07.522905+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "Sympathy and callousness: The impact of deliberative thought on donations to identifiable and statistical victims",
+     "authors": [
+      "Small, Deborah A.",
+      "Loewenstein, George",
+      "Slovic, Paul"
+     ],
+     "year": 2007,
+     "doi": "10.1016/j.obhdp.2006.01.005",
+     "url": "https://doi.org/10.1016/j.obhdp.2006.01.005",
+     "venue": "Organizational Behavior and Human Decision Processes",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 716,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.obhdp.2006.01.005",
+     "short_cite": "Small et al. (2007)"
+    },
+    {
+     "title": "Revisiting and Rethinking the Identifiable Victim Effect: Replication and Extension of Small, Loewenstein, and Slovic (2007)",
+     "authors": [
+      "Maier, Maximilian",
+      "Wong, Yik Chun",
+      "Feldman, Gilad"
+     ],
+     "year": 2024,
+     "doi": "10.1525/collabra.90203",
+     "url": "https://doi.org/10.1525/collabra.90203",
+     "venue": "Collabra: Psychology",
+     "kind": "journal-article",
+     "abstract": "The identifiable victim effect describes the stronger tendency to help a specific victim than to help a group of unidentified statistical victims. Our reanalysis of a meta-analysis on the effect by Lee and Freely (2016) using robust Bayesian meta-analysis suggested publication bias in the literature and the need to revisit the phenomenon. We conducted a pre-registered far replication and extension of Studies 1 and 3 in Small et al. (2007), a seminal demonstration of the identifiable victim effect, with hypothetical donations. We examined the impact of deliberative thinking on the identifiable victim effect both by directly informing participants of the effect (Study 1) and by providing an identified victim with statistical information (Study 3). We found no empirical support for the identifiable victim effect (ηp2 = .000, 95% CI [.000, .003]) and subsequently no support for debiasing such a phenomenon (ηp2 = .001, 95% CI[.000, .012]). These findings suggest that the identifiable victim may be better framed in terms of ‘scope-insensitivity’. In other words, rather than providing more to a single identified victim, participants seem to be insensitive to the number of victims affected. However, our study involved only hypothetical donations rather than a real-effort real-donation paradigm as in Small et al. (2007). Therefore, we hope that our results spark motivation for future high-powered replications with real money donations, ideally carried out as registered reports and in collaboration with proponents of the original effect. Materials, data, and code were made available on the OSF: https://osf.io/n4jkh/ .",
+     "citations": 29,
+     "found_via": [
+      "crossref",
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1525/collabra.90203",
+     "short_cite": "Maier et al. (2024)"
+    },
+    {
+     "title": "Neural Underpinnings of the Identifiable Victim Effect: Affect Shifts Preferences for Giving",
+     "authors": [
+      "Genevsky, Alexander",
+      "Västfjäll, Daniel",
+      "Slovic, Paul",
+      "Knutson, Brian"
+     ],
+     "year": 2013,
+     "doi": "10.1523/jneurosci.2348-13.2013",
+     "url": "https://doi.org/10.1523/jneurosci.2348-13.2013",
+     "venue": "The Journal of Neuroscience",
+     "kind": "journal-article",
+     "abstract": "The “identifiable victim effect” refers to peoples' tendency to preferentially give to identified versus anonymous victims of misfortune, and has been proposed to partly depend on affect. By soliciting charitable donations from human subjects during behavioral and neural (i.e., functional magnetic resonance imaging) experiments, we sought to determine whether and how affect might promote the identifiable victim effect. Behaviorally, subjects gave more to orphans depicted by photographs versus silhouettes, and their shift in preferences was mediated by photograph-induced feelings of positive arousal, but not negative arousal. Neurally, while photographs versus silhouettes elicited activity in widespread circuits associated with facial and affective processing, only nucleus accumbens activity predicted and could statistically account for increased donations. Together, these findings suggest that presenting evaluable identifiable information can recruit positive arousal, which then promotes giving. We propose that affect elicited by identifiable stimuli can compel people to give more to strangers, even despite costs to the self.",
+     "citations": 196,
+     "found_via": [
+      "crossref",
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1523/jneurosci.2348-13.2013",
+     "short_cite": "Genevsky et al. (2013)"
+    },
+    {
+     "title": "The identifiable victim effect: a meta-analytic review",
+     "authors": [
+      "Seyoung Lee",
+      "Thomas Hugh Feeley"
+     ],
+     "year": 2016,
+     "doi": "10.1080/15534510.2016.1216891",
+     "url": null,
+     "venue": "Social Influence",
+     "kind": "article",
+     "abstract": "The identifiable victim effect (IVE) refers to individuals’ tendency to offer greater help to specific, identifiable victims than to anonymous, statistical victims. A random-effects meta-analysis was conducted to determine the overall weighted effect of IVE. Overall, 41 studies were included. Results indicated an overall significant yet modest IVE (r = .05). In addition, findings showed that IVE appears reliable mainly when there is a single identified or a single unidentified victim, and/or when study characteristics include elements of the following: a photographed child suffering from poverty, bearing little responsibility for the need, and/or associated with monetary requests. The implications of the findings and directions for future research are discussed.",
+     "citations": 208,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1080/15534510.2016.1216891",
+     "short_cite": "Lee & Feeley (2016)"
+    },
+    {
+     "title": "Explaining the Identifiable Victim Effect",
+     "authors": [
+      "JENNI, KAREN",
+      "LOEWENSTEIN, GEORGE"
+     ],
+     "year": 1997,
+     "doi": "10.1023/a:1007740225484",
+     "url": "https://doi.org/10.1023/a:1007740225484",
+     "venue": "Journal of Risk and Uncertainty",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 534,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1023/a:1007740225484",
+     "short_cite": "JENNI & LOEWENSTEIN (1997)"
+    },
+    {
+     "title": "Helping the child or the adult? Systematically testing the identifiable victim effect for child and adult victims",
+     "authors": [
+      "Hajdi Moche",
+      "Daniel Västfjäll"
+     ],
+     "year": 2021,
+     "doi": "10.1080/15534510.2021.1995482",
+     "url": null,
+     "venue": "Social Influence",
+     "kind": "article",
+     "abstract": "Is the identifiable victim effect (IVE; helping a single identified victim more than a statistical victim) stronger for child victims than adult victims? In this paper, we test the effect of identifying a victim and whether that victim is a child or adult on helping motivation and donation behaviors. In three studies (N = 1508) with different samples from different countries, we find no main effect of identifiability on any of our measures, and no support that the IVE mainly occurs for children. However, we find an age effect; child victims receive more help (studies 1a-1b) or evoke a greater motivation to help (study 2) than adult victims.",
+     "citations": 20,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1080/15534510.2021.1995482",
+     "short_cite": "Moche & Västfjäll (2021)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.607
+    },
+    "nearest": {
+     "topic": "HM-20261117-41"
+    },
+    "duplicates": []
+   },
+   "total": 53.23,
+   "blockers": [],
+   "used": true
+  },
+  {
+   "topic": "The Physical Weight of Hard Choices",
+   "angle": "Holding a heavy clipboard literally alters how you evaluate the importance and difficulty of unrelated political decisions.",
+   "key_study": "Ackerman, J. M., Nocera, C. C., & Bargh, J. A. (2010) - Incidental haptic sensations influence social judgments and decisions, Science.",
+   "search_queries": [
+    "Ackerman Nocera Bargh haptic sensations clipboard weight Science",
+    "embodied cognition heavy clipboard decision making study"
+   ],
+   "story_format": "experiment_story",
+   "visual_ideas": "A person struggling to lift a heavy wooden clipboard versus a light plastic one while furrowing their brow over a decision.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 10,
+    "audience_relevance": 8,
+    "storytelling": 9,
+    "visual_potential": 9,
+    "educational_value": 9,
+    "discussion": 8,
+    "competition": 9,
+    "research_credibility": 9.73,
+    "originality": 2.44,
+    "saturation": 10.0
+   },
+   "pillar": "decision_making",
+   "proposed_at": "2026-11-18T15:35:07.522908+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "Incidental Haptic Sensations Influence Social Judgments and Decisions",
+     "authors": [
+      "Ackerman, Joshua M.",
+      "Nocera, Christopher C.",
+      "Bargh, John A."
+     ],
+     "year": 2010,
+     "doi": "10.1126/science.1189993",
+     "url": "https://doi.org/10.1126/science.1189993",
+     "venue": "Science",
+     "kind": "journal-article",
+     "abstract": "Between a Rock and a Hard Judgment \n           \n            In general terms, our sensory and motor pathways mature sooner than the so-called higher cognitive centers, which become fully operational later in life. Might these early somatic communication channels with the outside world influence and become buried within the higher levels of processing involved in forming impressions of other people and deciding how to behave toward them?\n             \n              Ackerman\n               et al. \n             \n            (p.\n             1712 \n            ) provide evidence for just such a process by focusing on touch. By manipulating the weight, hardness, or roughness of objects that subjects were exposed to, they were able to bias the social judgments and behaviors of the subjects in unrelated realms, such as assessing the rigidness or seriousness of employees and job applicants.",
+     "citations": 393,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1126/science.1189993",
+     "short_cite": "Ackerman et al. (2010)"
+    },
+    {
+     "title": "influence of incidental haptic sensations in evaluating consumer brands",
+     "authors": [
+      "Leigh Leo",
+      "Elizabeth Swinstead",
+      "Frederik Crous",
+      "Gideon P. de Bruin"
+     ],
+     "year": 2022,
+     "doi": "10.36615/jcsa.v35i2.1593",
+     "url": null,
+     "venue": "Communicare Journal for Communication Studies in Africa",
+     "kind": "article",
+     "abstract": "Embodied cognition provides the epistemological means from which new insights into hapticsensations can be explored within the field of consumer psychology. Extant research has shownthat incidental haptic sensations can, nonconsciously, influence the judgement of objects that arenon-diagnostic (unrelated) for the actual qualities of the item being judged; this would includethe perception customers have of products. The application of this conception to the use of selfreportquestionnaires in consumer research lead to the hypothesis that the haptic experienceof a self-report questionnaire (weight and firmness of the paper) could, nonconsciously, triggerphysically grounded mental frameworks. In turn, this could lead consumers to form strongerproduct judgments when encountering an incidental, tactile experience of strength (firmness)in a self-report questionnaire. In two experiments (N = 178 and N = 128) evidence was found tosupport this hypothesis. Implications of the findings and future research directions are discussed.",
+     "citations": 2,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.36615/jcsa.v35i2.1593",
+     "short_cite": "Leo et al. (2022)"
+    },
+    {
+     "title": "Embodied Information in Cognitive Tasks: Haptic Weight Sensations Affect Task Performance and Processing Style",
+     "authors": [
+      "Kai Kaspar",
+      "Alina Vennekötter"
+     ],
+     "year": 2015,
+     "doi": "10.5709/acp-0172-0",
+     "url": null,
+     "venue": "Advances in Cognitive Psychology",
+     "kind": "article",
+     "abstract": "Research in the field of embodied cognition showed that incidental weight sensations influence peoples' judgments about a variety of issues and objects. Most studies found that heaviness compared to lightness increases the perception of importance, seriousness, and potency. In two experiments, we broadened this scope by investigating the impact of weight sensations on cognitive performance. In Experiment 1, we found that the performance in an anagram task was reduced when participants held a heavy versus a light clipboard in their hands. Reduced performance was accompanied by an increase in the perceived effort. In Experiment 2, a heavy clipboard elicited a specific response heuristic in a two-alternative forced-choice task. Participants showed a significant right side bias when holding a heavy clipboard in their hands. After the task, participants in the heavy clipboard condition reported to be more frustrated than participants in the light clipboard condition. In both experiments, we did not find evidence for mediated effects that had been proposed by previous literature. Overall, the results indicate that weight effects go beyond judgment formation and highlight new avenues for future research.",
+     "citations": 18,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.5709/acp-0172-0",
+     "short_cite": "Kaspar & Vennekötter (2015)"
+    },
+    {
+     "title": "Embodied information affects judgements about politicians: The impact of haptic weight sensations and hand cleansing",
+     "authors": [
+      "Kai Kaspar",
+      "Andreas Klane"
+     ],
+     "year": 2016,
+     "doi": "10.1002/ijop.12366",
+     "url": null,
+     "venue": "International Journal of Psychology",
+     "kind": "article",
+     "abstract": "Politicians' characteristics attract voters' attention and dominate impression formation. Thereby, social judgements are deduced from different information being available in a certain situation. The literature suggests that incidental bodily sensations can influence judgement processes. Here, two bodily treatments-the haptic sensation of weight and the act of hand cleansing-simultaneously contribute to judgements about politicians. This study expands previous works by (a) investigating potential interactions of two haptic information cues, (b) providing evidence for the significant role of conceptual closeness between embodied cues and judgement dimensions, (c) showing that hand cleansing leads to harsher moral judgements independently of whether a misconduct has been committed or not, and (d) showing that the familiarity of the target to be judged does not moderate the effect of embodied information. The results demonstrate that judgements can be modulated by basal sensorimotor experiences. We discuss implications and the important issue of result generalisation and replicability.",
+     "citations": 9,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1002/ijop.12366",
+     "short_cite": "Kaspar & Klane (2016)"
+    },
+    {
+     "title": "Incidental Haptic Sensations May Not Influence Social Judgments: A Purely Confirmatory Replication Attempt of Study 1 by Ackerman, Nocera, &amp;amp; Bargh (2010)",
+     "authors": [
+      "Beek, Titia Francisca",
+      "Matzke, Dora",
+      "Pinto, Yair",
+      "Rotteveel, Mark",
+      "Gierholz, Alexander",
+      "Selker, Ravi",
+      "Sasiadek, Adam",
+      "Steingroever, Helen",
+      "Jostmann, Nils",
+      "Wagenmakers, Eric-Jan"
+     ],
+     "year": 2017,
+     "doi": "10.31234/osf.io/2avns",
+     "url": "https://doi.org/10.31234/osf.io/2avns",
+     "venue": "UvA-DARE (University of Amsterdam)",
+     "kind": "posted-content",
+     "abstract": "This preregistered replication attempt focuses on the finding from Ackerman, Nocera, &amp;amp; Bargh (2010; ANB) that holding a heavy object triggers concepts related to importance. ANB reported that participants who were holding a heavy clipboard rated a job candidate as better overall and more seriously interested in the job than participants holding a light clipboard. We failed to replicate ANB’s results; instead, Bayes factor hypothesis tests indicated evidence for the absence of a difference between the heavy and the light condition in the overall evaluation andperceived seriousness of the candidate, and in participants’ perceived task importance. Our findings highlight the importance of conducting preregistered replication research and illustrate the theoretical and practical advantages of Bayesian inference in psychological research.",
+     "citations": 1,
+     "found_via": [
+      "crossref",
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.31234/osf.io/2avns",
+     "short_cite": "Beek et al. (2017)"
+    },
+    {
+     "title": "The Magic Touch: Nonconscious Haptic Influences on Impressions and Decisions",
+     "authors": [
+      "Ackerman, Joshua M.",
+      "Nocera, Christopher C.",
+      "Bargh, John A."
+     ],
+     "year": 2010,
+     "doi": "10.1037/e722992011-051",
+     "url": "https://doi.org/10.1037/e722992011-051",
+     "venue": "PsycEXTRA Dataset",
+     "kind": "dataset",
+     "abstract": null,
+     "citations": null,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1037/e722992011-051",
+     "short_cite": "Ackerman et al. (2010)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.65
+    },
+    "nearest": {
+     "topic": "HM-20261116-02"
+    },
+    "duplicates": []
+   },
+   "total": 52.4,
+   "blockers": []
   }
  ],
  "rejected": [
