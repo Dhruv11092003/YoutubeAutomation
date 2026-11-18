@@ -6904,6 +6904,1223 @@
    },
    "total": 114.42,
    "blockers": []
+  },
+  {
+   "topic": "The 'Doorway Effect' Memory Gap",
+   "angle": "Why you forget what you went into a room to get the moment you cross the threshold, and how your brain is actually 'segmenting' reality.",
+   "key_study": "Radvansky, G. A., & Copeland, D. E. (2006). Walking through doorways causes forgetting: Further explorations. Quarterly Journal of Experimental Psychology.",
+   "search_queries": [
+    "Radvansky doorway effect memory study",
+    "event segmentation theory memory",
+    "cognitive consequences of walking through doorways"
+   ],
+   "story_format": "unexpected_behaviour",
+   "visual_ideas": "A person walks into a kitchen, looks confused, then cuts to an animated visualization of their brain 'archiving' the previous room's data as they cross the threshold line.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 10,
+    "storytelling": 8,
+    "visual_potential": 9,
+    "educational_value": 7,
+    "discussion": 8,
+    "competition": 6,
+    "research_credibility": 10.0,
+    "originality": 2.15,
+    "saturation": 10.0
+   },
+   "pillar": "hidden_science",
+   "proposed_at": "2026-11-18T15:03:36.960434+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.5,
+   "sources": [
+    {
+     "title": "Walking through doorways causes forgetting: Environmental integration",
+     "authors": [
+      "Gabriel A. Radvansky",
+      "Andrea Kay Tamplin",
+      "Sabine A. Krawietz"
+     ],
+     "year": 2010,
+     "doi": "10.3758/pbr.17.6.900",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/21169587/",
+     "venue": "Psychonomic Bulletin & Review",
+     "kind": "article",
+     "abstract": "Memory for objects declines when people move from one location to another (the location updating effect). However, it is unclear whether this is attributable to event model updating or to task demands. The focus here was on the degree of integration for probed-for information with the experienced environment. In prior research, the probes were verbal labels of visual objects. Experiment 1 assessed whether this was a consequence of an item-probe mismatch, as with transfer-appropriate processing. Visual probes were used to better coordinate what was seen with the nature of the memory probe. In Experiment 2, people received additional word pairs to remember, which were less well integrated with the environment, to assess whether the probed-for information needed to be well integrated. The results showed location updating effects in both cases. These data are consistent with an event cognition view that mental updating of a dynamic event disrupts memory.",
+     "citations": 91,
+     "found_via": [
+      "openalex",
+      "pubmed"
+     ],
+     "pmid": "21169587",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3758/pbr.17.6.900",
+     "short_cite": "Radvansky et al. (2010)"
+    },
+    {
+     "title": "Walking through Doorways Causes Forgetting: Further Explorations",
+     "authors": [
+      "Radvansky, Gabriel A.",
+      "Krawietz, Sabine A.",
+      "Tamplin, Andrea K."
+     ],
+     "year": 2011,
+     "doi": "10.1080/17470218.2011.571267",
+     "url": "https://doi.org/10.1080/17470218.2011.571267",
+     "venue": "Quarterly Journal of Experimental Psychology",
+     "kind": "journal-article",
+     "abstract": "Previous research using virtual environments has revealed a location-updating effect in which there is a decline in memory when people move from one location to another. Here we assess whether this effect reflects the influence of the experienced context, in terms of the degree of immersion of a person in an environment, as suggested by some work in spatial cognition, or by a shift in context. In Experiment 1, the degree of immersion was reduced by using smaller displays. In comparison, in Experiment 2 an actual, rather than a virtual, environment was used, to maximize immersion. Location-updating effects were observed under both of these conditions. In Experiment 3, the original encoding context was reinstated by having a person return to the original room in which objects were first encoded. However, inconsistent with an encoding specificity account, memory did not improve by reinstating this context. Finally, we did a further analysis of the results of this and previous experiments to assess the differential influence of foregrounding and retrieval interference. Overall, these data are interpreted in terms of the event horizon model of event cognition and memory.",
+     "citations": 116,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1080/17470218.2011.571267",
+     "short_cite": "Radvansky et al. (2011)"
+    },
+    {
+     "title": "Walking through doorways causes forgetting: Event structure or updating disruption?",
+     "authors": [
+      "Pettijohn, Kyle A.",
+      "Radvansky, Gabriel A."
+     ],
+     "year": 2016,
+     "doi": "10.1080/17470218.2015.1101478",
+     "url": "https://doi.org/10.1080/17470218.2015.1101478",
+     "venue": "Quarterly Journal of Experimental Psychology",
+     "kind": "journal-article",
+     "abstract": "According to event cognition theory, people segment experience into separate event models. One consequence of this segmentation is that when people transport objects from one location to another, memory is worse than if people move across a large location. In two experiments participants navigated through a virtual environment, and recognition memory was tested in either the presence or the absence of a location shift for objects that were recently interacted with (i.e., just picked up or set down). Of particular concern here is whether this location updating effect is due to (a) differences in retention intervals as a result of the navigation process, (b) a temporary disruption in cognitive processing that may occur as a result of the updating processes, or (c) a need to manage multiple event models, as has been suggested in prior research. Experiment 1 explored whether retention interval is driving this effect by recording travel times from the acquisition of an object and the probe time. The results revealed that travel times were similar, thereby rejecting a retention interval explanation. Experiment 2 explored whether a temporary disruption in processing is producing the effect by introducing a 3-second delay prior to the presentation of a memory probe. The pattern of results was not affected by adding a delay, thereby rejecting a temporary disruption account. These results are interpreted in the context of the event horizon model, which suggests that when there are multiple event models that contain common elements there is interference at retrieval, which compromises performance.",
+     "citations": 55,
+     "found_via": [
+      "crossref",
+      "openalex",
+      "pubmed"
+     ],
+     "pmid": "26556012",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1080/17470218.2015.1101478",
+     "short_cite": "Pettijohn & Radvansky (2016)"
+    },
+    {
+     "title": "Doorways do not always cause forgetting: a multimodal investigation",
+     "authors": [
+      "Jessica McFadyen",
+      "Christopher Raymond Nolan",
+      "Ellen Pinocy",
+      "David Buteri",
+      "Oliver Baumann"
+     ],
+     "year": 2021,
+     "doi": "10.1186/s40359-021-00536-3",
+     "url": null,
+     "venue": "BMC Psychology",
+     "kind": "article",
+     "abstract": "BACKGROUND: The 'doorway effect', or 'location updating effect', claims that we tend to forget items of recent significance immediately after crossing a boundary. Previous research suggests that such a forgetting effect occurs both at physical boundaries (e.g., moving from one room to another via a door) and metaphysical boundaries (e.g., imagining traversing a doorway, or even when moving from one desktop window to another on a computer). Here, we aimed to conceptually replicate this effect using virtual and physical environments. METHODS: Across four experiments, we measured participants' hit and false alarm rates to memory probes for items recently encountered either in the same or previous room. Experiments 1 and 2 used highly immersive virtual reality without and with working memory load (Experiments 1 and 2, respectively). Experiment 3 used passive video watching and Experiment 4 used active real-life movement. Data analysis was conducted using frequentist as well as Bayesian inference statistics. RESULTS: Across this series of experiments, we observed no significant effect of doorways on forgetting. In Experiment 2, however, signal detection was impaired when participants responded to probes after moving through doorways, such that false alarm rates were increased for mismatched recognition probes. Thus, under working memory load, memory was more susceptible to interference after moving through doorways. CONCLUSIONS: This study presents evidence that is inconsistent with the location updating effect as it has previously been reported. Our findings call into question the generalisability and robustness of this effect to slight paradigm alterations and, indeed, what factors contributed to the effect observed in previous studies.",
+     "citations": 15,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1186/s40359-021-00536-3",
+     "short_cite": "McFadyen et al. (2021)"
+    },
+    {
+     "title": "Walking through doorways differentially affects recall and familiarity",
+     "authors": [
+      "Sabrina Vanessa Seel",
+      "Alexander Easton",
+      "Anthony McGregor",
+      "Matthew G. Buckley",
+      "Madeline J. Eacott"
+     ],
+     "year": 2018,
+     "doi": "10.1111/bjop.12343",
+     "url": null,
+     "venue": "British Journal of Psychology",
+     "kind": "article",
+     "abstract": "Previous research has reported that walking through a doorway to a new location makes memory for objects and events experienced in the previous location less accurate. This effect, termed the location updating effect, has been used to suggest that location changes are used to mark boundaries between events in memory: memories for objects encountered within the current event are more available than those from beyond an event boundary. Within a computer-generated memory task, participants navigated through virtual rooms, walking through doorways, and interacting with objects. The accuracy and their subjective experience of their memory for the objects (remember/know and confidence) were assessed. The findings showed that shifts in location decreased accurate responses associated with the subjective experience of remembering but not those associated with the experience of knowing, even when considering only the most confident responses in each condition. These findings demonstrate that a shift in location selectively impacts recollection and so contributes to our understanding of boundaries in event memory.",
+     "citations": 14,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1111/bjop.12343",
+     "short_cite": "Seel et al. (2018)"
+    },
+    {
+     "title": "Do doorways really matter: Investigating memory benefits of event segmentation in a virtual learning environment.",
+     "authors": [
+      "Logie, Matthew R",
+      "Donaldson, David I"
+     ],
+     "year": 2021,
+     "doi": "10.1016/j.cognition.2020.104578",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/33422863/",
+     "venue": "Cognition",
+     "kind": "journal-article",
+     "abstract": "Event segmentation allows the flow of information experienced in life to be partitioned into distinct episodes, facilitating understanding of the world, action within it, and the ability to store information in memory. One basis on which experiences are segmented is the presence of physical boundaries, such as walking through doorways. Previous findings have shown that event segmentation has a significant influence on memory, with better memory for events occurring within a single boundary (compared to events that cross boundaries). By manipulating the features of boundaries and the amount of information presented between boundaries the present research investigates the nature of event boundaries. We make use of a virtual learning environment to present lists of words in virtual rooms, testing memory for the word lists as a function of the presence or absence of spatial-temporal gaps and physical boundaries during encoding (i.e., by maintaining participants within individual rooms or moving them through doorways between rooms). Across four experiments, we show that segmenting information with spatial-temporal gaps results in an increase in clustering (reflecting the structure imposed at encoding) an increase in the number of words remembered during later tests of episodic recall (a memory benefit) and an increase in recalling the words in the order of presentation. Importantly, however, the data show that the presence of doorways is not required for event segmentation to benefit memory: increases in clustering, memory for temporal order and recall performance were found with temporal gaps alone. Furthermore, the results suggest that episodic memory may be optimised if the amount of information between boundaries can be maintained within working memory. We discuss the implications of the findings for Event Segmentation Theory and propose an alternative theoretical account of the episodic memory benefits based on temporal clustering.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "33422863",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.cognition.2020.104578",
+     "short_cite": "Logie & Donaldson (2021)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.675
+    },
+    "nearest": {
+     "topic": "HM-20261116-01"
+    },
+    "duplicates": []
+   },
+   "total": 117.34,
+   "blockers": []
+  },
+  {
+   "topic": "The 'Familiar Stranger' Effect",
+   "angle": "Why you feel a weird sense of social intimacy with the person you see on your morning commute every day, despite never actually speaking to them.",
+   "key_study": "Milgram, S. (1977). The familiar stranger: An aspect of urban psychological life. (In The Individual in a Social World).",
+   "search_queries": [
+    "Stanley Milgram familiar stranger phenomenon",
+    "psychology of strangers on daily commute",
+    "social cognition familiar strangers"
+   ],
+   "story_format": "real_life_scenario",
+   "visual_ideas": "Quick cuts of a busy train/bus station; highlight one recurring face with a glowing outline to show how the brain treats them as 'familiar' but 'socially inaccessible'.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 9,
+    "storytelling": 9,
+    "visual_potential": 7,
+    "educational_value": 8,
+    "discussion": 9,
+    "competition": 7,
+    "research_credibility": 9.7,
+    "originality": 3.05,
+    "saturation": 10.0
+   },
+   "pillar": "hidden_science",
+   "proposed_at": "2026-11-18T15:03:36.960448+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.5,
+   "sources": [
+    {
+     "title": "Understanding collective regularity in human mobility as a familiar stranger phenomenon",
+     "authors": [
+      "Leng, Yan",
+      "Santistevan, Dominiquo",
+      "Pentland, Alex"
+     ],
+     "year": 2021,
+     "doi": "10.1038/s41598-021-98475-x",
+     "url": "https://doi.org/10.1038/s41598-021-98475-x",
+     "venue": "Scientific Reports",
+     "kind": "journal-article",
+     "abstract": "Abstract  Beyond the physical structures that contain daily routines, urban city dwellers repeatedly encounter strangers that similarly shape their environments. Familiar strangers are neither formal acquaintances nor completely anonymous faces in daily urban life. Due to data limitations, there is a lack of research focused on uncovering the structure of the “Familiar Stranger” phenomenon at a large scale while simultaneously investigating the social relationships between such strangers. Using countrywide mobile phone records from Andorra, we empirically show the existence of such a phenomenon as well as details concerning these strangers’ relative social relations. To understand the social and spatial components of familiar strangers more deeply, we study the temporal regularity and spatial structure of collective urban mobility to shed light on the mechanisms that guide these interactions. Furthermore, we explore the relationship between social distances and the number of encounters to show that more significant physical encounters correspond to a shorter social distance. Understanding these social and physical networks has essential implications for epidemics spreading, urban planning, and information diffusion.",
+     "citations": 10,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1038/s41598-021-98475-x",
+     "short_cite": "Leng et al. (2021)"
+    },
+    {
+     "title": "Familiar Strangers in the City: An Overlooked Dimension of Urban and Transport Planning",
+     "authors": [
+      "Afsana Haque"
+     ],
+     "year": 2026,
+     "doi": "10.59185/tjr.v50i1.430",
+     "url": null,
+     "venue": "The Jahangirnagar Review",
+     "kind": "article",
+     "abstract": "The \"familiar stranger\" concept, first articulated by Stanley Milgram in 1972, refers to individuals encountered repeatedly in daily routines without direct interaction. This phenomenon is evident in urban transport systems and public spaces, where repeated but anonymous encounters contribute to subtle forms of social cohesion, trust, and predictability. Despite its significance in shaping everyday urban life, the notion of familiar strangers has received limited attention in urban and transport planning discourse. This study examines the theoretical foundations of familiar strangers and their implications for transport and urban design on a global scale, drawing on insights from sociology, mobility studies, and urban planning literature. Reviewing existing literature, the study explores how familiar strangers contribute to social comfort, resilience, and urban belonging, particularly within public transit and walkable urban environments. In the final discussion, Dhaka is used as a case reflection to illustrate the heightened relevance of familiar strangers in the Global South's high-density, transit dependent, and socially vibrant contexts. By re-centering familiar strangers in planning analysis, the study argues for recognizing these subtle but influential social dynamics in public transport design, transit-oriented development (TOD), and urban public spaces.",
+     "citations": 0,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.59185/tjr.v50i1.430",
+     "short_cite": "Haque (2026)"
+    },
+    {
+     "title": "Voice-mediated interactions in a megaherbivore.",
+     "authors": [
+      "Thévenet, Julie",
+      "Grimault, Nicolas",
+      "Fonseca, Paulo",
+      "Mathevon, Nicolas"
+     ],
+     "year": 2022,
+     "doi": "10.1016/j.cub.2021.12.017",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/35077689/",
+     "venue": "Current biology : CB",
+     "kind": "journal-article",
+     "abstract": "Planet Earth is becoming increasingly difficult for large animal species to inhabit. Yet, these species are of major importance for the functioning of the biosphere and their progressive disappearance is accompanied by profound negative alterations of ecosystems1 (Supplemental information). To implement effective conservation measures, it is essential to have a detailed knowledge of the biology of these species. Here, we show that the hippopotamus Hippopotamus amphibius, an iconic African megaherbivore for which little is known about social communication, uses vocal recognition to manage relationships between territorial groups. We conducted playback experiments on groups of hippos and observed their response to vocalizations from an individual of the same group (familiar), a group from the same lake (neighbor) and a distant group (stranger). We found that stranger vocalizations induced a stronger behavioral reaction than the other two stimuli. In addition to showing that hippos are able to identify categories of conspecifics based on vocal signatures, our study demonstrates that hippo groups are territorial entities that behave less aggressively toward their neighbors than toward strangers. These new behavioral data suggest that habituation playbacks prior to conservation translocation operations may help reduce the risk of conflict between individuals that have never seen each other.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "35077689",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.cub.2021.12.017",
+     "short_cite": "Thévenet et al. (2022)"
+    },
+    {
+     "title": "Strangers, Friends, and Lovers Show Different Physiological Synchrony in Different Emotional States",
+     "authors": [
+      "Andrea Bizzego",
+      "Atiqah Azhari",
+      "Nicola Campostrini",
+      "Anna Truzzi",
+      "Li Ying Ng",
+      "Giulio Gabrieli",
+      "Marc H. Bornstein",
+      "Peipei Setoh",
+      "Gianluca Esposito"
+     ],
+     "year": 2019,
+     "doi": "10.3390/bs10010011",
+     "url": null,
+     "venue": "Behavioral Sciences",
+     "kind": "article",
+     "abstract": "The mere copresence of another person synchronizes physiological signals, but no study has systematically investigated the effects of the type of emotional state and the type of relationship in eliciting dyadic physiological synchrony. In this study, we investigated the synchrony of pairs of strangers, companions, and romantic partners while watching a series of video clips designed to elicit different emotions. Maximal cross-correlation of heart rate variability (HRV) was used to quantify dyadic synchrony. The findings suggest that an existing social relationship might reduce the predisposition to conform one's autonomic responses to a friend or romantic partner during social situations that do not require direct interaction.",
+     "citations": 99,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3390/bs10010011",
+     "short_cite": "Bizzego et al. (2019)"
+    },
+    {
+     "title": "Familiar Strangers and Crime at Transit Stations: Is Crime Lower at Train Stations Where Familiar Strangers are Present?",
+     "authors": [
+      "Renee Zahnow",
+      "Chiu-San Chen",
+      "Jonathan Corcoran"
+     ],
+     "year": 2023,
+     "doi": "10.1007/s12061-023-09507-0",
+     "url": null,
+     "venue": "Applied Spatial Analysis and Policy",
+     "kind": "article",
+     "abstract": "Abstract Familiar strangers—individuals related through regular and repeated visual encounter occurring without verbal interaction—may reduce the risk of crime at places by increasing guardianship and internal motivation for norm compliance. This study examines the association between familiar stranger presence and incidents of theft and disorder at train stations using transit smart card and crime data for 22 stations across a six-month period. Familiar strangers are operationally defined as individual transit cards that are co-present within a 30-min temporal window on more than two occasions across a one-month period at a given train station. We apply logistic regression to estimate the likelihood of disorder and theft crimes within a 400-m radius of train stations controlling for station environmental features, co-located facilities and neighbourhood socio-demographic characteristics. Our results show that the impact of familiar strangers on crime (disorder and theft) at train stations is moderated by the neighbourhood socio-demographic context. This may suggest that macro-level norms of informal social control are important for determining crime at micro-places such as transit stations. The findings also indicate that urban design and transport policies require greater flexibility to enable intra-network variability in station design and formal security to enhance ridership.",
+     "citations": 7,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1007/s12061-023-09507-0",
+     "short_cite": "Zahnow et al. (2023)"
+    },
+    {
+     "title": "Familiar Strangers: Gypsy Life in America.",
+     "authors": [
+      "Jiobu, Robert M.",
+      "Sway, Marlene"
+     ],
+     "year": 1991,
+     "doi": "10.2307/2579320",
+     "url": "https://doi.org/10.2307/2579320",
+     "venue": "Social Forces",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 0,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.2307/2579320",
+     "short_cite": "Jiobu & Sway (1991)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.598
+    },
+    "nearest": {
+     "topic": "HM-20261117-01"
+    },
+    "duplicates": []
+   },
+   "total": 116.96,
+   "blockers": []
+  },
+  {
+   "topic": "The Auditory Looming Bias",
+   "angle": "Why your brain prioritizes 'approaching' sounds over 'receding' ones, an evolutionary hack that keeps you alive in traffic.",
+   "key_study": "Neuhoff, J. G. (2001). An adaptive bias in the perception of looming auditory motion. Ecological Psychology.",
+   "search_queries": [
+    "Neuhoff auditory looming bias",
+    "perception of approaching vs receding sounds",
+    "adaptive auditory bias evolution"
+   ],
+   "story_format": "bias_demonstration",
+   "visual_ideas": "Play a sound clip of a car approaching vs receding; use a visualization of a primitive human hearing a predator versus prey to explain the 'lensing' effect.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 8,
+    "storytelling": 7,
+    "visual_potential": 8,
+    "educational_value": 9,
+    "discussion": 6,
+    "competition": 8,
+    "research_credibility": 10.0,
+    "originality": 1.81,
+    "saturation": 10.0
+   },
+   "pillar": "hidden_science",
+   "proposed_at": "2026-11-18T15:03:36.960453+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.5,
+   "sources": [
+    {
+     "title": "An Adaptive Bias in the Perception of Looming Auditory Motion",
+     "authors": [
+      "Neuhoff, John G."
+     ],
+     "year": 2001,
+     "doi": "10.1207/s15326969eco1302_2",
+     "url": "https://doi.org/10.1207/s15326969eco1302_2",
+     "venue": "Ecological Psychology",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 204,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1207/s15326969eco1302_2",
+     "short_cite": "Neuhoff (2001)"
+    },
+    {
+     "title": "Auditory looming perception in rhesus monkeys.",
+     "authors": [
+      "Ghazanfar, Asif A",
+      "Neuhoff, John G",
+      "Logothetis, Nikos K"
+     ],
+     "year": 2002,
+     "doi": "10.1073/pnas.242469699",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/12429855/",
+     "venue": "Proceedings of the National Academy of Sciences of the United States of America",
+     "kind": "journal-article",
+     "abstract": "The detection of approaching objects can be crucial to the survival of an organism. The perception of looming has been studied extensively in the visual system, but remains largely unexplored in audition. Here we show a behavioral bias in rhesus monkeys orienting to \"looming\" sounds. As in humans, the bias occurred for harmonic tones (which can reliably indicate single sources), but not for broadband noise. These response biases to looming sounds are consistent with an evolved neural mechanism that processes approaching objects with priority.",
+     "citations": 186,
+     "found_via": [
+      "openalex",
+      "pubmed"
+     ],
+     "pmid": "12429855",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1073/pnas.242469699",
+     "short_cite": "Ghazanfar et al. (2002)"
+    },
+    {
+     "title": "Looming Biases in Monkey Auditory Cortex",
+     "authors": [
+      "Joost X. Maier",
+      "Asif A. Ghazanfar"
+     ],
+     "year": 2007,
+     "doi": "10.1523/jneurosci.0330-07.2007",
+     "url": null,
+     "venue": "Journal of Neuroscience",
+     "kind": "article",
+     "abstract": "Looming signals (signals that indicate the rapid approach of objects) are behaviorally relevant signals for all animals. Accordingly, studies in primates (including humans) reveal attentional biases for detecting and responding to looming versus receding signals in both the auditory and visual domains. We investigated the neural representation of these dynamic signals in the lateral belt auditory cortex of rhesus monkeys. By recording local field potential and multiunit spiking activity while the subjects were presented with auditory looming and receding signals, we show here that auditory cortical activity was biased in magnitude toward looming versus receding stimuli. This directional preference was not attributable to the absolute intensity of the sounds nor can it be attributed to simple adaptation, because white noise stimuli with identical amplitude envelopes did not elicit the same pattern of responses. This asymmetrical representation of looming versus receding sounds in the lateral belt auditory cortex suggests that it is an important node in the neural network correlate of looming perception.",
+     "citations": 106,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1523/jneurosci.0330-07.2007",
+     "short_cite": "Maier & Ghazanfar (2007)"
+    },
+    {
+     "title": "Frontal cortex selectively overrides auditory processing to bias perception for looming sonic motion.",
+     "authors": [
+      "Bidelman, Gavin M",
+      "Myers, Mark H"
+     ],
+     "year": 2020,
+     "doi": "10.1016/j.brainres.2019.146507",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/31606413/",
+     "venue": "Brain research",
+     "kind": "journal-article",
+     "abstract": "Rising intensity sounds signal approaching objects traveling toward an observer. A variety of species preferentially respond to looming over receding auditory motion, reflecting an evolutionary perceptual bias for recognizing approaching threats. We probed the neural origins of this stark perceptual anisotropy to reveal how the brain creates privilege for auditory looming events. While recording neural activity via electroencephalography (EEG), human listeners rapidly judged whether dynamic (intensity varying) tones were looming or receding in percept. Behaviorally, listeners responded faster to auditory looms confirming a perceptual bias for approaching signals. EEG source analysis revealed sensory activation localized to primary auditory cortex (PAC) and decision-related activity in prefrontal cortex (PFC) within 200 ms after sound onset followed by additional expansive PFC activation by 500 ms. Notably, early PFC (but not PAC) activity rapidly differentiated looming and receding stimuli and this effect roughly co-occurred with sound arrival in auditory cortex. Brain-behavior correlations revealed an association between PFC neural latencies and listeners' speed of sonic motion judgments. Directed functional connectivity revealed stronger information flow from PFC → PAC during looming vs. receding sounds. Our electrophysiological data reveal a critical, previously undocumented role of prefrontal cortex in judging dynamic sonic motion. Both faster neural bias and a functional override of obligatory sensory processing via selective, directional PFC signaling toward auditory system establish the perceptual privilege for approaching looming sounds.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "31606413",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.brainres.2019.146507",
+     "short_cite": "Bidelman & Myers (2020)"
+    },
+    {
+     "title": "Influence of anxiety, depression and looming cognitive style on auditory looming perception.",
+     "authors": [
+      "Riskind, John H",
+      "Kleiman, Evan M",
+      "Seifritz, Erich",
+      "Neuhoff, John"
+     ],
+     "year": 2014,
+     "doi": "10.1016/j.janxdis.2013.11.005",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/24361906/",
+     "venue": "Journal of anxiety disorders",
+     "kind": "journal-article",
+     "abstract": "Previous studies show that individuals with an anticipatory auditory looming bias over-estimate the closeness of a sound source that approaches them. Our present study bridges cognitive clinical and perception research, and provides evidence that anxiety symptoms and a particular putative cognitive style that creates vulnerability for anxiety (looming cognitive style, or LCS) are related to how people perceive this ecologically fundamental auditory warning signal. The effects of anxiety symptoms on the anticipatory auditory looming effect synergistically depend on the dimension of perceived personal danger assessed by the LCS (physical or social threat). Depression symptoms, in contrast to anxiety symptoms, predict a diminution of the auditory looming bias. Findings broaden our understanding of the links between cognitive-affective states and auditory perception processes and lend further support to past studies providing evidence that the looming cognitive style is related to bias in threat processing.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "24361906",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.janxdis.2013.11.005",
+     "short_cite": "Riskind et al. (2014)"
+    },
+    {
+     "title": "Neural Processing of Auditory Looming in the Human Brain",
+     "authors": [
+      "Erich Seifritz",
+      "John G. Neuhoff",
+      "Deniz Bilecen",
+      "Klaus Scheffler",
+      "Henrietta Mustovic",
+      "Hartmut Schächinger",
+      "R. Elefante",
+      "Francesco Di Salle"
+     ],
+     "year": 2002,
+     "doi": "10.1016/s0960-9822(02)01356-8",
+     "url": null,
+     "venue": "Current Biology",
+     "kind": "article",
+     "abstract": null,
+     "citations": 175,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/s0960-9822(02)01356-8",
+     "short_cite": "Seifritz et al. (2002)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.704
+    },
+    "nearest": {
+     "topic": "HM-20261118-44"
+    },
+    "duplicates": []
+   },
+   "total": 113.57,
+   "blockers": []
+  },
+  {
+   "topic": "The 'Temperature-Mood' Link",
+   "angle": "Why holding a warm cup of coffee actually makes you perceive strangers as more generous and caring (and what cold drinks do).",
+   "key_study": "Williams, L. E., & Bargh, J. A. (2008). Experiencing physical warmth promotes interpersonal warmth. Science.",
+   "search_queries": [
+    "Williams and Bargh 2008 physical warmth study",
+    "embodied cognition warmth and personality",
+    "metaphorical warmth social judgment"
+   ],
+   "story_format": "experiment_story",
+   "visual_ideas": "Split-screen experiment: Person A holds an iced coffee vs Person B holds a hot latte; watch as they grade a resume, showing how warmth physically alters their judgment score.",
+   "sensitivity": "low",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 9,
+    "storytelling": 9,
+    "visual_potential": 8,
+    "educational_value": 8,
+    "discussion": 7,
+    "competition": 5,
+    "research_credibility": 10.0,
+    "originality": 2.63,
+    "saturation": 10.0
+   },
+   "pillar": "hidden_science",
+   "proposed_at": "2026-11-18T15:03:36.960457+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.5,
+   "sources": [
+    {
+     "title": "Experiencing Physical Warmth Promotes Interpersonal Warmth",
+     "authors": [
+      "Williams, Lawrence E.",
+      "Bargh, John A."
+     ],
+     "year": 2008,
+     "doi": "10.1126/science.1162548",
+     "url": "https://doi.org/10.1126/science.1162548",
+     "venue": "Science",
+     "kind": "journal-article",
+     "abstract": "“Warmth” is the most powerful personality trait in social judgment, and attachment theorists have stressed the importance of warm physical contact with caregivers during infancy for healthy relationships in adulthood. Intriguingly, recent research in humans points to the involvement of the insula in the processing of both physical temperature and interpersonal warmth (trust) information. Accordingly, we hypothesized that experiences of physical warmth (or coldness) would increase feelings of interpersonal warmth (or coldness), without the person's awareness of this influence. In study 1, participants who briefly held a cup of hot (versus iced) coffee judged a target person as having a “warmer” personality (generous, caring); in study 2, participants holding a hot (versus cold) therapeutic pad were more likely to choose a gift for a friend instead of for themselves.",
+     "citations": 915,
+     "found_via": [
+      "crossref",
+      "pubmed"
+     ],
+     "pmid": "18948544",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1126/science.1162548",
+     "short_cite": "Williams & Bargh (2008)"
+    },
+    {
+     "title": "No Evidence That Experiencing Physical Warmth Promotes Interpersonal \t\t\t\t\tWarmth",
+     "authors": [
+      "Chabris, Christopher F.",
+      "Heck, Patrick R.",
+      "Mandart, Jaclyn",
+      "Benjamin, Daniel J.",
+      "Simons, Daniel J."
+     ],
+     "year": 2019,
+     "doi": "10.1027/1864-9335/a000361",
+     "url": "https://doi.org/10.1027/1864-9335/a000361",
+     "venue": "Social Psychology",
+     "kind": "journal-article",
+     "abstract": "Abstract. Williams and Bargh (2008) reported that holding a hot cup of coffee caused participants to judge a person’s personality as warmer and that holding a therapeutic heat pad caused participants to choose rewards for other people rather than for themselves. These experiments featured large effects ( r = .28 and .31), small sample sizes (41 and 53 participants), and barely statistically significant results. We attempted to replicate both experiments in field settings with more than triple the sample sizes (128 and 177) and double-blind procedures, but found near-zero effects ( r = −.03 and .02). In both cases, Bayesian analyses suggest there is substantially more evidence for the null hypothesis of no effect than for the original physical warmth priming hypothesis.",
+     "citations": 46,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1027/1864-9335/a000361",
+     "short_cite": "Chabris et al. (2019)"
+    },
+    {
+     "title": "Physical and social warmth.",
+     "authors": [
+      "Koppang, Haavard",
+      "Harem, Thorvald",
+      "Mayiwar, Lewend",
+      "Pineda, Jaime"
+     ],
+     "year": 2024,
+     "doi": "10.1098/rsos.231575",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/38716333/",
+     "venue": "Royal Society open science",
+     "kind": "journal-article",
+     "abstract": "The concept of a warm person has played a key role in western social psychological research, particularly in how people perceive others. Williams and Bargh (2008; Study 1) found that individuals holding a cup of warm beverage perceived the individuals they faced as psychologically warmer than those who held a cup of cold beverage. In this article, we set out to replicate and extend these findings by exploring whether various factors modify the effect of physical and social warmth. Specifically, we tested three moderating variables: participants' awareness of the purpose of the experiment, warmth of participants' personality and the target person's gender. We found no main effect of physical warmth, and very little evidence for any moderating effects. It is clear from this and other recent studies that the embodiment effect is not simple to replicate and, therefore, is difficult to exploit for practical purposes.",
+     "citations": 1,
+     "found_via": [
+      "openalex",
+      "pubmed"
+     ],
+     "pmid": "38716333",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1098/rsos.231575",
+     "short_cite": "Koppang et al. (2024)"
+    },
+    {
+     "title": "The substitutability of physical and social warmth in daily life.",
+     "authors": [
+      "Bargh, John A",
+      "Shalev, Idit"
+     ],
+     "year": 2012,
+     "doi": "10.1037/a0023527",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/21604871/",
+     "venue": "Emotion (Washington, D.C.)",
+     "kind": "journal-article",
+     "abstract": "Classic and contemporary research on person perception has demonstrated the paramount importance of interpersonal warmth. Recent research on embodied cognition has shown that feelings of social warmth or coldness can be induced by experiences of physical warmth or coldness, and vice versa. Here we show that people tend to self-regulate their feelings of social warmth through applications of physical warmth, apparently without explicit awareness of doing so. In Study 1, higher scores on a measure of chronic loneliness (social coldness) were associated with an increased tendency to take warm baths or showers. In Study 2, a physical coldness manipulation significantly increased feelings of loneliness. In Study 3, needs for social affiliation and for emotion regulation, triggered by recall of a past rejection experience, were subsequently eliminated by an interpolated physical warmth experience. Study 4 provided evidence that people are not explicitly aware of the relationship between physical and social warmth (coldness), as they do not consider a target person who often bathes to be any lonelier than one who does not, with all else being equal. Together, these findings suggest that physical and social warmth are to some extent substitutable in daily life and that this substitution reflects an unconscious self-regulatory mechanism.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "21604871",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1037/a0023527",
+     "short_cite": "Bargh & Shalev (2012)"
+    },
+    {
+     "title": "B-1 Experiencing physical warmth promotes interpersonal warmth : A replication study of Williams & Bargh(2008)",
+     "authors": [
+      "萌 塩沢",
+      "朋子 大江",
+      "要 望月"
+     ],
+     "year": 2012,
+     "doi": null,
+     "url": null,
+     "venue": "日本行動分析学会年次大会プログラム・発表論文集",
+     "kind": "article",
+     "abstract": null,
+     "citations": 0,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "t:b1experiencingphysicalwarmthpromotesinterpersonalwarmtharepl:2012",
+     "short_cite": "塩沢 et al. (2012)"
+    },
+    {
+     "title": "Replikacija studije \"Doživljavanje fizičke topline podstiče interpersonalnu toplinu\" autora Williams i Bargh (2018) / Replication of the study \"Experiencing Physical Warmth Promotes Interpersonal Warmth\" by Williams and Bargh (2008)",
+     "authors": [
+      "Bojana M. Dinić",
+      "Bojana Bodroža",
+      "Dušica Lazović",
+      "Srđan Stojanović",
+      "Leontij Sivč",
+      "Milica Klajn"
+     ],
+     "year": 2026,
+     "doi": "10.17605/osf.io/y3ubj",
+     "url": null,
+     "venue": null,
+     "kind": "preprint",
+     "abstract": "Replikacija studije „Experiencing Physical Warmth Promotes Interpersonal Warmth“ autora Lawrence E. Williams i John A. Bargh (2008). Replikacija kombinuje elemente prve i druge eksperimentalne studije, testirajući osnovnu hipotezu da taktilno iskustvo fizičke toplote utiče na interpersonalnu toplinu i prosocijalno ponašanje, odnosno da će izlaganje fizički toplim stimulusima dovesti do pozitivnije procene drugih osoba i veće sklonosti ka prosocijalnim izborima. Pored testiranja osnovne hipoteze iz originalne studije, naša studija uključuje i ekstenziju kojom se ispituje uloga individualnih razlika u interpersonalnoj toplini (u okviru cirkumpleks modela ličnosti) kao kovarijate, kao i proširenje mere prosocijalnog ponašanja uvođenjem dodatne opcije donacije (više informacija u preregistraciji). Williams, L. E., & Bargh, J. A. (2008). Experiencing physical warmth promotes interpersonal warmth. Science, 322(5901), 606–607. https://doi.org/10.1126/science.1162548",
+     "citations": 0,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.17605/osf.io/y3ubj",
+     "short_cite": "Dinić et al. (2026)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.634
+    },
+    "nearest": {
+     "topic": "HM-20261118-45"
+    },
+    "duplicates": []
+   },
+   "total": 116.92,
+   "blockers": []
+  },
+  {
+   "topic": "The Scent of Fear",
+   "angle": "You can subconsciously 'smell' when someone is stressed or anxious, and it subtly alters your own physiological arousal.",
+   "key_study": "de Groot, J. H., et al. (2012). Chemosignals communicate human emotions. Psychological Science.",
+   "search_queries": [
+    "Jasper de Groot chemosignals fear study",
+    "human sweat emotion communication",
+    "subconscious olfactory perception of anxiety"
+   ],
+   "story_format": "neuroscience_explainer",
+   "visual_ideas": "An animation showing a person reacting to a 'stressed' sweat sample versus a neutral one; use bioluminescent 'scent' particles floating from skin to nose.",
+   "sensitivity": "low",
+   "scores": {
+    "curiosity": 10,
+    "audience_relevance": 7,
+    "storytelling": 8,
+    "visual_potential": 9,
+    "educational_value": 9,
+    "discussion": 9,
+    "competition": 9,
+    "research_credibility": 6.17,
+    "originality": 3.13,
+    "saturation": 10.0
+   },
+   "pillar": "hidden_science",
+   "proposed_at": "2026-11-18T15:03:36.960461+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.5,
+   "sources": [
+    {
+     "title": "Sexual Chemosignals: Evidence that Men Process Olfactory Signals of Women’s Sexual Arousal",
+     "authors": [
+      "Arnaud Wisman",
+      "Ilan Shrira"
+     ],
+     "year": 2020,
+     "doi": "10.1007/s10508-019-01588-8",
+     "url": null,
+     "venue": "Archives of Sexual Behavior",
+     "kind": "article",
+     "abstract": "Research suggests that humans can communicate emotional states (e.g., fear, sadness) via chemosignals. However, thus far little is known about whether sexual arousal can also be conveyed through chemosignals and how these signals might influence the receiver. In three experiments, and a subsequent mini meta-analysis, support was found for the hypothesis that men can process the scent of sexually aroused women and that exposure to these sexual chemosignals affect the subsequent perceptions and sexual motivation of men. Specifically, Experiment 1 revealed that men evaluate the axillary sweat of sexually aroused women as more attractive, compared to the scent of the same women when not sexually aroused. In addition, Experiment 2 showed that exposure to sexual chemosignals increased the men's sexual arousal. Experiment 3 found support for the thesis that exposure to sexual chemosignals would increase sexual motivation. As predicted, men devoted greater attention to and showed greater interest in mating with women who displayed sexual cues (e.g., scantily dressed, in seductive poses). By contrast, exposure to the sexual chemosignals did not alter males' attention and mating interest toward women who displayed no sexual cues. It is discussed how sexual chemosignals may function as an additional channel in the communication of sexual interest and how contextual factors can influence the dynamics of human sexual communication.",
+     "citations": 37,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1007/s10508-019-01588-8",
+     "short_cite": "Wisman & Shrira (2020)"
+    },
+    {
+     "title": "The scent of emotions: A systematic review of human intra‐ and interspecific chemical communication of emotions",
+     "authors": [
+      "Elisa Calvi",
+      "Umberto Quassolo",
+      "Massimiliano Massaia",
+      "Anna Scandurra",
+      "Biagio D’Aniello",
+      "Patrizia D’Amelio"
+     ],
+     "year": 2020,
+     "doi": "10.1002/brb3.1585",
+     "url": null,
+     "venue": "Brain and Behavior",
+     "kind": "review",
+     "abstract": "OBJECTIVE: The sense of olfaction has been considered of minor importance in human communication. In recent years, evidence has emerged that humans might be influenced by unconscious messages sent through chemosignals in body odors. Data concerning the ability of humans to recognize fear, maybe related to the evolutionary role of these emotions in the fight-or-flight reactions, are well known. METHODS: To further understand the role of emotional chemosignals in mediating communication in humans and its influence on animal behaviors, we conducted a systematic literature review. RESULTS: Chemosignals derived from axillary odors collected under a variety of emotional stimuli and sad tears in humans affect receivers' social interactions, danger detection and risk-taking behavior, social aspects of eating, and performance under stressing conditions. In addition, beyond the fight-or-flight response, even the body odors of happiness can be perceived by others. Furthermore, human chemosignals can influence behaviors and stressful responses in animals, particularly dogs and horses, which may partially explain their special relationship with humans. CONCLUSION: Our review highlights the importance of chemosignaling in human intra- and interspecific interactions and suggests the need for further investigations, both in physiological conditions and in patients with psychiatric or neurodegenerative disorders.",
+     "citations": 91,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1002/brb3.1585",
+     "short_cite": "Calvi et al. (2020)"
+    },
+    {
+     "title": "Unraveling the universality of chemical fear communication: evidence from behavioral, genetic, and chemical analyses.",
+     "authors": [
+      "de Groot, Jasper H B",
+      "Haertl, Tobias",
+      "Loos, Helene M",
+      "Bachmann, Christin",
+      "Kontouli, Athanasia",
+      "Smeets, Monique A M"
+     ],
+     "year": 2023,
+     "doi": "10.1093/chemse/bjad046",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/37944028/",
+     "venue": "Chemical senses",
+     "kind": "journal-article",
+     "abstract": "Abundant evidence indicates that humans can communicate threat-related information to conspecifics through their body odors. However, prior research has been primarily conducted on Western (WEIRD) samples. In this study, we aimed to investigate whether threat-related information can be transmitted by individuals of East Asian descent who carry a single-nucleotide polymorphism (SNP) 538G → A in the ABCC11 gene, which significantly reduces (noticeable) body odor. To examine this, we recruited 18 self-identified male East Asian AA-homozygotes and 18 self-identified male Western individuals who were carriers of the functional G-allele. We collected samples of their fear-related and neutral body odors. Subsequently, we conducted a double-blind behavioral experiment in which we presented these samples to 69 self-identified female participants of Western Caucasian and East Asian backgrounds. The participants were asked to rate faces that were morphed between expressions of fear and disgust. Notably, despite the \"odorless\" phenotypical expression of the ABCC11-mutation in East Asians, their fear odor caused a perceptual fear bias in both East Asian and Caucasian receivers. This finding leaves open the possibility of universal fear chemosignaling. Additionally, we conducted exploratory chemical analysis to gain initial insights into the chemical composition of the body odors presented. In a subsequent pre-registered behavioral study (N = 33), we found that exposure to hexadecanoic acid, an abundant compound in the fear and neutral body odor samples, was sufficient to reproduce the observed behavioral effects. While exploratory, these findings provide insight into how specific chemical components can drive chemical fear communication.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "37944028",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1093/chemse/bjad046",
+     "short_cite": "Groot et al. (2023)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.591
+    },
+    "nearest": {
+     "topic": "HM-20261117-01"
+    },
+    "duplicates": []
+   },
+   "total": 111.05,
+   "blockers": []
+  },
+  {
+   "topic": "The 'Power Posing' Debate (The Replication)",
+   "angle": "Forget the 'fake it till you make it' myth—here is the nuance of why posture *does* affect your confidence, but not via testosterone.",
+   "key_study": "Weesie, L., et al. (2022). Power posing: A systematic review and meta-analysis. (Referencing the updated meta-analysis of the original 2010 Carney/Cuddy study).",
+   "search_queries": [
+    "power posing replication meta-analysis",
+    "effect of posture on subjective feelings of power",
+    "Weesie power posing meta-analysis 2022"
+   ],
+   "story_format": "myth_vs_evidence",
+   "visual_ideas": "Start with the popular 'power pose' myth video, then 'shatter' it with a modern meta-analysis graph, explaining the subtle subjective truth (feeling power vs. changing hormones).",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 10,
+    "storytelling": 9,
+    "visual_potential": 7,
+    "educational_value": 9,
+    "discussion": 10,
+    "competition": 4,
+    "research_credibility": 10.0,
+    "originality": 3.1,
+    "saturation": 10.0
+   },
+   "pillar": "hidden_science",
+   "proposed_at": "2026-11-18T15:03:36.960465+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.5,
+   "sources": [
+    {
+     "title": "Continuously Cumulating Meta-Analysis and Replicability",
+     "authors": [
+      "Sanford L. Braver",
+      "Felix J. Thoemmes",
+      "Robert Rosenthal"
+     ],
+     "year": 2014,
+     "doi": "10.1177/1745691614529796",
+     "url": null,
+     "venue": "Perspectives on Psychological Science",
+     "kind": "article",
+     "abstract": "The current crisis in scientific psychology about whether our findings are irreproducible was presaged years ago by Tversky and Kahneman (1971), who noted that even sophisticated researchers believe in the fallacious Law of Small Numbers-erroneous intuitions about how imprecisely sample data reflect population phenomena. Combined with the low power of most current work, this often leads to the use of misleading criteria about whether an effect has replicated. Rosenthal (1990) suggested more appropriate criteria, here labeled the continuously cumulating meta-analytic (CCMA) approach. For example, a CCMA analysis on a replication attempt that does not reach significance might nonetheless provide more, not less, evidence that the effect is real. Alternatively, measures of heterogeneity might show that two studies that differ in whether they are significant might have only trivially different effect sizes. We present a nontechnical introduction to the CCMA framework (referencing relevant software), and then explain how it can be used to address aspects of replicability or more generally to assess quantitative evidence from numerous studies. We then present some examples and simulation results using the CCMA approach that show how the combination of evidence can yield improved results over the consideration of single studies.",
+     "citations": 333,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1177/1745691614529796",
+     "short_cite": "Braver et al. (2014)"
+    },
+    {
+     "title": "A Bayesian model-averaged meta-analysis of the power pose effect with informed and default priors: the case of felt power",
+     "authors": [
+      "Quentin F. Gronau",
+      "Sara van Erp",
+      "Daniel W. Heck",
+      "Joseph Cesario",
+      "Kai J. Jonas",
+      "Eric‐Jan Wagenmakers"
+     ],
+     "year": 2017,
+     "doi": "10.1080/23743603.2017.1326760",
+     "url": null,
+     "venue": "Comprehensive Results in Social Psychology",
+     "kind": "review",
+     "abstract": "Earlier work found that – compared to participants who adopted constrictive body postures – participants who adopted expansive body postures reported feeling more powerful, showed an increase in testosterone and a decrease in cortisol, and displayed an increased tolerance for risk. However, these power pose effects have recently come under considerable scrutiny. Here, we present a Bayesian meta-analysis of six preregistered studies from this special issue, focusing on the effect of power posing on felt power. Our analysis improves on standard classical meta-analyses in several ways. First and foremost, we considered only preregistered studies, eliminating concerns about publication bias. Second, the Bayesian approach enables us to quantify evidence for both the alternative and the null hypothesis. Third, we use Bayesian model-averaging to account for the uncertainty with respect to the choice for a fixed-effect model or a random-effect model. Fourth, based on a literature review, we obtained an empirically informed prior distribution for the between-study heterogeneity of effect sizes. This empirically informed prior can serve as a default choice not only for the investigation of the power pose effect but for effects in the field of psychology more generally. For effect size, we considered a default and an informed prior. Our meta-analysis yields very strong evidence for an effect of power posing on felt power. However, when the analysis is restricted to participants unfamiliar with the effect, the meta-analysis yields evidence that is only moderate.",
+     "citations": 171,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1080/23743603.2017.1326760",
+     "short_cite": "Gronau et al. (2017)"
+    },
+    {
+     "title": "From SNP to pathway-based GWAS meta-analysis: do current meta-analysis approaches resolve power and replication in genetic association studies?",
+     "authors": [
+      "Defo, Joel",
+      "Awany, Denis",
+      "Ramesar, Raj"
+     ],
+     "year": 2023,
+     "doi": "10.1093/bib/bbac600",
+     "url": "https://doi.org/10.1093/bib/bbac600",
+     "venue": "Briefings in Bioinformatics",
+     "kind": "journal-article",
+     "abstract": "Abstract \n                   Genome-wide association studies (GWAS) have benefited greatly from enhanced high-throughput technology in recent decades. GWAS meta-analysis has become increasingly popular to highlight the genetic architecture of complex traits, informing about the replicability and variability of effect estimations across human ancestries. A wealth of GWAS meta-analysis methodologies have been developed depending on the input data and the outcome information of interest. We present a survey of current approaches from SNP to pathway-based meta-analysis by acknowledging the range of resources and methodologies in the field, and we provide a comprehensive review of different categories of Genome-Wide Meta-analysis methods employed. These methods highlight different levels at which GWAS meta-analysis may be done, including Single Nucleotide Polymorphisms, Genes and Pathways, for which we describe their framework outline. We also discuss the strengths and pitfalls of each approach and make suggestions regarding each of them.",
+     "citations": 21,
+     "found_via": [
+      "crossref",
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1093/bib/bbac600",
+     "short_cite": "Defo et al. (2023)"
+    },
+    {
+     "title": "Using bodily postures in the treatment of anorexia nervosa: Effects of power posing on interoception and affective states.",
+     "authors": [
+      "Weineck, Felicitas",
+      "Hauke, Gernot",
+      "Lindemann, Hanna",
+      "Lachenmeir, Karin",
+      "Schnebel, Andreas",
+      "Karačić, Matislava",
+      "Meule, Adrian",
+      "Voderholzer, Ulrich",
+      "Pollatos, Olga"
+     ],
+     "year": 2021,
+     "doi": "10.1002/erv.2813",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/33252788/",
+     "venue": "European eating disorders review : the journal of the Eating Disorders Association",
+     "kind": "journal-article",
+     "abstract": "OBJECTIVE: Power posing involves the adoption of an expansive bodily posture. This study examined whether power posing could benefit individuals with anorexia nervosa (AN) and women with normal weight in regards to interoceptive ability and affective states. METHOD: Participants included 50 inpatients and outpatients with AN as well as 51 normal-weight women. Interoceptive accuracy (IAcc), measured by the heartbeat tracking task and interoceptive sensibility (IS), measured by confidence ratings, were assessed at baseline, after a single power posing session and after 1 week of daily training. Also, the short-term effects of power posing on subjective feelings of dominance, pleasantness, and arousal were investigated. RESULTS: Both groups increased in their IAcc after one power posing session. Also, there was a significant main effect of time on feelings of dominance and pleasantness in the short-term. Women with AN displayed lower levels of IS, dominance, and pleasantness as well as higher levels of arousal than women without AN. DISCUSSION: These findings suggest that power posing has the potential to increase IAcc, subjective feelings of power and pleasant affect in the short-term. Further research should investigate which mechanisms foster the effectiveness of this intervention to tailor it to the needs of women with AN.",
+     "citations": 13,
+     "found_via": [
+      "openalex",
+      "pubmed"
+     ],
+     "pmid": "33252788",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1002/erv.2813",
+     "short_cite": "Weineck et al. (2021)"
+    },
+    {
+     "title": "Dominance or prestige: A review of the effects of power poses and other body postures",
+     "authors": [
+      "Robert Körner",
+      "Astrid Schütz"
+     ],
+     "year": 2020,
+     "doi": "10.1111/spc3.12559",
+     "url": null,
+     "venue": "Social and Personality Psychology Compass",
+     "kind": "article",
+     "abstract": "Abstract Research on the effects of body positions has attracted enormous attention in recent years but has been plagued by failed replication attempts. Today, there is some confusion about which effects can be considered reliable. One problem that may have contributed to this confusion is the fact that most previous studies have not clearly distinguished between different types of body positions. We apply the dominance‐prestige framework to distinguish between two types of body positions. On the basis of this reasoning, we argue that research on so‐called power poses in fact has analyzed expansiveness as an indicator of dominance, whereas research on postures has focused on the straightness of the spine, which may be seen as a display of prestige. We review the literature and conclude that there is no clear evidence that short‐term interventions involving body positions affect physiology or behavior. Still, there are effects on actors' self‐perceptions. Repeatedly, studies on power poses have found effects on feelings of power and self‐evaluations, and studies on postures have found effects on emotional experience. However, there is hardly any research that has directly compared the two types of interventions.",
+     "citations": 49,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1111/spc3.12559",
+     "short_cite": "Körner & Schütz (2020)"
+    },
+    {
+     "title": "Improving interoceptive ability through the practice of power posing: A pilot study.",
+     "authors": [
+      "Weineck, Felicitas",
+      "Messner, Matthias",
+      "Hauke, Gernot",
+      "Pollatos, Olga"
+     ],
+     "year": 2019,
+     "doi": "10.1371/journal.pone.0211453",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/30730938/",
+     "venue": "PloS one",
+     "kind": "journal-article",
+     "abstract": "Interoception refers to the detection and perception of signals from the inner body. Deficits in this domain have been linked to psychopathologies, prompting the search for strategies to improve this ability. Preliminary studies have shown that interoception could be enhanced through the manipulation of subjective feelings of power. We tested the effects of adopting powerful postures on different facets of interoception. Firstly, we measured the impact of a single power posing session on interoceptive ability in 41 healthy females. Then, the same participants were randomly assigned to two conditions (daily power posing practice vs. no practice). After one week the conditions alternated. Interoceptive accuracy, measured by the heartbeat tracking task, interoceptive sensibility, measured by the Body Perception Questionnaire (BPQ) and confidence ratings, as well as subjective feelings of power were assessed at baseline, after a single power posing session and after one week of training. A single power posing session significantly increased individuals' interoceptive accuracy. Also, power posing reduced individuals' scores on the BPQ after one week of daily practice and increased subjective feelings of power after one session and one week of daily practice. These findings suggest that adopting powerful postures has the potential to increase interoceptive accuracy, as well as subjective feelings of power, and to reduce interoceptive sensibility, measured by questionnaire.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "30730938",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1371/journal.pone.0211453",
+     "short_cite": "Weineck et al. (2019)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.593
+    },
+    "nearest": {
+     "topic": "HM-20261117-01"
+    },
+    "duplicates": []
+   },
+   "total": 119.48,
+   "blockers": [],
+   "used": true
   }
  ],
  "rejected": [
