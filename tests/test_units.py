@@ -320,6 +320,18 @@ if __name__ == "__main__":
 
 
 class TestPacingAndSafety(unittest.TestCase):
+    def test_cut_finds_paraphrased_unverified_claims(self):
+        from pipeline.make_short import cut_sentences
+        s = {"scenes": [{"scene": 1, "narration": "Tetris can block a flashback."},
+                        {"scene": 2, "narration": "Volunteers watched footage. One group played Tetris for twenty minutes."},
+                        {"scene": 3, "narration": "Players had fewer intrusive memories, cut by half."}], "claims": []}
+        d, n = cut_sentences(s, ["Another group played Tetris for twenty minutes.",
+                                 "Playing Tetris after distress reduces intrusive memories by half.",
+                                 "Anatomists at the University of Sofia mapped a model."])
+        self.assertEqual(n, 2)
+        self.assertEqual([x["narration"] for x in d["scenes"]], ["Tetris can block a flashback.", "Volunteers watched footage."])
+        self.assertEqual(d["hook"], "Tetris can block a flashback.")
+
     def test_long_scene_is_split_at_sentence(self):
         from pipeline.scriptwriter import split_long_scenes
         s = {"scenes": [{"scene": 1, "beat": "hook", "narration": "One two three four five six seven. Eight nine ten eleven twelve thirteen fourteen."},

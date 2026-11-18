@@ -48,7 +48,11 @@ Voice: an intelligent, warm, curious storyteller explaining something to a smart
 Specific over general. Concrete details (who, where, what they measured). No hype, no fake suspense, no filler,
 no forced call to action, no diagnosing viewers, no manipulation advice. Short sentences that are easy to narrate.
 Every factual sentence must be supported by the provided sources and cited by source number. Never invent studies,
-numbers, quotes, dates or names. If the evidence is mixed or small, say so plainly."""
+numbers, quotes, dates or names. If the evidence is mixed or small, say so plainly.
+DETAIL RULE (the fact-checker reads only the source abstracts): every number, fraction ("half"), duration
+("twenty minutes"), group size, place, university and lab-setup detail you narrate must appear in a source abstract.
+If the abstract does not state it, say it more generally ("far fewer flashbacks", "a short game", "volunteers") rather
+than guessing. No general claims about how "the brain" works unless a source states them."""
 
 PROMPT = """Write a {duration_lo}-{duration_hi} second Short (~{words_lo}-{words_hi} spoken words at {wpm} wpm).
 
