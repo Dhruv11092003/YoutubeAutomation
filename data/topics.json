@@ -5880,6 +5880,1030 @@
    "total": 48.44,
    "blockers": [],
    "used": true
+  },
+  {
+   "topic": "The 'Sugar Rush' Illusion",
+   "angle": "The idea that sugar makes children hyperactive is a persistent myth; controlled studies show it is actually the parents' expectations driving the behavior.",
+   "key_study": "Hoover and Milich (1994), 'Effects of sugar ingestion expectancies on mother-child interactions' (Journal of Abnormal Psychology)",
+   "search_queries": [
+    "sugar ingestion expectancies on mother-child interactions",
+    "sugar hyperactivity myth study",
+    "placebo effect sugar children behavior"
+   ],
+   "story_format": "myth_vs_evidence",
+   "visual_ideas": "Split screen: one child eating sugar, one eating placebo; show parents reacting differently based on what they *think* their child ate despite identical behavior.",
+   "sensitivity": "low",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 10,
+    "storytelling": 8,
+    "visual_potential": 7,
+    "educational_value": 9,
+    "discussion": 9,
+    "competition": 7,
+    "research_credibility": 10.0,
+    "originality": 2.79,
+    "saturation": 10.0
+   },
+   "pillar": "body_myths",
+   "proposed_at": "2026-11-18T14:36:44.821669+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.5,
+   "sources": [
+    {
+     "title": "The Effect of Sugar on Behavior or Cognition in Children",
+     "authors": [
+      "Wolraich, Mark L."
+     ],
+     "year": 1995,
+     "doi": "10.1001/jama.1995.03530200053037",
+     "url": "https://doi.org/10.1001/jama.1995.03530200053037",
+     "venue": "JAMA",
+     "kind": "journal-article",
+     "abstract": "OBJECTIVE: To examine the effects of sugar on the behavior or cognition of children by using meta-analytic techniques on reported studies. DATA SOURCES: Studies were identified through a literature search of the MEDLINE and PsychINFO databases and the authors' files using sugar, sucrose, and attention deficit disorder as the search terms. STUDY SELECTION: Studies were required to (1) intervene by having the subjects consume a known quantity of sugar, (2) use a placebo (artificial sweetener) condition (3) blind the subjects, parents, and research staff to the conditions; and (4) report statistics that could be used to compute the dependent measures effect sizes. DATA EXTRACTION: Variables included publication year, study setting, subject type and number, gender, age, sugar and placebo type and dose, prior dietary condition, measurement construct, means and SDs for the sugar and placebo conditions, and direction of effect. DATA SYNTHESIS: Sixteen reports met the inclusion criteria for a total of 23 within-subject design studies. The weighted mean effect size and related statistics for each of the 14 measurement constructs revealed that although the range for these means was from -0.14 for direct observations and up to +0.30 for academic tests, the 95% confidence interval for all 14 mean effect sizes included 0. CONCLUSION: The meta-analytic synthesis of the studies to date found that sugar does not affect the behavior or cognitive performance of children. The strong belief of parents may be due to expectancy and common association. However, a small effect of sugar or effects on subsets of children cannot be ruled out.",
+     "citations": 281,
+     "found_via": [
+      "crossref",
+      "openalex",
+      "pubmed"
+     ],
+     "pmid": "7474248",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1001/jama.1995.03530200053037",
+     "short_cite": "Wolraich (1995)"
+    },
+    {
+     "title": "Effects of sugar ingestion expectancies on mother-child interactions",
+     "authors": [
+      "Hoover, Daniel W.",
+      "Milich, Richard"
+     ],
+     "year": 1994,
+     "doi": "10.1007/bf02168088",
+     "url": "https://doi.org/10.1007/bf02168088",
+     "venue": "Journal of Abnormal Child Psychology",
+     "kind": "journal-article",
+     "abstract": "This study tested the hypothesis that commonly reported negative effects of sugar on children's behavior may be due to parental expectancies. A challenge study design was employed, in which thirty-five 5- to 7-year-old boys reported by their mothers to be behaviorally \"sugar sensitive,\" and their mothers, were randomly assigned to experimental and control groups. In the experimental group, mothers were told their children had received a large dose of sugar, whereas in the control condition mothers were told their sons received a placebo; all children actually received the placebo (aspartame). Mothers and sons were videotaped while interacting together and each mother was then questioned about the interaction. Mothers in the sugar expectancy condition rated their children as significantly more hyperactive. Behavioral observations revealed these mothers exercised more control by maintaining physical closeness, as well as showing trends to criticize, look at, and talk to their sons more than did control mothers. For several variables, the expectancy effect was stronger for cognitively rigid mothers.",
+     "citations": 68,
+     "found_via": [
+      "crossref",
+      "openalex",
+      "pubmed"
+     ],
+     "pmid": "7963081",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1007/bf02168088",
+     "short_cite": "Hoover & Milich (1994)"
+    },
+    {
+     "title": "A Trial of Sugar-free or Sugar-Sweetened Beverages and Body Weight in Children",
+     "authors": [
+      "Janne C. de Ruyter",
+      "Margreet R. Olthof",
+      "Jacob C. Seidell",
+      "Mira Katan"
+     ],
+     "year": 2012,
+     "doi": "10.1056/nejmoa1203034",
+     "url": null,
+     "venue": "New England Journal of Medicine",
+     "kind": "article",
+     "abstract": "BACKGROUND: The consumption of beverages that contain sugar is associated with overweight, possibly because liquid sugars do not lead to a sense of satiety, so the consumption of other foods is not reduced. However, data are lacking to show that the replacement of sugar-containing beverages with noncaloric beverages diminishes weight gain. METHODS: We conducted an 18-month trial involving 641 primarily normal-weight children from 4 years 10 months to 11 years 11 months of age. Participants were randomly assigned to receive 250 ml (8 oz) per day of a sugar-free, artificially sweetened beverage (sugar-free group) or a similar sugar-containing beverage that provided 104 kcal (sugar group). Beverages were distributed through schools. At 18 months, 26% of the children had stopped consuming the beverages; the data from children who did not complete the study were imputed. RESULTS: The z score for the body-mass index (BMI, the weight in kilograms divided by the square of the height in meters) increased on average by 0.02 SD units in the sugar-free group and by 0.15 SD units in the sugar group; the 95% confidence interval (CI) of the difference was -0.21 to -0.05. Weight increased by 6.35 kg in the sugar-free group as compared with 7.37 kg in the sugar group (95% CI for the difference, -1.54 to -0.48). The skinfold-thickness measurements, waist-to-height ratio, and fat mass also increased significantly less in the sugar-free group. Adverse events were minor. When we combined measurements at 18 months in 136 children who had discontinued the study with those in 477 children who completed the study, the BMI z score increased by 0.06 SD units in the sugar-free group and by 0.12 SD units in the sugar group (P=0.06). CONCLUSIONS: Masked replacement of sugar-containing beverages with noncaloric beverages reduced weight gain and fat accumulation in normal-weight children. (Funded by the Netherlands Organization for Health Research and Development and others; DRINK ClinicalTrials.gov number, NCT00893529.).",
+     "citations": 931,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1056/nejmoa1203034",
+     "short_cite": "Ruyter et al. (2012)"
+    },
+    {
+     "title": "Effects of Sugar on Aggressive and Inattentive Behavior in Children With Attention Deficit Disorder With Hyperactivity and Normal Children",
+     "authors": [
+      "Esther H. Wender",
+      "Mary V. Solanto"
+     ],
+     "year": 1991,
+     "doi": "10.1542/peds.88.5.960",
+     "url": null,
+     "venue": "PEDIATRICS",
+     "kind": "article",
+     "abstract": "Foods high in refined sugar are claimed to exacerbate hyperactivity and increase aggressive behavior. Controlled studies have failed to confirm any effect on hyperactivity and effects on inattention have been equivocal. Possible effect on aggressive behavior has received little study. This study assessed cognitive attention and aggressive behavior immediately following an acute ingestion of sugar compared with saccharin and aspartame-sweetened placebos in 17 subjects with attention deficit disorder with hyperactivity compared with 9 age-matched control subjects. The sugar and placebo challenges were given with a breakfast high in carbohydrate. Although the children with attention deficit disorder with hyperactivity were significantly more aggressive than the control subjects, there were no significant effects of sugar or either placebo on the aggressive behavior of either group. However, inattention, as measured by a continuous performance task, increased only in the attention deficit disorder with hyperactivity group following sugar, but not saccharin or aspartame. This result is of questionable clinical significance inasmuch as aggressive behavior was unchanged. The finding may be due to the combination of the sugar challenge with a high-carbohydrate breakfast. These findings should be replicated and any possible clinical significance should be documented before any dietary recommendations can be made.",
+     "citations": 65,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1542/peds.88.5.960",
+     "short_cite": "Wender & Solanto (1991)"
+    },
+    {
+     "title": "The use of alternative therapies in treating children with attention deficit hyperactivity disorder",
+     "authors": [],
+     "year": 2002,
+     "doi": "10.1093/pch/7.10.710",
+     "url": null,
+     "venue": "Paediatrics & Child Health",
+     "kind": "article",
+     "abstract": "OBJECTIVESThe objectives of the present statement are to:• Provide an overview of alternative therapies commonly used in attention deficit hyperactivity disorder (ADHD).• Review the pharmacology and toxicology of alternative medicines for ADHD.• Discuss the available evidence about the efficacy of alternative therapies for ADHD. DIETARY MANAGEMENT Dietary interventions are the most popular alternative therapies in ADHD (2) and primarily include the following types of diets.Elimination diets in ADHD The Feingold diet: In his book, Why Your Child is Hyperactive (3), Feingold reported that when treated with the salicylate and additive-free diet, 50% of children with ADHD achieved a \"full response\", and showed a return to symptoms when the offending food artificial additives were reintroduced.The effects of this diet have been reviewed in controlled studies (4-12), showing that improvements were not consistent, occurring generally on parental report, but rarely substantiated by laboratory measures (13,14). Elimination of food allergensOver the past 15 years, double-blind, placebo controlled food allergen challenge studies have shown some results on more differentiated outcomes (15)(16)(17)(18).This recent research led to the following conclusions (19).• Appropriate elimination diets are more likely to improve behaviour in younger children with atopic histories, a family history of migraine, and a family history of food reactivity.• Common dietary allergens are implicated (milk, nuts, fish, wheat and soy) as well as additives.• Specific target behaviours should be considered. Restriction of sugar and aspartameThere is a tenacious 'myth' that sugar and aspartame intake can cause hyperactive behaviour.Although Prinz et al (20) found correlations between the amount of sugar consumed and levels of observed inappropriate behaviour, no causality could be demonstrated.Further challenge studies (21-24) showed no effect of dietary sucrose or aspartame on children's behaviour.Another popular theory comes from Crook's The Yeast Connexion (25), which postulates that chronic candidiasis and candida toxin production is responsible for hyperactivity.Treatment based on this theory includes the use of antifungal agents, and a diet free of any sugar source that could promote yeast growth, and any foods made with or contaminated by molds and yeast (eg, bread, cheese, processed foods, dried fruits).This has not been scientifically validated. Dietary supplements Megavitamin therapy: A double-blind, placebo controlled, crossover study of megavitamin treatment (combination ofThe use of alternative therapies in treating children with attention deficit hyperactivity disorder",
+     "citations": 7,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1093/pch/7.10.710",
+     "short_cite": "Unknown (2002)"
+    },
+    {
+     "title": "The effect of sugar on behavior or cognition in children: A meta-analysis",
+     "authors": [
+      "Fletcher, Jack M."
+     ],
+     "year": 1996,
+     "doi": "10.1016/s0022-3476(96)80144-2",
+     "url": "https://doi.org/10.1016/s0022-3476(96)80144-2",
+     "venue": "The Journal of Pediatrics",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 0,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/s0022-3476(96)80144-2",
+     "short_cite": "Fletcher (1996)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.62
+    },
+    "nearest": {
+     "topic": "HM-20261117-01"
+    },
+    "duplicates": []
+   },
+   "total": 120.28,
+   "blockers": []
+  },
+  {
+   "topic": "The Cold Weather Immunity Myth",
+   "angle": "You cannot 'catch' a cold from being cold; recent molecular research confirms that cold temperatures actually inhibit the nose's immune response to viruses.",
+   "key_study": "Huang et al. (2022), 'Cold exposure impairs extracellular vesicle swarm-mediated nasal antiviral defense' (Journal of Allergy and Clinical Immunology)",
+   "search_queries": [
+    "cold air nose immune response study 2022",
+    "mechanism of cold weather and common cold",
+    "extracellular vesicle swarm nasal defense"
+   ],
+   "story_format": "neuroscience_explainer",
+   "visual_ideas": "Use a 3D animation of the nasal lining; show 'vesicle swarms' (the body's tiny guards) being deployed when warm vs. sluggish and retreating when the temperature drops.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 10,
+    "storytelling": 7,
+    "visual_potential": 9,
+    "educational_value": 9,
+    "discussion": 6,
+    "competition": 8,
+    "research_credibility": 10.0,
+    "originality": 3.76,
+    "saturation": 10.0
+   },
+   "pillar": "body_myths",
+   "proposed_at": "2026-11-18T14:36:44.821672+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.5,
+   "sources": [
+    {
+     "title": "Cold exposure impairs extracellular vesicle swarm–mediated nasal antiviral immunity",
+     "authors": [
+      "Huang, Di",
+      "Taha, Maie S.",
+      "Nocera, Angela L.",
+      "Workman, Alan D.",
+      "Amiji, Mansoor M.",
+      "Bleier, Benjamin S."
+     ],
+     "year": 2023,
+     "doi": "10.1016/j.jaci.2022.09.037",
+     "url": "https://doi.org/10.1016/j.jaci.2022.09.037",
+     "venue": "Journal of Allergy and Clinical Immunology",
+     "kind": "journal-article",
+     "abstract": "The human upper respiratory tract is the first site of contact for inhaled respiratory viruses and elaborates an array of innate immune responses. Seasonal variation in respiratory viral infections and the importance of ambient temperature in modulating immune responses to infections have been well recognized; however, the underlying biological mechanisms remain understudied. We investigated the role of nasal epithelium-derived extracellular vesicles (EVs) in innate Toll-like receptor 3 (TLR3)-dependent antiviral immunity. We evaluated the secretion and composition of nasal epithelial EVs after TLR3 stimulation in human autologous cells and fresh human nasal mucosal surgical specimens. We also explored the antiviral activity and mechanisms of TLR3-stimulated EVs against respiratory viruses as well as the effect of cool ambient temperature on TLR3-dependent antiviral immunity. We found that polyinosinic:polycytidylic acid, aka poly(I:C), exposure induced a swarm-like increase in the secretion of nasal epithelial EVs via the TLR3 signaling. EVs participated in TLR3-dependent antiviral immunity, protecting the host from viral infections through both EV-mediated functional delivery of miR-17 and direct virion neutralization after binding to virus ligands via surface receptors, including LDLR and ICAM-1. These potent antiviral immune defense functions mediated by TLR3-stimulated EVs were impaired by cold exposure via a decrease in total EV secretion as well as diminished microRNA packaging and antiviral binding affinity of individual EV. TLR3-dependent nasal epithelial EVs exhibit multiple innate antiviral mechanisms to suppress respiratory viral infections. Furthermore, our study provides a direct quantitative mechanistic explanation for seasonal variation in upper respiratory tract infection prevalence.",
+     "citations": 100,
+     "found_via": [
+      "crossref",
+      "openalex",
+      "pubmed"
+     ],
+     "pmid": "36494212",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.jaci.2022.09.037",
+     "short_cite": "Huang et al. (2023)"
+    },
+    {
+     "title": "Prevention of Cold Injuries during Exercise",
+     "authors": [
+      "John William Castellani",
+      "Andrew J. Young",
+      "Michel B. Ducharme",
+      "Gordon G. Giesbrecht",
+      "Ellen Glickman",
+      "Robert E. Sallis"
+     ],
+     "year": 2006,
+     "doi": "10.1249/01.mss.0000241641.75101.64",
+     "url": null,
+     "venue": "Medicine & Science in Sports & Exercise",
+     "kind": "article",
+     "abstract": "SUMMARY It is the position of the American College of Sports Medicine that exercise can be performed safely in most cold-weather environments without incurring cold-weather injuries. The key to prevention is use of a comprehensive risk management strategy that: a) identifies/assesses the cold hazard; b) identifies/assesses contributing factors for cold-weather injuries; c) develops controls to mitigate cold stress/strain; d) implements controls into formal plans; and e) utilizes administrative oversight to ensure controls are enforced or modified. The American College of Sports Medicine recommends that: 1) coaches/athletes/medical personnel know the signs/symptoms and risk factors for hypothermia, frostbite, and nonfreezing cold injuries, identify individuals susceptible to cold injuries, and have the latest up-to-date information about current and future weather conditions before conducting training sessions or competitions; 2) cold-weather clothing be chosen based on each individual's requirements and that standardized clothing ensembles not be mandated for entire groups; 3) the wind-chill temperature index be used to estimate the relative risk of frostbite and that heightened surveillance of exercisers be used at wind-chill temperatures below −27°C (−18°F); and 4) individuals with asthma and cardiovascular disease can exercise in cold environments, but should be monitored closely. INTRODUCTION People exercise and work in many cold-weather environments (low temperature, high winds, low solar radiation, rain/water exposure). For the most part, cold-weather is not a barrier to performing physical activity. Successful and safe exploration to the North and South Poles, and swimming for hours across the English Channel are clearly indicative that human beings can perform in extreme cold. Many factors, including the environment, clothing, anthropometric factors, health status, age, and exercise intensity, interact to determine if exercising in the cold elicits additional physiological strain and injury risk beyond that associated with the same exercise done under temperate conditions. In many cases, exercise in the cold does not increase strain or injury risk, and David Bass, the noted environmental physiologist, once stated that \"man in the cold is not necessarily a cold man.\" (6). However, there are scenarios (immersion, rain, low ambient temperature with wind) where whole-body or local thermal balance cannot be maintained during exercise-cold stress, contributing to cold-weather injuries and diminished exercise capability and performance. Furthermore, exercise-cold stress can increase the risk of morbidity and mortality in certain susceptible populations (45,84,98). This position statement provides guidance to enable people exercising in the cold to avoid cold-weather injuries. Objectives of the Position Stand are to: 1) define the most common cold-weather injuries expected during exercise-cold stress, 2) present factors that increase the risk of sustaining a cold-weather injury, and 3) provide appropriate guidance to prevent or lower susceptibility to cold-weather injuries. Cold-weather outcomes or cold-related injuries include hypothermia, frostbite, cold urticaria, and nonfreezing cold injuries, and also outcomes secondary to being in the cold including cold-induced asthma and acute cardiovascular events such as myocardial infarction. Cold stress refers to environmental and/or personal conditions that tend to remove body heat and decrease body temperature. Cold strain refers to physiological and/or psychological consequences of cold stress. This position statement is applicable to all athletic activities in the cold including those that are short-term (jogging, running, skiing, biathlon, speed skating, outdoor hockey), medium term (adventure racing, triathlon, marathons, long-distance swimming), and long-term (mountaineering and expeditions). EVIDENCE CLASSIFICATION This Position Stand presents an evidence-based review based on a criteria scale proposed by the American Academy of Family Physicians. This scale is called the Strength of Recommendation Taxonomy (SORT). Table 1 presents the SORT. Recommendations are given a grade of A, B, or C based on patient- or disease-oriented outcomes. The SORT can be accessed from the American Family Physician Web site, www.aafp.org. The reader should be cognizant that classifying evidence using this taxonomy heavily emphasizes outcome-based treatments. However, outcome-based research on medical effects of exposure to cold is limited by the ethical constraints that preclude the design of studies that use frostbite or severe hypothermia as an outcome in human volunteer subjects.TABLE 1: Strength of recommendation taxonomy.PHYSIOLOGICAL RESPONSES TO COLD Acute cold exposure. Humans exhibit peripheral vasoconstriction upon cold exposure. The resulting decrease in peripheral blood flow reduces convective heat transfer between the body's core and shell (skin, subcutaneous fat and skeletal muscle), effectively increasing insulation by the body's shell (39,168,178). Heat will then be lost from the exposed body surface faster than it is replaced, so and temperatures whole-body cold the the entire body's peripheral shell and the effectively of the temperature below and temperature is about or during whole-body or during the to cold exposure heat and core temperature, but at the of a in and The blood flow and in temperature to the of peripheral cold injuries. vasoconstriction effects in the and susceptible to cold injury and a of In cold-induced the effects of vasoconstriction of temperature the during cold resulting from in blood flow to the also in the the of the It is that a in the risk of local cold injuries and be for and during exposure to cold are the body core and temperatures are and are cold to Cold exposure also elicits an heat in can heat In cold-induced is to skeletal Humans this or by increasing physical certain exhibit an heat by in to cold evidence does not a for in of or of cold in then to the The and of to the of cold stress. and are to body about during exposure to cold but during in cold is to but the in the to to be during and this the for that of human cold exposed to cold weather but the are and on the of the Cold in or exposed to cold in of and The most is in physiological to cold than in the of and cold-induced vasoconstriction are the of with and to but not also exhibit a in core temperature during cold exposure than this of cold is to as or from cold for a that cold than 1 a will but that than to cold on a than are to the of also to temperatures and cold exposure can of to cold the to of cold and the that a to be However, the evidence to the of this does not this to cold an to or effects of in or body and The of cold to as cold is by heat elicits a and in temperature and lower thermal at the than in the by a to to to cold. In that cold also of heat to convective heat as by the that before into common in lower heat than the that blood flow in the use to that the to exposure to cold review to the effects of heat physiological to cold exposure are to and in of thermal body temperature, and thermal hypothermia is as a core temperature below from body temperature hypothermia is a core temperature below the during develops heat heat the body heat to in core temperature exercise performance. is as or severe Table the core temperatures and physiological associated with low body core The of hypothermia are from to at the same core temperature. of hypothermia include and of and and should be of so that can be at this hypothermia as or and a in or hypothermia is associated with in to and temperature. with core temperatures as low as are to and should be have the use of the is not are and Table presents a of factors to individuals to risk factors by exercisers are in The of factors to the of hypothermia have in that used whole-body cold but the risk factors are to have if on hypothermia in temperature and associated physiological that as core temperature at each of core factors for hypothermia based on Table from in and a thermal than with the convective heat transfer being to and exercising in weather can body heat in or balance during exercise-cold and exposure on a heat exercise and clothing factors that and of by temperature, rain, and with to the temperature that can be without a in core temperature during exercise decrease in temperature the thermal between the and the and to heat and The of a surface is the the heat is between the and the surface core temperature will decrease The of a core temperature also on the to heat to heat lost to the in cold increase or decrease core temperatures to in cold on exercise performed with the or if a of and exercise the to the where peripheral heat is to the of the and for heat transfer from the core to the surface if the exercise is high or core temperature will increase exercise is provides an at during but during exercise this insulation is as blood flow to there be from clothing insulation to during as in long-distance cold swimming with cold many factors interact to determine if core temperature can be maintained during exercise in and conditions. an temperature of heat in be that in conditions Furthermore, convective heat performed at than can core temperatures at or the ambient temperature is are and the is However, exercise is performed heat heat to in core temperature exercise performed before or exercise in the to in core temperature to not in and the risk for and body fat provides a high thermal and have a high fat tend to core temperature than people this not is also evidence that individuals with fat than have a for vasoconstriction and this to heat also provides insulation during cold exposure and can as as of the insulation and and subcutaneous fat provide most of the insulation studies that people with surface have a in core temperature in studies where for body fat but in body and surface core temperature the same at and during exercise with high of subcutaneous fat and can core temperature than individuals with fat and in during cold exposure are to the body fat subcutaneous fat and surface than of and However, in and of subcutaneous fat the have a surface and body and lower body heat than heat is in the to the surface for heat and insulation by and body temperature during cold during exercise in cold and of body fat exhibit the same in core temperature, to of insulation in in and a of subcutaneous fat in also that and at body temperatures than are to a in body temperature not a on between and in also to cold. that the of in the and this and there are to that in the core during cold exposure a at risk for hypothermia in the cannot core temperature during exercise in cold as as if have a body temperature to cold exposure between and are to in body and C People are than be cold than to vasoconstriction and heat in to people also a in physical are exercising at the same as the will be at a will and decrease heat if increasing the of a in core temperature. individuals also to have a thermal to cold. For in studies where have of a as the ambient temperature individuals will the temperature to to lower before the in to have a body surface and lower subcutaneous fat and this to in core temperature swimming in cold in of subcutaneous fat as core temperature the same at and during exercise in between the but the for this with the a and to the not core temperature as as during exercise-cold stress, to a diminished individuals are at an risk of hypothermia to physiological and to cold. are at a risk of hypothermia than to in body and and that low on as the in but that blood and are also can to and acute a peripheral to an to exercise during cold exposure during to or to have on to be during low below exercise-cold stress to temperate but between environments are not of exercise are also with to for in the of and core body temperatures to and the risk for and physical training and of to have on to cold of and between and temperature in the cold but in those in to anthropometric between the and than an of or the of In a and the but not before in cold to the This is to the of studies have training effects on to cold and that training to to that on core temperature during cold exposure The effects of training on to cold have not but it that such effects be to in body The by the and resulting from physical training is that the can at a intensity, and of heat than during and not to cold. does to exercise for a at a and to of core C for is by cold it is by the temperature, solar rain, and the of exercising in the cold is by the exercise to be the clothing and those are at risk of factors that can be include the exercise intensity, of the of the and or and management is the of before performing in cold weather and the to hypothermia can during athletic events 1 a cold strain risk management for cold injuries. of this is in weather conditions so that people can be to that be to exposure and susceptibility to cold injuries. the risk management be as additional clothing, the of an or an The of hypothermia people are not for people are not it weather in swimming on a in and stated and weather the risk for Heat is in conditions and if the exercise is not high to heat to or if before cold exposure an be susceptible to 1: management for cold stress and Cold weather clothing hypothermia and peripheral cold injuries by heat the insulation by the clothing and the and between clothing cold-weather clothing of an or is in with the and does not but to the where it can a or provides the and an is to transfer to the and can the transfer of the shell to on the if the in to to The should not be during exercise it is or but should be during insulation during physical can with in the ambient temperature and exercise the insulation to thermal balance at ambient temperatures and exercise Table presents the insulation of clothing and ensembles the exercise (jogging, for a comprehensive of activities and the of clothing insulation to body heat and thermal balance at given temperature. a clothing for an entire in and during exercise in not be people should clothing to common is that people exercising clothing appropriate for and are the of environmental work intensity, and clothing that body heat cannot be maintained low exercise in then of the or use of the should be exercisers to be that the risk of hypothermia if the weather is and clothing is not and exercise is low and for those exercising in is and that clothing that is and clothing to into is of clothing insulation at temperatures and physical speed is to be than refers to at of insulation is the clothing to a to be the temperature is to Table for a of clothing ensembles and clothing insulation of clothing ensembles that be in cold weather are from on in of and use is during are used in and to body core temperatures and increase during The swimming to use during to in thermal This guidance is based on athletic or and temperature. For an swimming a between and cannot use a if the temperature is but if the temperatures is below have that increase and lower at given swimming speed and use in swimming is as a For this use in swimming English temperature swimming with a at and have on swimming in lower with provide the thermal during swimming exercise a than or exercise Heat from the have to of the heat in a in clothing and can decrease this heat can be used to the but for heat the should not and blood can be to with in the in This at but if activities are insulation requirements during exercise are a of and ambient temperature. provides the most to insulation to prevent and in conditions. C and can during cold weather to a of clothing and and the for or in or The body also the weather is but this on the clothing the core temperature during cold exposure does not increase or requirements In most cases, people not to from to in cold weather are not exercising for and requirements are the can be by a and and then with the For the of exercisers not a in core or temperature, is to than and exercise can be by of Furthermore, to before exercise in the cold is as with exercise in temperate environments, the of people exercise for in cold weather will by such as and balance be by cold-weather can increase in the cold as in temperate by increasing core temperature and if activities are performed at a high intensity, cold-weather clothing and in resulting in high In conditions a if is lower than In if temperatures is in cold to weather to cold or in cold also increase flow the cold-induced This is by a of body from the to the as peripheral vasoconstriction is the as body is also by exercise not be as for exercise in the cold as it is for temperate and that if the temperatures are on in the cold. if cold strain is by clothing, and core temperatures that in temperate or environments, will does not heat heat or and does not to increase the of cold injuries. can be to ensure before and during can by the and of and body low and that should be and of that is can be People most of with and individuals can a of as each will be in body In provide the to body to have to in 1 with of a cold but information is on during exercise in in most cases, should be it can lower body temperature, and and provides of to in a with a or high body temperature, is not if it is the of can be an strategy for Cold environments can increase and does not vasoconstriction or does not increase susceptibility to cold injuries. C temperatures below The of is below the of to the of the and with the surface from to will faster will a lower temperature and will at a is most common in exposed exposed but also in the and peripheral vasoconstriction temperatures frostbite can the in with such as and all of at temperatures of frostbite can by cold with or heat the of frostbite is In the the of at temperatures of and at but as temperature below are by a in the is The are an of include and The it then that peripheral temperatures be indicative of a body that in heat to be to the temperature of and Table presents the factors for factors are by including and For the the most are the environmental and factors can be and appropriate risk factors that cannot be include and to cold to between and exposure of the to cold the of the body temperatures are lower in than studies that faster than to of peripheral is also in also susceptible to peripheral cold injury is a that blood to to a than exposed to the cold to low blood flow to the The if the and upon is associated with or with or are to from as are individuals in cold-weather and are to a cold weather injury than information on frostbite risk to in populations and frostbite in and a for exposure to cold also a risk for across many and anthropometric for the frostbite risk in include to cold and factors for frostbite and peripheral cold Table from in most cases, to high is with cold exposure. The temperature with the at the temperature the temperature will be lower at to the of lower temperatures and by evidence that the risk of frostbite The of the by and that to cold is in the can to at high and increase susceptibility to cold to be by in with of of at exposure also the and to cold exposure for The during outdoor activities in cold weather are temperature, and body heat during cold exposure radiation, and so ambient temperatures are than body the thermal body heat heat by convective heat and reduces the of The temperature index 3) speed and temperature to provide an estimate of the of the The the of the to an temperature for temperature index in and are for exposed is from the is from the of are in the of for the exposed of at does not an exposed to than the ambient temperature, but exposed to ambient temperature than without from weather not into For and across the body at the same as the body is The presents the relative risk of frostbite and the to 3) of exposed chosen this of the body is not cannot if the temperature is exposed to the will faster and if the is and exposed to the ambient temperature used for the should be lower than the ambient temperature the local weather on the local are also at and the exposure of with and the are to lower are at high where there is The risk of frostbite is than the ambient temperature is but surveillance of exercisers is the below −27°C in those frostbite can in or in exposed C is an to increase temperature there is For at in with the temperature is heat temperature to However, if conditions are physical does not the temperature of exposed or to a at an ambient temperature of performing to physical the temperature in a from at to However, increasing the exercise from to temperatures from to in a and and that temperature from at to during The same clothing of and are also used for and and can be used to heat for each by or based on thermal and should be before the cold. as the work and the can be so that does not in the to will provide from cold injuries. However, this be the in that with can be used to from for with and a of should not into or it can the to to the from the to the that and to or the does not lower the risk of frostbite the use of increase the relative risk of frostbite on the increase risk by a of the to be to using the is exposed to the cold should not be used in on and should not be and should not be decrease blood flow to the and so the hours be to can be at this COLD The most common nonfreezing cold injuries are and are exposed to temperatures between and for of a injury, can a hours of exposure to injuries to or by the of a by of as to the injury as a with a of The is but and if the injury is are to is by and The exposure to is with from to in environments develops and are many The of in most activities is in and as or is a cold injury in cold conditions at temperatures below on the most on the surface of the but the and exposed are also common The are and the and to the with an or that for hours exposure. are effects from of can be by individuals to and increase blood flow to the and by the is in environments during long-term exposure. with also decrease in the barrier and not from the to and is and should be each and to are to to avoid in the Cold Cold is a by the of and of the exposure to a cold It is the most common of In extreme cases, This can at age, and and is most in are of the cold urticaria, and cold The of the in to exposure to the or it to for of cold to tend to with the about for as as the tend to for to of cold is by an or on the of cold cold and is as a of the that is by exercise and is by a decrease in the in 1 an of in the and in In people with exercise in of individuals Cold exposure as a for and Cold-weather have an of of with an of are to have of than have for that by surface to and from This to a of to be The that of by cold and and high blood of blood and in the to this and that cold not to but that associated with cold exposure is the of as a for the use of during is the for in studies also that or can to be lower in people with asthma and controls by cold exposure is by a of with a to or to high of in have high cold during exercise exhibit a can performance. can an increase in and cold during and associated and during also on for the of in cold-weather is to use a heat and or a the are high preclude the use of a for most is in to from in the to the high of and and with as as than the and and exercise of is to the and to be that exercise in this be a for those exercising at high and and in have a of than the and in to during are also a for C in are in to hypothermia for a of there are in to and disease to a in with that have cold and in people are stress, to exercise in environments, peripheral and myocardial requirements during or exercise For by and by by the by during low exercise but also blood and to secondary to an increase in peripheral vasoconstriction and whole-body and can lower the for the of during exercise and many studies this The and of exercise-cold stress also the risk for the that the body or increase increase an blood that with and to the to of and blood to increase to The are limited on cold exposure that during in the cold but there to the studies that with disease exercise below during in or requirements and myocardial so with have to in below can be a to with not be to and at risk of swimming in and swimming in but in of the with use in the cold and should be of in cold not be a it can of C is in a of environmental including exercising in cold and this many the presents an evidence-based review of the of on exercising in the cold. of the evidence and evidence are in Table of hypothermia, frostbite, nonfreezing cold research in the cold is limited to ethical the of the evidence are based on However, this of information a recommendation to be that will in cold injuries during American College of Sports Medicine prevention of cold injuries during exercise Position Stand evidence is the position of the American College of Sports Medicine that exercise can be safely performed in cold-weather if medical and a risk management Successful of this strategy the a) cold is b) clothing is c) is at risk for a cold-weather d) is the health of the e) have to mitigate the cold stress and injury and is there a in to with in cold weather is as and can to in for and and will the weather is than Cold environmental in most cases, should not be a for exercising in athletic and This for the American College of Sports Medicine by the and by and",
+     "citations": 405,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1249/01.mss.0000241641.75101.64",
+     "short_cite": "Castellani et al. (2006)"
+    },
+    {
+     "title": "THE COMMON COLD AND THE WEATHER.",
+     "authors": [],
+     "year": 1931,
+     "doi": "10.1016/s0140-6736(00)90779-7",
+     "url": "https://doi.org/10.1016/s0140-6736(00)90779-7",
+     "venue": "The Lancet",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 0,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/s0140-6736(00)90779-7",
+     "short_cite": "Unknown (1931)"
+    },
+    {
+     "title": "Common cold",
+     "authors": [
+      "Ronald Eccles"
+     ],
+     "year": 2023,
+     "doi": "10.3389/falgy.2023.1224988",
+     "url": null,
+     "venue": "Frontiers in Allergy",
+     "kind": "review",
+     "abstract": "The common cold is a unique human disease, as it is arguably the most common disease and because of the large number of respiratory viruses causing colds it is one of the most complex of human diseases. This review discusses the respiratory viruses and notes that all these viruses may cause the illness complex recognised as the common cold. The common cold is discussed as part of the \"iceberg concept\" of disease which ranges from asymptomatic infection to severe illness and death. The factors influencing the incidence of colds are discussed: crowding and sociability, stress, smoking and alcohol, immune status, sex, age, sleep, season, chilling, nutrition and exercise. The mechanism of symptoms related to the innate immune response is explained and symptomatic treatments are tabulated. Morbidity associated with common cold is discussed and possible vaccines.",
+     "citations": 61,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3389/falgy.2023.1224988",
+     "short_cite": "Eccles (2023)"
+    },
+    {
+     "title": "Exposure to cold impairs interferon-induced antiviral defense",
+     "authors": [
+      "Boonarkart, Chompunuch",
+      "Suptawiwat, Ornpreya",
+      "Sakorn, Kittima",
+      "Puthavathana, Pilaipan",
+      "Auewarakul, Prasert"
+     ],
+     "year": 2017,
+     "doi": "10.1007/s00705-017-3334-0",
+     "url": "https://doi.org/10.1007/s00705-017-3334-0",
+     "venue": "Archives of Virology",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 19,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1007/s00705-017-3334-0",
+     "short_cite": "Boonarkart et al. (2017)"
+    },
+    {
+     "title": "Faculty Opinions recommendation of Cold exposure impairs extracellular vesicle swarm-mediated nasal antiviral immunity.",
+     "authors": [
+      "Gerold, Gisa",
+      "Becker, Miriam"
+     ],
+     "year": 2022,
+     "doi": "10.3410/f.742444792.793597211",
+     "url": "https://doi.org/10.3410/f.742444792.793597211",
+     "venue": "Faculty Opinions – Post-Publication Peer Review of the Biomedical Literature",
+     "kind": "dataset",
+     "abstract": null,
+     "citations": null,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3410/f.742444792.793597211",
+     "short_cite": "Gerold & Becker (2022)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.537
+    },
+    "nearest": {
+     "topic": "HM-20261116-02"
+    },
+    "duplicates": []
+   },
+   "total": 120.96,
+   "blockers": [],
+   "used": true
+  },
+  {
+   "topic": "The 'Toxin' Detox Fallacy",
+   "angle": "Your liver and kidneys perform constant 'detoxes' that no juice cleanse can replicate, as evidenced by how these organs filter blood in real-time.",
+   "key_study": "Klein and Kiat (2015), 'Detox diets for toxin elimination and weight management: a critical review of the evidence' (Journal of Human Nutrition and Dietetics)",
+   "search_queries": [
+    "detox diets evidence review Klein Kiat",
+    "liver and kidney physiological filtration mechanism",
+    "is detoxing medically supported"
+   ],
+   "story_format": "myth_vs_evidence",
+   "visual_ideas": "Contrast a 'detox juice' bottle with a 3D model of the liver; use a time-lapse style animation showing the liver processing substances, making the juice look redundant.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 9,
+    "storytelling": 7,
+    "visual_potential": 8,
+    "educational_value": 9,
+    "discussion": 8,
+    "competition": 6,
+    "research_credibility": 10.0,
+    "originality": 3.69,
+    "saturation": 10.0
+   },
+   "pillar": "body_myths",
+   "proposed_at": "2026-11-18T14:36:44.821696+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.5,
+   "sources": [
+    {
+     "title": "Detox diets for toxin elimination and weight management: a critical review of the evidence",
+     "authors": [
+      "Klein, A. V.",
+      "Kiat, H."
+     ],
+     "year": 2014,
+     "doi": "10.1111/jhn.12286",
+     "url": "https://doi.org/10.1111/jhn.12286",
+     "venue": "Journal of Human Nutrition and Dietetics",
+     "kind": "journal-article",
+     "abstract": "Abstract  Detox diets are popular dieting strategies that claim to facilitate toxin elimination and weight loss, thereby promoting health and well‐being. The present review examines whether detox diets are necessary, what they involve, whether they are effective and whether they present any dangers. Although the detox industry is booming, there is very little clinical evidence to support the use of these diets. A handful of clinical studies have shown that commercial detox diets enhance liver detoxification and eliminate persistent organic pollutants from the body, although these studies are hampered by flawed methodologies and small sample sizes. There is preliminary evidence to suggest that certain foods such as coriander, nori and olestra have detoxification properties, although the majority of these studies have been performed in animals. To the best of our knowledge, no randomised controlled trials have been conducted to assess the effectiveness of commercial detox diets in humans. This is an area that deserves attention so that consumers can be informed of the potential benefits and risks of detox programmes.",
+     "citations": 64,
+     "found_via": [
+      "crossref",
+      "pubmed"
+     ],
+     "pmid": "25522674",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1111/jhn.12286",
+     "short_cite": "Klein & Kiat (2014)"
+    },
+    {
+     "title": "Associations between weight discrimination and the use of potentially harmful dietary supplements during the COVID-19 pandemic in the United States.",
+     "authors": [
+      "Raffoul, Amanda",
+      "Beccia, Ariel L",
+      "Jackson, Destiny A",
+      "Sarda, Vishnudas",
+      "Hart, Jaime E",
+      "Chavarro, Jorge E",
+      "Austin, S Bryn"
+     ],
+     "year": 2023,
+     "doi": "10.1016/j.socscimed.2023.116232",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/37708694/",
+     "venue": "Social science & medicine (1982)",
+     "kind": "journal-article",
+     "abstract": "The dietary supplements industry disproportionately markets potentially harmful products promising weight loss, cleansing/detoxing, and boosted energy and immunity to women. The COVID-19 pandemic heightened consumer concerns around health and body weight, which may have increased women's risks of using supplements, particularly if they had a higher weight and experienced weight discrimination. This study aimed to estimate inequities in prevalence and change in use of weight-loss, cleanse/detox, immunity, and energy supplements in the first year of the pandemic and to assess the extent to which the relationship between weight and supplement use differs across discrimination experiences. We drew upon longitudinal data from cisgender women in the U.S. COVID-19 Pandemic Substudy of the Nurses' Health Study II and 3 and Growing Up Today Study cohorts, collected over 5 waves from April/May 2020 to April 2021 (N = 51,814). Modified Poisson generalized estimating equation models, adjusted for age, cohort, race/ethnicity, wave, and Census region, estimated the relative excess risk due to interaction (RERI) between weight status and weight discrimination on prevalence of supplement use. Weight status categories were derived from body mass index (BMI), and weight discrimination was assessed using the attributions item of the Everyday Discrimination Scale. Baseline prevalence of supplement use was 2.7% for weight-loss, 3.3% for cleanse/detox, 4.2% for energy, and 22.6% for immune. Respondents with BMIs of 25-29.9 kg/m2 and 30-34.9 kg/m2 who experienced weight discrimination had RERI values of 0.89 (95% CI 0.14, 1.65) and 1.00 (95% CI 0.25, 1.75) for weight-loss and 0.57 (95% CI 0.13, 1.02) and 0.60 (95% CI 0.19, 1.01) for energy supplements, respectively, indicating this group had excess risk of use compared to lower BMI respondents who experienced no weight discrimination. The findings demonstrate the disproportionate impact of weight discrimination on use of potentially harmful supplements among cisgender women with higher weights during the pandemic.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "37708694",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.socscimed.2023.116232",
+     "short_cite": "Raffoul et al. (2023)"
+    },
+    {
+     "title": "Targeted anti–IL-1β platelet microparticles for cardiac detoxing and repair",
+     "authors": [
+      "Zhenhua Li",
+      "Shiqi Hu",
+      "Ke Huang",
+      "Teng Su",
+      "Jhon Cores",
+      "Ke Cheng"
+     ],
+     "year": 2020,
+     "doi": "10.1126/sciadv.aay0589",
+     "url": null,
+     "venue": "Science Advances",
+     "kind": "article",
+     "abstract": "An acute myocardial infarction (AMI) induces a sterile inflammatory response that facilitates further heart injury and promotes adverse cardiac remodeling. Interleukin-1β (IL-1β) plays a central role in the sterile inflammatory response that results from AMI. Thus, IL-1β blockage is a promising strategy for treatment of AMI. However, conventional IL-1β blockers lack targeting specificity. This increases the risk of serious side effects. To address this problem herein, we fabricated platelet microparticles (PMs) armed with anti-IL-1β antibodies to neutralize IL-1β after AMI and to prevent adverse cardiac remodeling. Our results indicate that the infarct-targeting PMs could bind to the injured heart, increasing the number of anti-IL-1β antibodies therein. The anti-IL-1β platelet PMs (IL1-PMs) protect the cardiomyocytes from apoptosis by neutralizing IL-1β and decreasing IL-1β-driven caspase-3 activity. Our findings indicate that IL1-PM is a promising cardiac detoxification agent that removes cytotoxic IL-1β during AMI and induces therapeutic cardiac repair.",
+     "citations": 102,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1126/sciadv.aay0589",
+     "short_cite": "Li et al. (2020)"
+    },
+    {
+     "title": "Liver and kidney metabolism during prolonged starvation",
+     "authors": [
+      "Oliver E. Owen",
+      "Philip Felig",
+      "Alfred P. Morgan",
+      "John Wahren",
+      "George F. Cahill"
+     ],
+     "year": 1969,
+     "doi": "10.1172/jci106016",
+     "url": null,
+     "venue": "Journal of Clinical Investigation",
+     "kind": "article",
+     "abstract": "This study quantifies the concentrations of circulating insulin, growth hormone, glucose, free fatty acids, glycerol, beta-hydroxybutyrate, acetoacetate, and alpha amino nitrogen in 11 obese subjects during prolonged starvation. The sites and estimated rates of gluconeogenesis and ketogenesis after 5-6 wk of fasting were investigated in five of the subjects. Blood glucose and insulin concentrations fell acutely during the 1st 3 days of fasting, and alpha amino nitrogen after 17 days. The concentration of free fatty acids, beta-hydroxybutyrate, and acetoacetate did not reach a plateau until after 17 days. Estimated glucose production at 5-6 wk of starvation is reduced to approximately 86 g/24 hr. Of this amount the liver contributes about one-half and the kidney the remainder. Approximately all of the lactate, pyruvate, glycerol, and amino acid carbons which are removed by liver and kidney are converted into glucose, as evidenced by substrate balances across these organs.",
+     "citations": 934,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1172/jci106016",
+     "short_cite": "Owen et al. (1969)"
+    },
+    {
+     "title": "Digital Detoxing Among Students: A Systematic Review",
+     "authors": [
+      "Kalpana Thakur"
+     ],
+     "year": 2026,
+     "doi": "10.51583/ijltemas.2026.150600138",
+     "url": null,
+     "venue": "International Journal of Latest Technology in Engineering Management & Applied Science",
+     "kind": "review",
+     "abstract": "Smartphones, social media and constant screen time has entered the lives of adolescents and young adults and there has been a growing incidence of anxiety, sleep disruption, attentional problems and inactivity. Digital Detoxing has become a new form of self-regulation, with the goal of reducing or eliminating digital device use for a specific period of time and for specific purposes. This paper systematically synthesizes: neurological mechanisms underlying excessive digital engagement, and the efficacy of digital detox interventions across primary outcomes falling in the categories mental-health, cognitive, and behavioural outcomes in student and young-adult populations. In all 68 studies were short listed that met with inclusion criteria in the literature covered from 2010 - 2025. Pooled estimates revealed significant benefits of digital detox on anxiety, depression, sleep quality and subjective well-being. Cognitive attention outcomes showed moderate effects. Moderator analyses indicated that multicomponent interventions combining behavioural strategies with psychoeducation and mindfulness yielded the largest effects. Duration of 14–28 days and guided/therapist-supported formats significantly showed the largest effects. Digital detox interventions demonstrate consistent small-to-moderate efficacy across multiple outcomes in student populations. Structured, multicomponent programs of 2–4 weeks represent the current evidence-based standard.",
+     "citations": 0,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.51583/ijltemas.2026.150600138",
+     "short_cite": "Thakur (2026)"
+    },
+    {
+     "title": "Impact of Detox Diets on Obesity and Metabolic Syndrome: Implications for Weight Loss, Metabolic Health, and Clinical Practice",
+     "authors": [
+      "Nicholas A Kerna",
+      "Dabeluchi Chiedozie Ngwu",
+      "Breanna M. Jomsky",
+      "Hilary M. Holets",
+      "Ijeoma Nnake",
+      "Shoyoye Muyiwa Jeremiah",
+      "John V. Flores",
+      "Kevin D. Pruitt",
+      "N.D. Victor Carsrud",
+      "Alexandra Jean Baptiste Senat",
+      "Cornelius Ituma Azi",
+      "Susan A. Morvey",
+      "Joseph Anderson",
+      "Anna E Egli",
+      "Sudeep Chawla",
+      "Onyinye Ezewudo",
+      "Jerome Adadzi"
+     ],
+     "year": 2024,
+     "doi": "10.59324/ejmhr.2024.2(5).15",
+     "url": null,
+     "venue": "European Journal of Medical and Health Research",
+     "kind": "article",
+     "abstract": "Detox diets, including intermittent fasting, ketogenic, Paleo, vegetarian, Mediterranean, Dietary Approaches to Stop Hypertension (DASH), and Whole30, are notable strategies for managing obesity and metabolic syndrome. This review evaluates these diets, highlighting their benefits and limitations. Intermittent fasting methods like 16/8 and 5:2 aid weight management and improve insulin sensitivity, while ketogenic diets induce rapid weight loss and enhance metabolic markers through ketosis. The Paleo diet supports weight loss and better blood glucose control by focusing on whole foods and avoiding processed items. Vegetarian and Mediterranean diets also aid weight management and metabolic health, with the former improving blood sugar control through high fiber and the latter offering anti-inflammatory benefits from healthy fats. The DASH diet reduces blood pressure and supports weight loss, and the Whole30 diet promotes weight loss and reduces inflammation by eliminating processed foods. Anti-inflammatory, plant-based, and vegan diets contribute to weight loss and metabolic health through high nutrient density and reduced processed food intake. Detox diets may offer temporary weight loss and metabolic benefits, but their restrictive nature often limits long-term sustainability and clinical feasibility. Effective use requires careful individualization and ongoing monitoring. Further research is needed to assess their long-term effects, safety, and impact on diverse populations. Advances in personalized nutrition could improve their effectiveness in managing obesity and metabolic syndrome. While promising, these diets require careful management to maximize benefits and minimize risks.",
+     "citations": 3,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.59324/ejmhr.2024.2(5).15",
+     "short_cite": "Kerna et al. (2024)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.543
+    },
+    "nearest": {
+     "topic": "HM-20261116-02"
+    },
+    "duplicates": []
+   },
+   "total": 117.8,
+   "blockers": []
+  },
+  {
+   "topic": "The 'Water Memory' Skin Myth",
+   "angle": "Wrinkly fingers in water aren't 'water absorption'; they are an evolutionary adaptation to improve grip in wet conditions.",
+   "key_study": "Changizi et al. (2011), 'Rain-tread: the physiology of wrinkly fingers' (Brain, Behavior and Evolution)",
+   "search_queries": [
+    "why do fingers wrinkle in water evolutionary study",
+    "Changizi rain tread hypothesis",
+    "adaptive function of digital wrinkles"
+   ],
+   "story_format": "unexpected_behaviour",
+   "visual_ideas": "Show a person trying to pick up wet marbles with smooth fingers, then switching to 'wrinkly' fingers (simulated) to show better friction/drainage.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 10,
+    "audience_relevance": 9,
+    "storytelling": 9,
+    "visual_potential": 8,
+    "educational_value": 8,
+    "discussion": 7,
+    "competition": 8,
+    "research_credibility": 5.09,
+    "originality": 3.35,
+    "saturation": 10.0
+   },
+   "pillar": "body_myths",
+   "proposed_at": "2026-11-18T14:36:44.821701+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.5,
+   "sources": [
+    {
+     "title": "Water-immersion finger-wrinkling improves grip efficiency in handling wet objects",
+     "authors": [
+      "Nick J. Davis"
+     ],
+     "year": 2021,
+     "doi": "10.1371/journal.pone.0253185",
+     "url": null,
+     "venue": "PLoS ONE",
+     "kind": "article",
+     "abstract": "For most people, immersing their hands in water leads to wrinkling of the skin of the fingertips. This phenomenon is very striking, yet we know little about why it occurs. It has been proposed that the wrinkles act to distribute water away from the contact surfaces of the fingertip, meaning that wet objects can be grasped more readily. This study examined the coordination between the grip force used to hold an object and the load force exerted on it, when participants used dry or wrinkly fingers, or fingers that were wet but not wrinkly. The results showed that wrinkly fingers reduce the grip force needed to grip a wet object, bringing that force in line with what is needed for handling a dry object. The results suggest that enhancing grip force efficiency in watery environments is a possible adaptive reason for the development of wrinkly fingers.",
+     "citations": 6,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1371/journal.pone.0253185",
+     "short_cite": "Davis (2021)"
+    },
+    {
+     "title": "Are Wet-Induced Wrinkled Fingers Primate Rain Treads?",
+     "authors": [
+      "Changizi, Mark",
+      "Weber, Romann",
+      "Kotecha, Ritesh",
+      "Palazzo, Joseph"
+     ],
+     "year": 2011,
+     "doi": "10.1159/000328223",
+     "url": "https://doi.org/10.1159/000328223",
+     "venue": "Brain, Behavior and Evolution",
+     "kind": "journal-article",
+     "abstract": "Wet fingers and toes eventually wrinkle, and this is commonly attributed by lay opinion to local osmotic reactions. However, nearly a century ago surgeons observed that no wrinkling occurs if a nerve to the finger has been cut. Here we provide evidence that, rather than being an accidental side effect of wetness, wet-induced wrinkles have been selected to enhance grip in wet conditions. We show that their morphology has the signature properties of drainage networks, enabling efficient removal of water from the gripped surface.",
+     "citations": 43,
+     "found_via": [
+      "crossref",
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1159/000328223",
+     "short_cite": "Changizi et al. (2011)"
+    },
+    {
+     "title": "Science gets a grip on wrinkly fingers",
+     "authors": [
+      "Summers, Becky"
+     ],
+     "year": 2013,
+     "doi": "10.1038/nature.2013.12175",
+     "url": "https://doi.org/10.1038/nature.2013.12175",
+     "venue": "Nature",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": null,
+     "found_via": [
+      "crossref",
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1038/nature.2013.12175",
+     "short_cite": "Summers (2013)"
+    },
+    {
+     "title": "Why do my fingers go wrinkly in the bath?",
+     "authors": [],
+     "year": 2026,
+     "doi": "10.64628/ab.rj9ftq6q5",
+     "url": "https://doi.org/10.64628/ab.rj9ftq6q5",
+     "venue": null,
+     "kind": "posted-content",
+     "abstract": null,
+     "citations": null,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.64628/ab.rj9ftq6q5",
+     "short_cite": "Unknown (2026)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.572
+    },
+    "nearest": {
+     "topic": "HM-20261117-01"
+    },
+    "duplicates": []
+   },
+   "total": 107.56,
+   "blockers": []
+  },
+  {
+   "topic": "The 'Brain Training' Game Illusion",
+   "angle": "Brain training games don't make you smarter; they just make you better at playing the specific game, as study after study has confirmed.",
+   "key_study": "Simons et al. (2016), 'Do Brain-Training Games Work?' (Psychological Science in the Public Interest)",
+   "search_queries": [
+    "Simons et al brain training games meta-analysis",
+    "transfer effects of cognitive training",
+    "does cognitive training improve general intelligence"
+   ],
+   "story_format": "bias_demonstration",
+   "visual_ideas": "Show a user leveling up in a game, then failing at a simple everyday cognitive task (like organizing a complex schedule), highlighting the lack of transfer.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 9,
+    "storytelling": 7,
+    "visual_potential": 7,
+    "educational_value": 9,
+    "discussion": 8,
+    "competition": 7,
+    "research_credibility": 10.0,
+    "originality": 2.52,
+    "saturation": 10.0
+   },
+   "pillar": "body_myths",
+   "proposed_at": "2026-11-18T14:36:44.821705+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 1.5,
+   "sources": [
+    {
+     "title": "Do “Brain-Training” Programs Work?",
+     "authors": [
+      "Simons, Daniel J.",
+      "Boot, Walter R.",
+      "Charness, Neil",
+      "Gathercole, Susan E.",
+      "Chabris, Christopher F.",
+      "Hambrick, David Z.",
+      "Stine-Morrow, Elizabeth A. L."
+     ],
+     "year": 2016,
+     "doi": "10.1177/1529100616661983",
+     "url": "https://doi.org/10.1177/1529100616661983",
+     "venue": "Psychological Science in the Public Interest",
+     "kind": "journal-article",
+     "abstract": "In 2014, two groups of scientists published open letters on the efficacy of brain-training interventions, or “brain games,” for improving cognition. The first letter, a consensus statement from an international group of more than 70 scientists, claimed that brain games do not provide a scientifically grounded way to improve cognitive functioning or to stave off cognitive decline. Several months later, an international group of 133 scientists and practitioners countered that the literature is replete with demonstrations of the benefits of brain training for a wide variety of cognitive and everyday activities. How could two teams of scientists examine the same literature and come to conflicting “consensus” views about the effectiveness of brain training? \n                   \n                    In part, the disagreement might result from different standards used when evaluating the evidence. To date, the field has lacked a comprehensive review of the brain-training literature, one that examines both the quantity and the quality of the evidence according to a well-defined set of best practices. This article provides such a review, focusing exclusively on the use of cognitive tasks or games as a means to enhance performance on other tasks. We specify and justify a set of best practices for such brain-training interventions and then use those standards to evaluate all of the published peer-reviewed intervention studies cited on the websites of leading brain-training companies listed on Cognitive Training Data (\n                     www.cognitivetrainingdata.org \n                    ), the site hosting the open letter from brain-training proponents. These citations presumably represent the evidence that best supports the claims of effectiveness.\n                   \n                   Based on this examination, we find extensive evidence that brain-training interventions improve performance on the trained tasks, less evidence that such interventions improve performance on closely related tasks, and little evidence that training enhances performance on distantly related tasks or that training improves everyday cognitive performance. We also find that many of the published intervention studies had major shortcomings in design or analysis that preclude definitive conclusions about the efficacy of training, and that none of the cited studies conformed to all of the best practices we identify as essential to drawing clear conclusions about the benefits of brain training for everyday activities. We conclude with detailed recommendations for scientists, funding agencies, and policymakers that, if adopted, would lead to better evidence regarding the efficacy of brain-training interventions.",
+     "citations": 1021,
+     "found_via": [
+      "crossref",
+      "pubmed"
+     ],
+     "pmid": "27697851",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1177/1529100616661983",
+     "short_cite": "Simons et al. (2016)"
+    },
+    {
+     "title": "Short- and long-term benefits of cognitive training",
+     "authors": [
+      "Susanne M. Jaeggi",
+      "Martin Buschkuehl",
+      "John Jonides",
+      "Priti Shah"
+     ],
+     "year": 2011,
+     "doi": "10.1073/pnas.1103228108",
+     "url": null,
+     "venue": "Proceedings of the National Academy of Sciences",
+     "kind": "article",
+     "abstract": "Does cognitive training work? There are numerous commercial training interventions claiming to improve general mental capacity; however, the scientific evidence for such claims is sparse. Nevertheless, there is accumulating evidence that certain cognitive interventions are effective. Here we provide evidence for the effectiveness of cognitive (often called \"brain\") training. However, we demonstrate that there are important individual differences that determine training and transfer. We trained elementary and middle school children by means of a videogame-like working memory task. We found that only children who considerably improved on the training task showed a performance increase on untrained fluid intelligence tasks. This improvement was larger than the improvement of a control group who trained on a knowledge-based task that did not engage working memory; further, this differential pattern remained intact even after a 3-mo hiatus from training. We conclude that cognitive training can be effective and long-lasting, but that there are limiting factors that must be considered to evaluate the effects of this training, one of which is individual differences in training performance. We propose that future research should not investigate whether cognitive training works, but rather should determine what training regimens and what training conditions result in the best transfer effects, investigate the underlying neural and cognitive mechanisms, and finally, investigate for whom cognitive training is most useful.",
+     "citations": 920,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1073/pnas.1103228108",
+     "short_cite": "Jaeggi et al. (2011)"
+    },
+    {
+     "title": "Brain training with non-action video games enhances aspects of cognition in older adults: a randomized controlled trial",
+     "authors": [
+      "Soledad Ballesteros",
+      "A. Fernandez Prieto",
+      "Julia Mayas",
+      "Pilar Toril",
+      "Carmen Pita",
+      "Laura Ponce de León Romero",
+      "JosÃ© M. Reales",
+      "John A. Waterworth"
+     ],
+     "year": 2014,
+     "doi": "10.3389/fnagi.2014.00277",
+     "url": null,
+     "venue": "Frontiers in Aging Neuroscience",
+     "kind": "article",
+     "abstract": "Age-related cognitive and brain declines can result in functional deterioration in many cognitive domains, dependency, and dementia. A major goal of aging research is to investigate methods that help to maintain brain health, cognition, independent living and wellbeing in older adults. This randomized controlled study investigated the effects of 20 1-h non-action video game training sessions with games selected from a commercially available package (Lumosity) on a series of age-declined cognitive functions and subjective wellbeing. Two groups of healthy older adults participated in the study, the experimental group who received the training and the control group who attended three meetings with the research team along the study. Groups were similar at baseline on demographics, vocabulary, global cognition, and depression status. All participants were assessed individually before and after the intervention, or a similar period of time, using neuropsychological tests and laboratory tasks to investigate possible transfer effects. The results showed significant improvements in the trained group, and no variation in the control group, in processing speed (choice reaction time), attention (reduction of distraction and increase of alertness), immediate and delayed visual recognition memory, as well as a trend to improve in Affection and Assertivity, two dimensions of the Wellbeing Scale. Visuospatial working memory (WM) and executive control (shifting strategy) did not improve. Overall, the current results support the idea that training healthy older adults with non-action video games will enhance some cognitive abilities but not others.",
+     "citations": 225,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3389/fnagi.2014.00277",
+     "short_cite": "Ballesteros et al. (2014)"
+    },
+    {
+     "title": "Video Games for Well-Being: A Systematic Review on the Application of Computer Games for Cognitive and Emotional Training in the Adult Population",
+     "authors": [
+      "Federica Pallavicini",
+      "Ambra Ferrari",
+      "Fabrizia Mantovani"
+     ],
+     "year": 2018,
+     "doi": "10.3389/fpsyg.2018.02127",
+     "url": null,
+     "venue": "Frontiers in Psychology",
+     "kind": "review",
+     "abstract": "Background. Although several excellent reviews and meta-analyses have investigated the effect of video game trainings as tools to enhance well-being, most of them specifically focused on the effects of digital games on brain plasticity or cognitive decline in children and seniors. On the contrary, only one meta-analysis results to be focused on the adult population, and it is restricted to examining the effects of training with a particular genre of games (action video games) on cognitive skills of healthy adults. Objectives. This systematic review was aimed to identify research evidences about the impact on cognitive (i.e., processing and reaction times, memory, task-switching/multitasking, and mental spatial rotation) and emotional skills of video games training in the healthy adult population. Methods. A multi-component analysis of variables related to the study, the video games, and the outcomes of the training was made on the basis of important previous works. Databases used in the search were PsycINFO, Web of Science (Web of Knowledge), PubMed, and Scopus. The search string was: [(“Video Games” OR \"Computer Games\" OR \"Interactive Gaming\")] AND [(“Cognition”) OR (\"Cognitive\") OR (\"Emotion\") OR (\"Emotion Regulation”)] AND [\"Training\"]. Results. 35 studies met the inclusion criteria and were further classified into the different analysis’ variables. The majority of the retrieved studies used commercial video games, and action games in particular, which resulted to be the most commonly used, closely followed by puzzle games. Effect sizes for training with video games on cognitive skills in general ranged from 0.06 to 3.43: from 0.141 to 3.43 for processing and reaction times, 0.06 to 1.82 for memory, 0.54 to 1.91 for task-switching/multitasking, and 0.3 to 3.2 for mental spatial rotation; regarding video games for the training of emotional skills, effect sizes ranged from 0.201 to 3.01. Conclusion. Overall, findings give evidences of benefits of video games training on cognitive and emotional skills in relation to the healthy adult population, especially on young adults. Efficacy has been demonstrated not only for non-commercial video games or commercial brain-training programs, but for commercial video games as well.",
+     "citations": 259,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3389/fpsyg.2018.02127",
+     "short_cite": "Pallavicini et al. (2018)"
+    },
+    {
+     "title": "The brain-games conundrum: does cognitive training really sharpen the mind?",
+     "authors": [
+      "Walter R. Boot",
+      "Arthur F. Kramer"
+     ],
+     "year": 2014,
+     "doi": null,
+     "url": null,
+     "venue": "PubMed Central",
+     "kind": "article",
+     "abstract": "Few topics in the world of neuroscience evoke as much debate as the effectiveness of cognitive training. Do you misplace your keys regularly? Forget appointments? Have trouble remembering names? No worries. A host of companies promise to “train” your brain with games designed to stave off mental decline. Regardless of their effectiveness, their advertising has convinced tens of thousands of people to open their wallets. As our authors review the research on cognitive-training products, they expose the science surrounding the benefits of brain games as sketchy at best.",
+     "citations": 46,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "t:thebraingamesconundrumdoescognitivetrainingreallysharpenthem:2014",
+     "short_cite": "Boot & Kramer (2014)"
+    },
+    {
+     "title": "Effects of digital games training on hormonal responses and brain plasticity",
+     "authors": [
+      "Eleni Mitsea",
+      "Athanasios S. Drigas",
+      "Charalabos A. Skianis"
+     ],
+     "year": 2023,
+     "doi": "10.33448/rsd-v12i2.39568",
+     "url": null,
+     "venue": "Research Society and Development",
+     "kind": "article",
+     "abstract": "Digital games are a ubiquitous part of almost all children’s and adolescents’ lives. At the same time gaming industry is ready to unlock new levels of growth in the coming years (Granik et al., 2014). A growing number of studies have already focused on the beneficial effects of digital games on various aspects of cognition and health. However, less emphasis has been given to the physiological biomarkers that operate in the background and cause various modifications in players’ mental and emotional states as well as their ability to be aware and take control over their decisions and actions. Hormones and neurotransmitters regulate homeostasis and determine to a significant extent humans’ health, state of mind, and self-awareness abilities. Neuroplasticity is now recognized as a crucial factor in acquiring new skills and abilities. The present study aims to investigate the impact of digital game-playing on hormone responses and neuroplasticity phenomena. To this objective, we conducted a literature review presenting the most representative experimental studies. The results showed that digital games have significant effects on hormone responses and neuroplasticity phenomena. Finally, we discuss the factors that may contribute to alterations in digital game players’ homeostasis. The findings of this review aim to contribute to the discussion regarding the design of targeted, novel game-based intervention tools that have the potential to improve homeostasis, drive positive neuroplasticity, accelerate metacognitive learning, and thereby promote mental and emotional well-being for both typical populations, but most importantly, for people with learning disabilities, mental and other disorders.",
+     "citations": 9,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.33448/rsd-v12i2.39568",
+     "short_cite": "Mitsea et al. (2023)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.643
+    },
+    "nearest": {
+     "topic": "HM-20261117-01"
+    },
+    "duplicates": []
+   },
+   "total": 114.42,
+   "blockers": []
   }
  ],
  "rejected": [
@@ -5916,6 +6940,13 @@
    "pillar": "memory_perception",
    "blockers": [
     "fact-check rejected the topic: [\"uncited assertion; independent search found ['Battich et al. (2021)', 'Kvamme et al. (2021)', 'Azizi et al. (2026)']\", 'central claim is unsupported by the verified evidence']"
+   ]
+  },
+  {
+   "topic": "The 'Left-Handed' Heart Myth",
+   "pillar": "body_myths",
+   "blockers": [
+    "fact-check rejected the topic: [\"uncited assertion; independent search found ['Petrov (2022)', 'Brida et al. (2018)', 'Anderson et al. (2001)']\", \"uncited assertion; independent search found ['Hikspoors et al. (2021)', 'Crucean et al. (2026)', 'Kelder et al. (2015)']\", 'central claim is unsupported "
    ]
   }
  ]
