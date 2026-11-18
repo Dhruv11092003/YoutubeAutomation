@@ -44,6 +44,10 @@ SUBTITLE_STYLES = ("phrase_based", "keyword_emphasis")
 def font(kind: str, size: int) -> ImageFont.FreeTypeFont:
     files = {"display": "Fraunces-SemiBold.ttf", "display_soft": "Fraunces-Italic.ttf",
              "sans": "Inter-Medium.ttf", "sans_bold": "Inter-Bold.ttf", "sans_black": "Inter-Black.ttf"}
+    from . import lang
+    if lang.current() == "hi":
+        files = {k: ("NotoSansDevanagari-Black.ttf" if k in ("sans_black", "display") else "NotoSansDevanagari-Bold.ttf")
+                 for k in files}
     return ImageFont.truetype(str(FONTS / files[kind]), size)
 
 
@@ -58,6 +62,9 @@ class Look:
     subtitle_style: str = "phrase_based"
     seed: int = 0
     used_signature_wipe: bool = field(default=False)
+
+    def __post_init__(self):  # restored from state.json, colours come back as lists
+        self.accent = tuple(self.accent)
 
     @property
     def text(self):

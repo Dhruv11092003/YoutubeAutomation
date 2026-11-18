@@ -121,6 +121,41 @@ class OfflineProductionTest(unittest.TestCase):
         self.assertEqual(len(prod.state["done"]), 16)
         self.assertIn("skipped", prod.d["youtube"]["status"])  # no upload token in tests: nothing is uploaded
 
+        # ---- Hindi version of the same Short (real Hindi voice: needs the Edge TTS service)
+        import os
+        import re as _re
+        from pipeline import localize, settings as SET
+
+        def adapt(prompt):
+            ids = _re.findall(r'"id": "([^"]+)"', prompt.split("Items:", 1)[1])
+            return {"items": [{"id": i, "text": ("क्या आपको लगता है कि सब आपको देख रहे हैं? असल में ऐसा नहीं है।"
+                                                 if i.startswith("n") else "सब देख रहे हैं")} for i in ids]}
+
+        hi_llm = ReplayLLM({**F.RESPONSES, "localize:hi:0": adapt,
+                            "localize_check:0": lambda p: {"results": []},
+                            "metadata_hi": {**F.RESPONSES["metadata"], "title": "क्या सब आपको देख रहे हैं?"}})
+        overlay = json.loads((ROOT / "channels" / "hi.json").read_text())
+        hi_channel = {**channel, **{k: ({**channel[k], **v} if isinstance(v, dict) else v) for k, v in overlay.items()}}
+        hi_settings = Settings(channel=hi_channel, work_dir=settings.work_dir, output_dir=settings.output_dir,
+                               cache_dir=settings.cache_dir, models_dir=settings.models_dir, offline=True)
+        with mock.patch.dict(os.environ, {"HM_LANG": "hi"}), mock.patch.object(make_short, "load_config", return_value=cfg), \
+                mock.patch.object(topic_history, "PATH", self.tmp / "data" / "history.json"):
+            try:
+                hi = localize.localize(settings.work_dir / "HM-TEST-01", "hi", hi_settings, hi_llm)
+            except Exception as exc:
+                if "edge" in str(exc).lower() or "connect" in str(exc).lower():
+                    self.skipTest(f"Hindi voice service unreachable: {exc}")
+                raise
+        hd = json.loads((settings.work_dir / "HM-TEST-01-HI" / "state.json").read_text())["data"]
+        self.assertEqual(hi["production_id"], "HM-TEST-01-HI")
+        self.assertTrue(hd["narration"]["voice"].startswith("edge:hi-IN"), hd["narration"]["voice"])
+        hqc = {c["name"]: c for c in hd["qc"]["checks"]}
+        for name in ("resolution", "file_integrity", "narration_present", "video_audio_length_match", "subtitles_present"):
+            self.assertTrue(hqc[name]["passed"], f"hi {name}: {hqc[name]['detail']}")
+        self.assertIn("देख", Path(hd["subtitles"]).read_text(encoding="utf-8"))
+        self.assertEqual(hd["metadata"]["title"], "क्या सब आपको देख रहे हैं?")
+        self.assertEqual(json.loads((self.tmp / "data" / "history.json").read_text())["videos"][-1]["production_id"], "HM-TEST-01")
+
 
 if __name__ == "__main__":
     unittest.main()

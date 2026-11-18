@@ -32,7 +32,7 @@ class LLMUnavailable(RuntimeError):
 
 
 # Checking/extraction work goes to the fastest model; creative work to the best Flash model.
-FAST_PURPOSES = {"claim_extract", "claim_support", "claim_support_batch", "metadata", "setup_check", "footage_vision",
+FAST_PURPOSES = {"localize_check", "claim_extract", "claim_support", "claim_support_batch", "metadata", "setup_check", "footage_vision",
                  "framing_judge"}
 TIMEOUT_MS = {"fast": 60_000, "quality": 150_000}   # a request that takes longer fails over to the next model
 TRANSIENT = ("500", "502", "503", "504", "unavailable", "internal", "deadline", "timed out", "timeout", "overloaded")
@@ -68,7 +68,7 @@ def rank_models(names: list[str], preferred: str | None = None) -> list[str]:
 # When a model returns a bare JSON list, the key the caller expects for that purpose.
 LIST_KEYS = {"claim_support_batch": "results", "claim_extract": "assertions", "topic_candidates": "candidates",
              "framing_ideas": "ideas", "framing_judge": "scores", "storyboard": "scenes", "storyboard_fix": "scenes",
-             "market_rules": "rules"}
+             "market_rules": "rules", "localize": "items", "localize_check": "results"}
 
 
 def as_object(data: Any, purpose: str = "") -> Any:

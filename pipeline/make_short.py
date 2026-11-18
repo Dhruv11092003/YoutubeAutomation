@@ -543,8 +543,9 @@ class Production:
         from . import youtube_upload as YU
         if not self.s.channel.get("upload_private", True):
             return self.mark("upload", youtube={"status": "off (channel.json upload_private=false)"})
-        if not YU.available():
-            return self.mark("upload", youtube={"status": "skipped: YOUTUBE_UPLOAD_TOKEN_JSON not configured"})
+        key = self.s.channel.get("upload_secret", YU.DEFAULT_SECRET)
+        if not YU.available(key):
+            return self.mark("upload", youtube={"status": f"skipped: {key} not configured"})
         ok, why = YU.should_upload(self.d["qc"], self.d["monetization"])
         if not ok:
             L.warning(f"[{self.pid}] not uploaded to YouTube: {why} (the video is in Drive)")
@@ -552,13 +553,15 @@ class Production:
         policy = self.s.channel.get("disclosure_policy", {}).get("synthetic_narrator_voice", "undecided")
         synthetic = bool(self.d["metadata"].get("altered_content_disclosure")) or str(policy).lower() not in ("no", "not_required", "false")
         try:
-            rec = YU.upload_private(Path(self.d["package"]["video"]), self.d["metadata"], synthetic, self.pid)
+            rec = YU.upload_private(Path(self.d["package"]["video"]), self.d["metadata"], synthetic, self.pid, key)
             self.mark("upload", youtube={"status": "uploaded_private", **rec})
         except Exception as exc:  # never lose the production over an upload problem: it is already in Drive
             L.error(f"[{self.pid}] YouTube private upload failed: {str(exc)[:300]}")
             self.mark("upload", youtube={"status": f"failed: {str(exc)[:300]}"})
 
     def stage_record(self):
+        if self.d["plan"].get("localized_from"):  # a translation is not a new topic: history stays with the original
+            return self.mark("record")
         sc, board = self.d["script"], self.d["storyboard"]
         topic_history.add({"production_id": self.pid, "generated_at": datetime.now(timezone.utc).isoformat(),
                            "status": self.d["final_status"], "topic": sc["topic"], "angle": sc.get("angle", ""), "pillar": sc["pillar"],

@@ -25,6 +25,10 @@ on:
       resume_id:
         description: "Optional: resume a failed production (e.g. HM-20261115-01)"
         default: ""
+      hindi:
+        description: "Also make the Hindi version (automatic once YOUTUBE_UPLOAD_TOKEN_JSON_HI is set)"
+        type: boolean
+        default: false
       upload_saved_run:
         description: "Instead of producing: upload the video saved by this earlier run ID as PRIVATE"
         default: ""
@@ -95,6 +99,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
+      HINDI_KEY_SET: ${{ secrets.YOUTUBE_UPLOAD_TOKEN_JSON_HI != '' }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
@@ -165,6 +170,13 @@ jobs:
           LAST=$(ls -1d work/HM-* 2>/dev/null | tail -1 || true)
           if [ -n "$LAST" ] && [ "$ATTEMPT" != "1" ] && ! grep -q '"record"' "$LAST/state.json"; then args=(--resume "$(basename "$LAST")"); fi
           python -m pipeline.make_short "${args[@]}"
+      - name: Hindi version (same Short, Hindi narration, uploaded to the Hindi channel)
+        if: ${{ success() && (inputs.hindi == true || env.HINDI_KEY_SET == 'true') }}
+        continue-on-error: true
+        env:
+          HM_LANG: hi
+          YOUTUBE_UPLOAD_TOKEN_JSON_HI: ${{ secrets.YOUTUBE_UPLOAD_TOKEN_JSON_HI }}
+        run: python -m pipeline.localize --lang hi
       - name: Save checkpoints
         if: always()
         uses: actions/cache/save@v4

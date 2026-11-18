@@ -84,6 +84,9 @@ def apply_pronunciation(text: str, table: dict[str, str] | None = None) -> str:
 
 def speakable(text: str) -> str:
     """Normalise symbols so TTS reads them naturally (subtitles keep the original)."""
+    from . import lang
+    if not lang.is_english():
+        return re.sub(r"\s+", " ", text.replace("%", " प्रतिशत").replace("—", ", ").replace("–", " से ")).strip()
     t = text.replace("%", " percent").replace("&", " and ").replace("—", ", ").replace("–", " to ")
     t = re.sub(r"\$(\d+)", r"\1 dollars", t)
     t = re.sub(r"\b(\d{4})s\b", r"\1s", t)
@@ -94,7 +97,7 @@ def split_sentences(text: str) -> list[str]:
     """Sentences; a sentence followed by an explicit [pause] marker ends with the marker kept as '⏸'."""
     out = []
     for chunk_i, chunk in enumerate(text.split("[pause]")):
-        parts = [p.strip() for p in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"“])", chunk.strip()) if p.strip()]
+        parts = [p.strip() for p in re.split(r"(?<=[.!?।])\s+(?=[A-Z0-9\"“\u0900-\u097F])", chunk.strip()) if p.strip()]
         if out and chunk_i > 0:
             out[-1] = out[-1] + "⏸"
         out.extend(parts)
@@ -237,7 +240,8 @@ def narrate(scenes: list[dict], out_dir: Path, models_dir: Path, voice: str = DE
     pause_style: "natural" (default pauses) | "measured" (+25% pauses) | "brisk" (-25%).
     """
     scale = {"natural": 1.0, "measured": 1.25, "brisk": 0.75}.get(pause_style, 1.0)
-    table = load_pronunciations()
+    from . import lang
+    table = load_pronunciations() if lang.is_english() else {}
     try:
         eng, vname = _engine_for(voice, models_dir, out_dir / "tmp")
         used = voice

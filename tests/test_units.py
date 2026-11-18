@@ -382,7 +382,7 @@ class TestPrivateUpload(unittest.TestCase):
             def videos(self):
                 return Videos()
 
-        with mock.patch.object(YU, "LEDGER", tmp / "ledger.json"), mock.patch.object(YU, "_client", lambda: YT()), \
+        with mock.patch.object(YU, "LEDGER", tmp / "ledger.json"), mock.patch.object(YU, "_client", lambda *a: YT()), \
                 mock.patch("googleapiclient.http.MediaFileUpload", lambda *a, **k: object()):
             r1 = YU.upload_private(vid, {"title": "t", "description": "d", "tags": []}, True, "HM-X")
             r2 = YU.upload_private(vid, {"title": "t", "description": "d", "tags": []}, True, "HM-X")
