@@ -150,7 +150,7 @@ class Gemini:
         return resp.text or ""
 
     def generate(self, prompt: str, system: str | None = None, json_mode: bool = False, temperature: float | None = None,
-                 purpose: str = "", cache: bool = True) -> str:
+                 purpose: str = "", cache: bool = True, lite: bool = True) -> str:
         temp = self.temperature if temperature is None else temperature
         key = hashlib.sha256(json.dumps([prompt, system, json_mode, temp]).encode()).hexdigest()
         path = CACHE / f"{key}.json"
@@ -160,6 +160,8 @@ class Gemini:
         fast = purpose.split(":")[0] in FAST_PURPOSES or purpose.endswith(":repair")
         order = self.fast_models if fast else self.models
         order = [m for m in order if m not in self.slow] + [m for m in order if m in self.slow]
+        if not lite:
+            order = [m for m in order if "lite" not in m]
         for model in [m for m in order if m not in self.exhausted]:
             for attempt in range(4):
                 try:
@@ -411,10 +413,15 @@ class Router:
             return json.loads(path.read_text(encoding="utf-8"))["text"]
         fast = purpose.split(":")[0] in FAST_PURPOSES or purpose.endswith(":repair")
         last = None
-        for p in self.providers:
+        # Writing work: Gemini Flash, then the large open models, and the small "lite" Gemini models only last
+        # (when the daily Flash quota runs out, a 120B open model writes better scripts than Flash-Lite).
+        chain = [(p, True) for p in self.providers]
+        if not fast and self.gemini is not None and len(self.providers) > 1:
+            chain = [(self.gemini, False)] + [(p, True) for p in self.providers if p is not self.gemini] + [(self.gemini, True)]
+        for p, lite in chain:
             try:
                 if p is self.gemini:
-                    return p.generate(prompt, system, json_mode, temp, purpose, cache)
+                    return p.generate(prompt, system, json_mode, temp, purpose, cache, lite=lite)
                 text = p.complete(prompt, system, json_mode, temp, fast)
                 if cache:
                     CACHE.mkdir(parents=True, exist_ok=True)

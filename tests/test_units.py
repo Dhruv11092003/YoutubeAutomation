@@ -433,6 +433,36 @@ class TestFreeProviderRouter(unittest.TestCase):
         with mock.patch.object(LLM, "CACHE", Path(tempfile.mkdtemp())):
             self.assertEqual(r.json("x", purpose="setup_check"), {"ok": True, "by": "groq"})
 
+    def test_writing_prefers_open_models_over_gemini_lite(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from pipeline import llm as LLM
+        seen = []
+
+        class Gem:
+            def generate(self, *a, lite=True, **k):
+                seen.append(("gemini", lite))
+                if not lite:
+                    raise LLM.LLMUnavailable("flash quota exhausted")
+                return '{"by": "lite"}'
+
+        class Groq:
+            name = "groq"
+
+            def complete(self, *a):
+                seen.append(("groq", None))
+                return '{"by": "groq"}'
+
+        g = Gem()
+        r = self._router([g, Groq()], gemini=g)
+        with mock.patch.object(LLM, "CACHE", Path(tempfile.mkdtemp())):
+            self.assertEqual(r.json("x", purpose="script_write"), {"by": "groq"})
+            self.assertEqual(seen, [("gemini", False), ("groq", None)])
+            seen.clear()
+            self.assertEqual(r.json("y", purpose="claim_extract"), {"by": "lite"})
+            self.assertEqual(seen, [("gemini", True)])
+
     def test_all_fail_raises(self):
         from pipeline import llm as LLM
 

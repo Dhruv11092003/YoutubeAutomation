@@ -87,13 +87,21 @@ def _weight(w: str) -> float:
     return 3.0 if w in _NUMBERISH or any(ch.isdigit() for ch in w) else 1.0
 
 
-def cut_sentences(script: dict, bad: list[str]) -> tuple[dict, int]:
+def cut_sentences(script: dict, bad: list[str], replace: dict[str, str] | None = None) -> tuple[dict, int]:
     """Remove, for each unverified claim, the narrated sentence that carries it (best word overlap, so a claim the
     checker paraphrased is still found). Returns the new script and how many sentences were removed."""
     draft = json.loads(json.dumps(script))
     sents = [(i, j, x) for i, sc in enumerate(draft["scenes"])
              for j, x in enumerate(re.split(r"(?<=[.!?])\s+", sc["narration"].strip())) if x]
-    drop = set()
+    drop, swap = set(), {}
+    for b, text in (replace or {}).items():
+        bw = _words(b)
+        if not bw or not text.strip():
+            continue
+        score = lambda t: sum(_weight(w) for w in bw & _words(t[2])) / sum(_weight(w) for w in bw)
+        best = max(sents, key=score, default=None)
+        if best and score(best) >= 0.3:
+            swap[(best[0], best[1])] = text.strip()
     for b in bad:
         bw = _words(b)
         if not bw:
@@ -102,10 +110,12 @@ def cut_sentences(script: dict, bad: list[str]) -> tuple[dict, int]:
         best = max(sents, key=score, default=None)
         if best and score(best) >= 0.3:
             drop.add((best[0], best[1]))
-    if not drop:
+    drop -= set(swap)
+    if not drop and not swap:
         return script, 0
     for i, sc in enumerate(draft["scenes"]):
-        sc["narration"] = " ".join(x for (si, j, x) in sents if si == i and (si, j) not in drop).strip()
+        sc["narration"] = " ".join(swap.get((si, j), x) for (si, j, x) in sents
+                                   if si == i and (si, j) not in drop).strip()
     draft["scenes"] = [sc for sc in draft["scenes"] if sc["narration"]]
     for k, sc in enumerate(draft["scenes"], 1):
         sc["scene"] = k
@@ -114,7 +124,7 @@ def cut_sentences(script: dict, bad: list[str]) -> tuple[dict, int]:
     gone = [x for (si, j, x) in sents if (si, j) in drop]
     draft["claims"] = [c for c in draft.get("claims", []) if not any(
         len(_words(c.get("text", "")) & _words(g)) >= 0.6 * max(1, len(_words(c.get("text", "")))) for g in gone)]
-    return draft, len(drop)
+    return draft, len(drop) + len(swap)
 
 
 class Production:
@@ -263,6 +273,10 @@ class Production:
             script, fact = self._cut_unverified(script, fact, sources, topic)
             if script is not before and fact.verdict == "pass":
                 script, fact = self._smooth_after_cut(script, fact, sources, topic, plan)
+        if fact.verdict != "pass":
+            for c in fact.checks:
+                if c.status != "supported":
+                    L.warning(f"[{self.pid}] final claim {c.status}: {c.claim[:160]} | {'; '.join(c.problems)[:240]}")
         script = scriptwriter.split_long_scenes(script)
         script.pop("_similarity", None)
         self.mark("script", script=script, fact=fact.to_dict(), editorial=ed, script_attempts=attempts,
@@ -277,14 +291,19 @@ class Production:
         """Last resort after the revision rounds: delete the sentences that carry claims we could not verify, then
         re-check; repeated (the checker re-reads the shorter script and can flag another sentence). Never below 5
         scenes. Honest and shorter beats fluent and unverified."""
-        for _ in range(rounds):
-            draft, removed = cut_sentences(script, [c.claim for c in fact.checks
-                                                    if c.status in ("unsupported", "unverifiable")])
+        for rnd in range(rounds):
+            # round 1 may use the checker's evidence-based safer wording; later rounds only delete
+            ok = ("needs_hedging", "contested_needs_caveat") + (("unsupported",) if rnd == 0 else ())
+            soften = {c.claim: c.suggestion for c in fact.checks
+                      if c.status in ok and getattr(c, "suggestion", "") and not c.suggestion.startswith("Keep only")}
+            cut = [c.claim for c in fact.checks if c.claim not in soften and c.status in
+                   ("unsupported", "unverifiable", "needs_hedging", "contested_needs_caveat")]
+            draft, removed = cut_sentences(script, cut, soften)
             if not removed or len(draft["scenes"]) < 5:
                 return script, fact
             draft["word_count"] = scriptwriter.word_count(draft)
             again = fact_checker.check_script(draft, sources, self.llm, topic["topic"])
-            L.info(f"[{self.pid}] removed {removed} unverified sentence(s); fact-check now {again.verdict}")
+            L.info(f"[{self.pid}] removed or softened {removed} unverified sentence(s); fact-check now {again.verdict}")
             if again.verdict == "reject":
                 return script, fact
             script, fact = draft, again
