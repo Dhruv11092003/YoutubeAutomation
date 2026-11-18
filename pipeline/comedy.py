@@ -68,6 +68,11 @@ STYLE: natural spoken Hindi as young Indians talk (common English words are fine
 e.g. "फ़ोन", "साइंस"). Desi humour: exaggerated, obviously fictional situations with {hero}, his mummy, papa, a
 dost, a doctor or a teacher; reactions; a callback punchline at the end. Fast: 7-10 scenes, each 4-14 words, one
 picture per scene.
+STORY (most important): ONE continuous mini-story, not a list of facts and jokes. Follow {hero} through one
+situation from start to end: (1) a funny problem happens to him, (2) he or someone asks "but why?", (3) the facts
+come out as the answer INSIDE the story (a doctor, mummy, a dost or the narrator explains while {hero} reacts),
+(4) {hero} uses what he learned and it goes comically wrong or right, (5) punchline. Every scene follows from the
+previous one; each joke is a reaction to what just happened.
 RULES:
 - Scene 1: the funny question or situation, max 8 words, no greeting, no "क्या आप जानते हैं".
 - Every verified fact appears once, in a scene whose "fact" is its id (F1, F2...). Scenes without a fact are jokes:
@@ -101,7 +106,7 @@ Return JSON {{"results": [{{"scene": <number>, "ok": true, "problem": ""}}]}}"""
 
 REVIEW_PROMPT = """You are the head writer of a Hindi comedy Shorts channel (India, teens and young adults). Score this
 stick-figure script 1-5 on: hook (first 2 seconds make you stay), funny (would people laugh and share it on
-WhatsApp), clarity (easy to follow), fact_kept (the real fact is clear), relatable (Indian everyday life),
+WhatsApp), clarity (one easy-to-follow story, not facts and jokes taking turns), fact_kept (the real fact is clear), relatable (Indian everyday life),
 ending (punchline lands). Be strict.
 SCRIPT:
 {script}
