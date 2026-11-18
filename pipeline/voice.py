@@ -104,6 +104,12 @@ def split_sentences(text: str) -> list[str]:
     return out
 
 
+def _synth(eng, text: str, vname: str, wpm: int):
+    if hasattr(eng, "synth_words"):
+        return eng.synth_words(text, vname, wpm)
+    return eng.synth(text, vname, wpm), None
+
+
 def merge_short(sentences: list[str], min_words: int = 4) -> list[str]:
     """Join very short sentences ("By a lot.") onto a neighbour: some TTS services return no audio for them,
     and a fragment read on its own sounds clipped anyway."""
@@ -262,17 +268,22 @@ def narrate(scenes: list[dict], out_dir: Path, models_dir: Path, voice: str = DE
             explicit = sent.endswith("⏸")
             sent = sent.rstrip("⏸")
             spoken = apply_pronunciation(speakable(sent), table)
-            bounds = None
             try:
-                if hasattr(eng, "synth_words"):
-                    audio, bounds = eng.synth_words(spoken, vname, wpm)
-                else:
-                    audio = eng.synth(spoken, vname, wpm)
+                audio, bounds = _synth(eng, spoken, vname, wpm)
             except Exception as exc:
-                if used == fallback:
-                    raise
-                L.warning(f"{used} failed on a sentence ({exc}); switching whole narration to {fallback}")
-                return narrate(scenes, out_dir, models_dir, fallback, wpm, fallback, pause_style)
+                plain = re.sub(r"\s+", " ", re.sub(r"[^\w\s.,!?'\u0900-\u097F-]", " ", spoken)).strip()
+                try:  # once more as plain words and basic punctuation before changing the narrator's voice
+                    if not plain or plain == spoken:
+                        raise
+                    audio, bounds = _synth(eng, plain, vname, wpm)
+                    if bounds and len(bounds) != len(sent.split()):
+                        bounds = None
+                except Exception:
+                    if used == fallback:
+                        raise exc
+                    L.warning(f"{used} failed on a sentence ({exc}) {spoken[:120]!r}; "
+                              f"switching whole narration to {fallback}")
+                    return narrate(scenes, out_dir, models_dir, fallback, wpm, fallback, pause_style)
             written = sent.split()
             if bounds and len(bounds) == len(written):
                 # exact timings: trim only to just before the first word so offsets stay valid
