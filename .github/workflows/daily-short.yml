@@ -1,7 +1,10 @@
 name: Daily Short
 on:
   schedule:
-    - cron: "17 2 * * *"          # 02:17 UTC = 9:17 PM ET the previous evening; package is in Drive by morning
+    # One Short per area per day, each uploaded to the channel as Private for you to publish:
+    - cron: "17 1 * * *"          # psychology  (01:17 UTC)
+    - cron: "47 2 * * *"          # human body  (02:47 UTC)
+    - cron: "17 4 * * *"          # everyday science (04:17 UTC)
   workflow_dispatch:
     inputs:
       count:
@@ -9,6 +12,9 @@ on:
         default: "1"
       pillar:
         description: "Optional: force a content pillar (e.g. neuroscience)"
+        default: ""
+      group:
+        description: "Optional: area to pick the pillar from (psychology, body, science)"
         default: ""
       story_format:
         description: "Optional: force a story format (e.g. experiment_story)"
@@ -138,6 +144,8 @@ jobs:
         env:
           IN_COUNT: ${{ inputs.count }}
           IN_PILLAR: ${{ inputs.pillar }}
+          IN_GROUP: ${{ inputs.group }}
+          SCHEDULE: ${{ github.event.schedule }}
           IN_FORMAT: ${{ inputs.story_format }}
           IN_TOPIC: ${{ inputs.topic }}
           IN_RESUME: ${{ inputs.resume_id }}
@@ -148,6 +156,8 @@ jobs:
           [ "$EVENT" = "schedule" ] && args+=(--scheduled)
           [ -n "$IN_COUNT" ] && args+=(--count "$IN_COUNT")
           [ -n "$IN_PILLAR" ] && args+=(--pillar "$IN_PILLAR")
+          case "$SCHEDULE" in "17 1 * * *") IN_GROUP=psychology;; "47 2 * * *") IN_GROUP=body;; "17 4 * * *") IN_GROUP=science;; esac
+          [ -n "$IN_GROUP" ] && [ -z "$IN_PILLAR" ] && args+=(--group "$IN_GROUP")
           [ -n "$IN_FORMAT" ] && args+=(--format "$IN_FORMAT")
           [ -n "$IN_TOPIC" ] && args+=(--topic "$IN_TOPIC")
           [ -n "$IN_RESUME" ] && args+=(--resume "$IN_RESUME")

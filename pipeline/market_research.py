@@ -121,7 +121,7 @@ def compare_domains(days: int = 45) -> dict:
         out[dom] = {"n": len(vids), "median_views_per_day": round(_median([v["vpd"] for v in vids])),
                     "median_outlier": round(_median([v["outlier"] for v in vids]), 2),
                     "breakouts": sum(1 for v in vids if v["outlier"] >= 1),
-                    "examples": [{k: v[k] for k in ("title", "channel", "views", "vpd", "outlier", "seconds")} for v in vids[:3]]}
+                    "examples": [{k: v[k] for k in ("title", "channel", "views", "vpd", "outlier", "seconds")} for v in vids[:10]]}
     return dict(sorted(out.items(), key=lambda kv: kv[1]["median_views_per_day"] * (1 + kv[1]["median_outlier"]), reverse=True))
 
 
@@ -230,6 +230,15 @@ def guidance() -> str:
     if d.get("median_seconds_per_shot"):
         lines.append(f"- Top Shorts change the picture about every {d['median_seconds_per_shot']} s.")
     return "\n".join(lines)
+
+
+def proven_titles(domain: str, n: int = 8) -> list[str]:
+    """Titles of the strongest recent outliers in a niche (views far above the channel's size)."""
+    if not PATH.exists():
+        return []
+    ex = json.loads(PATH.read_text(encoding="utf-8")).get("domains", {}).get(domain, {}).get("examples", [])
+    ex = sorted(ex, key=lambda e: e.get("outlier", 0), reverse=True)
+    return [e["title"][:90] for e in ex if e.get("title")][:n]
 
 
 def hot_topics() -> list[str]:

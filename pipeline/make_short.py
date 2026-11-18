@@ -594,6 +594,7 @@ def main(argv=None) -> int:
     ap.add_argument("--count", type=int, default=None)
     ap.add_argument("--resume")
     ap.add_argument("--pillar")
+    ap.add_argument("--group", choices=["psychology", "body", "science"], help="pick the pillar from this area")
     ap.add_argument("--format", dest="storytelling_format")
     ap.add_argument("--hook")
     ap.add_argument("--topic")
@@ -610,6 +611,17 @@ def main(argv=None) -> int:
         L.error(str(exc))
         return 2
     count = a.count or s.channel.get("videos_per_run", 1)
+    if a.group and not a.pillar:
+        import random
+        from .topic_selector import GROUPS
+        w = {}
+        try:
+            w = json.loads((ROOT / "data" / "strategy.json").read_text(encoding="utf-8"))["preferences"]["content_pillars"]["weights"]
+        except Exception:
+            pass
+        opts = GROUPS[a.group]
+        a.pillar = random.choices(opts, weights=[max(w.get(p, 0.01), 0.01) for p in opts])[0]
+        L.info(f"area '{a.group}': chose pillar {a.pillar}")
     steer = {"content_pillar": a.pillar, "storytelling_format": a.storytelling_format, "hook_type": a.hook, "topic": a.topic}
     results, rc = [], 0
     ids = [a.resume] if a.resume else []

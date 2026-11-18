@@ -58,7 +58,10 @@ STORY FORMAT: {fmt} (beats: {beats})
 HOOK TYPE: {hook_type} — {hook_guide}. The hook must work in the first 2 seconds, max 12 words.{framing}
 PACING (this is a fast, visual YouTube Short for US viewers): {n_scenes} scenes, ONE idea per scene, each scene
 6-16 spoken words (about 3-5 seconds). Every scene must be something that can be SHOWN as a picture.
-Open a curiosity loop in scene 1 and pay it off near the end. Plain, punchy, conversational American English;
+SCENE 1 IS EVERYTHING: at most 9 words, no setup, no "When you...", no "Did you know". Start on the most surprising,
+visual part (a claim that sounds wrong, a strange moment, a direct "you" challenge) so a scroller stops in 1 second.
+Never name the jargon in scene 1. The last line should flow naturally back into scene 1 when the Short loops
+(rewatches count as views). Open a curiosity loop in scene 1 and pay it off near the end. Plain, punchy, conversational American English;
 short sentences; no throat-clearing. Never sacrifice accuracy for punch.
 CONNECTION (the viewer must feel this is about THEM, not a lecture):
 - Scene 1 puts the viewer inside a moment they have lived: second person, present tense, one sensory detail
