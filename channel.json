@@ -5,8 +5,8 @@
   "audience": "United States",
   "primary_format": "shorts",
   "videos_per_run": 1,
-  "samples_approved": false,
-  "_samples_approved_comment": "Daily scheduled generation stays OFF until you review the three sample Shorts and set this to true (see docs/DAILY_WORKFLOW.md).",
+  "samples_approved": true,
+  "_samples_approved_comment": "Approved by the owner on 2026-11-18. Daily: one Short per area (psychology, body, science).",
   "voice": {
     "primary": "edge:en-US-AndrewNeural",
     "fallback": "kokoro:am_michael",
@@ -34,8 +34,8 @@
     "max_script_revisions": 2,
     "max_topic_attempts": 3,
     "duration_range": [
-      40,
-      60
+      30,
+      50
     ]
   },
   "style_version": "v2-fast-illustrated"

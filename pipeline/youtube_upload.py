@@ -37,8 +37,11 @@ class UploadRefused(RuntimeError):
     pass
 
 
-def available() -> bool:
-    return bool(secret("YOUTUBE_UPLOAD_TOKEN_JSON"))
+DEFAULT_SECRET = "YOUTUBE_UPLOAD_TOKEN_JSON"
+
+
+def available(secret_name: str = DEFAULT_SECRET) -> bool:
+    return bool(secret(secret_name))
 
 
 def sha256(path: Path) -> str:
@@ -71,11 +74,11 @@ def check_scopes(granted: set[str]) -> None:
         raise UploadRefused("the upload token does not include the youtube.upload scope")
 
 
-def _client():
+def _client(secret_name: str = DEFAULT_SECRET):
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
-    info = json.loads(secret("YOUTUBE_UPLOAD_TOKEN_JSON"))
+    info = json.loads(secret(secret_name))
     creds = Credentials.from_authorized_user_info(info, [UPLOAD_SCOPE])
     creds.refresh(Request())
     granted = set(getattr(creds, "granted_scopes", None) or [])
@@ -97,12 +100,17 @@ def _tags(tags: list[str]) -> list[str]:
 def body_for(meta: dict, synthetic: bool) -> dict:
     return {"snippet": {"title": meta["title"][:100], "description": meta["description"][:4900],
                         "tags": _tags(meta.get("tags", [])), "categoryId": CATEGORY_EDUCATION,
-                        "defaultLanguage": "en", "defaultAudioLanguage": "en"},
+                        "defaultLanguage": _lang(), "defaultAudioLanguage": _lang()},
             "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False,
                        "containsSyntheticMedia": bool(synthetic), "embeddable": True}}
 
 
-def upload_private(video: Path, meta: dict, synthetic: bool, production_id: str) -> dict:
+def _lang() -> str:
+    from . import lang
+    return lang.current()
+
+
+def upload_private(video: Path, meta: dict, synthetic: bool, production_id: str, secret_name: str = DEFAULT_SECRET) -> dict:
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
     digest = sha256(video)
@@ -110,7 +118,7 @@ def upload_private(video: Path, meta: dict, synthetic: bool, production_id: str)
     if done:
         L.info(f"[{production_id}] already uploaded as {done['video_id']}; not uploading again")
         return done
-    yt = _client()
+    yt = _client(secret_name)
     body = body_for(meta, synthetic)
     assert body["status"]["privacyStatus"] == "private"
     req = yt.videos().insert(part="snippet,status", body=body, notifySubscribers=False,

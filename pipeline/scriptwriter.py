@@ -58,7 +58,10 @@ STORY FORMAT: {fmt} (beats: {beats})
 HOOK TYPE: {hook_type} — {hook_guide}. The hook must work in the first 2 seconds, max 12 words.{framing}
 PACING (this is a fast, visual YouTube Short for US viewers): {n_scenes} scenes, ONE idea per scene, each scene
 6-16 spoken words (about 3-5 seconds). Every scene must be something that can be SHOWN as a picture.
-Open a curiosity loop in scene 1 and pay it off near the end. Plain, punchy, conversational American English;
+SCENE 1 IS EVERYTHING: at most 9 words, no setup, no "When you...", no "Did you know". Start on the most surprising,
+visual part (a claim that sounds wrong, a strange moment, a direct "you" challenge) so a scroller stops in 1 second.
+Never name the jargon in scene 1. The last line should flow naturally back into scene 1 when the Short loops
+(rewatches count as views). Open a curiosity loop in scene 1 and pay it off near the end. Plain, punchy, conversational American English;
 short sentences; no throat-clearing. Never sacrifice accuracy for punch.
 CONNECTION (the viewer must feel this is about THEM, not a lecture):
 - Scene 1 puts the viewer inside a moment they have lived: second person, present tense, one sensory detail
@@ -217,6 +220,11 @@ def _normalise(script: dict, idmap: dict[str, str], fmt: str | None, hook_type: 
     if len(scenes) < min_scenes:
         raise ValueError(f"script came back with {len(scenes)} usable scenes")
     script["scenes"] = scenes
+    from .topic_history import _as_text
+    script["examples"] = [_as_text(x) for x in (script.get("examples") or []) if _as_text(x).strip()] \
+        if isinstance(script.get("examples"), list) else ([_as_text(script["examples"])] if script.get("examples") else [])
+    if not isinstance(script.get("conclusion"), str):
+        script["conclusion"] = _as_text(script.get("conclusion"))
     for i, s in enumerate(script.get("scenes", []), 1):
         s["scene"] = i
         s["narration"] = re.sub(r"\s*\[S\d+\]", "", s["narration"]).strip()

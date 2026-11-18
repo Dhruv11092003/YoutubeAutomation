@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SECRET_NAMES = (
     "GEMINI_API_KEY", "PEXELS_API_KEY", "PIXABAY_API_KEY", "OPENALEX_API_KEY", "GROQ_API_KEY",
     "GDRIVE_TOKEN_JSON", "YOUTUBE_TOKEN_JSON", "SEMANTIC_SCHOLAR_API_KEY", "CLOUDFLARE_API_TOKEN",
-    "CLOUDFLARE_ACCOUNT_ID", "HORDE_API_KEY", "YOUTUBE_API_KEY", "YOUTUBE_UPLOAD_TOKEN_JSON", "GROQ_API_KEY",
+    "CLOUDFLARE_ACCOUNT_ID", "HORDE_API_KEY", "YOUTUBE_API_KEY", "YOUTUBE_UPLOAD_TOKEN_JSON", "YOUTUBE_UPLOAD_TOKEN_JSON_HI", "GROQ_API_KEY",
     "CEREBRAS_API_KEY", "MISTRAL_API_KEY", "OPENROUTER_API_KEY",
 )
 
@@ -87,6 +87,11 @@ class Settings:
 def load_settings(offline: bool | None = None) -> Settings:
     load_dotenv()
     channel = json.loads((ROOT / "channel.json").read_text(encoding="utf-8"))
+    lang = os.environ.get("HM_LANG", "en").lower()
+    overlay = ROOT / "channels" / f"{lang}.json"
+    if lang != "en" and overlay.exists():  # another-language channel: same pipeline, different voice/Drive/upload key
+        for k, v in json.loads(overlay.read_text(encoding="utf-8")).items():
+            channel[k] = {**channel[k], **v} if isinstance(v, dict) and isinstance(channel.get(k), dict) else v
     off = offline if offline is not None else os.environ.get("HIDDEN_MIND_OFFLINE") == "1"
     s = Settings(channel=channel, offline=off, gemini_model=os.environ.get("GEMINI_MODEL") or None)
     for d in (s.work_dir, s.output_dir, s.cache_dir, s.models_dir):

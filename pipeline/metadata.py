@@ -37,7 +37,14 @@ def posting_time(channel: dict, analytics_best_hour: int | None = None) -> str:
 
 def generate(llm, script: dict, fact: dict, attributions: list[str], channel: dict, disclosure: dict) -> dict:
     text = " ".join(s["narration"] for s in script["scenes"])
-    m = llm.json(PROMPT.format(script=text, claim=fact.get("central_claim", "")), temperature=0.6, purpose="metadata")
+    from . import lang
+    prompt = PROMPT.format(script=text, claim=fact.get("central_claim", ""))
+    if not lang.is_english():
+        prompt = prompt.replace("(US audience)", "(Indian audience)") + (
+            "\nWrite title, alt_titles, summary and pinned_comment in natural, conversational Hindi (Devanagari) as Indian "
+            "viewers actually speak (common English words are fine). Tags: mix of Hindi and English search terms. "
+            "Hashtags in English letters.")
+    m = llm.json(prompt, temperature=0.6, purpose="metadata" if lang.is_english() else f"metadata_{lang.current()}")
     title = re.sub(r"\s+", " ", m.get("title", script.get("working_title", ""))).strip()[:90]
     hashtags = []
     from .topic_selector import PSYCHOLOGY
@@ -59,7 +66,10 @@ def generate(llm, script: dict, fact: dict, attributions: list[str], channel: di
                  "please talk to a qualified professional (in the US you can call or text 988).", ""]
     if attributions:
         desc += ["Credits: " + "; ".join(attributions), ""]
-    desc += ["Original graphics, narration script and research by The Hidden Mind.", " ".join(hashtags[:5])]
+    from . import lang as _lang
+    credit = ("Original graphics, narration script and research by The Hidden Mind." if _lang.is_english() else
+              "ओरिजिनल ग्राफ़िक्स, स्क्रिप्ट और रिसर्च: The Hidden Mind. AI आवाज़ में नैरेशन।")
+    desc += [credit, " ".join(hashtags[:5])]
     return {"title": title, "alt_titles": m.get("alt_titles", []), "description": "\n".join(desc).strip(),
             "hashtags": hashtags[:5], "tags": m.get("tags", [])[:15], "pinned_comment": m.get("pinned_comment", ""),
             "posting_time": posting_time(channel), "altered_content_disclosure": disclosure.get("status") == "required"}

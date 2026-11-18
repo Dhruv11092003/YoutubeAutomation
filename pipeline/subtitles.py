@@ -53,6 +53,9 @@ def build_ass(words: list[tuple[str, float, float]], look: Look, keywords: set[s
     yellow = _ass_color((255, 214, 10))
     muted = _ass_color((150, 155, 165))
     y_margin = 640  # centre-low: above the Shorts UI and the bottom vignette
+    from . import lang
+    font = lang.caption_font()
+    spacing = 1 if lang.is_english() else 0  # letter spacing breaks Devanagari shaping (matras, conjuncts)
     header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -62,9 +65,9 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Phrase,Inter Black,112,{yellow},{white},&H00000000,&H99000000,0,0,0,0,100,100,1,0,1,9,5,2,60,60,{y_margin},1
-Style: Card,Inter Black,92,{white},{white},&H00000000,&H99000000,0,0,0,0,100,100,1,0,1,7,4,2,80,80,{y_margin},1
-Style: Key,Inter Black,108,{yellow},{yellow},&H00000000,&H99000000,0,0,0,0,100,100,1,0,1,8,4,2,70,70,{y_margin},1
+Style: Phrase,{font},112,{yellow},{white},&H00000000,&H99000000,0,0,0,0,100,100,{spacing},0,1,9,5,2,60,60,{y_margin},1
+Style: Card,{font},92,{white},{white},&H00000000,&H99000000,0,0,0,0,100,100,{spacing},0,1,7,4,2,80,80,{y_margin},1
+Style: Key,{font},108,{yellow},{yellow},&H00000000,&H99000000,0,0,0,0,100,100,{spacing},0,1,8,4,2,70,70,{y_margin},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -77,7 +80,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             for w, _, _ in g:
                 if _clean(w) in keywords:
                     is_key = True
-                    parts.append(f"{{\\fnInter Black\\c{acc}\\fs104}}{w.upper()}{{\\r}}")
+                    parts.append(f"{{\\fn{font}\\c{acc}\\fs104}}{w.upper()}{{\\r}}")
                 else:
                     parts.append(w)
             anim = "{\\fscx86\\fscy86\\t(0,140,\\fscx100\\fscy100)\\fad(60,60)}"

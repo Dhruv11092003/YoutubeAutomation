@@ -54,7 +54,9 @@ def slug(text: str, n: int = 40) -> str:
 
 def new_production_id(work_root: Path) -> str:
     day = datetime.now(timezone.utc).strftime("%Y%m%d")
-    n = 1
+    # Runs started together check out the same commit and cannot see each other's IDs: start from the GitHub run
+    # number so concurrent runs differ, then step past anything already used.
+    n = int(os.environ["GITHUB_RUN_NUMBER"]) % 90 + 10 if os.environ.get("GITHUB_RUN_NUMBER", "").isdigit() else 1
     used = set()
     hist = ROOT / "data" / "history.json"  # survives between GitHub runs (the work folder does not)
     if hist.exists():
@@ -212,7 +214,10 @@ class Production:
             script = scriptwriter.revise(self.llm, script, fact.fixes + ed["fixes"], sources, plan, final=final)
             script.update(keep)
         if fact.verdict == "rewrite":
+            before = script
             script, fact = self._cut_unverified(script, fact, sources, topic)
+            if script is not before and fact.verdict == "pass":
+                script, fact = self._smooth_after_cut(script, fact, sources, topic, plan)
         script = scriptwriter.split_long_scenes(script)
         script.pop("_similarity", None)
         self.mark("script", script=script, fact=fact.to_dict(), editorial=ed, script_attempts=attempts,
@@ -248,6 +253,29 @@ class Production:
         again = fact_checker.check_script(draft, sources, self.llm, topic["topic"])
         L.info(f"[{self.pid}] removed {removed} unverified sentence(s); fact-check now {again.verdict}")
         return (draft, again) if again.verdict != "reject" else (script, fact)
+
+    def _smooth_after_cut(self, script, fact, sources, topic, plan):
+        """Cutting unverified sentences can leave gaps and an abrupt ending. One constrained rewrite: fix transitions,
+        plain words instead of jargon, and a closing line that turns it back to the viewer, with NO new facts.
+        Kept only if the fact-check still passes; otherwise the cut version stands."""
+        fixes = ["Sentences were removed because they could not be verified. Smooth the transitions so it flows.",
+                 "Replace technical jargon with plain words a curious 14-year-old understands (keep any term the "
+                 "video is about, but explain it in the same sentence).",
+                 "If the video ends abruptly, add ONE closing line that turns it back to the viewer (what they will "
+                 "notice next time), stating no new fact.",
+                 "Do NOT add any new factual claim, number, study, name or date. Keep every verified sentence's meaning."]
+        try:
+            new = scriptwriter.revise(self.llm, script, fixes, sources, plan)
+            new.update({k: script[k] for k in ("production_id", "topic", "angle", "pillar", "sensitivity") if k in script})
+            again = fact_checker.check_script(new, sources, self.llm, topic["topic"])
+        except Exception as exc:
+            L.info(f"[{self.pid}] smoothing skipped ({str(exc)[:100]})")
+            return script, fact
+        if again.verdict == "pass":
+            L.info(f"[{self.pid}] smoothed the script after cuts ({script.get('word_count')} -> {new.get('word_count')} words)")
+            return new, again
+        L.info(f"[{self.pid}] smoothing added unverifiable wording ({again.verdict}); keeping the cut version")
+        return script, fact
 
     def stage_storyboard(self):
         board = storyboard.build(self.llm, self.d["script"], self.d["fact"], self.strategy["preferences"])
@@ -515,8 +543,9 @@ class Production:
         from . import youtube_upload as YU
         if not self.s.channel.get("upload_private", True):
             return self.mark("upload", youtube={"status": "off (channel.json upload_private=false)"})
-        if not YU.available():
-            return self.mark("upload", youtube={"status": "skipped: YOUTUBE_UPLOAD_TOKEN_JSON not configured"})
+        key = self.s.channel.get("upload_secret", YU.DEFAULT_SECRET)
+        if not YU.available(key):
+            return self.mark("upload", youtube={"status": f"skipped: {key} not configured"})
         ok, why = YU.should_upload(self.d["qc"], self.d["monetization"])
         if not ok:
             L.warning(f"[{self.pid}] not uploaded to YouTube: {why} (the video is in Drive)")
@@ -524,13 +553,15 @@ class Production:
         policy = self.s.channel.get("disclosure_policy", {}).get("synthetic_narrator_voice", "undecided")
         synthetic = bool(self.d["metadata"].get("altered_content_disclosure")) or str(policy).lower() not in ("no", "not_required", "false")
         try:
-            rec = YU.upload_private(Path(self.d["package"]["video"]), self.d["metadata"], synthetic, self.pid)
+            rec = YU.upload_private(Path(self.d["package"]["video"]), self.d["metadata"], synthetic, self.pid, key)
             self.mark("upload", youtube={"status": "uploaded_private", **rec})
         except Exception as exc:  # never lose the production over an upload problem: it is already in Drive
             L.error(f"[{self.pid}] YouTube private upload failed: {str(exc)[:300]}")
             self.mark("upload", youtube={"status": f"failed: {str(exc)[:300]}"})
 
     def stage_record(self):
+        if self.d["plan"].get("localized_from"):  # a translation is not a new topic: history stays with the original
+            return self.mark("record")
         sc, board = self.d["script"], self.d["storyboard"]
         topic_history.add({"production_id": self.pid, "generated_at": datetime.now(timezone.utc).isoformat(),
                            "status": self.d["final_status"], "topic": sc["topic"], "angle": sc.get("angle", ""), "pillar": sc["pillar"],
@@ -566,6 +597,7 @@ def main(argv=None) -> int:
     ap.add_argument("--count", type=int, default=None)
     ap.add_argument("--resume")
     ap.add_argument("--pillar")
+    ap.add_argument("--group", choices=["psychology", "body", "science"], help="pick the pillar from this area")
     ap.add_argument("--format", dest="storytelling_format")
     ap.add_argument("--hook")
     ap.add_argument("--topic")
@@ -582,6 +614,17 @@ def main(argv=None) -> int:
         L.error(str(exc))
         return 2
     count = a.count or s.channel.get("videos_per_run", 1)
+    if a.group and not a.pillar:
+        import random
+        from .topic_selector import GROUPS
+        w = {}
+        try:
+            w = json.loads((ROOT / "data" / "strategy.json").read_text(encoding="utf-8"))["preferences"]["content_pillars"]["weights"]
+        except Exception:
+            pass
+        opts = GROUPS[a.group]
+        a.pillar = random.choices(opts, weights=[max(w.get(p, 0.01), 0.01) for p in opts])[0]
+        L.info(f"area '{a.group}': chose pillar {a.pillar}")
     steer = {"content_pillar": a.pillar, "storytelling_format": a.storytelling_format, "hook_type": a.hook, "topic": a.topic}
     results, rc = [], 0
     ids = [a.resume] if a.resume else []

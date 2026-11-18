@@ -2555,7 +2555,8 @@
     "duplicates": []
    },
    "total": 78.69,
-   "blockers": []
+   "blockers": [],
+   "used": true
   },
   {
    "topic": "The Warm Cup Kindness Trick",
@@ -5015,6 +5016,870 @@
    },
    "total": 115.3,
    "blockers": []
+  },
+  {
+   "topic": "The Olfactory Memory Paradox",
+   "angle": "Odors bypass the thalamus and hit emotion centers directly, yet memories triggered by smells feel surprisingly vivid while actually being just as inaccurate as regular memories.",
+   "key_study": "Herz & Cupchik, 1992, 'The emotional cascade of olfaction vs vision'",
+   "search_queries": [
+    "Herz Cupchik autobiographical memory odor emotional vividness",
+    "olfactory memory accuracy vs subjective vividness"
+   ],
+   "story_format": "bias_demonstration",
+   "visual_ideas": "A person smelling an old book or spice jar, a glowing pathway skipping the brain's switchboard straight to the amygdala, and a contrast showing that the recalled memory details still drift.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 9,
+    "storytelling": 8,
+    "visual_potential": 8,
+    "educational_value": 8,
+    "discussion": 7,
+    "competition": 7,
+    "research_credibility": 10.0,
+    "originality": 2.49,
+    "saturation": 6.67
+   },
+   "pillar": "memory_perception",
+   "proposed_at": "2026-11-18T14:15:25.492776+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "Olfactory LOVER: behavioral and neural correlates of autobiographical odor memory",
+     "authors": [
+      "Maria U. Larsson",
+      "Johan Willander",
+      "Kristina Karlsson",
+      "Artin Arshamian"
+     ],
+     "year": 2014,
+     "doi": "10.3389/fpsyg.2014.00312",
+     "url": null,
+     "venue": "Frontiers in Psychology",
+     "kind": "article",
+     "abstract": "Autobiographical memories (AMs) are personally experienced events that may be localized in time and space. In the present work we present an overview targeting memories evoked by the sense of smell. Overall, research indicates that autobiographical odor memory is different than memories evoked by our primary sensory systems; sight, and hearing. Here, observed differences from a behavioral and neuroanatomical perspective are presented. The key features of an olfactory evoked AM may be referred to the LOVER acronym-Limbic, Old, Vivid, Emotional, and Rare.",
+     "citations": 139,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3389/fpsyg.2014.00312",
+     "short_cite": "Larsson et al. (2014)"
+    },
+    {
+     "title": "Fimbria-Fornix Volume Is Associated With Spatial Memory and Olfactory Identification in Humans",
+     "authors": [
+      "Louisa Dahmani",
+      "Blandine Courcot",
+      "Jamie Near",
+      "Raihaan Patel",
+      "Robert S. C. Amaral",
+      "M. Mallar Chakravarty",
+      "Véronique D. Bohbot"
+     ],
+     "year": 2020,
+     "doi": "10.3389/fnsys.2019.00087",
+     "url": null,
+     "venue": "Frontiers in Systems Neuroscience",
+     "kind": "article",
+     "abstract": "White matter pathways that surround the hippocampus comprise its afferent and efferent connections, and are therefore crucial in mediating the function of the hippocampus. We recently demonstrated a role for the hippocampus in both spatial memory and olfactory identification in humans. In the current study, we focused our attention on the fimbria-fornix white matter bundle and investigated its relationship with spatial memory and olfactory identification. We administered a virtual navigation task and an olfactory identification task to 55 young healthy adults and measured the volume of the fimbria-fornix. We found that the volume of the right fimbria-fornix and its subdivisions is correlated with both navigational learning and olfactory identification in those who use hippocampus-based spatial memory strategies, and not in those who use caudate nucleus-based navigation strategies. These results are consistent with our recent finding that spatial memory and olfaction rely on similar neural networks and structures.",
+     "citations": 39,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3389/fnsys.2019.00087",
+     "short_cite": "Dahmani et al. (2020)"
+    },
+    {
+     "title": "Slow Breathing and Emotions Associated with Odor-Induced Autobiographical Memories",
+     "authors": [
+      "Yuri Masaoka",
+      "Hukiko Sugiyama",
+      "A. Katayama",
+      "M. Kashiwagi",
+      "Ikuo Homma"
+     ],
+     "year": 2012,
+     "doi": "10.1093/chemse/bjr120",
+     "url": null,
+     "venue": "Chemical Senses",
+     "kind": "article",
+     "abstract": "An important feature of olfactory perception is its dependence on respiratory activity. By inspiration, olfactory information ascends directly to olfactory-related limbic structures. Therefore, every breath with odor molecules activates these limbic areas associated with emotional experience and memory retrieval. We tested whether odors associated with autobiographical memories can trigger pleasant emotional experiences and whether respiration changes during stimulation with these odors. During presentation of odors related to autobiographical memories and control odors, we measured minute ventilation, tidal volume, respiratory frequency, O2 consumption, and end tidal CO2 concentration. Findings showed that autobiographical memory retrieval was associated with increasing tidal volume and decreasing respiratory frequency more than during presentation of control odors. Subjective feelings such as emotional arousal during retrieval of the memory, arousal level of the memory itself, or pleasantness and familiarity toward the odor evoked by autobiographical memory were more specific emotional responses compared with those related to control odors. In addition, high trait anxiety subjects responded with a stronger feeling of being taken back in time and had high arousal levels with tidal volume increases. We discussed assumptions regarding how deep and slow breathing is related to pleasantness and comfortableness of an autobiographical memory.",
+     "citations": 63,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1093/chemse/bjr120",
+     "short_cite": "Masaoka et al. (2012)"
+    },
+    {
+     "title": "Exploring the effects of olfactory VR on visuospatial memory and cognitive processing in older adults",
+     "authors": [
+      "Ryota Sunami",
+      "Takamichi Nakamoto",
+      "Nathan Cohen",
+      "Takefumi Kobayashi",
+      "Kohsuke Yamamoto"
+     ],
+     "year": 2025,
+     "doi": "10.1038/s41598-025-94693-9",
+     "url": null,
+     "venue": "Scientific Reports",
+     "kind": "article",
+     "abstract": "This study examined the effects of Olfactory Virtual Reality (VR) Gaming on cognitive performance in older adults. A VR game environment (\"Interactive Smellscape\") was created to enable this, and 30 participants aged 63-90 years completed both VR gaming sessions and cognitive assessments, conducted with a 6-day interval between the two sessions. Significant improvements were observed in spatial tasks of Japanese characters and words, with notable enhancements specifically in visuospatial rotation performance and word-location recall accuracy. However, no significant changes were detected in olfactory identification or other general cognitive tasks. These findings suggest potential cognitive benefits of incorporating VR and olfactory stimuli into interventions for older populations, particularly for tasks requiring attention and spatial processing. The results further underscore the importance of task-specific designs to maximize the utility of multisensory VR systems for cognitive rehabilitation.",
+     "citations": 15,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1038/s41598-025-94693-9",
+     "short_cite": "Sunami et al. (2025)"
+    },
+    {
+     "title": "Enhancing Multisensory Virtual Reality Environments through Olfactory Stimuli for Autobiographical Memory Retrieval",
+     "authors": [
+      "Gabriel-Vasilică Sasu",
+      "Dragoș Cîrneci",
+      "Nicolae Goga",
+      "Ramona Cristina Popa",
+      "Podina Ioana",
+      "Ioan-Alexandru Bratosin",
+      "Răzvan-Florin Neacșu",
+      "Maria Goga",
+      "Cosmin-Andrei Bordea",
+      "Laurenţiu-Nicolae Pomană",
+      "Antonio-Valentin Stan",
+      "Bianca Popescu"
+     ],
+     "year": 2024,
+     "doi": "10.3390/app14198826",
+     "url": null,
+     "venue": "Applied Sciences",
+     "kind": "article",
+     "abstract": "This paper examines the use of multisensory virtual reality (VR) as a novel approach in psychological therapy for autobiographical memory retrieval with benefits for cognitive enhancement, stress reduction, etc. Previous studies demonstrated improved outcomes in treating various psychological conditions (affective disorders and PTSD). Technological advancements in VR, such as olfactory integration, can contribute to the realism and therapeutic potential of these environments. The integration of various physical stimuli with VR holds promising potential for psychological therapies and highlights the need for further interdisciplinary research. In this pilot study, we tested the efficacy of a new system for triggering autobiographical memory retrieval. For this, we used images combined with odors in a congruent manner and offering participants the chance to interact with the VR environment by using two virtual hands. We evaluated the efficacy of this system using qualitative methods, with emphasis on the evaluation of the emotions associated with memory recollection and the ease of triggering memories. All participants in our pilot study experienced intense emotions related to childhood or adolescence, and the pleasant feelings they had during the experiment persisted even after it ended. This is an advancement to what exists currently and provides original research elements for our paper.",
+     "citations": 16,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3390/app14198826",
+     "short_cite": "Sasu et al. (2024)"
+    },
+    {
+     "title": "Olfactory context and memory across the adult lifespan: effects on mnemonic discrimination and olfactory function",
+     "authors": [
+      "Renae Mannion",
+      "Alexis Bailey",
+      "Stephanie L. Leal"
+     ],
+     "year": 2026,
+     "doi": "10.3389/fnagi.2026.1917760",
+     "url": null,
+     "venue": "Frontiers in Aging Neuroscience",
+     "kind": "article",
+     "abstract": "Odor is a powerful contextual cue that can influence memory and is closely linked to brain regions involved in episodic memory, including the hippocampus. Age-related olfactory dysfunction is among the earliest behavioral changes associated with cognitive decline and may contribute to memory impairments in older adults. Hippocampal pattern separation, or the process of reducing interference among similar experiences, provides a sensitive measure of age-related memory decline, yet little is known about how olfactory context influences mnemonic discrimination. In the present study, we examined whether odor context during encoding affects subsequent mnemonic discrimination in young and older adults. Participants completed a mnemonic similarity task in which object stimuli were encoded in both odor (lavender) and no-odor contexts prior to a memory test. Across participants, odor context did not significantly influence target recognition or mnemonic discrimination. Consistent with prior work, older adults exhibited poorer mnemonic discrimination and reduced olfactory function relative to young adults. However, odor presentation order influenced mnemonic discrimination in older adults, such that performance was better when the odor context was encountered during the first encoding block compared to the second. Additionally, poorer olfactory function was associated with reduced mnemonic discrimination, and this relationship was largely explained by age-related differences in olfactory ability. These findings suggest that the influence of olfactory context on memory depends on both age and the timing of odor exposure, highlighting the importance of individual differences in olfactory function when evaluating odor-based approaches to support memory in aging.",
+     "citations": 0,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3389/fnagi.2026.1917760",
+     "short_cite": "Mannion et al. (2026)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.646
+    },
+    "nearest": {
+     "topic": "HM-20261116-01"
+    },
+    "duplicates": []
+   },
+   "total": 48.19,
+   "blockers": []
+  },
+  {
+   "topic": "The Effort-Justification Blind Spot",
+   "angle": "We literally perceive items we worked harder to obtain as physically more valuable or aesthetically pleasing, driven by cognitive dissonance in perception.",
+   "key_study": "Aronson & Mills, 1959, 'The effect of severity of initiation on liking for a group'",
+   "search_queries": [
+    "Aronson Mills 1959 severity of initiation",
+    "effort justification cognitive dissonance perception bias"
+   ],
+   "story_format": "unexpected_behaviour",
+   "visual_ideas": "Two identical blank canvases side-by-side; one labeled '5 seconds of work' looks dull to a test subject, while the one labeled '5 hours of intense labor' glows with perceived intricate detail.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 9,
+    "storytelling": 8,
+    "visual_potential": 7,
+    "educational_value": 9,
+    "discussion": 8,
+    "competition": 8,
+    "research_credibility": 10.0,
+    "originality": 1.73,
+    "saturation": 6.67
+   },
+   "pillar": "memory_perception",
+   "proposed_at": "2026-11-18T14:15:25.492780+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "Justification of Effort by Humans and Pigeons",
+     "authors": [
+      "Zentall, Thomas R."
+     ],
+     "year": 2010,
+     "doi": "10.1177/0963721410383381",
+     "url": "https://doi.org/10.1177/0963721410383381",
+     "venue": "Current Directions in Psychological Science",
+     "kind": "journal-article",
+     "abstract": "Justification of effort by humans is a form of reducing cognitive dissonance by enhancing the value of rewards when they are more difficult to obtain. Presumably, assigning greater value to rewards provides justification for the greater effort needed to obtain them. We have found such effects in adult humans and children with a highly controlled laboratory task. More importantly, under various conditions we have found similar effects in pigeons, animals not typically thought to need to justify their behavior to themselves or others. To account for these results, I propose a simpler mechanism than justification of effort—a mechanism based on contrast between the end of the effort and the reinforcement (or signal for reinforcement) that follows. This model predicts that any relatively aversive event can serve to enhance the value of the reward that follows it simply through the contrast between those two events. In support of this general model, my colleagues and I have found this effect in pigeons when the prior event consists of (a) more rather than less effort (pecking), (b) a long rather than a short delay, and (c) the absence of food rather than food. We have also found that a pigeon’s preference for food at one location can shift toward a different location if acquiring food at the new location requires that the pigeon work harder to obtain the food. Contrast may also play a role in other social psychological phenomena that have been interpreted in terms of cognitive dissonance.",
+     "citations": 61,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1177/0963721410383381",
+     "short_cite": "Zentall (2010)"
+    },
+    {
+     "title": "The effect of severity of initiation on liking for a group.",
+     "authors": [
+      "Aronson, Elliot",
+      "Mills, Judson"
+     ],
+     "year": 1959,
+     "doi": "10.1037/h0047195",
+     "url": "https://doi.org/10.1037/h0047195",
+     "venue": "The Journal of Abnormal and Social Psychology",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 768,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1037/h0047195",
+     "short_cite": "Aronson & Mills (1959)"
+    },
+    {
+     "title": "Cognitive dissonance in children: Justification of effort or contrast?",
+     "authors": [
+      "ALESSANDRI, J.",
+      "DARCHEVILLE, J.-C.",
+      "ZENTALL, T. R."
+     ],
+     "year": 2008,
+     "doi": "10.3758/pbr.15.3.673",
+     "url": "https://doi.org/10.3758/pbr.15.3.673",
+     "venue": "Psychonomic Bulletin &amp; Review",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 32,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3758/pbr.15.3.673",
+     "short_cite": "ALESSANDRI et al. (2008)"
+    },
+    {
+     "title": "Severity of initiation revisited: Does severity of initiation increase attractiveness in real groups?",
+     "authors": [
+      "Hein F. M. Lodewijkx",
+      "Joseph Emile Mucien Marie Syroit"
+     ],
+     "year": 1997,
+     "doi": "10.1002/(sici)1099-0992(199705)27:3<275::aid-ejsp822>3.0.co;2-s",
+     "url": null,
+     "venue": "European Journal of Social Psychology",
+     "kind": "article",
+     "abstract": "In the Netherlands, two longitudinal fieldstudies (N=202 and N=46) were conducted on the relationship between severity of initiation and group attractiveness. Study 1 represents a severe initiation, Study 2 a more mild one. In these two different field ‘conditions’ we aimed to test the dissonance interpretation of the effects of a severe initiation (Aronson & Mills, 1959) and a positive correlation between severity of treatment of the initiated novices and group attractiveness was expected (hypothesis 1). Further, we expected that feelings of frustration and anger would mediate this relationship (hypothesis 2). On the other hand, our affiliation–attraction hypothesis either predicted a positive correlation between companionship (Rook, 1987) and group attractiveness, irrespective of severity (hypothesis 3), or that companionship would mediate the severity–attraction relationship (hypothesis 4). In both studies, LISREL path analyses only supported hypothesis 3. Contrary to hypothesis 1, severity experienced during the early stages of the initiation correlated with feelings of frustration and loneliness (Study 1), or depressive mood (Study 2). These feelings lasted throughout the initiation and lowered the liking for the group. Results are discussed in terms of newcomers' decisions to leave or to join the group, determined by (i) the exchange and fate control relationship between the leadership and the newcomers; (ii) the severe treatment of newcomers as a selection device and (iii) companionate exchanges among the initiated newcomers as a basis for ingroup formation. © 1997 by John Wiley & Sons, Ltd.",
+     "citations": 78,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1002/(sici)1099-0992(199705)27:3<275::aid-ejsp822>3.0.co;2-s",
+     "short_cite": "Lodewijkx & Syroit (1997)"
+    },
+    {
+     "title": "The effects of severity of initiation on liking for a group: A replication",
+     "authors": [
+      "Gerard, Harold B",
+      "Mathewson, Grover C"
+     ],
+     "year": 1966,
+     "doi": "10.1016/0022-1031(66)90084-9",
+     "url": "https://doi.org/10.1016/0022-1031(66)90084-9",
+     "venue": "Journal of Experimental Social Psychology",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 144,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/0022-1031(66)90084-9",
+     "short_cite": "Gerard & Mathewson (1966)"
+    },
+    {
+     "title": "The psychophysiological correlates of cognitive dissonance",
+     "authors": [
+      "Gavin W. Ploger",
+      "Johnanna Dunaway",
+      "Patrick Fournier",
+      "Stuart Soroka"
+     ],
+     "year": 2021,
+     "doi": "10.1017/pls.2021.15",
+     "url": null,
+     "venue": "Politics and the Life Sciences",
+     "kind": "article",
+     "abstract": "This preregistered study uses a combination of physiological measures to explore both the activation and reduction components of cognitive dissonance theory. More precisely, we use skin conductance to identify dissonance arousal, a short-term affective response to counter-attitudinal stimuli, and then use heart rate variability to measure dissonance reduction, which reflects longer-term patterns of emotional regulation and information processing. Our preliminary tests find weak evidence of dissonance arousal and no evidence of dissonance reduction using this physiological approach. We consequently reconsider (albeit optimistically) the use of physiology in future work on cognitive dissonance. We also discuss the implications of our findings for selective exposure and motivated reasoning.",
+     "citations": 24,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1017/pls.2021.15",
+     "short_cite": "Ploger et al. (2021)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.711
+    },
+    "nearest": {
+     "topic": "HM-20261116-02"
+    },
+    "duplicates": []
+   },
+   "total": 48.11,
+   "blockers": []
+  },
+  {
+   "topic": "The Motor-Memory Mirror Trap",
+   "angle": "Simply watching someone else perform a physical task activates our own motor cortex so vividly that our brain later confuses observed execution with actual practice.",
+   "key_study": "Canekal et al., 2021, 'Action observation and motor memory consolidation'",
+   "search_queries": [
+    "action observation motor memory consolidation study",
+    "mirror neurons motor skill learning observation"
+   ],
+   "story_format": "neuroscience_explainer",
+   "visual_ideas": "An animation of a brain scanning while someone watches a video of juggling, showing the exact same neural firing patterns light up as if their hands were moving.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 8,
+    "storytelling": 7,
+    "visual_potential": 9,
+    "educational_value": 9,
+    "discussion": 7,
+    "competition": 8,
+    "research_credibility": 9.43,
+    "originality": 2.35,
+    "saturation": 6.67
+   },
+   "pillar": "memory_perception",
+   "proposed_at": "2026-11-18T14:15:25.492786+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "Observational Practice Promotes Action-Related Order Formation in Long-Term Memory: Investigating Action Observation and the Development of Cognitive Representation in Complex Motor Action",
+     "authors": [
+      "Frank, Cornelia",
+      "Kim, Taeho",
+      "Schack, Thomas"
+     ],
+     "year": 2018,
+     "doi": "10.1123/jmld.2017-0007",
+     "url": "https://doi.org/10.1123/jmld.2017-0007",
+     "venue": "Journal of Motor Learning and Development",
+     "kind": "journal-article",
+     "abstract": "To date, it is commonly agreed that physical practice, as well as mental types of practice, have the potential to bring about improvements in motor performance and to induce motor learning. The perceptual-cognitive representational background of these changes, however, is still being debated. In this experiment, we investigated the influence of observational practice on the performance and the representation of the golf putt. With this we aimed at adding to the ongoing debate on the particular contribution of observational practice to motor learning. Novices were assigned to one of two groups: observational and combined observational and physical practice. Motor performance and mental representation were measured prior to and after practice and after a three-day retention interval. Performance improved in both practice groups from pre- to retention-test. Together with performance improvements, mental representation structures developed functionally and became more elaborate over the course of the experiment. Interestingly, however, the pattern of changes over the course of the experiment and across the two practice types was different. Combined practice led to improvements in motor performance from pre- to post-test with representations developing alongside these improvements. Observational practice alone did not lead to performance improvement until after task execution, as shown by improvements in motor performance from post- to retention-test, even though mental representations changed from pre- to post-test. From this, observational practice seems to promote the development of representational frameworks of complex action, and thus action-related order formation in long-term memory.",
+     "citations": 20,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1123/jmld.2017-0007",
+     "short_cite": "Frank et al. (2018)"
+    },
+    {
+     "title": "Movement Observation Improves Early Consolidation of Motor Memory",
+     "authors": [
+      "Xue Zhang",
+      "Toon T. de Beukelaar",
+      "Jessy K. Possel",
+      "Marie Olaerts",
+      "Stephan Patrick Swinnen",
+      "Daniel Graham Woolley",
+      "Nicole Wenderoth"
+     ],
+     "year": 2011,
+     "doi": "10.1523/jneurosci.6759-10.2011",
+     "url": null,
+     "venue": "Journal of Neuroscience",
+     "kind": "article",
+     "abstract": "Practicing a motor task can induce neuroplastic changes in the human primary motor cortex (M1) that are subsequently consolidated, leading to a stable memory trace. Currently, little is known whether early consolidation, tested several minutes after skill acquisition, can be improved by behavioral interventions. Here we test whether movement observation, known to evoke similar neural responses in M1 as movement execution, can benefit the early consolidation of new motor memories. We show that observing the same type of movement as that previously practiced (congruent movement stimuli) substantially improves performance on a retention test 30 min after training compared with observing either an incongruent movement type or control stimuli not showing biological motion. Differences in retention following observation of congruent, incongruent, and control stimuli were not found when observed 24 h after initial training and neural evidence further confirmed that, unlike motor practice, movement observation alone did not induce plastic changes in the motor cortex. This time-specific effect is critical to conclude that movement observation of congruent stimuli interacts with training-induced neuroplasticity and enhances early consolidation of motor memories. Our findings are not only of theoretical relevance for memory research, but also have great potential for application in clinical settings when neuroplasticity needs to be maximized.",
+     "citations": 51,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1523/jneurosci.6759-10.2011",
+     "short_cite": "Zhang et al. (2011)"
+    },
+    {
+     "title": "0104 The Effect of Time, Sleep, and Wake on Motor Memory Consolidation: A Partial Replication of Walker, Et Al. (2002)",
+     "authors": [
+      "Tucker, M",
+      "Wani, I"
+     ],
+     "year": 2020,
+     "doi": "10.1093/sleep/zsaa056.102",
+     "url": "https://doi.org/10.1093/sleep/zsaa056.102",
+     "venue": "Sleep",
+     "kind": "journal-article",
+     "abstract": "Abstract \n                \n                   Introduction \n                   Findings from Walker, et al (2002) ‘Practice with Sleep Makes Perfect: Sleep-Dependent Motor Skill Learning’ demonstrate that performance on a widely used motor memory task (motor sequence task (MST)) benefits from a 12hr period of sleep (and not wake) even if the sleep period does not occur for approximately 12hrs after task acquisition, suggesting that sleep is crucial for motor memory consolidation. Using a larger sample, we attempted to replicate this finding, which is derived from Groups B &amp; D from Walker et al (2002). \n                \n                \n                   Methods \n                   Participants (64 medical students: Age 21.2±0.8; N=33 females) were trained on the MST in the morning (10am; N=40) or evening (10pm; N=24) and then returned 12 and 24hrs later to be retested. The MST is a simple typing task that requires participants, at training, to type a 5-digit sequence (e.g., 4-1-3-2-4) as fast and accurately as possible over a series of 12 30-second trials with a 30-second break between each trial. At each retest, participants performed three 30-second trials. \n                \n                \n                   Results \n                   With 75% of the data collected we have found that when sleep follows training in the evening (first 12hr interval), the number of correctly typed sequences increased by 19.1% (cf. 20.5% in Walker (2002)). After a subsequent day of wake (second 12hr interval) performance increased by an additional 7.3% (cf. 2.0%). However, when a day of wake spanned the first 12hrs following training, performance increased by 14.5% (cf. 3.9%) followed by another 14.5% increase over the subsequent night (cf. 14.4%). Performance differences between sleep and wake participants were nonsignificant over the first 12hrs (p=0.38) and second 12hrs (p=0.49). \n                \n                \n                   Conclusion \n                   With most of data collection complete, our findings only partially replicate those of Walker et al (2002), and may draw into question the robustness of sleep for the processing motor memory. \n                \n                \n                   Support \n                   None",
+     "citations": 0,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1093/sleep/zsaa056.102",
+     "short_cite": "Tucker & Wani (2020)"
+    },
+    {
+     "title": "The role of motor memory in action selection and procedural learning: insights from children with typical and atypical development.",
+     "authors": [
+      "Tallet, Jessica",
+      "Albaret, Jean-Michel",
+      "Rivière, James"
+     ],
+     "year": 2015,
+     "doi": "10.3402/snp.v5.28004",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/26159158/",
+     "venue": "Socioaffective neuroscience & psychology",
+     "kind": "journal-article",
+     "abstract": "Motor memory is the process by which humans can adopt both persistent and flexible motor behaviours. Persistence and flexibility can be assessed through the examination of the cooperation/competition between new and old motor routines in the motor memory repertoire. Two paradigms seem to be particularly relevant to examine this competition/cooperation. First, a manual search task for hidden objects, namely the C-not-B task, which allows examining how a motor routine may influence the selection of action in toddlers. The second paradigm is procedural learning, and more precisely the consolidation stage, which allows assessing how a previously learnt motor routine becomes resistant to subsequent programming or learning of a new - competitive - motor routine. The present article defends the idea that results of both paradigms give precious information to understand the evolution of motor routines in healthy children. Moreover, these findings echo some clinical observations in developmental neuropsychology, particularly in children with Developmental Coordination Disorder. Such studies suggest that the level of equilibrium between persistence and flexibility of motor routines is an index of the maturity of the motor system.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "26159158",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3402/snp.v5.28004",
+     "short_cite": "Tallet et al. (2015)"
+    },
+    {
+     "title": "The Effects of Sleep, Posterior Interference and Type of Exercise (Physical and Combine it With Observation of Action) on Consolidate Processing Consolidate Beginner Children's Motor Memory in Volleyball",
+     "authors": [
+      "Soheila Rajaee",
+      "Parvaneh Shamsipour Dehkordi",
+      "Maryam Abdoshahi"
+     ],
+     "year": 2023,
+     "doi": "10.32598/sjrm.12.1.1",
+     "url": null,
+     "venue": "Scientific Journal of Rehabilitation Medicine",
+     "kind": "article",
+     "abstract": "Background and Aims Memory consolidation is a set of processes that converts memory from an unstable state to a stable one. Various factors affect the consolidation of memory, including sleep and the type of exercise have an effect on consolidation. Given that little research on consolidation has used a motor task for the age group of children, the aim of thise study was to investigate the effect of sleep, type of exercise (Physical and Combine it whit observation of action) and posterior interference on consolidation processing based on stability and promotion of motor memory. Methods This research was a semi-experimental study with an pretest- posttest design. The statistical population included girls aged 10 to 12 years who had registered in volleyball in clubs in east Tehran in 2018. The sample included 62 novice girls in volleyball who were selected by available sampling method according to the inclusion and exclusion criteria. The experiments were divided into combined observation and physical exercise groups. The tools used in this study were, Landgrafe and Abetz child health questionnaire (1996), owens children's sleep habits questionnaire (2000), Aahperd Volleyball Serving Test (1969). Data were analyzed using combined factor analysis of variance with repeated measures and Benfferroni post hoc test. Results The results of the analysis of variance-covariance with repeated measures showed that a night's sleep has a positive effect on stabilizing processing based on stability and promoting motor memory in children (F=15.40, P=0.001), but the type of exercise (F=0.18, P=0.67), (Physically or observational) and type of posterior interference (performing or observing the action) (F=0.48, P=0.489) have no significant effect on consolidation processing. Comparison of averages showed that physical practice is more stable and promotion motor memory than observation. Conclusion Coaches and educators are recommended in addition to physical exercise, children can use observational exercise to process memory consolidation",
+     "citations": 0,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.32598/sjrm.12.1.1",
+     "short_cite": "Rajaee et al. (2023)"
+    },
+    {
+     "title": "Skill-learning by observation-training with patients after traumatic brain injury.",
+     "authors": [
+      "Avraham, Einat",
+      "Sacher, Yaron",
+      "Maaravi-Hesseg, Rinatia",
+      "Karni, Avi",
+      "Doron, Ravid"
+     ],
+     "year": 2022,
+     "doi": "10.3389/fnhum.2022.940075",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/36118978/",
+     "venue": "Frontiers in human neuroscience",
+     "kind": "journal-article",
+     "abstract": "Traumatic brain injury (TBI) is a major cause of death and disability in Western society, and often results in functional and neuropsychological abnormalities. Memory impairment is one of the most significant cognitive implications after TBI. In the current study we investigated procedural memory acquisition by observational training in TBI patients. It was previously found that while practicing a new motor skill, patients engage in all three phases of skill learning-fast acquisition, between-session consolidation, and long-term retention, though their pattern of learning is atypical compared to healthy participants. A different set of studies showed that training by observing a motor task, generally prompted effective acquisition and consolidation of procedural knowledge in healthy participants. The aim of our study was to (i) evaluate the potential benefit of action observation in TBI patients. (ii) Examine the possibility of general improvement in performance between the first (24 h post-training) and second (2 weeks post-training) stage of the study. (iii) Investigate the link between patients' ability to benefit from observational learning (via performance gains-speed and accuracy) and common measures of injury (such as severity of injury, functional and cognitive measures). Patients hospitalized after moderate to severe TBI, were trained by observation for the finger opposition sequence (FOS) motor task. They were then tested for the observation-trained sequence (A) and a similar control sequence (B), at two different time-points (24 h post-training and 2 weeks later). (i) a significant difference in performance between the trained (A) and untrained (B) sequences, in favor of the trained sequence. (ii) An increase in performance for both sequences A and B toward the second (retention) session. (iii) The advantage for sequence A was stable and preserved also in the second session. (iv) Participants with lower moderate Functional Independence Measure (FIM) scores gained more from observational-procedural learning, compared with patients with higher functional abilities. Overall, these findings support the notion that TBI patients may achieve procedural memory consolidation and retention through observational learning. Moreover, different functional traits may predict the outcomes of observational training in different patients. These findings may have significant practical implications in the future, regarding skill acquisition methods in TBI patients.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "36118978",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3389/fnhum.2022.940075",
+     "short_cite": "Avraham et al. (2022)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.658
+    },
+    "nearest": {
+     "topic": "HM-20261116-01"
+    },
+    "duplicates": []
+   },
+   "total": 47.65,
+   "blockers": []
+  },
+  {
+   "topic": "The Intentional Binding Time Warp",
+   "angle": "When you voluntarily press a button that causes a sound, your brain actively rewrites your perception of time, pulling the sound and action closer together.",
+   "key_study": "Haggard, Clark, & Kalogeras, 2002, 'Voluntary action and conscious awareness'",
+   "search_queries": [
+    "Haggard Clark Kalogeras intentional binding 2002",
+    "sense of agency time compression voluntary action"
+   ],
+   "story_format": "bias_demonstration",
+   "visual_ideas": "A clock ticking with a millisecond timer as a finger presses a key; the sound effect fires, and the clock hands visibly stutter backward in time to prove the brain's temporal editing.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 7,
+    "storytelling": 8,
+    "visual_potential": 8,
+    "educational_value": 9,
+    "discussion": 8,
+    "competition": 9,
+    "research_credibility": 10.0,
+    "originality": 1.74,
+    "saturation": 6.67
+   },
+   "pillar": "memory_perception",
+   "proposed_at": "2026-11-18T14:15:25.492788+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "Time warp: authorship shapes the perceived timing of actions and events.",
+     "authors": [
+      "Ebert, Jeffrey P",
+      "Wegner, Daniel M"
+     ],
+     "year": 2010,
+     "doi": "10.1016/j.concog.2009.10.002",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/19896868/",
+     "venue": "Consciousness and cognition",
+     "kind": "journal-article",
+     "abstract": "It has been proposed that inferring personal authorship for an event gives rise to intentional binding, a perceptual illusion in which one's action and inferred effect seem closer in time than they otherwise would (Haggard, Clark, & Kalogeras, 2002). Using a novel, naturalistic paradigm, we conducted two experiments to test this hypothesis and examine the relationship between binding and self-reported authorship. In both experiments, an important authorship indicator - consistency between one's action and a subsequent event - was manipulated, and its effects on binding and self-reported authorship were measured. Results showed that action-event consistency enhanced both binding and self-reported authorship, supporting the hypothesis that binding arises from an inference of authorship. At the same time, evidence for a dissociation emerged, with consistency having a more robust effect on self-reports than on binding. Taken together, these results suggest that binding and self-reports reveal different aspects of the sense of authorship.",
+     "citations": 288,
+     "found_via": [
+      "openalex",
+      "pubmed"
+     ],
+     "pmid": "19896868",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.concog.2009.10.002",
+     "short_cite": "Ebert & Wegner (2010)"
+    },
+    {
+     "title": "Intentional binding and the sense of agency: a review.",
+     "authors": [
+      "Moore, James W",
+      "Obhi, Sukhvinder S"
+     ],
+     "year": 2012,
+     "doi": "10.1016/j.concog.2011.12.002",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/22240158/",
+     "venue": "Consciousness and cognition",
+     "kind": "review",
+     "abstract": "It is nearly 10 years since Patrick Haggard and colleagues first reported the 'intentional binding' effect (Haggard, Clark, & Kalogeras, 2002). The intentional binding effect refers to the subjective compression of the temporal interval between a voluntary action and its external sensory consequence. Since the first report, considerable interest has been generated and a fascinating array of studies has accumulated. Much of the interest in intentional binding comes from the promise to shed light on human agency. In this review we survey studies on intentional binding, focusing, in particular, on the link between intentional binding and the sense of agency (the experience of controlling action to influence events in the environment). We suggest that, whilst it is yet to be fully explicated, the link between intentional binding and the sense of agency is compelling. We conclude by considering outstanding questions and future directions for research on intentional binding.",
+     "citations": 667,
+     "found_via": [
+      "openalex",
+      "pubmed"
+     ],
+     "pmid": "22240158",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.concog.2011.12.002",
+     "short_cite": "Moore & Obhi (2012)"
+    },
+    {
+     "title": "Negative emotional outcomes attenuate sense of agency over voluntary actions.",
+     "authors": [
+      "Yoshie, Michiko",
+      "Haggard, Patrick"
+     ],
+     "year": 2013,
+     "doi": "10.1016/j.cub.2013.08.034",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/24094850/",
+     "venue": "Current biology : CB",
+     "kind": "journal-article",
+     "abstract": "Sense of agency (SoA) refers to the feeling that one's voluntary actions produce external sensory events [1, 2]. Several psychological theories hypothesized links between SoA and affective evaluation [3-6]. For example, people tend to attribute positive outcomes to their own actions, perhaps reflecting high-level narrative processes that enhance self-esteem [3]. Here we provide the first evidence that such emotional modulations also involve changes in the low-level sensorimotor basis of agency. The intentional binding paradigm [1] was used to quantify the subjective temporal compression between a voluntary action and its sensory consequences, providing an implicit measure of SoA. Emotional valence of action outcomes was manipulated by following participants' key-press actions with negative or positive emotional vocalizations [7], or neutral sounds. We found that intentional binding was reduced for negative compared to positive or neutral outcomes. Discriminant analyses identified a change in time perception of both actions and their negative outcomes, demonstrating that the experience of action itself is subject to affective modulation. A small binding benefit was also found for positive action outcomes. Emotional modulation of SoA may contribute to regulating social behavior. Correctly tracking the valenced effects of one's voluntary actions on other people could underlie successful social interactions.",
+     "citations": 234,
+     "found_via": [
+      "openalex",
+      "pubmed"
+     ],
+     "pmid": "24094850",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.cub.2013.08.034",
+     "short_cite": "Yoshie & Haggard (2013)"
+    },
+    {
+     "title": "Sense of agency based on action and causation: The mechanism of intentional binding effect for voluntary action",
+     "authors": [
+      "Di WU",
+      "Jingjin Gu",
+      "Ming Li",
+      "Miao ZHANG",
+      "Ming Zhang",
+      "Ke Zhao",
+      "Xiaolan Fu"
+     ],
+     "year": 2019,
+     "doi": "10.3724/sp.j.1042.2019.00804",
+     "url": null,
+     "venue": "Advances in Psychological Science",
+     "kind": "article",
+     "abstract": "The intentional binding effect refers to subjective compression in time between a voluntary action and its delayed outcome. Sense of agency based on action and causation are two explanations for this effect. We first introduced the mechanisms underlying sense of agency related to action and sense of agency related to causation to interpret the intentional binding effect through providing corresponding evidence from both behavioral and neural perspectives. Meanwhile, we discussed the relationship between these two explanations for the intentional binding effect. We provide two perspectives regarding the relationship between the two factors to explain intentional binding effect.",
+     "citations": 2,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3724/sp.j.1042.2019.00804",
+     "short_cite": "WU et al. (2019)"
+    },
+    {
+     "title": "Time Compression Induced by Voluntary-Action and Its Underlying Mechanism: The Role of Eye Movement in Intentional Binding (IB)",
+     "authors": [
+      "Zheng Huang",
+      "Huan Luo",
+      "Huihui Zhang"
+     ],
+     "year": 2022,
+     "doi": "10.1167/jov.22.14.3042",
+     "url": null,
+     "venue": "Journal of Vision",
+     "kind": "article",
+     "abstract": "The sensory event shortly following a voluntary action is perceived earlier compared to the one without preceding action, a phenomenon called intentional binding (IB). IB exemplifies the close link between perception and action, and is widely used to implicitly measure sense of agency, but its underlying mechanism is poorly understood. Typically, in IB studies, subjective time is measured by reading an analog clock, during which eye movements are inevitable. This study investigates the role of eye movements, especially saccades, in the temporal dynamics of IB effect. We recorded participants’ eye movements while they were tracking an analog clock’s hand that rotated at a speed of 2.5 s/cycle. In the action condition, participants pressed a button voluntarily and received a tone 250 ms or 750 ms later. In the no-action condition, however, no button-press was needed and the tone was randomly delivered at a certain time. Participants were required to report the tone onset time by referring to the clock hand position. Consistent with previous findings, compared to the no-action condition, time was compressed in the voluntary-action condition (i.e., IB effect), and the effect was stronger with the 250 ms time delay than with the 750 ms delay. For eye movements, in the 250 ms delay condition, the probability of saccade occurrence during the delay period was lower in the voluntary action condition than in the no-action condition within the same time period, and trials with saccades induced less time compression than trials without saccades. We did not observe these effects in the 750 ms delay condition. Taken together, our results suggest that the hand movement, eye movement, and perception are closely linked, and the time compression after a voluntary action is possibly due to the lack of catch-up saccades.",
+     "citations": 2,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1167/jov.22.14.3042",
+     "short_cite": "Huang et al. (2022)"
+    },
+    {
+     "title": "Magnitude estimation reveals temporal binding at super-second intervals.",
+     "authors": [
+      "Humphreys, Gruffydd R",
+      "Buehner, Marc J"
+     ],
+     "year": 2009,
+     "doi": "10.1037/a0014492",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/19803655/",
+     "venue": "Journal of experimental psychology. Human perception and performance",
+     "kind": "journal-article",
+     "abstract": "Several recent studies (e.g., Haggard, Aschersleben, Gehrke, & Prinz, 2002; Haggard & Clark, 2003; Haggard, Clark, & Kalogeras, 2002) have demonstrated a \"Temporal Binding\" effect in which the interval between an intentional action and its consequent outcome is subjectively shorter compared to equivalent intervals that do not involve intentional action. The bulk of the literature has relied on the \"Libet Clock\" (Libet, Gleason, Wright, & Pearl, 1983; but see also Engbert & Wohlschläger, 2007; Engbert, Wohlschläger, Thomas, & Haggard, 2007; Engbert, Wohlschläger, & Haggard, 2008). Here we demonstrate that Temporal Binding is a robust finding that can also be reliably achieved with a Magnitude Estimation procedure, and that occurs over intervals far greater than those previously explored. Implications for the underlying mechanisms are discussed.",
+     "citations": 169,
+     "found_via": [
+      "openalex",
+      "pubmed"
+     ],
+     "pmid": "19803655",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1037/a0014492",
+     "short_cite": "Humphreys & Buehner (2009)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.71
+    },
+    "nearest": {
+     "topic": "HM-20261117-01"
+    },
+    "duplicates": []
+   },
+   "total": 48.44,
+   "blockers": [],
+   "used": true
   }
  ],
  "rejected": [
@@ -5037,6 +5902,20 @@
    "pillar": "psych_experiments",
    "blockers": [
     "research credibility 2.27 < 4"
+   ]
+  },
+  {
+   "topic": "The Tetris Trauma Shield",
+   "pillar": "memory_perception",
+   "blockers": [
+    "fact-check rejected the topic: ['central claim is unsupported by the verified evidence']"
+   ]
+  },
+  {
+   "topic": "The Sound-Induced Flash Illusion",
+   "pillar": "memory_perception",
+   "blockers": [
+    "fact-check rejected the topic: [\"uncited assertion; independent search found ['Battich et al. (2021)', 'Kvamme et al. (2021)', 'Azizi et al. (2026)']\", 'central claim is unsupported by the verified evidence']"
    ]
   }
  ]

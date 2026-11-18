@@ -53,10 +53,17 @@ def save(data: dict, path: Path | None = None) -> None:
     tmp.replace(path)
 
 
+def _as_text(x) -> str:
+    """Models sometimes return list items as objects ({"example": "..."}): keep only their text."""
+    if isinstance(x, dict):
+        return " ".join(str(v) for v in x.values() if isinstance(v, (str, int, float)))
+    return str(x or "")
+
+
 def _texts(rec: dict) -> dict[str, str]:
     return {"topic": rec.get("topic", "") + " " + (rec.get("angle") or ""), "hook": rec.get("hook", ""),
             "script": rec.get("script", ""), "conclusion": rec.get("conclusion", ""),
-            "examples": " | ".join(rec.get("examples", []) if isinstance(rec.get("examples"), list) else [rec.get("examples") or ""])}
+            "examples": " | ".join(_as_text(x) for x in (rec.get("examples") if isinstance(rec.get("examples"), list) else [rec.get("examples") or ""]))}
 
 
 def ensure_embeddings(rec: dict, backend_llm=None) -> dict:

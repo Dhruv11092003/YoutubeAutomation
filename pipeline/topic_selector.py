@@ -49,6 +49,13 @@ PILLARS = {
     "hidden_science": "Surprising science hiding in ordinary life",
 }
 PSYCHOLOGY = set(list(PILLARS)[:14])
+GROUPS = {"psychology": sorted(PSYCHOLOGY), "body": ["body_mechanics", "body_myths", "senses_sleep"],
+          "science": ["everyday_physics", "science_experiments", "hidden_science"]}
+MARKET_DOMAIN = {"psychology": "psychology", "body": "human_body", "science": "science"}
+
+
+def group_of(pillar: str) -> str:
+    return next((g for g, ps in GROUPS.items() if pillar in ps), "psychology")
 
 CANDIDATE_PROMPT = """You are the research editor of "The Hidden Mind", a US Shorts channel about the hidden mechanics of the human mind,
 body and everyday science, that is
@@ -100,6 +107,11 @@ def generate_candidates(llm, pillar: str, history: dict, strategy: dict, n: int 
     if under:
         hint = "Strategy note: this pillar performs well — explore NEW findings within it."
     from . import market_research
+    proven = market_research.proven_titles(MARKET_DOMAIN[group_of(pillar)])
+    if proven:
+        hint += ("\nPROVEN DEMAND: these Shorts in this niche are pulling far more views than their channel size right now. "
+                 "Prefer topics viewers are clearly hungry for: the same phenomenon or a close cousin, with a fresh, "
+                 "evidence-based angle (never copy their titles or wording): " + "; ".join(proven) + "\n")
     hot = market_research.hot_topics()
     if hot:
         hint += f" Topic areas currently over-performing on Shorts (consider evidence-based angles on them): {', '.join(hot)}."

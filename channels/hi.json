@@ -1,0 +1,11 @@
+{
+  "_comment": "Overlay on channel.json for the Hindi channel (HM_LANG=hi). Set channel_name/handle once the channel exists.",
+  "channel_name": "The Hidden Mind Hindi",
+  "handle": "",
+  "language": "hi",
+  "audience": "India, Hindi (Devanagari), conversational Hindustani",
+  "voice": {"primary": "edge:hi-IN-MadhurNeural", "fallback": "edge:hi-IN-SwaraNeural", "target_wpm": 150, "pause_style": "brisk"},
+  "drive": {"root_folder": "HiddenMind Hindi"},
+  "upload_secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
+  "posting_times_et": ["07:30", "09:30"]
+}
