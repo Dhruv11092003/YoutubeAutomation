@@ -52,12 +52,15 @@ Devanagari, max 8 words>", "angle": "<the surprising fact we expect>", "search_q
 academic search queries>"], "funny": <1-10>, "relatable": <1-10>, "researchable": <1-10>}}]}}"""
 
 FACT_PROMPT = """Topic: {topic}. Expected angle: {angle}.
-From the SOURCES below, write the FACT CORE for a short comedy video: 2-5 plain English sentences, each one a fact
-stated in the abstract of the cited source. Use only what the abstract says: no numbers, durations, places or
-details the abstract does not state; no "always"/"proves". Simple words. The first fact is the main surprising one.
+From the SOURCES below, write the FACT CORE for a short comedy video: 2-5 plain English sentences. Every fact MUST
+come from an abstract below: copy the exact supporting words from that abstract into "quote" (word for word), and
+write "text" as a simple sentence that says no more than the quote. Never use your own knowledge: if the abstracts
+do not answer the topic, return fewer facts (or none). No numbers, places or details missing from the quote; no
+"always"/"proves". The first fact is the main surprising one.
 SOURCES:
 {sources}
-Return JSON {{"central_fact": "<the main fact>", "facts": [{{"text": "<one sentence>", "source_ids": ["S1"]}}]}}"""
+Return JSON {{"central_fact": "<the main fact>", "facts": [{{"text": "<one sentence>", "quote": "<exact words from the
+abstract>", "source_ids": ["S1"]}}]}}"""
 
 SCRIPT_PROMPT = """Write a Hindi YouTube Short script ({lo}-{hi} seconds, about {wlo}-{whi} spoken words) for an original
 stick-figure comedy channel. Hero: {hero} (a cheerful stick man with one curl of hair and an orange muffler).
@@ -75,7 +78,9 @@ come out as the answer INSIDE the story (a doctor, mummy, a dost or the narrator
 previous one; each joke is a reaction to what just happened.
 RULES:
 - Scene 1: the funny question or situation, max 8 words, no greeting, no "क्या आप जानते हैं".
-- Every verified fact appears once, in a scene whose "fact" is its id (F1, F2...). Scenes without a fact are jokes:
+- Every verified fact appears once, said PLAINLY and completely in one scene (so a viewer could repeat it to a
+  friend), usually by the narrator, the doctor or the teacher, in a scene whose "fact" is its id (F1, F2...). Never
+  replace the fact with a different scientific idea, and never leave it half-said. Scenes without a fact are jokes:
   they must be obviously comic exaggeration, never a factual-sounding claim.
 - Kid-safe and kind: no insults to any religion, caste, region, gender or body; no adult jokes; no dangerous stunts
   anyone could copy; no medical advice.
@@ -133,7 +138,8 @@ Return JSON {{"title": "", "alt_titles": ["", ""], "summary": "", "hashtags": ["
 
 
 def _sources_text(sources: list[Source]) -> str:
-    return "\n".join(f"[{s.id}] {s.short_cite}: {s.title}\nAbstract: {(s.abstract or '')[:1400]}" for s in sources)
+    return "\n".join(f"[S{i}] {s.short_cite}: {s.title}\nAbstract: {(s.abstract or '')[:1400]}"
+                     for i, s in enumerate(sources, 1))
 
 
 def _facts_text(facts: list[dict]) -> str:
@@ -248,26 +254,43 @@ class ComedyProduction(Production):
 
     # ---------------------------------------------------------------- facts + Hindi comedy script
     def _fact_core(self, topic: dict, sources: list[Source]):
+        from .evidence_validator import quote_in_text
+        usable = [x for x in sources if x.abstract and len(x.abstract) > 200]
+        if not usable:
+            raise TopicRejected("no source with an abstract to take facts from")
+        by_id = {f"S{i}": x for i, x in enumerate(usable, 1)}
+        by_id.update({x.id: x for x in usable})
         r = self.llm.json(FACT_PROMPT.format(topic=topic["topic"], angle=topic.get("angle", ""),
-                                             sources=_sources_text(sources)), temperature=0.2, purpose="comedy_facts")
-        facts = [f for f in r.get("facts", []) if f.get("text")][:5]
-        if not facts:
-            raise TopicRejected("no fact could be drawn from the sources")
+                                             sources=_sources_text(usable)), temperature=0.2, purpose="comedy_facts")
+        facts = []
+        for f in r.get("facts", [])[:6]:
+            ids = [str(i).strip("[] ").upper() if str(i).strip("[] ").upper().startswith("S") else str(i).strip()
+                   for i in (f.get("source_ids") or [])]
+            srcs = [by_id[i] for i in ids if i in by_id]
+            # mechanical gate before any model judgement: the quote must really be in a cited abstract
+            hit = [x for x in srcs if f.get("quote") and quote_in_text(f["quote"], x.abstract)]
+            if f.get("text") and hit:
+                facts.append({**f, "source_ids": [x.id for x in hit]})
+            else:
+                L.info(f"[{self.pid}] fact dropped (quote not in its abstract): {str(f.get('text'))[:120]}")
+        if len(facts) < 2:
+            raise TopicRejected("fewer than two facts could be quoted from the abstracts")
         core = {"scenes": [{"scene": i, "narration": f["text"].strip()} for i, f in enumerate(facts, 1)],
                 "claims": [{"text": f["text"].strip(), "source_ids": f.get("source_ids", [])} for f in facts],
                 "central_claim": r.get("central_fact") or facts[0]["text"]}
-        fact = fact_checker.check_script(core, sources, self.llm, topic["topic"])
+        fact = fact_checker.check_script(core, usable, self.llm, topic["topic"])
         for _ in range(3):
-            if fact.verdict != "rewrite":
+            if fact.verdict == "pass":
                 break
+            # keep only what verified (a failed central fact is replaced by the first verified one)
+            good = [c.claim for c in fact.checks if c.status == "supported"]
             bad = [c.claim for c in fact.checks if c.status != "supported"]
             draft, removed = cut_sentences(core, bad)
-            if not removed or len(draft["scenes"]) < 2:
+            if not removed or len(draft["scenes"]) < 2 or not good:
                 break
+            draft["central_claim"] = good[0]
             again = fact_checker.check_script(draft, fact.sources, self.llm, topic["topic"])
             L.info(f"[{self.pid}] fact core: removed {removed} unverified fact(s); now {again.verdict}")
-            if again.verdict == "reject":
-                break
             core, fact = draft, again
         if fact.verdict != "pass":
             for c in fact.checks:
@@ -317,7 +340,7 @@ class ComedyProduction(Production):
                                                                        ensure_ascii=False)),
                                 temperature=0.6, purpose="comedy_revise")
             cand = clean_script(new, len(facts))
-            if len(cand) >= 6:
+            if len(cand) >= 7:
                 raw, scenes = new, cand
         if problems:  # lines that still misstate a fact are removed; never published wrong
             drop = {int(p.get("scene", 0)) for p in problems}
@@ -326,8 +349,8 @@ class ComedyProduction(Production):
                 raise TopicRejected(f"the Hindi script kept misstating the facts: {problems[:2]}")
             L.warning(f"[{self.pid}] removed {len(drop)} line(s) that misstated a fact")
             scenes = kept
-        if len(scenes) < 6:
-            raise TopicRejected("the comedy script came out too short")
+        if len(scenes) < 7:
+            raise TopicRejected("the comedy script came out too short (fewer than 7 scenes)")
         for i, sc in enumerate(scenes, 1):
             sc["scene"] = i
             sc["beat"] = "hook" if i == 1 else "conclusion" if i == len(scenes) else BEATS[min(i - 1, len(BEATS) - 2)]

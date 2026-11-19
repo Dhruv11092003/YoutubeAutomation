@@ -48,7 +48,10 @@ SCRIPT = {"title_hi": "शर्ट पर दाग़ और पूरी द�
      "reaction": "हाहा!", "camera": "punch", "sfx": "rimshot"},
 ]}
 RESPONSES = {**F.RESPONSES,
-             "comedy_facts": {"central_fact": FACTS[1], "facts": [{"text": t, "source_ids": ["S1"]} for t in FACTS]},
+             "comedy_facts": {"central_fact": FACTS[1], "facts": [{"text": t, "quote": q, "source_ids": ["S1"]} for t, q in zip(FACTS, [
+                 "participants who were asked to don a T-shirt depicting either a flattering or potentially embarrassing image",
+                 "overestimated the number of observers who would be able to recall what was pictured on the shirt",
+                 "participants anchoring on their own phenomenological experience and insufficiently adjusting"])]},
              "comedy_script": SCRIPT, "comedy_revise": SCRIPT,
              "comedy_check": {"results": [{"scene": i, "ok": True, "problem": ""} for i in range(1, 9)]},
              "comedy_review": {"scores": {"hook": 4, "funny": 4, "clarity": 4, "fact_kept": 5, "relatable": 4, "ending": 4},
@@ -87,6 +90,15 @@ class ComedyOfflineTest(unittest.TestCase):
         scenes = comedy.clean_script({"scenes": [{"narration": "  हाय  ", "fact": "F9"}, {"narration": ""}]}, 3)
         self.assertEqual(len(scenes), 1)
         self.assertIsNone(scenes[0]["fact"])
+
+    def test_fact_without_real_quote_is_dropped(self):
+        prod = comedy.ComedyProduction.__new__(comedy.ComedyProduction)
+        prod.pid = "T"
+        prod.llm = ReplayLLM({"comedy_facts": {"facts": [
+            {"text": "Crows remember faces for years.", "quote": "crows remember faces", "source_ids": ["S1"]},
+            {"text": "x", "quote": "people overestimate the extent to which their actions", "source_ids": ["S9"]}]}})
+        with self.assertRaises(comedy.TopicRejected):
+            prod._fact_core({"topic": "crows"}, [F.PAPER])
 
     def test_render_scene_exact_frames(self):
         from pipeline.video_editor import probe

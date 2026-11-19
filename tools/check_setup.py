@@ -149,7 +149,42 @@ def check_youtube_upload():
     report("youtube_upload", "PASS", f"key works; permissions: {sorted(s.rsplit('/', 1)[-1] for s in granted) or 'upload'}")
 
 
-CHECKS = {"tools": check_tools, "cloudflare": check_cloudflare, "youtube_upload": check_youtube_upload, "llm_free": check_llm_free, "gemini": check_gemini, "pexels": check_pexels, "pixabay": check_pixabay,
+def check_youtube_hi():
+    """Hindi channel keys: the upload key signs in with upload-only permission; the analytics key reads the channel
+    name. Nothing is uploaded or changed."""
+    import json as _j
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+    from pipeline import youtube_upload as YU
+    if not secret("YOUTUBE_UPLOAD_TOKEN_JSON_HI"):
+        report("youtube_upload_hi", "SKIPPED", "YOUTUBE_UPLOAD_TOKEN_JSON_HI not set")
+    else:
+        try:
+            creds = Credentials.from_authorized_user_info(_j.loads(secret("YOUTUBE_UPLOAD_TOKEN_JSON_HI")), [YU.UPLOAD_SCOPE])
+            creds.refresh(Request())
+            YU.check_scopes(set(getattr(creds, "granted_scopes", None) or []))
+            report("youtube_upload_hi", "PASS", "Hindi upload key works (upload-only)")
+        except Exception as exc:
+            report("youtube_upload_hi", "FAIL", str(exc)[:200])
+    if not secret("YOUTUBE_TOKEN_JSON_HI"):
+        return report("youtube_analytics_hi", "SKIPPED", "YOUTUBE_TOKEN_JSON_HI not set")
+    try:
+        from googleapiclient.discovery import build
+        scopes = ["https://www.googleapis.com/auth/yt-analytics.readonly", "https://www.googleapis.com/auth/youtube.readonly"]
+        creds = Credentials.from_authorized_user_info(_j.loads(secret("YOUTUBE_TOKEN_JSON_HI")), scopes)
+        creds.refresh(Request())
+        broad = set(getattr(creds, "granted_scopes", None) or []) & set(YU.TOO_BROAD)
+        if broad:
+            return report("youtube_analytics_hi", "FAIL", f"key has more than read-only permission: {sorted(broad)}")
+        ch = build("youtube", "v3", credentials=creds, cache_discovery=False).channels().list(
+            part="snippet", mine=True).execute().get("items", [])
+        report("youtube_analytics_hi", "PASS" if ch else "FAIL",
+               f"reads channel: {ch[0]['snippet']['title']}" if ch else "no channel on this account")
+    except Exception as exc:
+        report("youtube_analytics_hi", "FAIL", str(exc)[:200])
+
+
+CHECKS = {"tools": check_tools, "youtube_hi": check_youtube_hi, "cloudflare": check_cloudflare, "youtube_upload": check_youtube_upload, "llm_free": check_llm_free, "gemini": check_gemini, "pexels": check_pexels, "pixabay": check_pixabay,
           "research": check_research, "wikimedia": check_wikimedia, "voice": check_voice, "drive": check_drive,
           "youtube": check_youtube}
 
