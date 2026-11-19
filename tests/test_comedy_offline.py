@@ -54,7 +54,7 @@ RESPONSES = {**F.RESPONSES,
                  "participants anchoring on their own phenomenological experience and insufficiently adjusting"])]},
              "comedy_script": SCRIPT, "comedy_revise": SCRIPT,
              "comedy_check": {"results": [{"scene": i, "ok": True, "problem": ""} for i in range(1, 9)]},
-             "comedy_review": {"scores": {"hook": 4, "funny": 4, "clarity": 4, "fact_kept": 5, "relatable": 4, "ending": 4},
+             "comedy_review": {"scores": {"hook": 4, "curiosity": 4, "clarity": 4, "fact_kept": 5, "relatable": 4, "ending": 4},
                                "biggest_problem": "", "fixes": []},
              "comedy_metadata": {"title": "शर्ट पर दाग़? किसी ने देखा ही नहीं! 😅", "alt_titles": ["स्पॉटलाइट इफ़ेक्ट"],
                                  "summary": "चिंटू को लगा सब उसकी शर्ट देख रहे हैं। रिसर्च कुछ और कहती है।",
@@ -137,6 +137,7 @@ class ComedyOfflineTest(unittest.TestCase):
         self.assertFalse(crit, crit)
         self.assertTrue(Path(d["video"]).exists())
         self.assertIn("IST", d["metadata"]["posting_time"])
+        self.assertNotIn("http", d["metadata"]["description"])  # no links (YouTube asks to verify them)
         self.assertEqual(d["youtube"]["status"].split(":")[0], "skipped")
         hist = json.loads((self.tmp / "data" / "hi_history.json").read_text())
         self.assertEqual(hist["videos"][-1]["production_id"], "HM-TEST-01-HI")

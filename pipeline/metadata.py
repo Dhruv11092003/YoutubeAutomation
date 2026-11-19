@@ -53,14 +53,9 @@ def generate(llm, script: dict, fact: dict, attributions: list[str], channel: di
         h = "#" + re.sub(r"[^A-Za-z0-9]", "", h)
         if h.lower() not in [x.lower() for x in hashtags] and len(h) > 2:
             hashtags.append(h)
-    refs = []
-    for s in fact.get("sources", []):
-        if s.get("claims_supported") or s.get("bibliographic_verified") and s.get("main_finding"):
-            link = f"https://doi.org/{s['doi']}" if s.get("doi") else (s.get("url") or "")
-            refs.append(f"• {s.get('short_cite')}: {s.get('title')} {link}".strip())
     desc = [m.get("summary", "").strip(), ""]
-    if refs:
-        desc += ["Research:"] + refs[:5] + [""]
+    # No research list or links in the description (owner, 2026-11-19: YouTube asks to verify links). The sources stay
+    # in the Drive package (research_references.md).
     if SENSITIVE.search(text):
         desc += ["This video is educational and is not medical or mental-health advice. If you are struggling, "
                  "please talk to a qualified professional (in the US you can call or text 988).", ""]
@@ -70,9 +65,15 @@ def generate(llm, script: dict, fact: dict, attributions: list[str], channel: di
     credit = ("Original graphics, narration script and research by The Hidden Mind." if _lang.is_english() else
               "ओरिजिनल ग्राफ़िक्स, स्क्रिप्ट और रिसर्च: The Hidden Mind. AI आवाज़ में नैरेशन।")
     desc += [credit, " ".join(hashtags[:5])]
-    return {"title": title, "alt_titles": m.get("alt_titles", []), "description": "\n".join(desc).strip(),
+    return {"title": title, "alt_titles": m.get("alt_titles", []), "description": no_links("\n".join(desc)),
             "hashtags": hashtags[:5], "tags": m.get("tags", [])[:15], "pinned_comment": m.get("pinned_comment", ""),
             "posting_time": posting_time(channel), "altered_content_disclosure": disclosure.get("status") == "required"}
+
+
+def no_links(text: str) -> str:
+    """Descriptions carry no web links (YouTube asks the channel to verify external links)."""
+    text = re.sub(r"(https?://|www\.)\S+", "", text)
+    return re.sub(r"[ \t]+\n", "\n", re.sub(r"\n{3,}", "\n\n", text)).strip()
 
 
 def upload_txt(production_id: str, meta: dict, qc: dict, mon: dict, files: dict) -> str:
@@ -105,7 +106,7 @@ HUMAN REVIEW CHECKLIST (about 2 minutes)
 [ ] Watch the whole video with sound — voice natural, nothing mispronounced
 [ ] Subtitles readable and in sync
 [ ] Visuals match what is being said; nothing odd or disturbing
-[ ] The claim feels accurate (sources are listed in the description)
+[ ] The claim feels accurate (sources: the research_references file in this package)
 [ ] Title is honest and not clickbait
 [ ] Disclosure setting matches the line above
 

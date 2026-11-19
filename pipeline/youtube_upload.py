@@ -40,6 +40,13 @@ class UploadRefused(RuntimeError):
 DEFAULT_SECRET = "YOUTUBE_UPLOAD_TOKEN_JSON"
 
 
+def parse_token(raw: str) -> dict:
+    """A key pasted into GitHub often picks up an invisible line break or tab (e.g. copied with the Client ID).
+    Real key values never contain those, so they are removed before reading the JSON."""
+    import re
+    return json.loads(re.sub(r"[\r\n\t\u00a0\u200b\ufeff]", "", raw or ""))
+
+
 def available(secret_name: str = DEFAULT_SECRET) -> bool:
     return bool(secret(secret_name))
 
@@ -78,7 +85,7 @@ def _client(secret_name: str = DEFAULT_SECRET):
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
-    info = json.loads(secret(secret_name))
+    info = parse_token(secret(secret_name))
     creds = Credentials.from_authorized_user_info(info, [UPLOAD_SCOPE])
     creds.refresh(Request())
     granted = set(getattr(creds, "granted_scopes", None) or [])

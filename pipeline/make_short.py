@@ -203,7 +203,8 @@ class Production:
         if self.steer.get("topic"):
             topic = {"topic": self.steer["topic"], "angle": self.steer.get("angle", ""), "pillar": self.d["plan"]["content_pillar"],
                      "search_queries": self.steer.get("search_queries") or [self.steer["topic"]],
-                     "story_format": self.d["plan"].get("storytelling_format"), "sensitivity": "none", "steered": True}
+                     "key_study": self.steer.get("key_study"), "story_format": self.d["plan"].get("storytelling_format"),
+                     "sensitivity": "none", "steered": not self.steer.get("priority")}  # a priority topic may fall back
         else:
             topic = topic_selector.select(self.llm, self.history, self.strategy, self.d["plan"])
         self.mark("topic", topic=topic)
@@ -649,6 +650,22 @@ class Production:
             L.warning(f"could not deliver failure report: {exc}")
 
 
+PRIORITY = ROOT / "data" / "priority_topics.json"
+
+
+def take_priority_topic(group: str | None) -> dict | None:
+    """Owner-approved topics go first: the next run in their area makes one and removes it from the list."""
+    try:
+        queue = json.loads(PRIORITY.read_text(encoding="utf-8")) if PRIORITY.exists() else []
+    except Exception:
+        return None
+    for i, item in enumerate(queue):
+        if not group or item.get("group") in (None, group):
+            PRIORITY.write_text(json.dumps(queue[:i] + queue[i + 1:], indent=1, ensure_ascii=False), encoding="utf-8")
+            return item
+    return None
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--count", type=int, default=None)
@@ -683,6 +700,12 @@ def main(argv=None) -> int:
         a.pillar = random.choices(opts, weights=[max(w.get(p, 0.01), 0.01) for p in opts])[0]
         L.info(f"area '{a.group}': chose pillar {a.pillar}")
     steer = {"content_pillar": a.pillar, "storytelling_format": a.storytelling_format, "hook_type": a.hook, "topic": a.topic}
+    if not a.topic and not a.resume and s.channel.get("format") != "stickman_comedy":
+        pick = take_priority_topic(a.group)
+        if pick:
+            L.info(f"priority topic (owner-approved): {pick['topic']}")
+            steer.update(topic=pick["topic"], angle=pick.get("angle", ""), search_queries=pick.get("search_queries"),
+                         key_study=pick.get("key_study"), content_pillar=pick.get("pillar") or a.pillar, priority=True)
     results, rc = [], 0
     ids = [a.resume] if a.resume else []
     cls, suffix = Production, ""

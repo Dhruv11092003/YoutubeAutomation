@@ -83,7 +83,7 @@ def banner(out: Path) -> Path:
     title = text_img("चिंटू का ज्ञान", 190, (255, 255, 255), stroke=14)
     tx = sx + (sw - title.width) // 2
     shadowed(img, title, (tx, sy + 10))
-    tag = text_img("असली फ़ैक्ट  |  पूरी कॉमेडी  |  रोज़ नया शॉर्ट", 62, ORANGE, stroke=7, stroke_fill=(255, 255, 255))
+    tag = text_img("असली फ़ैक्ट  |  दिलचस्प कहानी  |  रोज़ नया शॉर्ट", 62, ORANGE, stroke=7, stroke_fill=(255, 255, 255))
     shadowed(img, tag, (sx + (sw - tag.width) // 2, sy + 10 + title.height + 4), off=5)
     return _save(img.convert("RGB"), out / "banner.png")
 

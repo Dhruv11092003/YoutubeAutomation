@@ -93,6 +93,7 @@ class OfflineProductionTest(unittest.TestCase):
                                                 "search_queries": ["spotlight effect social judgment"]})
             result = prod.run()
             d = prod.state["data"]
+        self.assertNotIn("http", d["metadata"]["description"])  # no links (YouTube asks to verify them)
 
         # every stage completed and recorded
         self.assertEqual(result["production_id"], "HM-TEST-01")
