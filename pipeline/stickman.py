@@ -177,7 +177,7 @@ def skeleton(p: dict, scale: float = 1.0, targets: dict | None = None) -> dict:
     up = math.radians(p["torso"])
     neck = (hip[0] + math.sin(up) * TORSO * scale, hip[1] - math.cos(up) * TORSO * scale)
     hd = math.radians(p["torso"] + p["head"])
-    head = (neck[0] + math.sin(hd) * (HEAD_R + 14) * scale, neck[1] - math.cos(hd) * (HEAD_R + 14) * scale)
+    head = (neck[0] + math.sin(hd) * (HEAD_R + 2) * scale, neck[1] - math.cos(hd) * (HEAD_R + 2) * scale)
     sh = (neck[0] + (hip[0] - neck[0]) * 0.12, neck[1] + (hip[1] - neck[1]) * 0.12)
     le = _add(sh, p["la"], UPPER_ARM * scale)
     lh = _add(le, p["la"] + p["lf"], FOREARM * scale)

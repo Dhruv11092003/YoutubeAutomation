@@ -443,7 +443,7 @@ class ComedyProduction(Production):
         desc = [m.get("summary", "").strip(), "", "असली फ़ैक्ट: " + fact.get("central_claim", ""), ""]
         if refs:
             desc += ["Research:"] + refs[:4] + [""]
-        desc += ["ओरिजिनल एनिमेशन, कॉमेडी स्क्रिप्ट और रिसर्च हमारी टीम की। आवाज़ AI से बनी है।", " ".join(tags[:5])]
+        desc += ["ओरिजिनल एनिमेशन, कॉमेडी स्क्रिप्ट और रिसर्च चिंटू का ज्ञान की टीम की। आवाज़ AI से बनी है।", " ".join(tags[:5])]
         meta = {"title": title, "alt_titles": m.get("alt_titles", []), "description": "\n".join(desc).strip(),
                 "hashtags": tags[:5], "tags": (m.get("tags") or [])[:15], "pinned_comment": m.get("pinned_comment", ""),
                 "posting_time": posting_time_ist(self.s.channel),
