@@ -5880,6 +5880,1273 @@
    "total": 48.44,
    "blockers": [],
    "used": true
+  },
+  {
+   "topic": "The Decoy Effect in Coffee Shops",
+   "angle": "How introducing a useless, overpriced middle option silently forces your brain to buy the most expensive item on the menu.",
+   "key_study": "Ariely, D., & Wallsten, T. S. (2002) - research on asymmetric dominance and decoy pricing in consumer choices.",
+   "search_queries": [
+    "asymmetric dominance effect consumer behavior study",
+    "decoy effect pricing experiment Ariely"
+   ],
+   "story_format": "bias_demonstration",
+   "visual_ideas": "Show a menu with two coffee sizes, then drop in a bizarrely priced third option that changes the viewer's immediate preference.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 9,
+    "storytelling": 8,
+    "visual_potential": 8,
+    "educational_value": 9,
+    "discussion": 8,
+    "competition": 7,
+    "research_credibility": 9.4,
+    "originality": 2.48,
+    "saturation": 10.0
+   },
+   "pillar": "behavioural_economics",
+   "proposed_at": "2026-11-19T08:54:08.389831+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "Testing the decoy effect in the presence of store brands",
+     "authors": [
+      "Ricardo Sellers Rubio",
+      "Juan Luis Nicolau"
+     ],
+     "year": 2015,
+     "doi": "10.1108/ijrdm-07-2013-0144",
+     "url": null,
+     "venue": "International Journal of Retail & Distribution Management",
+     "kind": "article",
+     "abstract": "Purpose – The purpose of this paper is to test decoy effect in the framework of sales promotion, by conducting several experiments to figure out how this decoy effect is influenced by the presence or absence of a store brand. Design/methodology/approach – Several experiments have been conducted to test the validity of the decoy effect and rule out some explanations for the changes in demand that take place. The experiments consider three brands (two national brands and one store brand). All the brand names and prices employed in the experiment are real. Findings – The results indicate that, as expected, the inclusion of a decoy in the choice set significantly increases the consumer’s relative preference for the promoted product; however, more importantly, the results also show that store brand consumers are more influenced by a decoy than national brand consumers. Originality/value – This paper presents the first evidence of the decoy effect in the presence of store brands.",
+     "citations": 24,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1108/ijrdm-07-2013-0144",
+     "short_cite": "Rubio & Nicolau (2015)"
+    },
+    {
+     "title": "How Does Decoy Pricing Affect Purchasing Decisions?",
+     "authors": [
+      "Lea Kubíčková",
+      "Lucie Veselá",
+      "Marcela Kormaňáková",
+      "Ekaterina Veverková"
+     ],
+     "year": 2023,
+     "doi": "10.2478/sbe-2023-0053",
+     "url": null,
+     "venue": "Studies in Business and Economics",
+     "kind": "article",
+     "abstract": "Abstract This paper is devoted to the cognitive biases of decoy pricing, which has become the subject of interest of retail companies in recent years. The paper analyses the principles of the decoy effect with regard to consumer behaviour in the Czech Republic (which represents customers of the Eastern Europe). The analytical part of the paper focuses on examination of often irrational consumer decision-making process, with respect to age, gender, product group, and other factors. A combination of questionnaire survey (N=200) and interviews (N=32) was used. The results indicate a significant influence of the generation the consumer belongs to, further differences in decision-making according to gender, as well as differences in effects in various product categories. The findings may be utilised by companies considering the use of decoy pricing strategies in the Czech market.",
+     "citations": 9,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.2478/sbe-2023-0053",
+     "short_cite": "Kubíčková et al. (2023)"
+    },
+    {
+     "title": "Reversal of the Decoy Effect: Minimizing the Decoy Effect Through Promotional Strategies from the Viewpoint of Rivalry",
+     "authors": [
+      "Ya‐Chun Yang",
+      "Huei‐Ting Tsai",
+      "Gen‐Fu Chang",
+      "Tseng-Ping Chiu"
+     ],
+     "year": 2025,
+     "doi": "10.1111/jpr.12606",
+     "url": null,
+     "venue": "Japanese Psychological Research",
+     "kind": "article",
+     "abstract": "Abstract This paper explores how firms counteract the decoy effect by using promotional strategies. The decoy effect is a phenomenon that consumers' choices or preferences between two alternatives are affected when presented with a third choice. While previous studies have mainly focused on how decoys are used by firms to sway consumer choices, little attention has been paid to strategies to reverse this effect. The pretests of this study confirmed that consumers' preferences for quality and price of products were disrupted by the decoy. Through the experiments with 216 participants, the results of Study 1 and Study 2 revealed that the effect of promotional strategies, buy‐one‐get‐one‐free and bonus packs, can effectively neutralize the decoy effect set by competitors and lead to an increased preference for the focal firm's products. The findings underline both the validity of the decoy effect and the reversal effect of decoys triggered by promotional strategies.",
+     "citations": 0,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1111/jpr.12606",
+     "short_cite": "Yang et al. (2025)"
+    },
+    {
+     "title": "Tracking the decoy: maximizing the decoy effect through sequential experimentation",
+     "authors": [
+      "Maurits Clemens Kaptein",
+      "Robin van Emden",
+      "Davide Iannuzzi"
+     ],
+     "year": 2016,
+     "doi": "10.1057/palcomms.2016.82",
+     "url": null,
+     "venue": "Humanities and Social Sciences Communications",
+     "kind": "article",
+     "abstract": "Abstract The decoy effect is one of the best known human biases violating rational choice theory. According to a large body of literature, people may be persuaded to switch from one offer to another by the presence of a third option (the decoy) that, rationally, should have no influence on the decision-making process. For example, when asked to choose between a laptop with a good battery but a poor memory and a laptop with a poor battery but a good memory, customers may be induced to shift their preference if the offer is accompanied by a third laptop that has a battery as good as the latter but even worse memory—an effect that has clear applications in marketing practice. Surprisingly, renowned decoy studies have resisted replication, inducing scholars to challenge the scientific validity of the phenomenon and question its practical relevance. Using a treatment allocation scheme that takes inspiration from the lock-in amplification schemes used in experimental physics, we were able to explore the entire range of decoy attribute values and demonstrate that some of the reproducibility issues reported in the literature result from a suboptimal initial conditions. Furthermore, we demonstrate that our approach is able to sequentially identify the features of the decoy that maximize choice reversal. We thus reinstate the scientific validity and practical relevance of the decoy effect and demonstrate the use of lock-in amplification to optimize treatments.",
+     "citations": 27,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1057/palcomms.2016.82",
+     "short_cite": "Kaptein et al. (2016)"
+    },
+    {
+     "title": "Anchoring decisions: the role of decoy pricing in consumer choices",
+     "authors": [
+      "Bujisic, Milos",
+      "Bujisic, Vanja",
+      "Parsa, Haragopal",
+      "Bilgihan, Anil",
+      "Li, Keyin"
+     ],
+     "year": 2024,
+     "doi": "10.1108/ihr-04-2024-0023",
+     "url": "https://doi.org/10.1108/ihr-04-2024-0023",
+     "venue": "International Hospitality Review",
+     "kind": "journal-article",
+     "abstract": "Purpose \n                     Hospitality firms aim to increase their profits by implementing a variety of marketing activities, including using decoy pricing to provide alternative choices for consumers. Decoys are relatively higher-priced offerings that signal lower value than the other offerings in the consideration set. The purpose of this research is to investigate the influence of decoy pricing on consumer choices across various contexts in the foodservice and hotel industries. \n                   \n                   \n                     Design/methodology/approach \n                     Across the pilot and four main studies, the current research employs a sequential exploratory mixed-method design to investigate the influence of decoy pricing in the foodservice and lodging industries. The qualitative part of this research was based on two focus groups, followed by a pilot study and four main study experiments. \n                   \n                   \n                     Findings \n                     The results show that decoy pricing escalates consumers’ choices of more expensive product bundles in both restaurant and hotel cancellation policy contexts. However, decoy pricing does not increase the selection of more expensive hotel product bundles. \n                   \n                   \n                     Originality/value \n                     While decoy pricing has been utilized as an effective revenue maximization strategy for product placement in retail stores, less is known about how promotional advertisements with decoy offers influence hotel and restaurant customers to choose more costly options. Specifically, this is the first study that explores whether decoy pricing and product/service bundling can encourage customers to select more expensive offers in hotel and restaurant contexts, considering the types of hospitality bundles that may limit this effect.",
+     "citations": 2,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1108/ihr-04-2024-0023",
+     "short_cite": "Bujisic et al. (2024)"
+    },
+    {
+     "title": "Asymmetric Dominance Effect with Multiple Decoys for Low- and High-Variance Lotteries",
+     "authors": [
+      "Oktay Sürücü",
+      "Sonja Brangewitz",
+      "Behnud Mir Djawadi"
+     ],
+     "year": 2017,
+     "doi": "10.2139/ssrn.2959997",
+     "url": null,
+     "venue": "SSRN Electronic Journal",
+     "kind": "preprint",
+     "abstract": "The asymmetric dominance effect refers to the phenomenon according to which the choice probability of an alternative increases when an inferior alternative - the decoy - is included into the choice set. The objective of this experimental study is twofold. First, we investigate the asymmetric dominance effect on two-outcome lotteries with almost equal expected values. We find that the impact of a decoy on low-variance lotteries (LVLs) is much higher than on high-variance lotteries (HVLs). Second, we examine the asymmetric dominance effect in the presence of two decoys. While the asymmetric dominance effect persists when the choice set includes two decoys, the effect is not always further enhanced compared to the setting with one decoy and again much stronger for LVLs than for HVLs. Controlling for subjects' degrees of risk aversion, we find support for consistency between individual risk preferences and choice behavior among the lotteries. However, we observe decoy effects of equal strength irrespective of the subjects' degree of risk aversion. Thus, our analysis indicates that to a substantial extent the presence of decoys subtly makes decision-makers choose against their risk preferences by favoring lotteries that entail risks contrary to their elicited individual risk-taking profile.",
+     "citations": 2,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.2139/ssrn.2959997",
+     "short_cite": "Sürücü et al. (2017)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.647
+    },
+    "nearest": {
+     "topic": "HM-20261116-02"
+    },
+    "duplicates": []
+   },
+   "total": 50.09,
+   "blockers": []
+  },
+  {
+   "topic": "The Pain of Paying",
+   "angle": "Physical touchless payment methods literally switch off the brain's pain centers, causing us to spend up to twice as much without realizing.",
+   "key_study": "Prelec, D., & Loewenstein, G. (1998) - The Red and the Black: Mental Accounting of Savings and Debt.",
+   "search_queries": [
+    "pain of paying credit cards prelec loewenstein",
+    "neuroeconomics cashless payment brain scan spend"
+   ],
+   "story_format": "neuroscience_explainer",
+   "visual_ideas": "Visualize an MRI brain scan lighting up with pain during cash handovers versus staying completely dark during a contactless card tap.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 10,
+    "storytelling": 9,
+    "visual_potential": 9,
+    "educational_value": 9,
+    "discussion": 9,
+    "competition": 6,
+    "research_credibility": 10.0,
+    "originality": 2.2,
+    "saturation": 10.0
+   },
+   "pillar": "behavioural_economics",
+   "proposed_at": "2026-11-19T08:54:08.389845+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "The Red and the Black: Mental Accounting of Savings and Debt",
+     "authors": [
+      "Prelec, Drazen",
+      "Loewenstein, George"
+     ],
+     "year": 1998,
+     "doi": "10.1287/mksc.17.1.4",
+     "url": "https://doi.org/10.1287/mksc.17.1.4",
+     "venue": "Marketing Science",
+     "kind": "journal-article",
+     "abstract": "In the standard economic account of consumer behavior the cost of a purchase takes the form of a reduction in future utility when expenditures that otherwise could have been made are forgone. The reality of consumer hedonics is different. When people make purchases, they often experience an immediate pain of paying, which can undermine the pleasure derived from consumption. The ticking of the taxi meter, for example, reduces one's pleasure from the ride. We propose a “double-entry” mental accounting theory that describes the nature of these reciprocal interactions between the pleasure of consumption and the pain of paying and draws out their implications for consumer behavior and hedonics. A central assumption of the model, which we call prospective accounting, is that consumption that has already been paid for can be enjoyed as if it were free and that the pain associated with payments made prior to consumption (but not after) is buffered by thoughts of the benefits that the payments will finance. Another important concept is coupling, which refers to the degree to which consumption calls to mind thoughts of payment, and vice versa. Some financing methods, such as credit cards, tend to weaken coupling, whereas others, such as cash payment, produce tight coupling. \n                   Our model makes a variety of predictions that are at variance with economic formulations. Contrary to the standard prediction that people will finance purchases to minimize the present value of payments, our model predicts strong debt aversion—that they should prefer to prepay for consumption or to get paid for work after it is performed. Such pay-before sequences confer hedonic benefits because consumption can be enjoyed without thinking about the need to pay for it in the future. Likewise, when paying beforehand, the pain of paying is mitigated by thoughts of future consumption benefits. Contrary to the economic prediction that consumers should prefer to pay, at the margin, for what they consume, our model predicts that consumers will find it less painful to pay for, and hence will prefer, flat-rate pricing schemes such as unlimited Internet access at a fixed monthly price, even if it involves paying more for the same usage. Other predictions concern spending patterns with cash, charge, or credit cards, and preferences for the earmarking of purchases. \n                   We test these predictions in a series of surveys and in a conjoint-like analysis that pitted our double-entry mental accounting model against a standard discounting formulation and another benchmark that did not incorporate hedonic interactions between consumption and payments. Our model provides a better fit of the data for 60% of the subjects; the discounting formulation provides a better fit for only 29% of the subjects (even when allowing for positive and negative discount rates). \n                   The pain of paying, we argue, plays an important role in consumer self-regulation, but is hedonically costly. From a hedonic perspective the ideal situation is one in which payments are tightly coupled to consumption (so that paying evokes thoughts about the benefits being financed) but consumption is decoupled from payments (so that consumption does not evoke thoughts about payment). From an efficiency perspective, however, it is important for consumers to be aware of what they are paying for consumption. This creates a tension between hedonic efficiency and what we call decision efficiency. Various institutional arrangements, such as financing of public parks through taxes or usage fees, play into this tradeoff. A producer developing a pricing structure for their product or service should be aware of these two conflicting objectives, and should try to devise a structure that reconciles them.",
+     "citations": 1125,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1287/mksc.17.1.4",
+     "short_cite": "Prelec & Loewenstein (1998)"
+    },
+    {
+     "title": "Swipe now, regret later? How credit cards reduce the appeal of safe choices",
+     "authors": [
+      "Hui-Hsi Hung",
+      "Yin‐Hui Cheng",
+      "Shih‐Chieh Chuang",
+      "Tzu-Ming Wang"
+     ],
+     "year": 2025,
+     "doi": "10.3389/fpsyg.2025.1517460",
+     "url": null,
+     "venue": "Frontiers in Psychology",
+     "kind": "article",
+     "abstract": "Most research on the influence of decision-making on the compromise effect has focused on paying with cash rather than with a credit card. The experimental investigations of this paper revealed that the compromise effect was reduced when consumers paid with a credit card rather than with cash, and that the pain of paying played a mediating role between the payment form and the occurrence of the compromise effect. In addition, the authors successfully excluded alternative explanations such as differences in price, product category, and attribute importance. Finally, this paper showed that the impact of cash payments on the compromise effect was stronger among tightwads than among spendthrifts.",
+     "citations": 3,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3389/fpsyg.2025.1517460",
+     "short_cite": "Hung et al. (2025)"
+    },
+    {
+     "title": "Defining the Phygital Marketing Advantage",
+     "authors": [
+      "Matt Johnson",
+      "Rob Barlow"
+     ],
+     "year": 2021,
+     "doi": "10.3390/jtaer16060130",
+     "url": null,
+     "venue": "Journal of theoretical and applied electronic commerce research",
+     "kind": "article",
+     "abstract": "Interest in the application of phygital marketing to retail commerce has increased in recent years. Implicit in this excitement is the notion that physical experiences provide unique value above and beyond what can be offered via digital means, and therefore that combining the two can galvanize sales. However, the specific sources of this marketing potential remain undertheorized and the factors determining the appropriateness of such implementations remain unclear. Based on an extensive review of relevant literatures, we begin by considering a particularly important potential source of phygital marketing’s power. Specifically, we bring together findings from consumer psychology and neuroscience to provide a mechanistic account explaining how the combination of reduced “pain of payment”, facilitated by digital purchasing technologies, and the product attachment generated by real or simulated product experiences prior to purchase holds the potential to increase sales. We then propose a more general theoretical framework grounded on a review of primary and secondary research findings from consumer psychology and consumer neuroscience to explain the potential power of phygital marketing experiences, account for their unique value, and provide a platform for future research. The paper equips both academics and practitioners with a better and more scientific understanding of the practical dimensions of phygital commerce and lays a foundation for future enquiry.",
+     "citations": 131,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3390/jtaer16060130",
+     "short_cite": "Johnson & Barlow (2021)"
+    },
+    {
+     "title": "The Red and the Black: Mental Accounting of Savings and Debt",
+     "authors": [
+      "Prelec, Dražen",
+      "Loewenstein, George"
+     ],
+     "year": 2007,
+     "doi": "10.1093/oso/9780199257072.003.0017",
+     "url": "https://doi.org/10.1093/oso/9780199257072.003.0017",
+     "venue": "Exotic Preferences",
+     "kind": "book-chapter",
+     "abstract": "Abstract \n                   This was long my favorite of my own papers (displaced only recently by a working paper titled “Animal Spirits”). The paper introduces a variety of ideas that I think are really important for understanding consumer behavior including that people experience pain when they pay for things and that this pain depends on a variety of factors, including most importantly whether payment for an item occurs before, during, or after consumption. I wish I could take credit for the model, but it’s Dražen’s brainchild. My main contribution was to reject earlier models that weren’t as true to the psychology and to say “that’s it” when I felt that Dražen got it right. I may have also contributed the central notion of the pain of paying. Dražen and I often joke that I’m the tightwad in the partnership and he’s the spendthrift.",
+     "citations": 0,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1093/oso/9780199257072.003.0017",
+     "short_cite": "Prelec & Loewenstein (2007)"
+    },
+    {
+     "title": "The Red, the Black, and the Plastic: Paying Down Credit Card Debt for Hotels Not Sofas",
+     "authors": [
+      "Quispe-Torreblanca, Edika",
+      "Stewart, Neil",
+      "Gathergood, John",
+      "Loewenstein, George F."
+     ],
+     "year": 2017,
+     "doi": "10.2139/ssrn.3037416",
+     "url": "https://doi.org/10.2139/ssrn.3037416",
+     "venue": "SSRN Electronic Journal",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 28,
+     "found_via": [
+      "crossref",
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.2139/ssrn.3037416",
+     "short_cite": "Quispe-Torreblanca et al. (2017)"
+    },
+    {
+     "title": "The geography of finance: after the storm",
+     "authors": [
+      "Richard O’Brien",
+      "A. Keith"
+     ],
+     "year": 2009,
+     "doi": "10.1093/cjres/rsp015",
+     "url": null,
+     "venue": "Cambridge Journal of Regions Economy and Society",
+     "kind": "article",
+     "abstract": "This article reviews the idea that geography is becoming less and less important in finance as a result of the revolution in information and communications technology and of deregulation, in the aftermath of the economic and financial crisis of 2008. Reviewing four scenarios for the future of finance, it seems likely that the drive towards ‘the end of geography’ will be slowed by the crisis, as the wisdom of allowing the marketplace to self-regulate is reconsidered. Future information and communication technology developments may help improve information management, combating one of the features of recent market failure.",
+     "citations": 46,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1093/cjres/rsp015",
+     "short_cite": "O’Brien & Keith (2009)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.671
+    },
+    "nearest": {
+     "topic": "HM-20261115-01"
+    },
+    "duplicates": []
+   },
+   "total": 52.52,
+   "blockers": [],
+   "used": true
+  },
+  {
+   "topic": "The Identifiable Victim Effect",
+   "angle": "Why your brain will instantly donate money to save one specific named dog, but completely ignore a statistical genocide of millions.",
+   "key_study": "Small, D. A., Loewenstein, G., & Slovic, P. (2007) - Sympathy and callousness: The impact of deliberative thought on donations to identifiable and statistical victims.",
+   "search_queries": [
+    "identifiable victim effect small loewenstein slovic",
+    "statistical vs identifiable victim charitable giving"
+   ],
+   "story_format": "experiment_story",
+   "visual_ideas": "Contrast a screen showing a dry statistic of 10,000 people with a screen showing the photo and name of just one person, tracking viewer empathy.",
+   "sensitivity": "low",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 8,
+    "storytelling": 9,
+    "visual_potential": 8,
+    "educational_value": 9,
+    "discussion": 9,
+    "competition": 8,
+    "research_credibility": 10.0,
+    "originality": 2.97,
+    "saturation": 10.0
+   },
+   "pillar": "behavioural_economics",
+   "proposed_at": "2026-11-19T08:54:08.389850+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "Sympathy and callousness: The impact of deliberative thought on donations to identifiable and statistical victims",
+     "authors": [
+      "Small, Deborah A.",
+      "Loewenstein, George",
+      "Slovic, Paul"
+     ],
+     "year": 2007,
+     "doi": "10.1016/j.obhdp.2006.01.005",
+     "url": "https://doi.org/10.1016/j.obhdp.2006.01.005",
+     "venue": "Organizational Behavior and Human Decision Processes",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 716,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.obhdp.2006.01.005",
+     "short_cite": "Small et al. (2007)"
+    },
+    {
+     "title": "Revisiting and Rethinking the Identifiable Victim Effect: Replication and Extension of Small, Loewenstein, and Slovic (2007)",
+     "authors": [
+      "Maier, Maximilian",
+      "Wong, Yik Chun",
+      "Feldman, Gilad"
+     ],
+     "year": 2024,
+     "doi": "10.1525/collabra.90203",
+     "url": "https://doi.org/10.1525/collabra.90203",
+     "venue": "Collabra: Psychology",
+     "kind": "journal-article",
+     "abstract": "The identifiable victim effect describes the stronger tendency to help a specific victim than to help a group of unidentified statistical victims. Our reanalysis of a meta-analysis on the effect by Lee and Freely (2016) using robust Bayesian meta-analysis suggested publication bias in the literature and the need to revisit the phenomenon. We conducted a pre-registered far replication and extension of Studies 1 and 3 in Small et al. (2007), a seminal demonstration of the identifiable victim effect, with hypothetical donations. We examined the impact of deliberative thinking on the identifiable victim effect both by directly informing participants of the effect (Study 1) and by providing an identified victim with statistical information (Study 3). We found no empirical support for the identifiable victim effect (ηp2 = .000, 95% CI [.000, .003]) and subsequently no support for debiasing such a phenomenon (ηp2 = .001, 95% CI[.000, .012]). These findings suggest that the identifiable victim may be better framed in terms of ‘scope-insensitivity’. In other words, rather than providing more to a single identified victim, participants seem to be insensitive to the number of victims affected. However, our study involved only hypothetical donations rather than a real-effort real-donation paradigm as in Small et al. (2007). Therefore, we hope that our results spark motivation for future high-powered replications with real money donations, ideally carried out as registered reports and in collaboration with proponents of the original effect. Materials, data, and code were made available on the OSF: https://osf.io/n4jkh/ .",
+     "citations": 29,
+     "found_via": [
+      "crossref",
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1525/collabra.90203",
+     "short_cite": "Maier et al. (2024)"
+    },
+    {
+     "title": "The identifiable victim effect: a meta-analytic review",
+     "authors": [
+      "Seyoung Lee",
+      "Thomas Hugh Feeley"
+     ],
+     "year": 2016,
+     "doi": "10.1080/15534510.2016.1216891",
+     "url": null,
+     "venue": "Social Influence",
+     "kind": "article",
+     "abstract": "The identifiable victim effect (IVE) refers to individuals’ tendency to offer greater help to specific, identifiable victims than to anonymous, statistical victims. A random-effects meta-analysis was conducted to determine the overall weighted effect of IVE. Overall, 41 studies were included. Results indicated an overall significant yet modest IVE (r = .05). In addition, findings showed that IVE appears reliable mainly when there is a single identified or a single unidentified victim, and/or when study characteristics include elements of the following: a photographed child suffering from poverty, bearing little responsibility for the need, and/or associated with monetary requests. The implications of the findings and directions for future research are discussed.",
+     "citations": 208,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1080/15534510.2016.1216891",
+     "short_cite": "Lee & Feeley (2016)"
+    },
+    {
+     "title": "Neural Underpinnings of the Identifiable Victim Effect: Affect Shifts Preferences for Giving",
+     "authors": [
+      "Genevsky, Alexander",
+      "Västfjäll, Daniel",
+      "Slovic, Paul",
+      "Knutson, Brian"
+     ],
+     "year": 2013,
+     "doi": "10.1523/jneurosci.2348-13.2013",
+     "url": "https://doi.org/10.1523/jneurosci.2348-13.2013",
+     "venue": "The Journal of Neuroscience",
+     "kind": "journal-article",
+     "abstract": "The “identifiable victim effect” refers to peoples' tendency to preferentially give to identified versus anonymous victims of misfortune, and has been proposed to partly depend on affect. By soliciting charitable donations from human subjects during behavioral and neural (i.e., functional magnetic resonance imaging) experiments, we sought to determine whether and how affect might promote the identifiable victim effect. Behaviorally, subjects gave more to orphans depicted by photographs versus silhouettes, and their shift in preferences was mediated by photograph-induced feelings of positive arousal, but not negative arousal. Neurally, while photographs versus silhouettes elicited activity in widespread circuits associated with facial and affective processing, only nucleus accumbens activity predicted and could statistically account for increased donations. Together, these findings suggest that presenting evaluable identifiable information can recruit positive arousal, which then promotes giving. We propose that affect elicited by identifiable stimuli can compel people to give more to strangers, even despite costs to the self.",
+     "citations": 196,
+     "found_via": [
+      "crossref",
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1523/jneurosci.2348-13.2013",
+     "short_cite": "Genevsky et al. (2013)"
+    },
+    {
+     "title": "Explaining the Identifiable Victim Effect",
+     "authors": [
+      "JENNI, KAREN",
+      "LOEWENSTEIN, GEORGE"
+     ],
+     "year": 1997,
+     "doi": "10.1023/a:1007740225484",
+     "url": "https://doi.org/10.1023/a:1007740225484",
+     "venue": "Journal of Risk and Uncertainty",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 534,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1023/a:1007740225484",
+     "short_cite": "JENNI & LOEWENSTEIN (1997)"
+    },
+    {
+     "title": "Giving from a distance: Putting the charitable organization at the center of the donation appeal",
+     "authors": [
+      "Danit Ein‐Gar",
+      "Liat Levontin"
+     ],
+     "year": 2012,
+     "doi": "10.1016/j.jcps.2012.09.002",
+     "url": null,
+     "venue": "Journal of Consumer Psychology",
+     "kind": "article",
+     "abstract": "Abstract Past research has shown repeatedly that people prefer donating to a single identified human victim rather than to unidentified or abstract donation targets. In the current research we show results countering the identifiable victim effect, wherein people prefer to donate to charitable organizations rather than to an identifiable victim. In a series of five studies, we manipulate temporal and social distance, examine a variety of donation targets, and measure intention to donate time or money as well as actual donations of money. We show that people are more willing to donate to a charitable organization when they are temporally or socially distant from the population in need. Willingness to donate to a specific person in need is higher when donors are temporally or socially close to the donation target. Furthermore, we demonstrate that (a) empathy mediates donations to a single victim, yet does not mediate donations to charitable organizations; (b) that donation giving to charitable organizations is unique and is not similar to donations to a group of victims. Theoretical and practical implications are discussed.",
+     "citations": 211,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.jcps.2012.09.002",
+     "short_cite": "Ein‐Gar & Levontin (2012)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.605
+    },
+    "nearest": {
+     "topic": "HM-20261116-02"
+    },
+    "duplicates": []
+   },
+   "total": 51.33,
+   "blockers": []
+  },
+  {
+   "topic": "The Zero-Price Effect",
+   "angle": "Free items trigger an emotional surge that hijacks rational decision-making, making people queue for hours for something they didn't even want.",
+   "key_study": "Shampanier, K., Mazar, N., & Ariely, D. (2007) - Zero as a special price: The true value of free products.",
+   "search_queries": [
+    "zero price effect shampanier mazar ariely",
+    "psychology of free items behavioral economics"
+   ],
+   "story_format": "unexpected_behaviour",
+   "visual_ideas": "Show a line of people waiting an hour for a free mediocre t-shirt that they wouldn't pay two dollars for.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 9,
+    "storytelling": 8,
+    "visual_potential": 8,
+    "educational_value": 9,
+    "discussion": 7,
+    "competition": 7,
+    "research_credibility": 10.0,
+    "originality": 2.35,
+    "saturation": 10.0
+   },
+   "pillar": "behavioural_economics",
+   "proposed_at": "2026-11-19T08:54:08.389854+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "Zero as a Special Price: The True Value of Free Products",
+     "authors": [
+      "Shampanier, Kristina",
+      "Mazar, Nina",
+      "Ariely, Dan"
+     ],
+     "year": 2007,
+     "doi": "10.1287/mksc.1060.0254",
+     "url": "https://doi.org/10.1287/mksc.1060.0254",
+     "venue": "Marketing Science",
+     "kind": "journal-article",
+     "abstract": "When faced with a choice of selecting one of several available products (or possibly buying nothing), according to standard theoretical perspectives, people will choose the option with the highest cost–benefit difference. However, we propose that decisions about free (zero price) products differ, in that people do not simply subtract costs from benefits but instead they perceive the benefits associated with free products as higher.  We test this proposal by contrasting demand for two products across conditions that maintain the price difference between the goods, but vary the prices such that the cheaper good in the set is priced at either a low positive or zero price. In contrast with a standard cost–benefit perspective, in the zero-price condition, dramatically more participants choose the cheaper option, whereas dramatically fewer participants choose the more expensive option. Thus, people appear to act as if zero pricing of a good not only decreases its cost, but also adds to its benefits. After documenting this basic effect, we propose and test several psychological antecedents of the effect, including social norms, mapping difficulty, and affect. Affect emerges as the most likely account for the effect.",
+     "citations": 478,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1287/mksc.1060.0254",
+     "short_cite": "Shampanier et al. (2007)"
+    },
+    {
+     "title": "The Free Breakfast Effect: An Experimental Approach to the Zero Price Model in Tourism",
+     "authors": [
+      "Juan Luis Nicolau",
+      "Ricardo Sellers Rubio"
+     ],
+     "year": 2011,
+     "doi": "10.1177/0047287511418370",
+     "url": null,
+     "venue": "Journal of Travel Research",
+     "kind": "article",
+     "abstract": "This article presents the first evidence of the zero price effect in tourism. The multicomponent nature of tourism products adds complexity to the price-setting process, but also allows managers to take advantage of the interrelationships among the different components to maximize sales. Taking the zero price model, the authors adapt and apply it to a two-component tourism product. The experiments conducted show evidence in favor of the free breakfast effect: even though people lean toward their preferred, more expensive alternative, when the cheaper option offers a free breakfast, the demand for the latter increases and for the former it decreases. This result shows that the zero price effect is not confined to single products but also applies in multicomponent contexts. Important managerial implications in the realm of sales promotion policies are drawn.",
+     "citations": 74,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1177/0047287511418370",
+     "short_cite": "Nicolau & Rubio (2011)"
+    },
+    {
+     "title": "Zero in consumer decision-making: The zero-price effect and the zero-comparison effect",
+     "authors": [
+      "Zhichao YANG",
+      "Ting Wang"
+     ],
+     "year": 2022,
+     "doi": "10.3724/sp.j.1042.2023.00492",
+     "url": null,
+     "venue": "Advances in Psychological Science",
+     "kind": "article",
+     "abstract": "摘 要 数字\"0",
+     "citations": 2,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.3724/sp.j.1042.2023.00492",
+     "short_cite": "YANG & Wang (2022)"
+    },
+    {
+     "title": "When Retailing and Las Vegas Meet: Probabilistic Free Price Promotions",
+     "authors": [
+      "Mazar, Nina",
+      "Shampanier, Kristina",
+      "Ariely, Dan"
+     ],
+     "year": 2017,
+     "doi": "10.1287/mnsc.2015.2328",
+     "url": "https://doi.org/10.1287/mnsc.2015.2328",
+     "venue": "Management Science",
+     "kind": "journal-article",
+     "abstract": "A number of retailers offer gambling- or lottery-type price promotions with a chance to receive one’s entire purchase for free. Although these retailers seem to share the intuition that probabilistic free price promotions are attractive to consumers, it is unclear how they compare to traditional sure price promotions of equal expected monetary value. We compared these two risky and sure price promotions for planned purchases across six experiments in the field and in the laboratory. Together, we found that consumers are not only more likely to purchase a product promoted with a probabilistic free discount over the same product promoted with a sure discount but that they are also likely to purchase more of it. This preference seems to be primarily due to a diminishing sensitivity to the prices. In addition, we find that the zero price effect, transaction cost, and novelty considerations are likely not implicated. \n                   This paper was accepted by Yuval Rottenstreich, judgment and decision making.",
+     "citations": 63,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1287/mnsc.2015.2328",
+     "short_cite": "Mazar et al. (2017)"
+    },
+    {
+     "title": "The boomerang effect of zero pricing: when and why a zero price is less effective than a low price for enhancing consumer demand",
+     "authors": [
+      "Xiaomeng Fan",
+      "Fengyan Cai",
+      "Galen V. Bodenhausen"
+     ],
+     "year": 2022,
+     "doi": "10.1007/s11747-022-00842-1",
+     "url": null,
+     "venue": "Journal of the Academy of Marketing Science",
+     "kind": "article",
+     "abstract": "Prior literature has demonstrated the power of zero pricing to boost consumer demand, but the current research shows a novel \"boomerang effect\": a zero (vs. low, nonzero) price can lower demand when the offer comes with high incidental costs (e.g., the time cost in commuting to an offline class; the physical risk of getting a new vaccine). Five studies show that zero pricing, relative to low pricing, has a boosting (boomerang) effect on demand when incidental costs are low (high). The diverging effects of zero pricing on demand are explained by a dual-process model with a positive affective pathway and negative scrutiny pathway. Zero pricing triggers both positive affect and cognitive scrutiny of incidental costs; when incidental costs are high, the scrutiny pathway overrides the affective pathway and decreases demand. The finding has managerial implications as incidental costs often vary widely between marketing channels and over a product's life cycle. Supplementary Information: The online version contains supplementary material available at 10.1007/s11747-022-00842-1.",
+     "citations": 36,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1007/s11747-022-00842-1",
+     "short_cite": "Fan et al. (2022)"
+    },
+    {
+     "title": "The Zero Price Effect of Mobile Internet Information Goods",
+     "authors": [
+      "Ping Yuan",
+      "Yanbin Liu",
+      "Xingsen Li"
+     ],
+     "year": 2013,
+     "doi": "10.4156/jcit.vol8.issue6.89",
+     "url": null,
+     "venue": "Journal of Convergence Information Technology",
+     "kind": "article",
+     "abstract": "While Mobile Internet marketers or content providers promote free offers as incentives to elicit consumer purchase behavior, limited research has investigated the effectiveness of zero-price offers. Thus, it becomes important for Mobile Internet marketers or content providers to assess how zeroprice offers are perceived by consumers. This study first explored consumers’ perceptions of free information goods in Mobile Internet. A follow-up study interpreted and determined consumers’ response to bundling of information goods with some free offers. The findings suggested that (1) Zeroprice made an effect on mobile internet information goods, and it is in accordance with Kristina Shampanier, Nina Mazar and Dan Ariely’s zero-price model; (2) The role of zero-price effect in bundling information goods pricing strategy is confirmed, when some information goods in the bundling is free, the demand of this information goods bundling would have a significant increase, it would induce consumers’ purchase intention. The result will supply the guidance for the Mobile Internet marketers or content providers when they want to use zero price as a promotion tool to improve the business performance.",
+     "citations": 1,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.4156/jcit.vol8.issue6.89",
+     "short_cite": "Yuan et al. (2013)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.658
+    },
+    "nearest": {
+     "topic": "HM-20261115-01"
+    },
+    "duplicates": []
+   },
+   "total": 50.41,
+   "blockers": []
+  },
+  {
+   "topic": "The Endowment Effect on Trash",
+   "angle": "The exact moment you own an object, your brain assigns it double its actual market value—explaining why letting go of junk is physically painful.",
+   "key_study": "Kahneman, D., Knetsch, J. L., & Thaler, R. H. (1990) - Experimental Tests of the Endowment Effect and the Coase Theorem.",
+   "search_queries": [
+    "endowment effect kahneman knetsch thaler mug experiment",
+    "loss aversion ownership valuation behavioral economics"
+   ],
+   "story_format": "bias_demonstration",
+   "visual_ideas": "Demonstrate the mug experiment live on screen, showing how quickly a simple handoff doubles a participant's asking price.",
+   "sensitivity": "none",
+   "scores": {
+    "curiosity": 8,
+    "audience_relevance": 9,
+    "storytelling": 8,
+    "visual_potential": 9,
+    "educational_value": 9,
+    "discussion": 8,
+    "competition": 6,
+    "research_credibility": 10.0,
+    "originality": 2.58,
+    "saturation": 10.0
+   },
+   "pillar": "behavioural_economics",
+   "proposed_at": "2026-11-19T08:54:08.389858+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "Experimental Tests of the Endowment Effect and the Coase Theorem",
+     "authors": [
+      "Kahneman, Daniel",
+      "Knetsch, Jack L.",
+      "Thaler, Richard H."
+     ],
+     "year": 1990,
+     "doi": "10.1086/261737",
+     "url": "https://doi.org/10.1086/261737",
+     "venue": "Journal of Political Economy",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 2714,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1086/261737",
+     "short_cite": "Kahneman et al. (1990)"
+    },
+    {
+     "title": "Possession, feelings of ownership and the endowment effect",
+     "authors": [
+      "Jochen Matthias Reb",
+      "Terry Connolly"
+     ],
+     "year": 2007,
+     "doi": "10.1017/s1930297500000085",
+     "url": null,
+     "venue": "Judgment and Decision Making",
+     "kind": "article",
+     "abstract": "Abstract Research in judgment and decision making generally ignores the distinction between factual and subjective feelings of ownership, tacitly assuming that the two correspond closely. The present research suggests that this assumption might be usefully reexamined. In two experiments on the endowment effect we examine the role of subjective ownership by independently manipulating factual ownership (i.e., what participants were told about ownership) and physical possession of an object. This allowed us to disentangle the effects of these two factors, which are typically confounded. We found a significant effect of possession, but not of factual ownership, on monetary valuation of the object. Moreover, this effect was mediated by participants’ feelings of ownership, which were enhanced by the physical possession of the object. Thus, the endowment effect did not rely on factual ownership per se but was the result of subjective feelings of ownership induced by possession of the object. It is these feelings of ownership that appeared to lead individuals to include the object into their endowment and to shift their reference point accordingly. Potential implications and directions for future research are discussed.",
+     "citations": 371,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1017/s1930297500000085",
+     "short_cite": "Reb & Connolly (2007)"
+    },
+    {
+     "title": "The Willingness to Pay–Willingness to Accept Gap, the “Endowment Effect,” Subject Misconceptions, and Experimental Procedures for Eliciting Valuations",
+     "authors": [
+      "Charles R. Plott",
+      "Kathryn Zeiler"
+     ],
+     "year": 2005,
+     "doi": "10.1257/0002828054201387",
+     "url": null,
+     "venue": "American Economic Review",
+     "kind": "article",
+     "abstract": "We conduct experiments to explore the possibility that subject misconceptions, as opposed to a particular theory of preferences referred to as the “endowment effect,” account for reported gaps between willingness to pay (“WTP”) and willingness to accept (“WTA”). The literature reveals two important facts. First, there is no consensus regarding the nature or robustness of WTP-WTA gaps. Second, while experimenters are careful to control for subject misconceptions, there is no consensus about the fundamental properties of misconceptions or how to avoid them. Instead, by implementing different types of experimental controls, experimenters have revealed notions of how misconceptions arise. Experimenters have applied these controls separately or in different combinations. Such controls include ensuring subject anonymity, using incentive-compatible elicitation mechanisms, and providing subjects with practice and training on the elicitation mechanism before employing it to measure valuations. The pattern of results reported in the literature suggests that the widely differing reports of WTP-WTA gaps could be due to an incomplete science regarding subject misconceptions. We implement a “revealed theory” methodology to compensate for the lack of a theory of misconceptions. Theories implicit in experimental procedures found in the literature are at the heart of our experimental design. Thus, our approach to addressing subject misconceptions reflects an attempt to control simultaneously for all dimensions of concern over possible subject misconceptions found in the literature. To this end, our procedures modify the Becker-DeGroot-Marschak mechanism used in previous studies to elicit values. In addition, our procedures supplement commonly used procedures by providing extensive training on the elicitation mechanism before subjects provide WTP and WTA responses. Experiments were conducted using both lotteries and mugs, goods frequently used in endowment effect experiments. Using the modified procedures, we observe no gap between WTA and WTP. Therefore, our results call into question the interpretation of observed gaps as evidence of loss aversion or prospect theory. Further evidence is required before convincing interpretations of observed gaps can be advanced.",
+     "citations": 871,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1257/0002828054201387",
+     "short_cite": "Plott & Zeiler (2005)"
+    },
+    {
+     "title": "Endowment effect in capuchin monkeys",
+     "authors": [
+      "Venkat Lakshminaryanan",
+      "M Keith Chen",
+      "Laurie R. Santos"
+     ],
+     "year": 2008,
+     "doi": "10.1098/rstb.2008.0149",
+     "url": null,
+     "venue": "Philosophical Transactions of the Royal Society B Biological Sciences",
+     "kind": "article",
+     "abstract": "In humans, the capacity for economically rational choice is constrained by a variety of preference biases: humans evaluate gambles relative to arbitrary reference points; weigh losses heavier than equally sized gains; and demand a higher price for owned goods than for equally preferred goods that are not yet owned. To date, however, fewer studies have examined the origins of these biases. Here, we review previous work demonstrating that human economic biases such as loss aversion and reference dependence are shared with an ancestrally related New World primate, the capuchin monkey (Cebus apella). We then examine whether capuchins display an endowment effect in a token-trading task. We identified pairs of treats (fruit discs versus cereal chunks) that were equally preferred by each monkey. When given a chance to trade away their owned fruit discs to obtain the equally valued cereal chunks (or vice versa), however, monkeys required a far greater compensation than the equally preferred treat. We show that these effects are not due to transaction costs or timing issues. These data suggest that biased preferences rely on cognitive systems that are more evolutionarily ancient than previously thought-and that common evolutionary ancestry shared by humans and capuchins may account for the occurrence of the endowment effect in both species.",
+     "citations": 202,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1098/rstb.2008.0149",
+     "short_cite": "Lakshminaryanan et al. (2008)"
+    },
+    {
+     "title": "Why the endowment effect reflects unbiased smart decision-making and can increase the willingness to trade",
+     "authors": [
+      "Morris Altman"
+     ],
+     "year": 2026,
+     "doi": "10.1108/rbe-02-2025-1007",
+     "url": null,
+     "venue": "Review of Behavioral Economics",
+     "kind": "article",
+     "abstract": "This paper reinterprets the endowment effect, as revealed in the classic mug experiments by Kahneman, Knetsch and Thaler, not as evidence of cognitive bias, but as an expression of rational, context-sensitive behaviour. Building on Knetsch’s legacy and Lancaster’s product characteristics theory, it argues that post-possession valuation shifts reflect new, utility-enhancing attributes such as familiarity, identity and control. This revisionist account challenges the standard behavioural economics narrative and reshapes our understanding of contingent valuation, emphasizing the need to incorporate ownership dynamics into survey design. Uniquely, the paper demonstrates that the endowment effect can enhance willingness to trade – particularly when ownership reconfigures power and legitimacy, as exemplified in Indigenous participation in Canadian resource governance. Rather than suppressing market efficiency, the endowment effect may enable more inclusive and meaningful exchange. The result is a new behavioural model of trade grounded in experiential, political and social realities and consistent real-world rational decision-makers.",
+     "citations": 1,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1108/rbe-02-2025-1007",
+     "short_cite": "Altman (2026)"
+    },
+    {
+     "title": "Experimental Tests of the Endowment Effect and the Coase Theorem",
+     "authors": [
+      "Kahneman, Daniel",
+      "Knetsch, Jack L.",
+      "Thaler, Richard H."
+     ],
+     "year": 2000,
+     "doi": "10.1017/cbo9781139175197.009",
+     "url": "https://doi.org/10.1017/cbo9781139175197.009",
+     "venue": "Behavioral Law and Economics",
+     "kind": "book-chapter",
+     "abstract": null,
+     "citations": 9,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1017/cbo9781139175197.009",
+     "short_cite": "Kahneman et al. (2000)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.638
+    },
+    "nearest": {
+     "topic": "HM-20261116-02"
+    },
+    "duplicates": []
+   },
+   "total": 50.63,
+   "blockers": []
+  },
+  {
+   "topic": "The Default Trap in Organ Donation",
+   "angle": "Changing a single checkbox on a form alters national consent rates from 15% to 99% without changing anyone's actual moral beliefs.",
+   "key_study": "Johnson, E. J., & Goldstein, D. (2003) - Do defaults save lives?",
+   "search_queries": [
+    "default effect organ donation johnson goldstein",
+    "opt in vs opt out defaults behavioral economics"
+   ],
+   "story_format": "real_life_scenario",
+   "visual_ideas": "Show a map of Europe split down the middle by countries with opt-in versus opt-out organ donation systems, highlighting the massive statistical cliff.",
+   "sensitivity": "low",
+   "scores": {
+    "curiosity": 9,
+    "audience_relevance": 8,
+    "storytelling": 9,
+    "visual_potential": 8,
+    "educational_value": 10,
+    "discussion": 9,
+    "competition": 8,
+    "research_credibility": 10.0,
+    "originality": 2.1,
+    "saturation": 10.0
+   },
+   "pillar": "behavioural_economics",
+   "proposed_at": "2026-11-19T08:54:08.389862+00:00",
+   "competition_measured": false,
+   "pillar_weight_multiplier": 0.642,
+   "sources": [
+    {
+     "title": "Opt-out defaults do not increase organ donation rates",
+     "authors": [
+      "Mattea Dallacker",
+      "L Appelius",
+      "Andreas M. Brandmaier",
+      "A.S. Morais",
+      "Ralph Hertwig"
+     ],
+     "year": 2024,
+     "doi": "10.1016/j.puhe.2024.08.009",
+     "url": null,
+     "venue": "Public Health",
+     "kind": "article",
+     "abstract": "OBJECTIVES: To increase organ donation rates, many countries have switched from an opt-in ('explicit consent') default for organ donation to an opt-out ('presumed consent') default. This study sought to determine the extent to which this change in default has led to an increase in the number of deceased individuals who become organ donors. STUDY DESIGN: Longitudinal retrospective analysis. METHODS: We conducted a retrospective analysis of within-country longitudinal data to assess the effect of changing the organ donation default policy from opt-in to opt-out. Our analysis focused on the longitudinal deceased donor rates in five countries (Argentina, Chile, Sweden, Uruguay, Wales) that had adopted this change. Using a Bayesian aggregated binomial regression model, we estimated the odds of organ donation within each country over time, as well as the effect of the policy switch. RESULTS: Switching from an opt-in to an opt-out default did not result in an increase in donation rates when averaged across countries. Moreover, the opt-out default did not lead to even a gradual increase in donations: there was no discernible difference in the linear rate of change of donations after the change in default. Finally, the COVID-19 pandemic was associated with a reduction in the odds of donation across all five countries. CONCLUSIONS: Our longitudinal analysis suggests that changing to an opt-out default does not increase organ donation rates. Unless flanked by investments in healthcare, public awareness campaigns, and efforts to address the concerns of the deceased's relatives, a shift to an opt-out default is unlikely to increase organ donations.",
+     "citations": 45,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.puhe.2024.08.009",
+     "short_cite": "Dallacker et al. (2024)"
+    },
+    {
+     "title": "Defaults versus framing: Revisiting Default Effect and Framing Effect with replications and extensions of Johnson and Goldstein (2003) and Johnson, Bellman, and Lohse (2002)",
+     "authors": [
+      "Subramanya Prasad Chandrashekar",
+      "Nadia Adelina",
+      "Shiyuan Zeng",
+      "Yan Ying Esther Chiu",
+      "Grace Yat Sum Leung",
+      "Paul Henne",
+      "Boley Cheng",
+      "Gilad Feldman"
+     ],
+     "year": 2023,
+     "doi": "10.15626/mp.2022.3108",
+     "url": null,
+     "venue": "Meta-Psychology",
+     "kind": "article",
+     "abstract": "People tend to stick with a default option instead of switching to another option. For instance, Johnson and Goldstein (2003) found a default effect in an organ donation scenario: if organ donation is the default option, people are more inclined to consent to it. Johnson et al. (2002) found a similar default effect in health-survey scenarios: if receiving more information about your health is the default, people are more inclined to consent to it. Much of the highly cited, impactful work on these default effects, however, has not been replicated in well-powered samples. In two well-powered samples (N = 1920), we conducted a close replication of the default effect in Johnson and Goldstein (2003) and in Johnson, Bellman, and Lohse (2002). We successfully replicated Johnson and Goldstein (2003). In an extension of the original findings, we also show that default effects are unaffected by the permanence of these selections. We, however, failed to replicate the findings of Johnson, Bellman, and Lohse’s (2002) study; we did not find evidence for a default effect. We did, however, find a framing effect: participants who read a positively-framed scenario consented to receive health-related information at a higher rate than participants who read a negatively framed scenario. We also conducted a conceptual replication of Johnson et al. (2002) that was based on an organ-donation scenario, but this attempt failed to find a default effect. Our results suggest that default effects depend on framing and context. Materials, data, and code are available on: https://osf.io/8wd2b/.",
+     "citations": 6,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.15626/mp.2022.3108",
+     "short_cite": "Chandrashekar et al. (2023)"
+    },
+    {
+     "title": "The meaning of default options for potential organ donors",
+     "authors": [
+      "Shai Davidai",
+      "Thomas D. Gilovich",
+      "Lee D. Ross"
+     ],
+     "year": 2012,
+     "doi": "10.1073/pnas.1211695109",
+     "url": null,
+     "venue": "Proceedings of the National Academy of Sciences",
+     "kind": "article",
+     "abstract": "Rates of participation in organ donation programs are known to be powerfully influenced by the relevant default policy in effect (\"opt-in\" vs. \"opt-out\"). Three studies provide evidence that this difference in participation may occur in part because the requirement to opt-in or opt-out results in large differences in the meaning that individuals attach to participation. American participants in Study 1 rated participation as a significantly more substantial action when agreement was purportedly obtained under opt-in rather than opt-out conditions, and nonagreement as a greater abrogation of responsibility when that decision was made under opt-out rather than under opt-in conditions. Study 2 replicated these findings with respondents who live in Germany, which employs an opt-in donation policy, and in Austria, which has an opt-out policy. Study 3 required American participants to rate various actions that differ in the effort and self-sacrifice they demand. As predicted, the placement of organ donation on the resulting multidimensional scaling dimension differed significantly depending on whether it purportedly was made in an opt-in country (where it was considered roughly akin to giving away half of one's wealth to charity upon one's death) or an opt-out country (where it fell between letting others get ahead of one in line and volunteering some time to help the poor). We discuss the relationship between this change of meaning account and two other mechanisms-behavioral inertia and implicit norms-that we believe underlie the default effect in decision making and other effects of policies designed to influence decision-makers.",
+     "citations": 198,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1073/pnas.1211695109",
+     "short_cite": "Davidai et al. (2012)"
+    },
+    {
+     "title": "Crowding-out effects of opt-out defaults: Evidence from organ donation policies.",
+     "authors": [
+      "Güntürkün, Pascal",
+      "Studte, Sinika",
+      "Winkler, Daniel",
+      "Clement, Michel",
+      "Tan, Jonathan H W",
+      "Merz, Eva-Maria",
+      "Huis In 't Veld, Elisabeth",
+      "Ferguson, Eamonn"
+     ],
+     "year": 2025,
+     "doi": "10.1093/pnasnexus/pgaf311",
+     "url": "https://pubmed.ncbi.nlm.nih.gov/41163788/",
+     "venue": "PNAS nexus",
+     "kind": "journal-article",
+     "abstract": "Many of today's pressing societal challenges, such as organ shortages, low vaccination rates, and climate change, require significant changes in individual behavior. One promising intervention to encourage such behavioral change is the opt-out default, which presumes consent for a desirable action rather than requiring active opt-in. While past research focused on the impact of opt-out defaults on the targeted behavior, potential crowding out of related behaviors has been largely overlooked. Here, we investigate whether adopting opt-out policies for deceased organ donation reduces living donations, a related prosocial behavior serving the same public good. Analyzing epidemiological panel data from countries that adopted an opt-out default between 2000 and 2023, we find that the policy switch, on average, leads to a nonsignificant increase in annual deceased donor rates of +1.21 people per million population (+7%, P = 0.213) but to a significant decrease in living donor rates of -4.59 people per million population (-29%, P = 0.026). Across four additional studies, we demonstrate that this crowding-out effect is reflected in a reduced willingness for living altruistic (vs. familial) donations and is attributable to a stronger belief that the organ supply is sufficiently met with deceased donations under opt-out (vs. opt-in). Our research advances insights into the unintended consequences of default nudges and suggests ways to mitigate them.",
+     "citations": null,
+     "found_via": [
+      "pubmed"
+     ],
+     "pmid": "41163788",
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1093/pnasnexus/pgaf311",
+     "short_cite": "Güntürkün et al. (2025)"
+    },
+    {
+     "title": "Comparing the effects of defaults in organ donation systems",
+     "authors": [
+      "H.P. van Dalen",
+      "Kène Henkens"
+     ],
+     "year": 2014,
+     "doi": "10.1016/j.socscimed.2014.01.052",
+     "url": null,
+     "venue": "Social Science & Medicine",
+     "kind": "article",
+     "abstract": null,
+     "citations": 98,
+     "found_via": [
+      "openalex"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1016/j.socscimed.2014.01.052",
+     "short_cite": "Dalen & Henkens (2014)"
+    },
+    {
+     "title": "Do Defaults Save Lives?",
+     "authors": [
+      "Johnson, Eric J.",
+      "Goldstein, Daniel"
+     ],
+     "year": 2003,
+     "doi": "10.1126/science.1091721",
+     "url": "https://doi.org/10.1126/science.1091721",
+     "venue": "Science",
+     "kind": "journal-article",
+     "abstract": null,
+     "citations": 1628,
+     "found_via": [
+      "crossref"
+     ],
+     "pmid": null,
+     "bibliographic_verified": false,
+     "verification_notes": [],
+     "main_finding": null,
+     "limitations": [],
+     "claims_supported": [],
+     "study_design": null,
+     "sample_size": null,
+     "id": "doi:10.1126/science.1091721",
+     "short_cite": "Johnson & Goldstein (2003)"
+    }
+   ],
+   "similarity": {
+    "backend": "gemini",
+    "max": {
+     "topic": 0.679
+    },
+    "nearest": {
+     "topic": "HM-20261116-02"
+    },
+    "duplicates": []
+   },
+   "total": 51.78,
+   "blockers": []
   }
  ],
  "rejected": [
