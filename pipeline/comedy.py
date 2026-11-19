@@ -273,8 +273,8 @@ class ComedyProduction(Production):
                 facts.append({**f, "source_ids": [x.id for x in hit]})
             else:
                 L.info(f"[{self.pid}] fact dropped (quote not in its abstract): {str(f.get('text'))[:120]}")
-        if len(facts) < 2:
-            raise TopicRejected("fewer than two facts could be quoted from the abstracts")
+        if not facts:
+            raise TopicRejected("no fact could be quoted from the abstracts")
         core = {"scenes": [{"scene": i, "narration": f["text"].strip()} for i, f in enumerate(facts, 1)],
                 "claims": [{"text": f["text"].strip(), "source_ids": f.get("source_ids", [])} for f in facts],
                 "central_claim": r.get("central_fact") or facts[0]["text"]}
@@ -286,7 +286,7 @@ class ComedyProduction(Production):
             good = [c.claim for c in fact.checks if c.status == "supported"]
             bad = [c.claim for c in fact.checks if c.status != "supported"]
             draft, removed = cut_sentences(core, bad)
-            if not removed or len(draft["scenes"]) < 2 or not good:
+            if not removed or not draft["scenes"] or not good:  # one verified fact is enough for a Short
                 break
             draft["central_claim"] = good[0]
             again = fact_checker.check_script(draft, fact.sources, self.llm, topic["topic"])
@@ -345,12 +345,12 @@ class ComedyProduction(Production):
         if problems:  # lines that still misstate a fact are removed; never published wrong
             drop = {int(p.get("scene", 0)) for p in problems}
             kept = [sc for i, sc in enumerate(scenes, 1) if i not in drop]
-            if len(kept) < 6 or not any(sc["fact"] for sc in kept):
+            if len(kept) < 6 or not any(sc["fact"] for sc in kept):  # a cut may leave 6 scenes
                 raise TopicRejected(f"the Hindi script kept misstating the facts: {problems[:2]}")
             L.warning(f"[{self.pid}] removed {len(drop)} line(s) that misstated a fact")
             scenes = kept
-        if len(scenes) < 7:
-            raise TopicRejected("the comedy script came out too short (fewer than 7 scenes)")
+        if len(scenes) < (6 if problems else 7):  # 7 when written; 6 is fine after removing a wrong line
+            raise TopicRejected("the script came out too short")
         for i, sc in enumerate(scenes, 1):
             sc["scene"] = i
             sc["beat"] = "hook" if i == 1 else "conclusion" if i == len(scenes) else BEATS[min(i - 1, len(BEATS) - 2)]
