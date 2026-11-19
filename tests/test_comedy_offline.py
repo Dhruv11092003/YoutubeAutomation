@@ -137,6 +137,7 @@ class ComedyOfflineTest(unittest.TestCase):
         self.assertFalse(crit, crit)
         self.assertTrue(Path(d["video"]).exists())
         self.assertIn("IST", d["metadata"]["posting_time"])
+        self.assertNotIn("http", d["metadata"]["description"])  # no links (YouTube asks to verify them)
         self.assertEqual(d["youtube"]["status"].split(":")[0], "skipped")
         hist = json.loads((self.tmp / "data" / "hi_history.json").read_text())
         self.assertEqual(hist["videos"][-1]["production_id"], "HM-TEST-01-HI")

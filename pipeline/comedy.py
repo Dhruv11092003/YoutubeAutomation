@@ -454,20 +454,14 @@ class ComedyProduction(Production):
                           purpose="comedy_metadata")
         title = re.sub(r"\s+", " ", m.get("title") or sc["working_title"]).strip()[:90]
         tags = []
-        for h in ["#Shorts", "#HindiFacts", "#Funny"] + (m.get("hashtags") or []):
+        for h in ["#Shorts", "#HindiFacts", "#Facts"] + (m.get("hashtags") or []):
             h = "#" + re.sub(r"[^A-Za-z0-9]", "", h)
             if len(h) > 2 and h.lower() not in [x.lower() for x in tags]:
                 tags.append(h)
-        refs = []
-        for s in fact.get("sources", []):
-            if s.get("claims_supported"):
-                link = f"https://doi.org/{s['doi']}" if s.get("doi") else (s.get("url") or "")
-                refs.append(f"• {s.get('short_cite')}: {s.get('title')} {link}".strip())
-        desc = [m.get("summary", "").strip(), "", "असली फ़ैक्ट: " + fact.get("central_claim", ""), ""]
-        if refs:
-            desc += ["Research:"] + refs[:4] + [""]
-        desc += ["ओरिजिनल एनिमेशन, कॉमेडी स्क्रिप्ट और रिसर्च चिंटू का ज्ञान की टीम की। आवाज़ AI से बनी है।", " ".join(tags[:5])]
-        meta = {"title": title, "alt_titles": m.get("alt_titles", []), "description": "\n".join(desc).strip(),
+        desc = [m.get("summary", "").strip(), "",
+                "ओरिजिनल एनिमेशन, स्क्रिप्ट और रिसर्च: चिंटू का ज्ञान। आवाज़ AI से बनी है।", " ".join(tags[:5])]
+        from .metadata import no_links
+        meta = {"title": title, "alt_titles": m.get("alt_titles", []), "description": no_links("\n".join(desc)),
                 "hashtags": tags[:5], "tags": (m.get("tags") or [])[:15], "pinned_comment": m.get("pinned_comment", ""),
                 "posting_time": posting_time_ist(self.s.channel),
                 "altered_content_disclosure": self.d["monetization"]["disclosure"].get("status") == "required"}
