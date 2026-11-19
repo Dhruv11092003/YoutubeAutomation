@@ -45,14 +45,14 @@ def group_words(words: list[tuple[str, float, float]], max_words: int = 5, max_c
 
 
 def build_ass(words: list[tuple[str, float, float]], look: Look, keywords: set[str] | None = None,
-              style: str | None = None) -> str:
+              style: str | None = None, y_margin: int = 640) -> str:
     style = style or look.subtitle_style
     keywords = {_clean(k) for k in (keywords or set())}
     acc = _ass_color(look.accent)
     white = _ass_color((255, 255, 255))
     yellow = _ass_color((255, 214, 10))
     muted = _ass_color((150, 155, 165))
-    y_margin = 640  # centre-low: above the Shorts UI and the bottom vignette
+    # y_margin 640 = centre-low: above the Shorts UI and the bottom vignette (the comedy channel uses the floor area)
     from . import lang
     font = lang.caption_font()
     spacing = 1 if lang.is_english() else 0  # letter spacing breaks Devanagari shaping (matras, conjuncts)
@@ -101,9 +101,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return header + "\n".join(lines) + "\n"
 
 
-def write_ass(path: Path, words, look: Look, keywords=None, style=None) -> Path:
+def write_ass(path: Path, words, look: Look, keywords=None, style=None, y_margin: int = 640) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(build_ass(words, look, keywords, style), encoding="utf-8")
+    path.write_text(build_ass(words, look, keywords, style, y_margin), encoding="utf-8")
     return path
 
 

@@ -320,6 +320,18 @@ if __name__ == "__main__":
 
 
 class TestPacingAndSafety(unittest.TestCase):
+    def test_cut_finds_paraphrased_unverified_claims(self):
+        from pipeline.make_short import cut_sentences
+        s = {"scenes": [{"scene": 1, "narration": "Tetris can block a flashback."},
+                        {"scene": 2, "narration": "Volunteers watched footage. One group played Tetris for twenty minutes."},
+                        {"scene": 3, "narration": "Players had fewer intrusive memories, cut by half."}], "claims": []}
+        d, n = cut_sentences(s, ["Another group played Tetris for twenty minutes.",
+                                 "Playing Tetris after distress reduces intrusive memories by half.",
+                                 "Anatomists at the University of Sofia mapped a model."])
+        self.assertEqual(n, 2)
+        self.assertEqual([x["narration"] for x in d["scenes"]], ["Tetris can block a flashback.", "Volunteers watched footage."])
+        self.assertEqual(d["hook"], "Tetris can block a flashback.")
+
     def test_long_scene_is_split_at_sentence(self):
         from pipeline.scriptwriter import split_long_scenes
         s = {"scenes": [{"scene": 1, "beat": "hook", "narration": "One two three four five six seven. Eight nine ten eleven twelve thirteen fourteen."},
@@ -420,6 +432,36 @@ class TestFreeProviderRouter(unittest.TestCase):
         r = self._router([g, Groq()], gemini=g)
         with mock.patch.object(LLM, "CACHE", Path(tempfile.mkdtemp())):
             self.assertEqual(r.json("x", purpose="setup_check"), {"ok": True, "by": "groq"})
+
+    def test_writing_prefers_open_models_over_gemini_lite(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from pipeline import llm as LLM
+        seen = []
+
+        class Gem:
+            def generate(self, *a, lite=True, **k):
+                seen.append(("gemini", lite))
+                if not lite:
+                    raise LLM.LLMUnavailable("flash quota exhausted")
+                return '{"by": "lite"}'
+
+        class Groq:
+            name = "groq"
+
+            def complete(self, *a):
+                seen.append(("groq", None))
+                return '{"by": "groq"}'
+
+        g = Gem()
+        r = self._router([g, Groq()], gemini=g)
+        with mock.patch.object(LLM, "CACHE", Path(tempfile.mkdtemp())):
+            self.assertEqual(r.json("x", purpose="script_write"), {"by": "groq"})
+            self.assertEqual(seen, [("gemini", False), ("groq", None)])
+            seen.clear()
+            self.assertEqual(r.json("y", purpose="claim_extract"), {"by": "lite"})
+            self.assertEqual(seen, [("gemini", True)])
 
     def test_all_fail_raises(self):
         from pipeline import llm as LLM

@@ -169,7 +169,107 @@ def sfx(kind: str, seed: int = 0) -> np.ndarray:
         env = np.linspace(0, 1, ln) ** 2.5
         x = noise * env * 0.25
         return np.stack([x, x], axis=1).astype(np.float32)
+    if kind in COMIC:
+        return COMIC[kind](rng)
     raise ValueError(kind)
+
+
+def _st(x: np.ndarray, gain: float = 1.0) -> np.ndarray:
+    return (np.stack([x, x], axis=1) * gain).astype(np.float32)
+
+
+def _boing(rng):
+    tt = np.arange(int(0.7 * SR)) / SR
+    f = 150 + 90 * np.exp(-tt * 3) * np.sin(2 * np.pi * 9 * tt) + 60 * tt
+    return _st(np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 4.5), 0.45)
+
+
+def _pop(rng):
+    tt = np.arange(int(0.09 * SR)) / SR
+    f = 900 * np.exp(-tt * 25) + 250
+    return _st(np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 40), 0.5)
+
+
+def _ding(rng):
+    tt = np.arange(int(0.9 * SR)) / SR
+    x = (np.sin(2 * np.pi * 1568 * tt) + 0.4 * np.sin(2 * np.pi * 3136 * tt)) * np.exp(-tt * 5)
+    return _st(x, 0.28)
+
+
+def _slide(up: bool):
+    def f_(rng):
+        tt = np.arange(int(0.55 * SR)) / SR
+        k = tt / tt[-1]
+        f = (420 + 1000 * k) if up else (1400 - 1000 * k)
+        x = np.sin(2 * np.pi * np.cumsum(f * (1 + 0.02 * np.sin(2 * np.pi * 7 * tt))) / SR)
+        return _st(x * np.sin(np.pi * k) ** 0.5, 0.25)
+    return f_
+
+
+def _buzz(rng):
+    tt = np.arange(int(0.8 * SR)) / SR
+    saw = 2 * ((620 * tt + 0.3 * np.sin(2 * np.pi * 11 * tt)) % 1) - 1
+    return _st(saw * (0.6 + 0.4 * np.sin(2 * np.pi * 13 * tt)) * np.sin(np.pi * tt / tt[-1]), 0.12)
+
+
+def _rimshot(rng):
+    out = np.zeros(int(1.1 * SR), dtype=np.float32)
+    for at, f0 in ((0.0, 190), (0.18, 150)):
+        tt = np.arange(int(0.25 * SR)) / SR
+        hit = np.sin(2 * np.pi * f0 * np.exp(-tt * 6) * tt * 3) * np.exp(-tt * 18)
+        p0 = int(at * SR)
+        out[p0:p0 + len(hit)] += hit * 0.5
+    tt = np.arange(int(0.75 * SR)) / SR
+    cym = np.diff(rng.normal(0, 1, len(tt) + 1)) * np.exp(-tt * 5) * 0.12
+    p0 = int(0.34 * SR)
+    out[p0:p0 + len(cym)] += cym[:len(out) - p0]
+    return _st(out)
+
+
+def _crash(rng):
+    tt = np.arange(int(0.6 * SR)) / SR
+    noise = np.convolve(rng.normal(0, 1, len(tt)), np.ones(6) / 6, mode="same")
+    thump = np.sin(2 * np.pi * 70 * tt) * np.exp(-tt * 12)
+    return _st(noise * np.exp(-tt * 9) * 0.35 + thump * 0.5)
+
+
+COMIC = {"boing": _boing, "pop": _pop, "ding": _ding, "slide_up": _slide(True), "slide_down": _slide(False),
+         "buzz": _buzz, "rimshot": _rimshot, "crash": _crash}
+
+
+def playful_score(duration: float, seed: int, bpm: float = 116) -> np.ndarray:
+    """Original bouncy background score for the comedy channel: plucked major-pentatonic melody over a walking bass."""
+    rng = np.random.default_rng(seed)
+    n = int(duration * SR) + SR
+    out = np.zeros((n, 2), dtype=np.float32)
+    beat = 60.0 / bpm
+    root = rng.choice([261.63, 293.66, 329.63, 349.23])
+    scale = [0, 2, 4, 7, 9, 12, 14, 16]
+    chords = [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14]]
+
+    def pluck(freq, ln, gain, pan):
+        tt = np.arange(int(ln * SR)) / SR
+        x = (np.sin(2 * np.pi * freq * tt) + 0.3 * np.sin(4 * np.pi * freq * tt)) * np.exp(-tt * 9)
+        return np.stack([x * gain * (1 - pan), x * gain * pan], axis=1)
+
+    t, i = 0.0, 0
+    while t < duration + beat:
+        ch = chords[(i // 8) % 4]
+        p0 = int(t * SR)
+        if i % 2 == 0:  # walking bass on the beat
+            b = pluck(root / 2 * 2 ** (ch[(i // 2) % 3] / 12), beat * 0.9, 0.5, 0.5)
+            out[p0:p0 + len(b)] += b[:max(0, n - p0)]
+        if rng.random() < 0.7:  # melody on eighths
+            note = scale[rng.integers(0, len(scale))]
+            m = pluck(root * 2 ** (note / 12), beat * 0.45, 0.22, 0.35 + 0.3 * rng.random())
+            out[p0:p0 + len(m)] += m[:max(0, n - p0)]
+        t += beat / 2
+        i += 1
+    out = out[:int(duration * SR)]
+    fade = int(min(1.5, duration / 4) * SR)
+    out[-fade:] *= np.linspace(1, 0, fade)[:, None]
+    peak = np.max(np.abs(out)) or 1
+    return (out / peak * 0.5).astype(np.float32)
 
 
 def write_stereo(path: Path, audio: np.ndarray, sr: int = SR) -> Path:

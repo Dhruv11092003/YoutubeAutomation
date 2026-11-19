@@ -72,6 +72,61 @@ def new_production_id(work_root: Path) -> str:
     return f"HM-{day}-{n:02d}"
 
 
+_STOP = set("the a an of to in and or is are was were that this it its for on with by as at be from you your".split())
+
+
+def _words(t: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9']+", t.lower()) if w not in _STOP and len(w) > 2}
+
+
+_NUMBERISH = set("half third quarter double twice triple one two three four five six seven eight nine ten twenty thirty "
+                  "forty fifty hundred thousand million percent minutes hours days weeks years".split())
+
+
+def _weight(w: str) -> float:
+    return 3.0 if w in _NUMBERISH or any(ch.isdigit() for ch in w) else 1.0
+
+
+def cut_sentences(script: dict, bad: list[str], replace: dict[str, str] | None = None) -> tuple[dict, int]:
+    """Remove, for each unverified claim, the narrated sentence that carries it (best word overlap, so a claim the
+    checker paraphrased is still found). Returns the new script and how many sentences were removed."""
+    draft = json.loads(json.dumps(script))
+    sents = [(i, j, x) for i, sc in enumerate(draft["scenes"])
+             for j, x in enumerate(re.split(r"(?<=[.!?])\s+", sc["narration"].strip())) if x]
+    drop, swap = set(), {}
+    for b, text in (replace or {}).items():
+        bw = _words(b)
+        if not bw or not text.strip():
+            continue
+        score = lambda t: sum(_weight(w) for w in bw & _words(t[2])) / sum(_weight(w) for w in bw)
+        best = max(sents, key=score, default=None)
+        if best and score(best) >= 0.3:
+            swap[(best[0], best[1])] = text.strip()
+    for b in bad:
+        bw = _words(b)
+        if not bw:
+            continue
+        score = lambda t: sum(_weight(w) for w in bw & _words(t[2])) / sum(_weight(w) for w in bw)
+        best = max(sents, key=score, default=None)
+        if best and score(best) >= 0.3:
+            drop.add((best[0], best[1]))
+    drop -= set(swap)
+    if not drop and not swap:
+        return script, 0
+    for i, sc in enumerate(draft["scenes"]):
+        sc["narration"] = " ".join(swap.get((si, j), x) for (si, j, x) in sents
+                                   if si == i and (si, j) not in drop).strip()
+    draft["scenes"] = [sc for sc in draft["scenes"] if sc["narration"]]
+    for k, sc in enumerate(draft["scenes"], 1):
+        sc["scene"] = k
+    if draft["scenes"]:
+        draft["hook"] = draft["scenes"][0]["narration"]
+    gone = [x for (si, j, x) in sents if (si, j) in drop]
+    draft["claims"] = [c for c in draft.get("claims", []) if not any(
+        len(_words(c.get("text", "")) & _words(g)) >= 0.6 * max(1, len(_words(c.get("text", "")))) for g in gone)]
+    return draft, len(drop) + len(swap)
+
+
 class Production:
     def __init__(self, pid: str, settings, llm, steer: dict | None = None):
         self.pid, self.s, self.llm, self.steer = pid, settings, llm, steer or {}
@@ -218,6 +273,10 @@ class Production:
             script, fact = self._cut_unverified(script, fact, sources, topic)
             if script is not before and fact.verdict == "pass":
                 script, fact = self._smooth_after_cut(script, fact, sources, topic, plan)
+        if fact.verdict != "pass":
+            for c in fact.checks:
+                if c.status != "supported":
+                    L.warning(f"[{self.pid}] final claim {c.status}: {c.claim[:160]} | {'; '.join(c.problems)[:240]}")
         script = scriptwriter.split_long_scenes(script)
         script.pop("_similarity", None)
         self.mark("script", script=script, fact=fact.to_dict(), editorial=ed, script_attempts=attempts,
@@ -228,31 +287,29 @@ class Production:
             L.warning(f"[{self.pid}] sources: {[(x.short_cite, x.title[:60]) for x in sources[:8]]}")
             raise TopicRejected(f"fact-check rejected the topic: {fact.notes}")
 
-    def _cut_unverified(self, script, fact, sources, topic):
-        """Last resort after the revision rounds: delete the sentences that carry claims we could not verify
-        (never the central claim), then re-check. Honest and shorter beats fluent and unverified."""
-        from .source_manager import title_similarity
-        bad = [c.claim for c in fact.checks if c.status in ("unsupported", "unverifiable")]
-        if not bad:
-            return script, fact
-        draft = json.loads(json.dumps(script))
-        removed = 0
-        for sc in draft["scenes"]:
-            sents = re.split(r"(?<=[.!?])\s+", sc["narration"])
-            keep = [x for x in sents if not any(title_similarity(x, b) > 0.55 or b.lower() in x.lower() for b in bad)]
-            removed += len(sents) - len(keep)
-            sc["narration"] = " ".join(keep).strip()
-        draft["scenes"] = [sc for sc in draft["scenes"] if sc["narration"]]
-        if not removed or len(draft["scenes"]) < 5:
-            return script, fact
-        draft["claims"] = [c for c in draft.get("claims", []) if not any(title_similarity(c.get("text", ""), b) > 0.55 for b in bad)]
-        for i, sc in enumerate(draft["scenes"], 1):
-            sc["scene"] = i
-        draft["hook"] = draft["scenes"][0]["narration"]
-        draft["word_count"] = scriptwriter.word_count(draft)
-        again = fact_checker.check_script(draft, sources, self.llm, topic["topic"])
-        L.info(f"[{self.pid}] removed {removed} unverified sentence(s); fact-check now {again.verdict}")
-        return (draft, again) if again.verdict != "reject" else (script, fact)
+    def _cut_unverified(self, script, fact, sources, topic, rounds: int = 3):
+        """Last resort after the revision rounds: delete the sentences that carry claims we could not verify, then
+        re-check; repeated (the checker re-reads the shorter script and can flag another sentence). Never below 5
+        scenes. Honest and shorter beats fluent and unverified."""
+        for rnd in range(rounds):
+            # round 1 may use the checker's evidence-based safer wording; later rounds only delete
+            ok = ("needs_hedging", "contested_needs_caveat") + (("unsupported",) if rnd == 0 else ())
+            soften = {c.claim: c.suggestion for c in fact.checks
+                      if c.status in ok and getattr(c, "suggestion", "") and not c.suggestion.startswith("Keep only")}
+            cut = [c.claim for c in fact.checks if c.claim not in soften and c.status in
+                   ("unsupported", "unverifiable", "needs_hedging", "contested_needs_caveat")]
+            draft, removed = cut_sentences(script, cut, soften)
+            if not removed or len(draft["scenes"]) < 5:
+                return script, fact
+            draft["word_count"] = scriptwriter.word_count(draft)
+            again = fact_checker.check_script(draft, sources, self.llm, topic["topic"])
+            L.info(f"[{self.pid}] removed or softened {removed} unverified sentence(s); fact-check now {again.verdict}")
+            if again.verdict == "reject":
+                return script, fact
+            script, fact = draft, again
+            if fact.verdict == "pass":
+                break
+        return script, fact
 
     def _smooth_after_cut(self, script, fact, sources, topic, plan):
         """Cutting unverified sentences can leave gaps and an abrupt ending. One constrained rewrite: fix transitions,
@@ -614,7 +671,7 @@ def main(argv=None) -> int:
         L.error(str(exc))
         return 2
     count = a.count or s.channel.get("videos_per_run", 1)
-    if a.group and not a.pillar:
+    if a.group and not a.pillar and s.channel.get("format") != "stickman_comedy":
         import random
         from .topic_selector import GROUPS
         w = {}
@@ -628,11 +685,16 @@ def main(argv=None) -> int:
     steer = {"content_pillar": a.pillar, "storytelling_format": a.storytelling_format, "hook_type": a.hook, "topic": a.topic}
     results, rc = [], 0
     ids = [a.resume] if a.resume else []
+    cls, suffix = Production, ""
+    if s.channel.get("format") == "stickman_comedy":  # the Hindi comedy channel: its own niche and production line
+        from .comedy import ComedyProduction as cls
+        suffix = "-HI"
+        steer["content_pillar"] = None if a.group else steer["content_pillar"]
     for i in range(count if not a.resume else 1):
-        pid = ids[0] if ids else new_production_id(s.work_dir)
+        pid = ids[0] if ids else new_production_id(s.work_dir) + suffix
         (s.work_dir / pid).mkdir(parents=True, exist_ok=True)
         try:
-            results.append(Production(pid, s, llm, steer).run())
+            results.append(cls(pid, s, llm, steer).run())
         except Exception as exc:
             results.append({"production_id": pid, "status": "failed", "error": str(exc)[:300]})
             rc = 1

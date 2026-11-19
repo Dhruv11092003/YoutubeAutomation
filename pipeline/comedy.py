@@ -1,0 +1,487 @@
+"""Hindi stick-figure comedy channel: funny, relatable Shorts built on VERIFIED facts (a separate niche and audience
+from the English channel; owner-approved 2026-11-18).
+
+Flow (same research and fact-check as the English channel, then comedy on top):
+  topic   -> a funny, India-relatable question that peer-reviewed research can answer
+  research-> the shared research engine (English sources)
+  script  -> 1) an English FACT CORE (2-5 plain facts, each from a source abstract) checked by the fact-checker
+             2) a Hindi comedy script whose factual lines may only say what a verified fact says
+             3) a line-by-line meaning check (Hindi line vs English fact), then a comedy rubric
+  visuals -> original stick-figure animation (pipeline/stickman.py), playful score, comic sound effects
+Jokes are exaggerated, obviously fictional situations around the facts; facts themselves are never exaggerated.
+"""
+from __future__ import annotations
+
+import json
+import random
+import re
+from dataclasses import asdict
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from . import asset_manager as AM
+from . import audio_processor as AP
+from . import brand_system as B
+from . import fact_checker, log, scene_render, stickman, subtitles, topic_history, video_editor
+from .make_short import Production, TopicRejected, cut_sentences, slug
+from .settings import ROOT
+from .source_manager import Source, title_similarity
+
+L = log.get(__name__)
+HIST = ROOT / "data" / "hi" / "history.json"
+PILLARS = {
+    "body_funny": "funny things your own body does (hiccups, yawns, goosebumps, stomach growls, sneezes, brain freeze)",
+    "agar_aisa_ho": "'what if' questions answered with real science (what if you never slept, ate only sugar, stopped blinking)",
+    "desi_science": "the science inside everyday Indian life (chai, spicy food, monsoon, mosquitoes, ceiling fans, crowded trains)",
+    "food_science": "what food really does to you (sugar, spicy chilli, cold water, chocolate, late-night snacks)",
+    "sleep_brain": "sleep, dreams, phones at night, boredom, memory, exam-time brain",
+    "animal_facts": "surprising animal behaviour Indians see every day (crows, street dogs, cows, lizards, pigeons, mosquitoes)",
+}
+FRIEND_VOICE = {"mummy": "female", "teacher": "female", "papa": "low", "doctor": "low", "dost": "male"}
+BEATS = ["hook", "explanation", "example", "explanation", "example", "explanation", "example", "conclusion"]
+
+TOPIC_PROMPT = """You plan a Hindi YouTube Shorts channel for India: an original stick-figure comedy where the hero
+({hero}) gets into funny situations that reveal a REAL, research-backed fact. Audience: Indian teens and young adults.
+Area for this video: {pillar} — {pillar_desc}.
+Propose 8 topics. Each must be (a) funny and visual, (b) relatable to everyday Indian life, (c) answerable from
+peer-reviewed research (we only state what a paper's abstract says).
+Do NOT repeat any of these past or rejected topics: {avoid}
+Return JSON {{"candidates": [{{"topic": "<English, specific>", "hook_hi": "<the question in conversational Hindi,
+Devanagari, max 8 words>", "angle": "<the surprising fact we expect>", "search_queries": ["<3 short English
+academic search queries>"], "funny": <1-10>, "relatable": <1-10>, "researchable": <1-10>}}]}}"""
+
+FACT_PROMPT = """Topic: {topic}. Expected angle: {angle}.
+From the SOURCES below, write the FACT CORE for a short comedy video: 2-5 plain English sentences. Every fact MUST
+come from an abstract below: copy the exact supporting words from that abstract into "quote" (word for word), and
+write "text" as a simple sentence that says no more than the quote. Never use your own knowledge: if the abstracts
+do not answer the topic, return fewer facts (or none). No numbers, places or details missing from the quote; no
+"always"/"proves". The first fact is the main surprising one.
+SOURCES:
+{sources}
+Return JSON {{"central_fact": "<the main fact>", "facts": [{{"text": "<one sentence>", "quote": "<exact words from the
+abstract>", "source_ids": ["S1"]}}]}}"""
+
+SCRIPT_PROMPT = """Write a Hindi YouTube Short script ({lo}-{hi} seconds, about {wlo}-{whi} spoken words) for an original
+stick-figure comedy channel. Hero: {hero} (a cheerful stick man with one curl of hair and an orange muffler).
+Topic: {topic}
+VERIFIED FACTS (the ONLY facts you may state; say them simply, never add numbers, details or stronger words):
+{facts}
+STYLE: natural spoken Hindi as young Indians talk (common English words are fine but write EVERYTHING in Devanagari,
+e.g. "फ़ोन", "साइंस"). Desi humour: exaggerated, obviously fictional situations with {hero}, his mummy, papa, a
+dost, a doctor or a teacher; reactions; a callback punchline at the end. Fast: 7-10 scenes, each 4-14 words, one
+picture per scene.
+STORY (most important): ONE continuous mini-story, not a list of facts and jokes. Follow {hero} through one
+situation from start to end: (1) a funny problem happens to him, (2) he or someone asks "but why?", (3) the facts
+come out as the answer INSIDE the story (a doctor, mummy, a dost or the narrator explains while {hero} reacts),
+(4) {hero} uses what he learned and it goes comically wrong or right, (5) punchline. Every scene follows from the
+previous one; each joke is a reaction to what just happened.
+RULES:
+- Scene 1: the funny question or situation, max 8 words, no greeting, no "क्या आप जानते हैं".
+- Every verified fact appears once, said PLAINLY and completely in one scene (so a viewer could repeat it to a
+  friend), usually by the narrator, the doctor or the teacher, in a scene whose "fact" is its id (F1, F2...). Never
+  replace the fact with a different scientific idea, and never leave it half-said. Scenes without a fact are jokes:
+  they must be obviously comic exaggeration, never a factual-sounding claim.
+- Kid-safe and kind: no insults to any religion, caste, region, gender or body; no adult jokes; no dangerous stunts
+  anyone could copy; no medical advice.
+- Last scene: a punchline that ties back to scene 1.
+Each scene picks its animation from these lists ONLY:
+  action: {actions}
+  expression: {expressions}
+  props (0-2): {props}
+  set: {sets}
+  with (optional second character): {friends}
+  camera: {cameras}
+  sfx: {sfx}
+  speaker: narrator (tells the story) | hero ({hero} speaks) | friend (the second character speaks)
+  reaction: optional big meme text on screen, max 3 Hindi words (e.g. "भाई क्या?!", "ओ नो!") — use in 3-5 scenes
+Return JSON {{"title_hi": "<short Hindi working title>", "scenes": [{{"narration": "", "speaker": "narrator",
+ "fact": "F1 or null", "action": "", "expression": "", "props": [], "set": "", "with": null, "with_action": "",
+ "with_expression": "", "reaction": "", "camera": "", "sfx": ""}}]}}"""
+
+CHECK_PROMPT = """You check a Hindi comedy script against its verified English facts.
+FACTS:
+{facts}
+SCENES:
+{scenes}
+For every scene answer: if it has a fact id, does the Hindi line state that fact correctly WITHOUT adding numbers,
+details or stronger claims? If it has no fact id, is it clearly a joke (not something a viewer would take as a real
+fact)? Also flag anything unkind, unsafe or adult.
+Return JSON {{"results": [{{"scene": <number>, "ok": true, "problem": ""}}]}}"""
+
+REVIEW_PROMPT = """You are the head writer of a Hindi comedy Shorts channel (India, teens and young adults). Score this
+stick-figure script 1-5 on: hook (first 2 seconds make you stay), funny (would people laugh and share it on
+WhatsApp), clarity (one easy-to-follow story, not facts and jokes taking turns), fact_kept (the real fact is clear), relatable (Indian everyday life),
+ending (punchline lands). Be strict.
+SCRIPT:
+{script}
+Return JSON {{"scores": {{"hook": 0, "funny": 0, "clarity": 0, "fact_kept": 0, "relatable": 0, "ending": 0}},
+ "biggest_problem": "", "fixes": ["<specific rewrite instruction>"]}}"""
+
+REVISE_PROMPT = """Improve this Hindi stick-figure comedy script. Keep the same JSON format and the same verified facts
+(never add a new fact, number or detail). Apply these fixes:
+{fixes}
+VERIFIED FACTS:
+{facts}
+SCRIPT JSON:
+{script}
+Return the full improved JSON {{"title_hi": "", "scenes": [...]}}"""
+
+META_PROMPT = """Write YouTube metadata for a Hindi stick-figure comedy Short for Indian viewers.
+Script: \"\"\"{script}\"\"\"
+Real fact behind it: {fact}
+Rules: title in natural Hindi (Devanagari; common English words fine), max 55 characters, funny and curious, honest
+(no fake promises), at most one emoji. Summary: 2 short Hindi sentences. Pinned comment: a fun Hindi question that
+invites replies. Tags: 12 search terms mixing Hindi and English (e.g. "hindi facts", "रोचक तथ्य").
+Return JSON {{"title": "", "alt_titles": ["", ""], "summary": "", "hashtags": ["<2-3, English letters>"],
+ "tags": [], "pinned_comment": ""}}"""
+
+
+def _sources_text(sources: list[Source]) -> str:
+    return "\n".join(f"[S{i}] {s.short_cite}: {s.title}\nAbstract: {(s.abstract or '')[:1400]}"
+                     for i, s in enumerate(sources, 1))
+
+
+def _facts_text(facts: list[dict]) -> str:
+    return "\n".join(f"F{i}: {f['text']}" for i, f in enumerate(facts, 1))
+
+
+def words(text: str) -> int:
+    return len(text.split())
+
+
+def history() -> dict:
+    return topic_history.load(HIST)
+
+
+def posting_time_ist(channel: dict) -> str:
+    tz = ZoneInfo("Asia/Kolkata")
+    now = datetime.now(timezone.utc).astimezone(tz)
+    for day in range(3):
+        for s in channel.get("posting_times_ist", ["19:15"]):
+            h, m = map(int, s.split(":"))
+            cand = (now + timedelta(days=day)).replace(hour=h, minute=m, second=0, microsecond=0)
+            if cand > now + timedelta(minutes=45):
+                return cand.strftime("%A %b %d, %I:%M %p IST")
+    return "19:15 IST"
+
+
+def voice_for(scene: dict, channel: dict) -> tuple[str, float]:
+    v = channel.get("voices", {})
+    if scene["speaker"] == "hero":
+        return v.get("hero", "edge:hi-IN-MadhurNeural|+18Hz"), 1.06
+    if scene["speaker"] == "friend" and scene.get("with"):
+        kind = FRIEND_VOICE.get(scene["with"], "male")
+        return v.get(kind, {"female": "edge:hi-IN-SwaraNeural", "low": "edge:hi-IN-MadhurNeural|-12Hz"}.get(
+            kind, "edge:hi-IN-MadhurNeural|+6Hz")), 1.0
+    return channel["voice"]["primary"], 1.0
+
+
+def clean_script(raw: dict, n_facts: int) -> list[dict]:
+    scenes = []
+    for i, sc in enumerate(raw.get("scenes") or []):
+        text = re.sub(r"\s+", " ", str(sc.get("narration") or "")).strip()
+        if not text:
+            continue
+        spec = stickman.clean_scene(sc, len(scenes))
+        fact = str(sc.get("fact") or "").strip().upper()
+        fact = fact if re.fullmatch(r"F\d+", fact) and 1 <= int(fact[1:]) <= n_facts else None
+        sfx = sc.get("sfx") if sc.get("sfx") in AP.COMIC or sc.get("sfx") in ("whoosh", "hit") else None
+        scenes.append({**spec, "narration": text, "fact": fact, "sfx": sfx})
+    return scenes
+
+
+class ComedyProduction(Production):
+    """Same production machinery (stages, checkpoints, QC, monetization guard, Drive, private upload) with the
+    comedy channel's own topics, script, visuals, sound and history."""
+
+    def __init__(self, pid, settings, llm, steer=None):
+        super().__init__(pid, settings, llm, steer)
+        self.history = history()
+        self.hero = settings.channel.get("hero_name") or "चिंटू"
+
+    # ---------------------------------------------------------------- plan & topic
+    def stage_plan(self):
+        ch = self.s.channel
+        hist = self.history["videos"]
+        recent = [v.get("pillar") for v in hist[-3:]]
+        opts = [p for p in PILLARS if p not in recent] or list(PILLARS)
+        pillar = self.steer.get("content_pillar") if self.steer.get("content_pillar") in PILLARS else random.choice(opts)
+        plan = {"content_pillar": pillar, "narration_voice": ch["voice"]["primary"],
+                "narration_target_wpm": ch["voice"]["target_wpm"], "pause_style": ch["voice"].get("pause_style", "brisk"),
+                "target_duration_range": ch["production"]["duration_range"], "storytelling_format": "stickman_comedy",
+                "hook_type": "comic_question", "music_style": "playful", "subtitle_style": "phrase_based",
+                "editing_style": "comic_cuts", "visual_approach": "original_animation"}
+        self.mark("plan", plan=plan)
+
+    def stage_topic(self):
+        plan = self.d["plan"]
+        if self.steer.get("topic"):
+            topic = {"topic": self.steer["topic"], "angle": self.steer.get("angle", ""), "pillar": plan["content_pillar"],
+                     "search_queries": self.steer.get("search_queries") or [self.steer["topic"]], "steered": True}
+            return self.mark("topic", topic=topic)
+        avoid = [v.get("topic") for v in self.history["videos"]] + self.history.get("rejected", [])
+        r = self.llm.json(TOPIC_PROMPT.format(hero=self.hero, pillar=plan["content_pillar"],
+                                              pillar_desc=PILLARS[plan["content_pillar"]], avoid=json.dumps(avoid[-60:])),
+                          temperature=0.9, purpose="comedy_topics")
+        cands = [c for c in r.get("candidates", []) if c.get("topic") and c.get("search_queries")
+                 and not any(title_similarity(c["topic"], a or "") > 0.8 for a in avoid)]
+        if not cands:
+            raise RuntimeError("no comedy topic candidates")
+        score = lambda c: 1.2 * float(c.get("funny", 5)) + float(c.get("relatable", 5)) + 1.5 * float(c.get("researchable", 5))
+        best = max(cands, key=score)
+        topic = {"topic": best["topic"], "angle": best.get("angle", ""), "hook_hi": best.get("hook_hi", ""),
+                 "pillar": plan["content_pillar"], "search_queries": best["search_queries"][:3],
+                 "sensitivity": "none", "score": round(score(best), 1)}
+        L.info(f"[{self.pid}] comedy topic: {topic['topic']} ({topic['hook_hi']}) score {topic['score']}")
+        self.mark("topic", topic=topic)
+
+    def _next_topic(self, reason: str) -> bool:
+        attempts = self.state.setdefault("topic_attempts", [])
+        attempts.append({"topic": self.d.get("topic", {}).get("topic"), "reason": reason[:500]})
+        if self.d.get("topic", {}).get("steered") or len(attempts) >= self.s.channel["production"].get("max_topic_attempts", 3):
+            return False
+        h = history()
+        h.setdefault("rejected", []).append(self.d.get("topic", {}).get("topic"))
+        topic_history.save(h, HIST)
+        self.history = h
+        self.state["done"] = [st for st in self.state["done"] if st == "plan"]
+        for k in ("topic", "sources", "research_credibility", "script", "fact", "editorial", "script_attempts"):
+            self.d.pop(k, None)
+        self.save()
+        L.warning(f"[{self.pid}] topic rejected ({reason[:160]}); trying the next topic ({len(attempts) + 1})")
+        return True
+
+    # ---------------------------------------------------------------- facts + Hindi comedy script
+    def _fact_core(self, topic: dict, sources: list[Source]):
+        from .evidence_validator import quote_in_text
+        usable = [x for x in sources if x.abstract and len(x.abstract) > 200]
+        if not usable:
+            raise TopicRejected("no source with an abstract to take facts from")
+        by_id = {f"S{i}": x for i, x in enumerate(usable, 1)}
+        by_id.update({x.id: x for x in usable})
+        r = self.llm.json(FACT_PROMPT.format(topic=topic["topic"], angle=topic.get("angle", ""),
+                                             sources=_sources_text(usable)), temperature=0.2, purpose="comedy_facts")
+        facts = []
+        for f in r.get("facts", [])[:6]:
+            ids = [str(i).strip("[] ").upper() if str(i).strip("[] ").upper().startswith("S") else str(i).strip()
+                   for i in (f.get("source_ids") or [])]
+            srcs = [by_id[i] for i in ids if i in by_id]
+            # mechanical gate before any model judgement: the quote must really be in a cited abstract
+            hit = [x for x in srcs if f.get("quote") and quote_in_text(f["quote"], x.abstract)]
+            if f.get("text") and hit:
+                facts.append({**f, "source_ids": [x.id for x in hit]})
+            else:
+                L.info(f"[{self.pid}] fact dropped (quote not in its abstract): {str(f.get('text'))[:120]}")
+        if len(facts) < 2:
+            raise TopicRejected("fewer than two facts could be quoted from the abstracts")
+        core = {"scenes": [{"scene": i, "narration": f["text"].strip()} for i, f in enumerate(facts, 1)],
+                "claims": [{"text": f["text"].strip(), "source_ids": f.get("source_ids", [])} for f in facts],
+                "central_claim": r.get("central_fact") or facts[0]["text"]}
+        fact = fact_checker.check_script(core, usable, self.llm, topic["topic"])
+        for _ in range(3):
+            if fact.verdict == "pass":
+                break
+            # keep only what verified (a failed central fact is replaced by the first verified one)
+            good = [c.claim for c in fact.checks if c.status == "supported"]
+            bad = [c.claim for c in fact.checks if c.status != "supported"]
+            draft, removed = cut_sentences(core, bad)
+            if not removed or len(draft["scenes"]) < 2 or not good:
+                break
+            draft["central_claim"] = good[0]
+            again = fact_checker.check_script(draft, fact.sources, self.llm, topic["topic"])
+            L.info(f"[{self.pid}] fact core: removed {removed} unverified fact(s); now {again.verdict}")
+            core, fact = draft, again
+        if fact.verdict != "pass":
+            for c in fact.checks:
+                L.warning(f"[{self.pid}] fact {c.status}: {c.claim[:150]} | {'; '.join(c.problems)[:200]}")
+            raise TopicRejected(f"the facts did not verify ({fact.verdict}): {fact.notes[:2]}")
+        return [{"text": sc["narration"]} for sc in core["scenes"]], fact
+
+    def _check_lines(self, scenes: list[dict], facts: list[dict]) -> list[dict]:
+        txt = "\n".join(f"{i}. [{sc['fact'] or 'joke'}] {sc['narration']}" for i, sc in enumerate(scenes, 1))
+        r = self.llm.json(CHECK_PROMPT.format(facts=_facts_text(facts), scenes=txt), temperature=0.0,
+                          purpose="comedy_check")
+        return [x for x in r.get("results", []) if not x.get("ok", True)]
+
+    def _review(self, scenes: list[dict]) -> dict:
+        txt = "\n".join(f"{i}. ({sc['speaker']}, {sc['action']}) {sc['narration']}" + (f"  [screen: {sc['reaction']}]"
+                        if sc["reaction"] else "") for i, sc in enumerate(scenes, 1))
+        r = self.llm.json(REVIEW_PROMPT.format(script=txt), temperature=0.2, purpose="comedy_review")
+        sc_ = {k: float(v) for k, v in (r.get("scores") or {}).items() if isinstance(v, (int, float))}
+        avg = sum(sc_.values()) / len(sc_) if sc_ else 0.0
+        low = [k for k, v in sc_.items() if v < 3]
+        return {"passed": avg >= 3.5 and not low, "rubric": sc_, "average": round(avg, 2), "low": low,
+                "biggest_problem": r.get("biggest_problem", ""), "fixes": r.get("fixes", [])[:5],
+                "editorial_score": round(avg / 5 * 100, 1)}
+
+    def stage_script(self):
+        plan, topic, sources = self.d["plan"], self.d["topic"], self._sources()
+        facts, fact = self._fact_core(topic, sources)
+        lo, hi = plan["target_duration_range"]
+        wpm = plan["narration_target_wpm"]
+        args = dict(lo=lo, hi=hi, wlo=int(lo * wpm / 60), whi=int(hi * wpm / 60 * 0.9), hero=self.hero,
+                    topic=f"{topic['topic']} (hook idea: {topic.get('hook_hi', '')})", facts=_facts_text(facts),
+                    actions=", ".join(stickman.ACTIONS), expressions=", ".join(stickman.EXPRESSIONS),
+                    props=", ".join(stickman.PROPS), sets=", ".join(stickman.SETS), friends=", ".join(stickman.FRIENDS),
+                    cameras=", ".join(stickman.CAMERAS), sfx=", ".join(list(AP.COMIC) + ["whoosh"]))
+        raw = self.llm.json(SCRIPT_PROMPT.format(**args), temperature=0.85, purpose="comedy_script")
+        scenes = clean_script(raw, len(facts))
+        attempts = []
+        for rnd in range(3):
+            problems = self._check_lines(scenes, facts)
+            ed = self._review(scenes)
+            attempts.append({"round": rnd, "line_problems": problems, "editorial": ed["average"], "passed": ed["passed"]})
+            fixes = [f"Scene {p.get('scene')}: {p.get('problem')}" for p in problems] + ([] if ed["passed"] else ed["fixes"])
+            if not fixes or rnd == 2:
+                break
+            new = self.llm.json(REVISE_PROMPT.format(fixes="\n".join(f"- {f}" for f in fixes), facts=_facts_text(facts),
+                                                     script=json.dumps({"title_hi": raw.get("title_hi"), "scenes": scenes},
+                                                                       ensure_ascii=False)),
+                                temperature=0.6, purpose="comedy_revise")
+            cand = clean_script(new, len(facts))
+            if len(cand) >= 7:
+                raw, scenes = new, cand
+        if problems:  # lines that still misstate a fact are removed; never published wrong
+            drop = {int(p.get("scene", 0)) for p in problems}
+            kept = [sc for i, sc in enumerate(scenes, 1) if i not in drop]
+            if len(kept) < 6 or not any(sc["fact"] for sc in kept):
+                raise TopicRejected(f"the Hindi script kept misstating the facts: {problems[:2]}")
+            L.warning(f"[{self.pid}] removed {len(drop)} line(s) that misstated a fact")
+            scenes = kept
+        if len(scenes) < 7:
+            raise TopicRejected("the comedy script came out too short (fewer than 7 scenes)")
+        for i, sc in enumerate(scenes, 1):
+            sc["scene"] = i
+            sc["beat"] = "hook" if i == 1 else "conclusion" if i == len(scenes) else BEATS[min(i - 1, len(BEATS) - 2)]
+        text = " ".join(sc["narration"] for sc in scenes)
+        ed["similarity"] = topic_history.similarity_report(
+            {"production_id": self.pid, "topic": topic["topic"], "angle": topic.get("angle", ""), "hook": scenes[0]["narration"],
+             "script": text, "conclusion": scenes[-1]["narration"], "examples": []}, self.history,
+            self.llm if hasattr(self.llm, "client") else None)
+        script = {"production_id": self.pid, "topic": topic["topic"], "angle": topic.get("angle", ""),
+                  "pillar": topic["pillar"], "sensitivity": "none", "working_title": raw.get("title_hi") or topic["topic"],
+                  "hook": scenes[0]["narration"], "hook_type": "comic_question", "story_format": "stickman_comedy",
+                  "structure": [sc["beat"] for sc in scenes], "scenes": scenes, "facts": facts,
+                  "claims": [{"text": f["text"]} for f in facts], "central_claim": fact.central_claim,
+                  "word_count": words(text), "examples": [], "editor_note": ed.get("biggest_problem", "")}
+        self.mark("script", script=script, fact=fact.to_dict(), editorial=ed, script_attempts=attempts,
+                  sources=[s.to_dict() for s in fact.sources])
+
+    # ---------------------------------------------------------------- visuals & sound
+    def stage_storyboard(self):
+        wpm = self.d["plan"]["narration_target_wpm"]
+        scenes = []
+        for sc in self.d["script"]["scenes"]:
+            voice, speed = voice_for(sc, self.s.channel)
+            spec = {k: sc[k] for k in ("action", "expression", "props", "set", "camera", "reaction", "with", "with_action",
+                                       "with_expression", "speaker")}
+            scenes.append({"scene": sc["scene"], "narration": sc["narration"], "beat": sc["beat"], "visual_type": "graphic",
+                           "template": f"stickman:{sc['action']}", "spec": spec, "voice": voice, "speed": speed,
+                           "sfx": sc.get("sfx"), "estimated_duration": round(words(sc["narration"]) / wpm * 60 + 0.4, 2),
+                           "visual_description": f"{sc['action']} / {sc['set']} / {', '.join(sc['props'])}",
+                           "subtitle_emphasis": []})
+        self.mark("storyboard", storyboard={"scenes": scenes, "music_mood": "playful", "art_direction": "stick figures"})
+
+    def stage_assets(self):
+        look = B.look_for(self.pid, "phrase_based", [])
+        assets = [AM.original(f"original:{self.pid}:scene{sc['scene']}", "animation",
+                              f"stick-figure animation scene {sc['scene']}", sc["scene"]) for sc in self.d["storyboard"]["scenes"]]
+        assets += [AM.original(f"original:{self.pid}:score", "music", "procedural playful score"),
+                   AM.original(f"original:{self.pid}:sfx", "sfx", "synthesized comic sound effects")]
+        self.mark("assets", storyboard=self.d["storyboard"], assets=[asdict(a) for a in assets], look=asdict(look))
+
+    def stage_audio(self):
+        nar, board, timing = self.d["narration"], self.d["storyboard"], self.d["timing"]
+        events = [{"kind": "pop", "at": 0.05, "gain": 0.8}]
+        for i, (sc, tm) in enumerate(zip(board["scenes"], timing)):
+            if i > 0:
+                events.append({"kind": "whoosh", "at": max(0.0, tm["start"] - 0.2), "gain": 0.4})
+            if sc["spec"].get("reaction"):
+                events.append({"kind": "pop", "at": tm["start"] + 0.3, "gain": 0.7})
+            if sc.get("sfx"):
+                events.append({"kind": sc["sfx"], "at": tm["start"] + 0.15, "gain": 0.8})
+        events.append({"kind": "rimshot", "at": max(0.0, nar["duration"] - 1.0), "gain": 0.6})
+        work = self.dir / "audio"
+        clean = AP.process_narration(Path(nar["path"]), work / "narration.wav")
+        music = AP.write_stereo(work / "score.wav", AP.playful_score(nar["duration"], int(self.d["look"]["seed"])))
+        fx = AP.build_sfx_track(events, nar["duration"], work / "sfx.wav")
+        final = AP.mix(clean, music, fx, work / "final_mix.wav", music_gain_db=-16.0)
+        loud = AP.measure_loudness(final)
+        res = {"final": str(final), "narration": str(clean), "music": str(music), "sfx": str(fx),
+               "loudness": {k: v for k, v in loud.items() if not k.startswith("_")}, "music_style": "playful",
+               "music_source": "original procedural score (generated; no licence required)",
+               "voice_music_margin_db": round(AP.music_to_voice_ratio(clean, -16.0), 1)}
+        self.mark("audio", audio=res)
+
+    def stage_render(self):
+        look = B.Look(**self.d["look"])
+        board, timing, nar = self.d["storyboard"], self.d["timing"], self.d["narration"]
+        fps = B.FPS
+        total = int(round(nar["duration"] * fps))
+        bounds = [0] + [int(round(tm["start"] * fps)) for tm in timing[1:]] + [total]
+        words_all = [(w[0], w[1], w[2]) for s_ in nar["sentences"] for w in s_["words"]]
+        work = self.dir / "scenes"
+        work.mkdir(exist_ok=True)
+        clips = []
+        seed = int(look.seed)
+        for i, sc in enumerate(board["scenes"]):
+            nfr = max(1, bounds[i + 1] - bounds[i])
+            dur, t0 = nfr / fps, bounds[i] / fps
+            rel = [(w, a - t0, b - t0) for w, a, b in words_all if t0 <= a < t0 + dur]
+            out = work / f"scene_{i + 1:02d}.mp4"
+            stickman.render_scene(sc["spec"], dur, rel, out, i, seed=seed, reaction_at=min(0.3, dur * 0.25))
+            clips.append(out)
+            sc["duration"], sc["rendered"] = round(dur, 3), True
+        joined = scene_render.concat(clips, self.dir / "joined.mp4")
+        vdur = float(video_editor.probe(joined)["format"]["duration"])
+        if abs(vdur - nar["duration"]) > 0.25:
+            raise RuntimeError(f"joined video is {vdur:.2f}s but narration is {nar['duration']:.2f}s")
+        ass = subtitles.write_ass(self.dir / "subtitles.ass", words_all, look, set(), y_margin=430)
+        srt = subtitles.write_srt(self.dir / "captions.srt", words_all)
+        name = f"{self.pid}_{slug(self.d['topic']['topic'])}.mp4"
+        final = video_editor.finalize(joined, Path(self.d["audio"]["final"]), ass, nar["duration"], self.dir / name)
+        thumb = self.dir / f"{self.pid}_thumbnail.jpg"
+        video_editor._run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "0.8", "-i", str(final), "-frames:v", "1",
+                           "-q:v", "3", str(thumb)])
+        self.mark("render", video=str(final), subtitles=str(ass), captions=str(srt), thumbnail=str(thumb), storyboard=board)
+
+    # ---------------------------------------------------------------- metadata & history
+    def stage_metadata(self):
+        sc, fact = self.d["script"], self.d["fact"]
+        text = " ".join(s["narration"] for s in sc["scenes"])
+        m = self.llm.json(META_PROMPT.format(script=text, fact=fact.get("central_claim", "")), temperature=0.6,
+                          purpose="comedy_metadata")
+        title = re.sub(r"\s+", " ", m.get("title") or sc["working_title"]).strip()[:90]
+        tags = []
+        for h in ["#Shorts", "#HindiFacts", "#Funny"] + (m.get("hashtags") or []):
+            h = "#" + re.sub(r"[^A-Za-z0-9]", "", h)
+            if len(h) > 2 and h.lower() not in [x.lower() for x in tags]:
+                tags.append(h)
+        refs = []
+        for s in fact.get("sources", []):
+            if s.get("claims_supported"):
+                link = f"https://doi.org/{s['doi']}" if s.get("doi") else (s.get("url") or "")
+                refs.append(f"• {s.get('short_cite')}: {s.get('title')} {link}".strip())
+        desc = [m.get("summary", "").strip(), "", "असली फ़ैक्ट: " + fact.get("central_claim", ""), ""]
+        if refs:
+            desc += ["Research:"] + refs[:4] + [""]
+        desc += ["ओरिजिनल एनिमेशन, कॉमेडी स्क्रिप्ट और रिसर्च चिंटू का ज्ञान की टीम की। आवाज़ AI से बनी है।", " ".join(tags[:5])]
+        meta = {"title": title, "alt_titles": m.get("alt_titles", []), "description": "\n".join(desc).strip(),
+                "hashtags": tags[:5], "tags": (m.get("tags") or [])[:15], "pinned_comment": m.get("pinned_comment", ""),
+                "posting_time": posting_time_ist(self.s.channel),
+                "altered_content_disclosure": self.d["monetization"]["disclosure"].get("status") == "required"}
+        self.mark("metadata", metadata=meta)
+
+    def stage_record(self):
+        sc = self.d["script"]
+        topic_history.add({"production_id": self.pid, "generated_at": datetime.now(timezone.utc).isoformat(),
+                           "status": self.d["final_status"], "topic": sc["topic"], "angle": sc.get("angle", ""),
+                           "pillar": sc["pillar"], "hook": sc["hook"], "hook_type": sc["hook_type"],
+                           "format": sc["story_format"], "structure": sc["structure"],
+                           "script": " ".join(s["narration"] for s in sc["scenes"]), "examples": [],
+                           "conclusion": sc["scenes"][-1]["narration"], "title": self.d["metadata"]["title"],
+                           "actions": [s["action"] for s in sc["scenes"]], "quality_score": self.d["qc"]["score"],
+                           "youtube": self.d.get("youtube", {}).get("video_id")}, HIST,
+                          llm=self.llm if hasattr(self.llm, "client") else None)
+        self.mark("record")
