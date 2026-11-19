@@ -6,7 +6,7 @@
   "hero_name": "चिंटू",
   "language": "hi",
   "audience": "India; Hindi-speaking teens and young adults",
-  "samples_approved": false,
+  "samples_approved": true,
   "voice": {
     "primary": "edge:hi-IN-MadhurNeural",
     "fallback": "edge:hi-IN-SwaraNeural",
@@ -32,5 +32,6 @@
   "posting_times_ist": [
     "19:15",
     "20:45"
-  ]
+  ],
+  "samples_approved_at": "2026-11-19 (owner: go live)"
 }
