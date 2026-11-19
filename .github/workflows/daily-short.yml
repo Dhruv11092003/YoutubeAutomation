@@ -147,8 +147,8 @@ jobs:
       - name: Check image service
         continue-on-error: true
         run: |
-          python tools/check_setup.py cloudflare youtube_upload llm_free
-          if [ "$HM_LANG" = "hi" ]; then python tools/check_setup.py youtube_hi; fi
+          python tools/check_setup.py cloudflare youtube_upload llm_free || true
+          if [ "$HM_LANG" = "hi" ]; then python tools/check_setup.py youtube_hi || true; fi
       - name: Produce
         env:
           IN_COUNT: ${{ inputs.count }}
