@@ -296,7 +296,9 @@ def _features(d, sk, who: str, t: float, scale: float):
         _poly(d, [(n[0] + 14, n[1] + 10), (n[0] + 36, n[1] + 12), tail], fill=(242, 120, 40), w=4)
     elif who == "mummy":
         _circle(d, (hx, hy - r - 10), 24, fill=INK, outline=None)
-        _circle(d, (hx, hy - r * 0.45), 5, fill=(220, 30, 50), outline=None)
+        from . import lang
+        if not lang.is_english():
+            _circle(d, (hx, hy - r * 0.45), 5, fill=(220, 30, 50), outline=None)
         n = sk["neck"]
         d.line([((n[0] - 30) * S, (n[1] + 4) * S), ((sk["hip"][0] + 26) * S, (sk["hip"][1] - 10) * S)],
                fill=(210, 40, 120), width=12 * S)

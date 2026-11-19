@@ -24,13 +24,15 @@ from zoneinfo import ZoneInfo
 from . import asset_manager as AM
 from . import audio_processor as AP
 from . import brand_system as B
-from . import fact_checker, log, scene_render, stickman, subtitles, topic_history, video_editor
+from . import fact_checker, log, metadata, scene_render, stickman, subtitles, topic_history, video_editor
 from .make_short import Production, TopicRejected, cut_sentences, slug
 from .settings import ROOT
 from .source_manager import Source, title_similarity
 
 L = log.get(__name__)
 HIST = ROOT / "data" / "hi" / "history.json"
+HIST_EN = ROOT / "data" / "en_story" / "history.json"
+STATS = ROOT / "data" / "channel_stats.json"
 PILLARS = {
     "body_funny": "surprising things your own body does (hiccups, yawns, goosebumps, stomach growls, sneezes, brain freeze)",
     "agar_aisa_ho": "'what if' questions answered with real science (what if you never slept, ate only sugar, stopped blinking)",
@@ -38,6 +40,14 @@ PILLARS = {
     "food_science": "what food really does to you (sugar, spicy chilli, cold water, chocolate, late-night snacks)",
     "sleep_brain": "sleep, dreams, phones at night, boredom, memory, exam-time brain",
     "animal_facts": "surprising animal behaviour Indians see every day (crows, street dogs, cows, lizards, pigeons, mosquitoes)",
+}
+PILLARS_EN = {
+    "body_funny": "surprising things your own body does (hiccups, yawns, goosebumps, stomach growls, sneezes, brain freeze)",
+    "agar_aisa_ho": "'what if' questions answered with real science (what if you never slept, ate only sugar, stopped blinking)",
+    "desi_science": "the hidden science of everyday things (coffee, hot showers, rain, fridges, microwaves, traffic)",
+    "food_science": "what food really does to you (sugar, spicy peppers, cold water, chocolate, late-night snacks)",
+    "sleep_brain": "sleep, dreams, phones at night, boredom, memory, the brain before a test",
+    "animal_facts": "surprising behaviour of animals people see every day (crows, dogs, cats, squirrels, pigeons, bees)",
 }
 FRIEND_VOICE = {"mummy": "female", "teacher": "female", "papa": "low", "doctor": "low", "dost": "male"}
 BEATS = ["hook", "explanation", "example", "explanation", "example", "explanation", "example", "conclusion"]
@@ -137,6 +147,119 @@ Return JSON {{"title": "", "alt_titles": ["", ""], "summary": "", "hashtags": ["
  "tags": [], "pinned_comment": ""}}"""
 
 
+TOPIC_PROMPT_EN = """You plan an English YouTube Shorts series for a US audience ("The Hidden Mind" stick-figure
+stories): an original stick-figure explainer where the hero ({hero}) runs into everyday situations that reveal a
+REAL, research-backed fact that makes people say "wait, really?". Audience: US teens and young adults. Goal: people
+watch to the end and rewatch.
+Area for this video: {pillar} — {pillar_desc}.
+Propose 8 topics. Each must be (a) genuinely surprising and visual, (b) something people see or do every day,
+(c) answerable from peer-reviewed research (we only state what a paper's abstract says).
+Do NOT repeat any of these past or rejected topics: {avoid}
+Return JSON {{"candidates": [{{"topic": "<specific>", "hook_hi": "<the question as the video opens with it, max 8
+words>", "angle": "<the surprising fact we expect>", "search_queries": ["<3 short academic search queries>"],
+"curious": <1-10>, "relatable": <1-10>, "researchable": <1-10>}}]}}"""
+
+SCRIPT_PROMPT_EN = """Write an English YouTube Short script ({lo}-{hi} seconds, about {wlo}-{whi} spoken words) for
+"The Hidden Mind" stick-figure stories. Hero: {hero} (a curious stick figure with one curl of hair and an orange
+scarf).
+Topic: {topic}
+VERIFIED FACTS (the ONLY facts you may state; say them simply, never add numbers, details or stronger words):
+{facts}
+GOAL: INTERESTING over funny. Viewers must want to know what comes next, watch to the end and rewatch. Natural,
+conversational American English, short sentences. Light humour only where it fits; never force a joke.
+STORY: ONE continuous curiosity story, 7-10 scenes, each 4-14 words, one picture per scene:
+(1) a surprising question or moment {hero} (and the viewer) has lived, (2) the mystery deepens ("but why?"),
+(3) the facts are revealed as the answer, one clear reveal at a time (narrator, doctor or teacher explains while
+{hero} reacts), (4) {hero} notices it in his own life, (5) a closing line that twists or loops back to scene 1 so
+the video makes people rewatch. Every scene follows from the previous one. Open a new "wait, why?" every 2-3 scenes.
+RULES:
+- Scene 1: the question or moment, max 8 words, no greeting, no "Did you know".
+- Every verified fact appears once, said PLAINLY and completely in one scene, in a scene whose "fact" is its id
+  (F1, F2...). Never replace the fact with a different scientific idea, and never leave it half-said. Scenes without
+  a fact are story beats or reactions, never a factual-sounding claim.
+- Kind and safe: no insults to any group; nothing adult; nothing dangerous anyone could copy; no medical advice.
+Each scene picks its animation from these lists ONLY:
+  action: {actions}
+  expression: {expressions}
+  props (0-2): {props}
+  set: {sets}
+  with (optional second character; mummy = mom, papa = dad, dost = friend): {friends}
+  camera: {cameras}
+  sfx: {sfx}
+  speaker: narrator (tells the story) | hero ({hero} speaks) | friend (the second character speaks)
+  reaction: optional big text on screen at a reveal, max 3 words (e.g. "WAIT, WHAT?!", "NO WAY") — 2-4 scenes
+Return JSON {{"title_hi": "<short working title>", "scenes": [{{"narration": "", "speaker": "narrator",
+ "fact": "F1 or null", "action": "", "expression": "", "props": [], "set": "", "with": null, "with_action": "",
+ "with_expression": "", "reaction": "", "camera": "", "sfx": ""}}]}}"""
+
+META_PROMPT_EN = """Write YouTube metadata for an English stick-figure Short from "The Hidden Mind" (US audience).
+Script: \"\"\"{script}\"\"\"
+Real fact behind it: {fact}
+Rules: title max 55 characters: a concrete, surprising moment plus curiosity (e.g. "This Crow Stole My Sandwich (On
+Purpose)"), honest (no fake promises), no ALL CAPS words, at most one emoji. Summary: 2 short sentences. Pinned comment:
+an interesting question that invites replies. Tags: 12 search terms.
+Return JSON {{"title": "", "alt_titles": ["", ""], "summary": "", "hashtags": ["<2-3>"], "tags": [],
+ "pinned_comment": ""}}"""
+
+
+def english() -> bool:
+    from . import lang
+    return lang.is_english()
+
+
+def hist_path() -> Path:
+    return HIST_EN if english() else HIST
+
+
+def pillars() -> dict:
+    return PILLARS_EN if english() else PILLARS
+
+
+def prompt(name: str) -> str:
+    """The prompt for the current language (English story slot or the Hindi channel)."""
+    if english():
+        if name in ("TOPIC_PROMPT", "SCRIPT_PROMPT", "META_PROMPT"):
+            return globals()[name + "_EN"]
+        t = globals()[name]
+        for a, b in (("Hindi Shorts channel for India (teens and young adults)", "Shorts channel for the US (teens and young adults)"),
+                     ("Indian everyday\nlife", "everyday life"), ("Indian everyday life", "everyday life"),
+                     ("a Hindi Shorts script", "an English Shorts script"), ("the Hindi line", "the English line"),
+                     ("Hindi stick-figure", "English stick-figure")):
+            t = t.replace(a, b)
+        return t
+    return globals()[name]
+
+
+def story_cfg(channel: dict) -> dict:
+    """Hero name and voices: the Hindi channel keeps them at the top level, the English story slot under story_format."""
+    if english():
+        return {"hero_name": "Milo", "voices": {}, **(channel.get("story_format") or {})}
+    return {"hero_name": channel.get("hero_name") or "चिंटू", "voices": channel.get("voices", {})}
+
+
+def pillar_weights(hist: dict, recent: list[str]) -> dict:
+    """More of what works: average public views per pillar (from data/channel_stats.json, refreshed daily by the
+    analytics run) raise that pillar's chance; untried pillars keep a fair chance; the last pillar is skipped."""
+    names = list(pillars())
+    try:
+        stats = json.loads(STATS.read_text(encoding="utf-8"))
+    except Exception:
+        stats = {}
+    views = {v["id"]: v.get("views", 0) for ch in stats.values() for v in ch.get("videos", [])
+             if v.get("privacy") == "public"}
+    by = {}
+    for v in hist.get("videos", []):
+        if v.get("youtube") in views:
+            by.setdefault(v.get("pillar"), []).append(views[v["youtube"]])
+    avg = {p: sum(x) / len(x) for p, x in by.items() if x}
+    top = max(avg.values(), default=0) or 1
+    w = {p: (1.0 + 3.0 * avg[p] / top) if p in avg else 1.5 for p in names}
+    for p in recent[-1:]:
+        if p in w and len(w) > 1:
+            w[p] = 0.0
+    return w
+
+
 def _sources_text(sources: list[Source]) -> str:
     return "\n".join(f"[S{i}] {s.short_cite}: {s.title}\nAbstract: {(s.abstract or '')[:1400]}"
                      for i, s in enumerate(sources, 1))
@@ -151,7 +274,7 @@ def words(text: str) -> int:
 
 
 def history() -> dict:
-    return topic_history.load(HIST)
+    return topic_history.load(hist_path())
 
 
 def posting_time_ist(channel: dict) -> str:
@@ -166,14 +289,20 @@ def posting_time_ist(channel: dict) -> str:
     return "19:15 IST"
 
 
+DEFAULT_VOICES = {
+    "hi": {"hero": "edge:hi-IN-MadhurNeural|+18Hz", "female": "edge:hi-IN-SwaraNeural", "low": "edge:hi-IN-MadhurNeural|-12Hz",
+           "male": "edge:hi-IN-MadhurNeural|+6Hz"},
+    "en": {"hero": "edge:en-US-GuyNeural|+14Hz", "female": "edge:en-US-AriaNeural", "low": "edge:en-US-ChristopherNeural",
+           "male": "edge:en-US-EricNeural"},
+}
+
+
 def voice_for(scene: dict, channel: dict) -> tuple[str, float]:
-    v = channel.get("voices", {})
+    v = {**DEFAULT_VOICES["en" if english() else "hi"], **story_cfg(channel)["voices"]}
     if scene["speaker"] == "hero":
-        return v.get("hero", "edge:hi-IN-MadhurNeural|+18Hz"), 1.06
+        return v["hero"], 1.06
     if scene["speaker"] == "friend" and scene.get("with"):
-        kind = FRIEND_VOICE.get(scene["with"], "male")
-        return v.get(kind, {"female": "edge:hi-IN-SwaraNeural", "low": "edge:hi-IN-MadhurNeural|-12Hz"}.get(
-            kind, "edge:hi-IN-MadhurNeural|+6Hz")), 1.0
+        return v[FRIEND_VOICE.get(scene["with"], "male")], 1.0
     return channel["voice"]["primary"], 1.0
 
 
@@ -198,15 +327,16 @@ class ComedyProduction(Production):
     def __init__(self, pid, settings, llm, steer=None):
         super().__init__(pid, settings, llm, steer)
         self.history = history()
-        self.hero = settings.channel.get("hero_name") or "चिंटू"
+        self.hero = story_cfg(settings.channel)["hero_name"]
 
     # ---------------------------------------------------------------- plan & topic
     def stage_plan(self):
         ch = self.s.channel
         hist = self.history["videos"]
-        recent = [v.get("pillar") for v in hist[-3:]]
-        opts = [p for p in PILLARS if p not in recent] or list(PILLARS)
-        pillar = self.steer.get("content_pillar") if self.steer.get("content_pillar") in PILLARS else random.choice(opts)
+        w = pillar_weights(self.history, [v.get("pillar") for v in hist])
+        pillar = (self.steer.get("content_pillar") if self.steer.get("content_pillar") in pillars()
+                  else random.choices(list(w), weights=[max(x, 0.0) for x in w.values()])[0])
+        L.info(f"[{self.pid}] pillar weights {({k: round(x, 2) for k, x in w.items()})} -> {pillar}")
         plan = {"content_pillar": pillar, "narration_voice": ch["voice"]["primary"],
                 "narration_target_wpm": ch["voice"]["target_wpm"], "pause_style": ch["voice"].get("pause_style", "brisk"),
                 "target_duration_range": ch["production"]["duration_range"], "storytelling_format": "stickman_comedy",
@@ -221,8 +351,9 @@ class ComedyProduction(Production):
                      "search_queries": self.steer.get("search_queries") or [self.steer["topic"]], "steered": True}
             return self.mark("topic", topic=topic)
         avoid = [v.get("topic") for v in self.history["videos"]] + self.history.get("rejected", [])
-        r = self.llm.json(TOPIC_PROMPT.format(hero=self.hero, pillar=plan["content_pillar"],
-                                              pillar_desc=PILLARS[plan["content_pillar"]], avoid=json.dumps(avoid[-60:])),
+        r = self.llm.json(prompt("TOPIC_PROMPT").format(hero=self.hero, pillar=plan["content_pillar"],
+                                                        pillar_desc=pillars()[plan["content_pillar"]],
+                                                        avoid=json.dumps(avoid[-60:], ensure_ascii=False)),
                           temperature=0.9, purpose="comedy_topics")
         cands = [c for c in r.get("candidates", []) if c.get("topic") and c.get("search_queries")
                  and not any(title_similarity(c["topic"], a or "") > 0.8 for a in avoid)]
@@ -243,7 +374,7 @@ class ComedyProduction(Production):
             return False
         h = history()
         h.setdefault("rejected", []).append(self.d.get("topic", {}).get("topic"))
-        topic_history.save(h, HIST)
+        topic_history.save(h, hist_path())
         self.history = h
         self.state["done"] = [st for st in self.state["done"] if st == "plan"]
         for k in ("topic", "sources", "research_credibility", "script", "fact", "editorial", "script_attempts"):
@@ -300,14 +431,14 @@ class ComedyProduction(Production):
 
     def _check_lines(self, scenes: list[dict], facts: list[dict]) -> list[dict]:
         txt = "\n".join(f"{i}. [{sc['fact'] or 'story'}] {sc['narration']}" for i, sc in enumerate(scenes, 1))
-        r = self.llm.json(CHECK_PROMPT.format(facts=_facts_text(facts), scenes=txt), temperature=0.0,
+        r = self.llm.json(prompt("CHECK_PROMPT").format(facts=_facts_text(facts), scenes=txt), temperature=0.0,
                           purpose="comedy_check")
         return [x for x in r.get("results", []) if not x.get("ok", True)]
 
     def _review(self, scenes: list[dict]) -> dict:
         txt = "\n".join(f"{i}. ({sc['speaker']}, {sc['action']}) {sc['narration']}" + (f"  [screen: {sc['reaction']}]"
                         if sc["reaction"] else "") for i, sc in enumerate(scenes, 1))
-        r = self.llm.json(REVIEW_PROMPT.format(script=txt), temperature=0.2, purpose="comedy_review")
+        r = self.llm.json(prompt("REVIEW_PROMPT").format(script=txt), temperature=0.2, purpose="comedy_review")
         sc_ = {k: float(v) for k, v in (r.get("scores") or {}).items() if isinstance(v, (int, float))}
         avg = sum(sc_.values()) / len(sc_) if sc_ else 0.0
         low = [k for k, v in sc_.items() if v < 3]
@@ -325,7 +456,7 @@ class ComedyProduction(Production):
                     actions=", ".join(stickman.ACTIONS), expressions=", ".join(stickman.EXPRESSIONS),
                     props=", ".join(stickman.PROPS), sets=", ".join(stickman.SETS), friends=", ".join(stickman.FRIENDS),
                     cameras=", ".join(stickman.CAMERAS), sfx=", ".join(list(AP.COMIC) + ["whoosh"]))
-        raw = self.llm.json(SCRIPT_PROMPT.format(**args), temperature=0.85, purpose="comedy_script")
+        raw = self.llm.json(prompt("SCRIPT_PROMPT").format(**args), temperature=0.85, purpose="comedy_script")
         scenes = clean_script(raw, len(facts))
         attempts = []
         for rnd in range(3):
@@ -335,7 +466,7 @@ class ComedyProduction(Production):
             fixes = [f"Scene {p.get('scene')}: {p.get('problem')}" for p in problems] + ([] if ed["passed"] else ed["fixes"])
             if not fixes or rnd == 2:
                 break
-            new = self.llm.json(REVISE_PROMPT.format(fixes="\n".join(f"- {f}" for f in fixes), facts=_facts_text(facts),
+            new = self.llm.json(prompt("REVISE_PROMPT").format(fixes="\n".join(f"- {f}" for f in fixes), facts=_facts_text(facts),
                                                      script=json.dumps({"title_hi": raw.get("title_hi"), "scenes": scenes},
                                                                        ensure_ascii=False)),
                                 temperature=0.6, purpose="comedy_revise")
@@ -346,7 +477,7 @@ class ComedyProduction(Production):
             drop = {int(p.get("scene", 0)) for p in problems}
             kept = [sc for i, sc in enumerate(scenes, 1) if i not in drop]
             if len(kept) < 6 or not any(sc["fact"] for sc in kept):  # a cut may leave 6 scenes
-                raise TopicRejected(f"the Hindi script kept misstating the facts: {problems[:2]}")
+                raise TopicRejected(f"the script kept misstating the facts: {problems[:2]}")
             L.warning(f"[{self.pid}] removed {len(drop)} line(s) that misstated a fact")
             scenes = kept
         if len(scenes) < (6 if problems else 7):  # 7 when written; 6 is fine after removing a wrong line
@@ -450,20 +581,22 @@ class ComedyProduction(Production):
     def stage_metadata(self):
         sc, fact = self.d["script"], self.d["fact"]
         text = " ".join(s["narration"] for s in sc["scenes"])
-        m = self.llm.json(META_PROMPT.format(script=text, fact=fact.get("central_claim", "")), temperature=0.6,
+        m = self.llm.json(prompt("META_PROMPT").format(script=text, fact=fact.get("central_claim", "")), temperature=0.6,
                           purpose="comedy_metadata")
         title = re.sub(r"\s+", " ", m.get("title") or sc["working_title"]).strip()[:90]
         tags = []
-        for h in ["#Shorts", "#HindiFacts", "#Facts"] + (m.get("hashtags") or []):
+        base = ["#Shorts", "#science", "#facts"] if english() else ["#Shorts", "#HindiFacts", "#Facts"]
+        for h in base + (m.get("hashtags") or []):
             h = "#" + re.sub(r"[^A-Za-z0-9]", "", h)
             if len(h) > 2 and h.lower() not in [x.lower() for x in tags]:
                 tags.append(h)
-        desc = [m.get("summary", "").strip(), "",
-                "ओरिजिनल एनिमेशन, स्क्रिप्ट और रिसर्च: चिंटू का ज्ञान। आवाज़ AI से बनी है।", " ".join(tags[:5])]
+        credit = ("Original animation, script and research by The Hidden Mind. AI voice narration." if english() else
+                  "ओरिजिनल एनिमेशन, स्क्रिप्ट और रिसर्च: चिंटू का ज्ञान। आवाज़ AI से बनी है।")
+        desc = [m.get("summary", "").strip(), "", credit, " ".join(tags[:5])]
         from .metadata import no_links
         meta = {"title": title, "alt_titles": m.get("alt_titles", []), "description": no_links("\n".join(desc)),
                 "hashtags": tags[:5], "tags": (m.get("tags") or [])[:15], "pinned_comment": m.get("pinned_comment", ""),
-                "posting_time": posting_time_ist(self.s.channel),
+                "posting_time": (metadata.posting_time(self.s.channel) if english() else posting_time_ist(self.s.channel)),
                 "altered_content_disclosure": self.d["monetization"]["disclosure"].get("status") == "required"}
         self.mark("metadata", metadata=meta)
 
@@ -476,6 +609,6 @@ class ComedyProduction(Production):
                            "script": " ".join(s["narration"] for s in sc["scenes"]), "examples": [],
                            "conclusion": sc["scenes"][-1]["narration"], "title": self.d["metadata"]["title"],
                            "actions": [s["action"] for s in sc["scenes"]], "quality_score": self.d["qc"]["score"],
-                           "youtube": self.d.get("youtube", {}).get("video_id")}, HIST,
+                           "youtube": self.d.get("youtube", {}).get("video_id")}, hist_path(),
                           llm=self.llm if hasattr(self.llm, "client") else None)
         self.mark("record")

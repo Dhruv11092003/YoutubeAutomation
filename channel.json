@@ -38,5 +38,12 @@
       50
     ]
   },
-  "style_version": "v2-fast-illustrated"
+  "style_version": "v2-fast-illustrated",
+  "story_format": {
+    "slots": [
+      "science"
+    ],
+    "hero_name": "Milo",
+    "_note": "Owner 2026-11-19: use what worked on the Hindi channel (stick-figure curiosity stories) in the English science slot."
+  }
 }

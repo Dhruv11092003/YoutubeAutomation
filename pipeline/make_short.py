@@ -709,10 +709,15 @@ def main(argv=None) -> int:
     results, rc = [], 0
     ids = [a.resume] if a.resume else []
     cls, suffix = Production, ""
-    if s.channel.get("format") == "stickman_comedy":  # the Hindi comedy channel: its own niche and production line
+    if s.channel.get("format") == "stickman_comedy":  # the Hindi channel: its own niche and production line
         from .comedy import ComedyProduction as cls
         suffix = "-HI"
         steer["content_pillar"] = None if a.group else steer["content_pillar"]
+    elif a.group and a.group in (s.channel.get("story_format") or {}).get("slots", []):
+        # the stick-figure curiosity story that works on the Hindi channel, tested in this English slot
+        from .comedy import ComedyProduction as cls
+        L.info(f"area '{a.group}': stick-figure story format")
+        steer["content_pillar"] = None
     for i in range(count if not a.resume else 1):
         pid = ids[0] if ids else new_production_id(s.work_dir) + suffix
         (s.work_dir / pid).mkdir(parents=True, exist_ok=True)

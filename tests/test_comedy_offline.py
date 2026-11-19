@@ -149,3 +149,82 @@ class ComedyOfflineTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+SCRIPT_EN = {"title_hi": "The stain nobody saw", "scenes": [
+    {"narration": "Ketchup on Milo's shirt. Right before class.", "speaker": "narrator", "fact": None, "action": "shock",
+     "expression": "shocked", "props": ["sweat"], "set": "room", "reaction": "OH NO", "camera": "punch", "sfx": "boing"},
+    {"narration": "Now the whole school will stare at me!", "speaker": "hero", "fact": None, "action": "cry",
+     "expression": "sad", "props": [], "set": "school", "reaction": "", "camera": "shake", "sfx": "slide_down"},
+    {"narration": "In one study, students walked into a room in an embarrassing shirt.", "speaker": "narrator",
+     "fact": "F1", "action": "walk", "expression": "scared", "props": [], "set": "school", "reaction": "",
+     "camera": "slow_zoom", "sfx": "whoosh"},
+    {"narration": "They expected more people to remember the shirt than actually did.", "speaker": "narrator",
+     "fact": "F2", "action": "think", "expression": "confused", "props": ["question"], "set": "school",
+     "reaction": "WAIT, WHAT?!", "camera": "punch", "sfx": "ding"},
+    {"narration": "Honey, nobody even noticed your shirt.", "speaker": "friend", "fact": None, "action": "shrug",
+     "expression": "smug", "props": [], "set": "kitchen", "with": "mummy", "with_action": "point",
+     "with_expression": "happy", "reaction": "", "camera": "none", "sfx": "pop"},
+    {"narration": "We judge from our own view and adjust too little for others.", "speaker": "narrator",
+     "fact": "F3", "action": "mind_blown", "expression": "shocked", "props": ["brain"], "set": "none",
+     "reaction": "NO WAY", "camera": "punch", "sfx": "crash"},
+    {"narration": "So next time, relax. Everyone is busy starring in their own movie.", "speaker": "narrator",
+     "fact": None, "action": "dance", "expression": "happy", "props": ["stars"], "set": "outdoor", "reaction": "",
+     "camera": "slow_zoom", "sfx": "ding"},
+    {"narration": "Still, maybe skip the ketchup before class, Milo.", "speaker": "friend", "fact": None,
+     "action": "facepalm", "expression": "sad", "props": [], "set": "room", "with": "dost", "with_action": "cheer",
+     "with_expression": "happy", "reaction": "HA!", "camera": "punch", "sfx": "rimshot"},
+]}
+
+
+class EnglishStoryOfflineTest(unittest.TestCase):
+    """The same stick-figure story format in the English channel's science slot."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        (self.tmp / "data").mkdir()
+        os.environ.pop("HM_LANG", None)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_english_story_pipeline(self):
+        from pipeline import make_short
+        channel = json.loads((ROOT / "channel.json").read_text())
+        settings = Settings(channel=channel, work_dir=self.tmp / "work", output_dir=self.tmp / "output",
+                            cache_dir=self.tmp / "cache", models_dir=ROOT / ".cache" / "models", offline=True)
+        for d in (settings.work_dir, settings.output_dir):
+            d.mkdir(parents=True, exist_ok=True)
+        responses = {**RESPONSES, "comedy_script": SCRIPT_EN, "comedy_revise": SCRIPT_EN,
+                     "comedy_metadata": {"title": "The Stain Nobody Actually Saw", "alt_titles": [],
+                                         "summary": "Milo is sure everyone saw his shirt. Research says otherwise.",
+                                         "hashtags": ["#psychology"], "tags": ["spotlight effect"],
+                                         "pinned_comment": "When did you last feel watched?"}}
+        stats = self.tmp / "data" / "channel_stats.json"
+        stats.write_text(json.dumps({"X": {"videos": [{"id": "vidA", "views": 500, "privacy": "public"}]}}))
+        hist = self.tmp / "data" / "en_story.json"
+        topic_history.save({"version": 2, "videos": [{"production_id": "P1", "pillar": "animal_facts", "youtube": "vidA"}]},
+                           hist)
+        w = None
+        with mock.patch.object(comedy, "STATS", stats), mock.patch.object(comedy, "HIST_EN", hist):
+            w = comedy.pillar_weights(comedy.history(), ["sleep_brain"])
+        self.assertEqual(w["sleep_brain"], 0.0)                 # the last pillar is skipped
+        self.assertGreater(w["animal_facts"], w["food_science"])  # what got views is favoured
+        with mock.patch.object(research, "search", return_value=[F.PAPER]), \
+             mock.patch.object(research, "crossref_by_doi", return_value=F.PAPER), \
+             mock.patch.object(voice.EdgeEngine, "synth_words", fake_synth_words), \
+             mock.patch.object(comedy, "HIST_EN", hist), mock.patch.object(comedy, "STATS", stats), \
+             mock.patch.object(topic_history, "PATH", self.tmp / "data" / "history.json"), \
+             mock.patch.object(make_short, "load_config", return_value=load_config(root=self.tmp)):
+            prod = comedy.ComedyProduction("HM-TEST-02", settings, ReplayLLM(responses),
+                                           steer={"topic": "Spotlight effect", "search_queries": ["spotlight effect"]})
+            prod.run()
+            d = prod.state["data"]
+        self.assertEqual(prod.hero, "Milo")
+        crit = [c["name"] for c in d["qc"]["checks"] if not c["passed"] and c["critical"]]
+        self.assertFalse(crit, crit)
+        self.assertIn("ET", d["metadata"]["posting_time"])
+        self.assertIn("#science", d["metadata"]["hashtags"])
+        self.assertTrue(all(sc["voice"].startswith("edge:en-US") for sc in d["storyboard"]["scenes"]))
+        self.assertNotIn("http", d["metadata"]["description"])
+        self.assertEqual(json.loads(hist.read_text())["videos"][-1]["production_id"], "HM-TEST-02")
