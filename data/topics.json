@@ -6907,222 +6907,6 @@
    "blockers": []
   },
   {
-   "topic": "The 'Doorway Effect' Memory Gap",
-   "angle": "Why you forget what you went into a room to get the moment you cross the threshold, and how your brain is actually 'segmenting' reality.",
-   "key_study": "Radvansky, G. A., & Copeland, D. E. (2006). Walking through doorways causes forgetting: Further explorations. Quarterly Journal of Experimental Psychology.",
-   "search_queries": [
-    "Radvansky doorway effect memory study",
-    "event segmentation theory memory",
-    "cognitive consequences of walking through doorways"
-   ],
-   "story_format": "unexpected_behaviour",
-   "visual_ideas": "A person walks into a kitchen, looks confused, then cuts to an animated visualization of their brain 'archiving' the previous room's data as they cross the threshold line.",
-   "sensitivity": "none",
-   "scores": {
-    "curiosity": 9,
-    "audience_relevance": 10,
-    "storytelling": 8,
-    "visual_potential": 9,
-    "educational_value": 7,
-    "discussion": 8,
-    "competition": 6,
-    "research_credibility": 10.0,
-    "originality": 2.15,
-    "saturation": 10.0
-   },
-   "pillar": "hidden_science",
-   "proposed_at": "2026-11-18T15:03:36.960434+00:00",
-   "competition_measured": false,
-   "pillar_weight_multiplier": 1.5,
-   "sources": [
-    {
-     "title": "Walking through doorways causes forgetting: Environmental integration",
-     "authors": [
-      "Gabriel A. Radvansky",
-      "Andrea Kay Tamplin",
-      "Sabine A. Krawietz"
-     ],
-     "year": 2010,
-     "doi": "10.3758/pbr.17.6.900",
-     "url": "https://pubmed.ncbi.nlm.nih.gov/21169587/",
-     "venue": "Psychonomic Bulletin & Review",
-     "kind": "article",
-     "abstract": "Memory for objects declines when people move from one location to another (the location updating effect). However, it is unclear whether this is attributable to event model updating or to task demands. The focus here was on the degree of integration for probed-for information with the experienced environment. In prior research, the probes were verbal labels of visual objects. Experiment 1 assessed whether this was a consequence of an item-probe mismatch, as with transfer-appropriate processing. Visual probes were used to better coordinate what was seen with the nature of the memory probe. In Experiment 2, people received additional word pairs to remember, which were less well integrated with the environment, to assess whether the probed-for information needed to be well integrated. The results showed location updating effects in both cases. These data are consistent with an event cognition view that mental updating of a dynamic event disrupts memory.",
-     "citations": 91,
-     "found_via": [
-      "openalex",
-      "pubmed"
-     ],
-     "pmid": "21169587",
-     "bibliographic_verified": false,
-     "verification_notes": [],
-     "main_finding": null,
-     "limitations": [],
-     "claims_supported": [],
-     "study_design": null,
-     "sample_size": null,
-     "id": "doi:10.3758/pbr.17.6.900",
-     "short_cite": "Radvansky et al. (2010)"
-    },
-    {
-     "title": "Walking through Doorways Causes Forgetting: Further Explorations",
-     "authors": [
-      "Radvansky, Gabriel A.",
-      "Krawietz, Sabine A.",
-      "Tamplin, Andrea K."
-     ],
-     "year": 2011,
-     "doi": "10.1080/17470218.2011.571267",
-     "url": "https://doi.org/10.1080/17470218.2011.571267",
-     "venue": "Quarterly Journal of Experimental Psychology",
-     "kind": "journal-article",
-     "abstract": "Previous research using virtual environments has revealed a location-updating effect in which there is a decline in memory when people move from one location to another. Here we assess whether this effect reflects the influence of the experienced context, in terms of the degree of immersion of a person in an environment, as suggested by some work in spatial cognition, or by a shift in context. In Experiment 1, the degree of immersion was reduced by using smaller displays. In comparison, in Experiment 2 an actual, rather than a virtual, environment was used, to maximize immersion. Location-updating effects were observed under both of these conditions. In Experiment 3, the original encoding context was reinstated by having a person return to the original room in which objects were first encoded. However, inconsistent with an encoding specificity account, memory did not improve by reinstating this context. Finally, we did a further analysis of the results of this and previous experiments to assess the differential influence of foregrounding and retrieval interference. Overall, these data are interpreted in terms of the event horizon model of event cognition and memory.",
-     "citations": 116,
-     "found_via": [
-      "crossref"
-     ],
-     "pmid": null,
-     "bibliographic_verified": false,
-     "verification_notes": [],
-     "main_finding": null,
-     "limitations": [],
-     "claims_supported": [],
-     "study_design": null,
-     "sample_size": null,
-     "id": "doi:10.1080/17470218.2011.571267",
-     "short_cite": "Radvansky et al. (2011)"
-    },
-    {
-     "title": "Walking through doorways causes forgetting: Event structure or updating disruption?",
-     "authors": [
-      "Pettijohn, Kyle A.",
-      "Radvansky, Gabriel A."
-     ],
-     "year": 2016,
-     "doi": "10.1080/17470218.2015.1101478",
-     "url": "https://doi.org/10.1080/17470218.2015.1101478",
-     "venue": "Quarterly Journal of Experimental Psychology",
-     "kind": "journal-article",
-     "abstract": "According to event cognition theory, people segment experience into separate event models. One consequence of this segmentation is that when people transport objects from one location to another, memory is worse than if people move across a large location. In two experiments participants navigated through a virtual environment, and recognition memory was tested in either the presence or the absence of a location shift for objects that were recently interacted with (i.e., just picked up or set down). Of particular concern here is whether this location updating effect is due to (a) differences in retention intervals as a result of the navigation process, (b) a temporary disruption in cognitive processing that may occur as a result of the updating processes, or (c) a need to manage multiple event models, as has been suggested in prior research. Experiment 1 explored whether retention interval is driving this effect by recording travel times from the acquisition of an object and the probe time. The results revealed that travel times were similar, thereby rejecting a retention interval explanation. Experiment 2 explored whether a temporary disruption in processing is producing the effect by introducing a 3-second delay prior to the presentation of a memory probe. The pattern of results was not affected by adding a delay, thereby rejecting a temporary disruption account. These results are interpreted in the context of the event horizon model, which suggests that when there are multiple event models that contain common elements there is interference at retrieval, which compromises performance.",
-     "citations": 55,
-     "found_via": [
-      "crossref",
-      "openalex",
-      "pubmed"
-     ],
-     "pmid": "26556012",
-     "bibliographic_verified": false,
-     "verification_notes": [],
-     "main_finding": null,
-     "limitations": [],
-     "claims_supported": [],
-     "study_design": null,
-     "sample_size": null,
-     "id": "doi:10.1080/17470218.2015.1101478",
-     "short_cite": "Pettijohn & Radvansky (2016)"
-    },
-    {
-     "title": "Doorways do not always cause forgetting: a multimodal investigation",
-     "authors": [
-      "Jessica McFadyen",
-      "Christopher Raymond Nolan",
-      "Ellen Pinocy",
-      "David Buteri",
-      "Oliver Baumann"
-     ],
-     "year": 2021,
-     "doi": "10.1186/s40359-021-00536-3",
-     "url": null,
-     "venue": "BMC Psychology",
-     "kind": "article",
-     "abstract": "BACKGROUND: The 'doorway effect', or 'location updating effect', claims that we tend to forget items of recent significance immediately after crossing a boundary. Previous research suggests that such a forgetting effect occurs both at physical boundaries (e.g., moving from one room to another via a door) and metaphysical boundaries (e.g., imagining traversing a doorway, or even when moving from one desktop window to another on a computer). Here, we aimed to conceptually replicate this effect using virtual and physical environments. METHODS: Across four experiments, we measured participants' hit and false alarm rates to memory probes for items recently encountered either in the same or previous room. Experiments 1 and 2 used highly immersive virtual reality without and with working memory load (Experiments 1 and 2, respectively). Experiment 3 used passive video watching and Experiment 4 used active real-life movement. Data analysis was conducted using frequentist as well as Bayesian inference statistics. RESULTS: Across this series of experiments, we observed no significant effect of doorways on forgetting. In Experiment 2, however, signal detection was impaired when participants responded to probes after moving through doorways, such that false alarm rates were increased for mismatched recognition probes. Thus, under working memory load, memory was more susceptible to interference after moving through doorways. CONCLUSIONS: This study presents evidence that is inconsistent with the location updating effect as it has previously been reported. Our findings call into question the generalisability and robustness of this effect to slight paradigm alterations and, indeed, what factors contributed to the effect observed in previous studies.",
-     "citations": 15,
-     "found_via": [
-      "openalex"
-     ],
-     "pmid": null,
-     "bibliographic_verified": false,
-     "verification_notes": [],
-     "main_finding": null,
-     "limitations": [],
-     "claims_supported": [],
-     "study_design": null,
-     "sample_size": null,
-     "id": "doi:10.1186/s40359-021-00536-3",
-     "short_cite": "McFadyen et al. (2021)"
-    },
-    {
-     "title": "Walking through doorways differentially affects recall and familiarity",
-     "authors": [
-      "Sabrina Vanessa Seel",
-      "Alexander Easton",
-      "Anthony McGregor",
-      "Matthew G. Buckley",
-      "Madeline J. Eacott"
-     ],
-     "year": 2018,
-     "doi": "10.1111/bjop.12343",
-     "url": null,
-     "venue": "British Journal of Psychology",
-     "kind": "article",
-     "abstract": "Previous research has reported that walking through a doorway to a new location makes memory for objects and events experienced in the previous location less accurate. This effect, termed the location updating effect, has been used to suggest that location changes are used to mark boundaries between events in memory: memories for objects encountered within the current event are more available than those from beyond an event boundary. Within a computer-generated memory task, participants navigated through virtual rooms, walking through doorways, and interacting with objects. The accuracy and their subjective experience of their memory for the objects (remember/know and confidence) were assessed. The findings showed that shifts in location decreased accurate responses associated with the subjective experience of remembering but not those associated with the experience of knowing, even when considering only the most confident responses in each condition. These findings demonstrate that a shift in location selectively impacts recollection and so contributes to our understanding of boundaries in event memory.",
-     "citations": 14,
-     "found_via": [
-      "openalex"
-     ],
-     "pmid": null,
-     "bibliographic_verified": false,
-     "verification_notes": [],
-     "main_finding": null,
-     "limitations": [],
-     "claims_supported": [],
-     "study_design": null,
-     "sample_size": null,
-     "id": "doi:10.1111/bjop.12343",
-     "short_cite": "Seel et al. (2018)"
-    },
-    {
-     "title": "Do doorways really matter: Investigating memory benefits of event segmentation in a virtual learning environment.",
-     "authors": [
-      "Logie, Matthew R",
-      "Donaldson, David I"
-     ],
-     "year": 2021,
-     "doi": "10.1016/j.cognition.2020.104578",
-     "url": "https://pubmed.ncbi.nlm.nih.gov/33422863/",
-     "venue": "Cognition",
-     "kind": "journal-article",
-     "abstract": "Event segmentation allows the flow of information experienced in life to be partitioned into distinct episodes, facilitating understanding of the world, action within it, and the ability to store information in memory. One basis on which experiences are segmented is the presence of physical boundaries, such as walking through doorways. Previous findings have shown that event segmentation has a significant influence on memory, with better memory for events occurring within a single boundary (compared to events that cross boundaries). By manipulating the features of boundaries and the amount of information presented between boundaries the present research investigates the nature of event boundaries. We make use of a virtual learning environment to present lists of words in virtual rooms, testing memory for the word lists as a function of the presence or absence of spatial-temporal gaps and physical boundaries during encoding (i.e., by maintaining participants within individual rooms or moving them through doorways between rooms). Across four experiments, we show that segmenting information with spatial-temporal gaps results in an increase in clustering (reflecting the structure imposed at encoding) an increase in the number of words remembered during later tests of episodic recall (a memory benefit) and an increase in recalling the words in the order of presentation. Importantly, however, the data show that the presence of doorways is not required for event segmentation to benefit memory: increases in clustering, memory for temporal order and recall performance were found with temporal gaps alone. Furthermore, the results suggest that episodic memory may be optimised if the amount of information between boundaries can be maintained within working memory. We discuss the implications of the findings for Event Segmentation Theory and propose an alternative theoretical account of the episodic memory benefits based on temporal clustering.",
-     "citations": null,
-     "found_via": [
-      "pubmed"
-     ],
-     "pmid": "33422863",
-     "bibliographic_verified": false,
-     "verification_notes": [],
-     "main_finding": null,
-     "limitations": [],
-     "claims_supported": [],
-     "study_design": null,
-     "sample_size": null,
-     "id": "doi:10.1016/j.cognition.2020.104578",
-     "short_cite": "Logie & Donaldson (2021)"
-    }
-   ],
-   "similarity": {
-    "backend": "gemini",
-    "max": {
-     "topic": 0.675
-    },
-    "nearest": {
-     "topic": "HM-20261116-01"
-    },
-    "duplicates": []
-   },
-   "total": 117.34,
-   "blockers": []
-  },
-  {
    "topic": "The 'Familiar Stranger' Effect",
    "angle": "Why you feel a weird sense of social intimacy with the person you see on your morning commute every day, despite never actually speaking to them.",
    "key_study": "Milgram, S. (1977). The familiar stranger: An aspect of urban psychological life. (In The Individual in a Social World).",
@@ -7335,7 +7119,8 @@
     "duplicates": []
    },
    "total": 116.96,
-   "blockers": []
+   "blockers": [],
+   "used": true
   },
   {
    "topic": "The Auditory Looming Bias",
@@ -11475,6 +11260,13 @@
    "pillar": "body_myths",
    "blockers": [
     "fact-check rejected the topic: [\"uncited assertion; independent search found ['Petrov (2022)', 'Brida et al. (2018)', 'Anderson et al. (2001)']\", \"uncited assertion; independent search found ['Hikspoors et al. (2021)', 'Crucean et al. (2026)', 'Kelder et al. (2015)']\", 'central claim is unsupported "
+   ]
+  },
+  {
+   "topic": "The 'Doorway Effect' Memory Gap",
+   "pillar": "hidden_science",
+   "blockers": [
+    "fact-check rejected the topic: ['central claim is unsupported by the verified evidence']"
    ]
   }
  ]
