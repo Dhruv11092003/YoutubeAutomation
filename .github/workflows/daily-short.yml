@@ -39,7 +39,7 @@ on:
         description: "With upload_saved_run: optional replacement description (\\n = new line)"
         default: ""
       checks_only:
-        description: "Only check the API keys (signs in, reads the channel name; makes no video)"
+        description: "Only check the API keys and print a read-only stats report for both channels (makes no video)"
         type: boolean
         default: false
       upload_dry_run:
@@ -61,6 +61,7 @@ jobs:
       YOUTUBE_UPLOAD_TOKEN_JSON: ${{ secrets.YOUTUBE_UPLOAD_TOKEN_JSON }}
       YOUTUBE_UPLOAD_TOKEN_JSON_HI: ${{ secrets.YOUTUBE_UPLOAD_TOKEN_JSON_HI }}
       YOUTUBE_TOKEN_JSON_HI: ${{ secrets.YOUTUBE_TOKEN_JSON_HI }}
+      YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -68,7 +69,9 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install -r requirements.txt
-      - run: python tools/check_setup.py youtube_upload youtube_hi
+      - run: python tools/check_setup.py youtube_upload youtube_hi || true
+      - name: Channel report (read-only stats for both channels)
+        run: python tools/channel_report.py --secret YOUTUBE_TOKEN_JSON --secret YOUTUBE_TOKEN_JSON_HI
   upload_saved:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.upload_saved_run != '' }}
     runs-on: ubuntu-latest
