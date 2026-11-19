@@ -1,6 +1,6 @@
 # The Hidden Mind — monthly strategy report
 
-Generated 2026-11-14 · strategy **v2** · phase **bootstrap** · data: real YouTube analytics
+Generated 2026-11-19 · strategy **v3** · phase **bootstrap** · data: real YouTube analytics
 
 ## Current learned preferences
 
@@ -8,12 +8,26 @@ Generated 2026-11-14 · strategy **v2** · phase **bootstrap** · data: real You
 
 | Level | Weight | Confidence |
 |---|---|---|
-| cognitive_biases | 16.7% | no data |
-| social_psychology | 16.7% | no data |
-| memory_and_learning | 16.7% | no data |
-| emotions_and_behaviour | 16.7% | no data |
-| classic_experiments | 16.7% | no data |
-| everyday_decision_making | 16.7% | no data |
+| body_mechanics | 10.0% | no data |
+| body_myths | 10.0% | no data |
+| senses_sleep | 10.0% | no data |
+| everyday_physics | 8.3% | no data |
+| science_experiments | 8.3% | no data |
+| hidden_science | 8.3% | no data |
+| habits_productivity | 3.2% | no data |
+| attention_perception | 3.2% | no data |
+| relationships | 3.2% | no data |
+| human_behaviour | 3.2% | no data |
+| unusual_behaviour | 3.2% | no data |
+| psych_experiments | 3.2% | no data |
+| emotional_social | 3.2% | no data |
+| misconceptions | 3.2% | no data |
+| cognitive_biases | 3.2% | no data |
+| neuroscience | 3.2% | no data |
+| behavioural_economics | 3.2% | no data |
+| decision_making | 3.2% | no data |
+| social_psychology | 3.2% | no data |
+| memory_perception | 3.2% | no data |
 
 ### Hooks
 
@@ -31,12 +45,14 @@ Generated 2026-11-14 · strategy **v2** · phase **bootstrap** · data: real You
 
 | Level | Weight | Confidence |
 |---|---|---|
-| story_driven | 16.7% | no data |
-| experiment_narrative | 16.7% | no data |
-| concept_explanation | 16.7% | no data |
-| real_world_example | 16.7% | no data |
-| myth_vs_evidence | 16.7% | no data |
-| practical_insight | 16.7% | no data |
+| experiment_story | 12.5% | no data |
+| bias_demonstration | 12.5% | no data |
+| unexpected_behaviour | 12.5% | no data |
+| myth_vs_evidence | 12.5% | no data |
+| real_life_scenario | 12.5% | no data |
+| neuroscience_explainer | 12.5% | no data |
+| misconception | 12.5% | no data |
+| practical_insight | 12.5% | no data |
 
 ### Visuals
 
@@ -75,15 +91,17 @@ Generated 2026-11-14 · strategy **v2** · phase **bootstrap** · data: real You
 
 ### Narration
 
-- Primary voice `voice_primary`, approved fallback `voice_fallback`, target 160 wpm, pauses: natural
+- Primary voice `kokoro:am_michael`, approved fallback `edge:en-US-AndrewNeural`, target 160 wpm, pauses: natural
 
 ### Duration
 
-- story_driven: 38–52 s
-- experiment_narrative: 38–52 s
-- concept_explanation: 38–52 s
-- real_world_example: 38–52 s
+- experiment_story: 38–52 s
+- bias_demonstration: 38–52 s
+- unexpected_behaviour: 38–52 s
 - myth_vs_evidence: 38–52 s
+- real_life_scenario: 38–52 s
+- neuroscience_explainer: 38–52 s
+- misconception: 38–52 s
 - practical_insight: 38–52 s
 
 ### Script & visual guidelines
@@ -93,12 +111,15 @@ Generated 2026-11-14 · strategy **v2** · phase **bootstrap** · data: real You
 
 ## Strategy version history
 
-- v1 · 2026-11-14T18:55:26+00:00 · initial default strategy
-- v2 · 2026-11-14T18:55:26+00:00 · learning cycle: 0 videos, phase bootstrap
+- v1 · 2026-11-15T12:45:51+00:00 · initial default strategy
+- v2 · 2026-11-16T11:03:18+00:00 · Owner-approved niche expansion: psychology 45%, human body 30%, everyday science 25% (starting weights; learning adjusts them)
+- v3 · 2026-11-19T15:14:32+00:00 · learning cycle: 0 videos, phase bootstrap
 
 ## Changes logged (most recent first)
 
-- v2 L1 `content_calendar` [applied] — calendar regenerated from current weights (with exploration slots)
+- v3 L1 `content_calendar` [applied] — calendar regenerated from current weights (with exploration slots)
+- v2 L3 `preferences.content_pillars.weights` [applied] — Owner instruction 2026-11-16: expand beyond psychology where the data is stronger (niche comparison: science and human-body Shorts pull ~2-4x psychology's views/day).
+- v2 L3 `core_identity.mission` [applied] — Owner instruction 2026-11-16: expand beyond psychology where the data is stronger (niche comparison: science and human-body Shorts pull ~2-4x psychology's views/day).
 
 ## Experiments
 

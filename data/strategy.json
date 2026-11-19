@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "version": 2,
-  "updated_at": "2026-11-16T11:03:18+00:00",
-  "data_source": "none yet",
+  "version": 3,
+  "updated_at": "2026-11-19T15:14:32+00:00",
+  "data_source": "real YouTube analytics",
   "core_identity": {
     "channel_name": "The Hidden Mind",
     "mission": "Evidence-based Shorts that reveal the hidden mechanics of the human mind, body and everyday science: why people think, feel and work the way they do.",
@@ -254,7 +254,134 @@
     }
   },
   "underexplored_topics": [],
-  "content_calendar": [],
+  "content_calendar": [
+    {
+      "slot": 1,
+      "pillar": "unusual_behaviour",
+      "topic": "(new topic from research)",
+      "hook": "unexpected_fact",
+      "format": "experiment_story",
+      "visual": "kinetic_typography",
+      "exploration": false
+    },
+    {
+      "slot": 2,
+      "pillar": "hidden_science",
+      "topic": "(new topic from research)",
+      "hook": "curiosity",
+      "format": "neuroscience_explainer",
+      "visual": "cinematic_stock",
+      "exploration": false
+    },
+    {
+      "slot": 3,
+      "pillar": "decision_making",
+      "topic": "(new topic from research)",
+      "hook": "contradiction",
+      "format": "misconception",
+      "visual": "cinematic_stock",
+      "exploration": false
+    },
+    {
+      "slot": 4,
+      "pillar": "memory_perception",
+      "topic": "(new topic from research)",
+      "hook": "unexpected_fact",
+      "format": "bias_demonstration",
+      "visual": "human_focused_scenes",
+      "exploration": false
+    },
+    {
+      "slot": 5,
+      "pillar": "body_myths",
+      "topic": "(new topic from research)",
+      "hook": "story_opening",
+      "format": "myth_vs_evidence",
+      "visual": "kinetic_typography",
+      "exploration": false
+    },
+    {
+      "slot": 6,
+      "pillar": "senses_sleep",
+      "topic": "(new topic from research)",
+      "hook": "experiment_opening",
+      "format": "bias_demonstration",
+      "visual": "cinematic_stock",
+      "exploration": false
+    },
+    {
+      "slot": 7,
+      "pillar": "senses_sleep",
+      "topic": "(new topic from research)",
+      "hook": "question",
+      "format": "misconception",
+      "visual": "original_animation",
+      "exploration": false
+    },
+    {
+      "slot": 8,
+      "pillar": "everyday_physics",
+      "topic": "(new topic from research)",
+      "hook": "contradiction",
+      "format": "unexpected_behaviour",
+      "visual": "original_animation",
+      "exploration": true
+    },
+    {
+      "slot": 9,
+      "pillar": "habits_productivity",
+      "topic": "(new topic from research)",
+      "hook": "question",
+      "format": "bias_demonstration",
+      "visual": "minimalist",
+      "exploration": false
+    },
+    {
+      "slot": 10,
+      "pillar": "body_mechanics",
+      "topic": "(new topic from research)",
+      "hook": "relatable_situation",
+      "format": "myth_vs_evidence",
+      "visual": "animated_diagram",
+      "exploration": false
+    },
+    {
+      "slot": 11,
+      "pillar": "everyday_physics",
+      "topic": "(new topic from research)",
+      "hook": "story_opening",
+      "format": "unexpected_behaviour",
+      "visual": "human_focused_scenes",
+      "exploration": false
+    },
+    {
+      "slot": 12,
+      "pillar": "body_mechanics",
+      "topic": "(new topic from research)",
+      "hook": "relatable_situation",
+      "format": "bias_demonstration",
+      "visual": "minimalist",
+      "exploration": true
+    },
+    {
+      "slot": 13,
+      "pillar": "everyday_physics",
+      "topic": "(new topic from research)",
+      "hook": "unexpected_fact",
+      "format": "real_life_scenario",
+      "visual": "animated_diagram",
+      "exploration": false
+    },
+    {
+      "slot": 14,
+      "pillar": "senses_sleep",
+      "topic": "(new topic from research)",
+      "hook": "question",
+      "format": "practical_insight",
+      "visual": "original_animation",
+      "exploration": false
+    }
+  ],
   "experiments": {
     "current": [],
     "queue": [],
@@ -270,6 +397,11 @@
       "version": 2,
       "at": "2026-11-16T11:03:18+00:00",
       "note": "Owner-approved niche expansion: psychology 45%, human body 30%, everyday science 25% (starting weights; learning adjusts them)"
+    },
+    {
+      "version": 3,
+      "at": "2026-11-19T15:14:32+00:00",
+      "note": "learning cycle: 0 videos, phase bootstrap"
     }
   ]
 }
