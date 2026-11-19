@@ -1,12 +1,13 @@
-"""Hindi stick-figure comedy channel: funny, relatable Shorts built on VERIFIED facts (a separate niche and audience
+"""Hindi stick-figure channel "चिंटू का ज्ञान": interesting, relatable Shorts built on VERIFIED facts (owner, 2026-11-19:
+interesting over comedic; humour only where natural) (a separate niche and audience
 from the English channel; owner-approved 2026-11-18).
 
-Flow (same research and fact-check as the English channel, then comedy on top):
-  topic   -> a funny, India-relatable question that peer-reviewed research can answer
+Flow (same research and fact-check as the English channel, then a curiosity story on top):
+  topic   -> a surprising, India-relatable question that peer-reviewed research can answer
   research-> the shared research engine (English sources)
   script  -> 1) an English FACT CORE (2-5 plain facts, each from a source abstract) checked by the fact-checker
-             2) a Hindi comedy script whose factual lines may only say what a verified fact says
-             3) a line-by-line meaning check (Hindi line vs English fact), then a comedy rubric
+             2) a Hindi curiosity-story script whose factual lines may only say what a verified fact says
+             3) a line-by-line meaning check (Hindi line vs English fact), then a hook/curiosity/rewatch rubric
   visuals -> original stick-figure animation (pipeline/stickman.py), playful score, comic sound effects
 Jokes are exaggerated, obviously fictional situations around the facts; facts themselves are never exaggerated.
 """
@@ -31,7 +32,7 @@ from .source_manager import Source, title_similarity
 L = log.get(__name__)
 HIST = ROOT / "data" / "hi" / "history.json"
 PILLARS = {
-    "body_funny": "funny things your own body does (hiccups, yawns, goosebumps, stomach growls, sneezes, brain freeze)",
+    "body_funny": "surprising things your own body does (hiccups, yawns, goosebumps, stomach growls, sneezes, brain freeze)",
     "agar_aisa_ho": "'what if' questions answered with real science (what if you never slept, ate only sugar, stopped blinking)",
     "desi_science": "the science inside everyday Indian life (chai, spicy food, monsoon, mosquitoes, ceiling fans, crowded trains)",
     "food_science": "what food really does to you (sugar, spicy chilli, cold water, chocolate, late-night snacks)",
@@ -41,18 +42,19 @@ PILLARS = {
 FRIEND_VOICE = {"mummy": "female", "teacher": "female", "papa": "low", "doctor": "low", "dost": "male"}
 BEATS = ["hook", "explanation", "example", "explanation", "example", "explanation", "example", "conclusion"]
 
-TOPIC_PROMPT = """You plan a Hindi YouTube Shorts channel for India: an original stick-figure comedy where the hero
-({hero}) gets into funny situations that reveal a REAL, research-backed fact. Audience: Indian teens and young adults.
+TOPIC_PROMPT = """You plan a Hindi YouTube Shorts channel for India ("चिंटू का ज्ञान"): an original stick-figure
+explainer where the hero ({hero}) runs into everyday situations that reveal a REAL, research-backed fact that makes
+people say "अरे, सच में?". Audience: Indian teens and young adults. Goal: people watch to the end and rewatch.
 Area for this video: {pillar} — {pillar_desc}.
-Propose 8 topics. Each must be (a) funny and visual, (b) relatable to everyday Indian life, (c) answerable from
-peer-reviewed research (we only state what a paper's abstract says).
+Propose 8 topics. Each must be (a) genuinely surprising and visual, (b) relatable to everyday Indian life,
+(c) answerable from peer-reviewed research (we only state what a paper's abstract says).
 Do NOT repeat any of these past or rejected topics: {avoid}
 Return JSON {{"candidates": [{{"topic": "<English, specific>", "hook_hi": "<the question in conversational Hindi,
 Devanagari, max 8 words>", "angle": "<the surprising fact we expect>", "search_queries": ["<3 short English
-academic search queries>"], "funny": <1-10>, "relatable": <1-10>, "researchable": <1-10>}}]}}"""
+academic search queries>"], "curious": <1-10>, "relatable": <1-10>, "researchable": <1-10>}}]}}"""
 
 FACT_PROMPT = """Topic: {topic}. Expected angle: {angle}.
-From the SOURCES below, write the FACT CORE for a short comedy video: 2-5 plain English sentences. Every fact MUST
+From the SOURCES below, write the FACT CORE for a short video: 2-5 plain English sentences. Every fact MUST
 come from an abstract below: copy the exact supporting words from that abstract into "quote" (word for word), and
 write "text" as a simple sentence that says no more than the quote. Never use your own knowledge: if the abstracts
 do not answer the topic, return fewer facts (or none). No numbers, places or details missing from the quote; no
@@ -62,29 +64,27 @@ SOURCES:
 Return JSON {{"central_fact": "<the main fact>", "facts": [{{"text": "<one sentence>", "quote": "<exact words from the
 abstract>", "source_ids": ["S1"]}}]}}"""
 
-SCRIPT_PROMPT = """Write a Hindi YouTube Short script ({lo}-{hi} seconds, about {wlo}-{whi} spoken words) for an original
-stick-figure comedy channel. Hero: {hero} (a cheerful stick man with one curl of hair and an orange muffler).
+SCRIPT_PROMPT = """Write a Hindi YouTube Short script ({lo}-{hi} seconds, about {wlo}-{whi} spoken words) for
+"चिंटू का ज्ञान", an original stick-figure channel. Hero: {hero} (a curious stick man with one curl of hair and an
+orange muffler).
 Topic: {topic}
 VERIFIED FACTS (the ONLY facts you may state; say them simply, never add numbers, details or stronger words):
 {facts}
-STYLE: natural spoken Hindi as young Indians talk (common English words are fine but write EVERYTHING in Devanagari,
-e.g. "फ़ोन", "साइंस"). Desi humour: exaggerated, obviously fictional situations with {hero}, his mummy, papa, a
-dost, a doctor or a teacher; reactions; a callback punchline at the end. Fast: 7-10 scenes, each 4-14 words, one
-picture per scene.
-STORY (most important): ONE continuous mini-story, not a list of facts and jokes. Follow {hero} through one
-situation from start to end: (1) a funny problem happens to him, (2) he or someone asks "but why?", (3) the facts
-come out as the answer INSIDE the story (a doctor, mummy, a dost or the narrator explains while {hero} reacts),
-(4) {hero} uses what he learned and it goes comically wrong or right, (5) punchline. Every scene follows from the
-previous one; each joke is a reaction to what just happened.
+GOAL: INTERESTING over funny. Viewers must want to know what comes next, watch to the end and rewatch. Natural
+spoken Hindi as young Indians talk (common English words are fine but write EVERYTHING in Devanagari, e.g. "फ़ोन",
+"साइंस"). Light, natural humour only where it fits; never force a joke.
+STORY: ONE continuous curiosity story, 7-10 scenes, each 4-14 words, one picture per scene:
+(1) a surprising question or situation {hero} (and the viewer) has lived, (2) the mystery deepens ("पर ऐसा क्यों?"),
+(3) the facts are revealed as the answer, one clear reveal at a time (narrator, doctor or teacher explains while
+{hero} reacts), (4) {hero} notices it in his own life, (5) a closing line that twists or loops back to scene 1 so
+the video makes people rewatch. Every scene follows from the previous one. Open a new "wait, why?" every 2-3 scenes.
 RULES:
-- Scene 1: the funny question or situation, max 8 words, no greeting, no "क्या आप जानते हैं".
+- Scene 1: the question or situation, max 8 words, no greeting, no "क्या आप जानते हैं".
 - Every verified fact appears once, said PLAINLY and completely in one scene (so a viewer could repeat it to a
-  friend), usually by the narrator, the doctor or the teacher, in a scene whose "fact" is its id (F1, F2...). Never
-  replace the fact with a different scientific idea, and never leave it half-said. Scenes without a fact are jokes:
-  they must be obviously comic exaggeration, never a factual-sounding claim.
-- Kid-safe and kind: no insults to any religion, caste, region, gender or body; no adult jokes; no dangerous stunts
+  friend), in a scene whose "fact" is its id (F1, F2...). Never replace the fact with a different scientific idea,
+  and never leave it half-said. Scenes without a fact are story beats or reactions, never a factual-sounding claim.
+- Kind and safe: no insults to any religion, caste, region, gender or body; nothing adult; nothing dangerous
   anyone could copy; no medical advice.
-- Last scene: a punchline that ties back to scene 1.
 Each scene picks its animation from these lists ONLY:
   action: {actions}
   expression: {expressions}
@@ -94,31 +94,31 @@ Each scene picks its animation from these lists ONLY:
   camera: {cameras}
   sfx: {sfx}
   speaker: narrator (tells the story) | hero ({hero} speaks) | friend (the second character speaks)
-  reaction: optional big meme text on screen, max 3 Hindi words (e.g. "भाई क्या?!", "ओ नो!") — use in 3-5 scenes
+  reaction: optional big text on screen at a reveal, max 3 Hindi words (e.g. "सच में?!", "भाई क्या?!") — 2-4 scenes
 Return JSON {{"title_hi": "<short Hindi working title>", "scenes": [{{"narration": "", "speaker": "narrator",
  "fact": "F1 or null", "action": "", "expression": "", "props": [], "set": "", "with": null, "with_action": "",
  "with_expression": "", "reaction": "", "camera": "", "sfx": ""}}]}}"""
 
-CHECK_PROMPT = """You check a Hindi comedy script against its verified English facts.
+CHECK_PROMPT = """You check a Hindi Shorts script against its verified English facts.
 FACTS:
 {facts}
 SCENES:
 {scenes}
 For every scene answer: if it has a fact id, does the Hindi line state that fact correctly WITHOUT adding numbers,
-details or stronger claims? If it has no fact id, is it clearly a joke (not something a viewer would take as a real
-fact)? Also flag anything unkind, unsafe or adult.
+details or stronger claims? If it has no fact id, is it only a story beat or reaction (not something a viewer
+would take as a real fact)? Also flag anything unkind, unsafe or adult.
 Return JSON {{"results": [{{"scene": <number>, "ok": true, "problem": ""}}]}}"""
 
-REVIEW_PROMPT = """You are the head writer of a Hindi comedy Shorts channel (India, teens and young adults). Score this
-stick-figure script 1-5 on: hook (first 2 seconds make you stay), funny (would people laugh and share it on
-WhatsApp), clarity (one easy-to-follow story, not facts and jokes taking turns), fact_kept (the real fact is clear), relatable (Indian everyday life),
-ending (punchline lands). Be strict.
+REVIEW_PROMPT = """You are the head writer of a Hindi Shorts channel for India (teens and young adults). Score this
+stick-figure script 1-5 on: hook (the first 2 seconds make you stay), curiosity (you keep wanting to know what comes
+next), clarity (one easy-to-follow story), fact_kept (the real fact is said clearly), relatable (Indian everyday
+life), ending (a twist or loop that makes you rewatch). Be strict.
 SCRIPT:
 {script}
-Return JSON {{"scores": {{"hook": 0, "funny": 0, "clarity": 0, "fact_kept": 0, "relatable": 0, "ending": 0}},
+Return JSON {{"scores": {{"hook": 0, "curiosity": 0, "clarity": 0, "fact_kept": 0, "relatable": 0, "ending": 0}},
  "biggest_problem": "", "fixes": ["<specific rewrite instruction>"]}}"""
 
-REVISE_PROMPT = """Improve this Hindi stick-figure comedy script. Keep the same JSON format and the same verified facts
+REVISE_PROMPT = """Improve this Hindi stick-figure Shorts script (interesting first, humour only where natural). Keep the same JSON format and the same verified facts
 (never add a new fact, number or detail). Apply these fixes:
 {fixes}
 VERIFIED FACTS:
@@ -127,11 +127,11 @@ SCRIPT JSON:
 {script}
 Return the full improved JSON {{"title_hi": "", "scenes": [...]}}"""
 
-META_PROMPT = """Write YouTube metadata for a Hindi stick-figure comedy Short for Indian viewers.
+META_PROMPT = """Write YouTube metadata for a Hindi stick-figure Short ("चिंटू का ज्ञान") for Indian viewers.
 Script: \"\"\"{script}\"\"\"
 Real fact behind it: {fact}
-Rules: title in natural Hindi (Devanagari; common English words fine), max 55 characters, funny and curious, honest
-(no fake promises), at most one emoji. Summary: 2 short Hindi sentences. Pinned comment: a fun Hindi question that
+Rules: title in natural Hindi (Devanagari; common English words fine), max 55 characters, curiosity-making, honest
+(no fake promises), at most one emoji. Summary: 2 short Hindi sentences. Pinned comment: an interesting Hindi question that
 invites replies. Tags: 12 search terms mixing Hindi and English (e.g. "hindi facts", "रोचक तथ्य").
 Return JSON {{"title": "", "alt_titles": ["", ""], "summary": "", "hashtags": ["<2-3, English letters>"],
  "tags": [], "pinned_comment": ""}}"""
@@ -228,7 +228,7 @@ class ComedyProduction(Production):
                  and not any(title_similarity(c["topic"], a or "") > 0.8 for a in avoid)]
         if not cands:
             raise RuntimeError("no comedy topic candidates")
-        score = lambda c: 1.2 * float(c.get("funny", 5)) + float(c.get("relatable", 5)) + 1.5 * float(c.get("researchable", 5))
+        score = lambda c: 1.2 * float(c.get("curious", c.get("funny", 5))) + float(c.get("relatable", 5)) + 1.5 * float(c.get("researchable", 5))
         best = max(cands, key=score)
         topic = {"topic": best["topic"], "angle": best.get("angle", ""), "hook_hi": best.get("hook_hi", ""),
                  "pillar": plan["content_pillar"], "search_queries": best["search_queries"][:3],
@@ -299,7 +299,7 @@ class ComedyProduction(Production):
         return [{"text": sc["narration"]} for sc in core["scenes"]], fact
 
     def _check_lines(self, scenes: list[dict], facts: list[dict]) -> list[dict]:
-        txt = "\n".join(f"{i}. [{sc['fact'] or 'joke'}] {sc['narration']}" for i, sc in enumerate(scenes, 1))
+        txt = "\n".join(f"{i}. [{sc['fact'] or 'story'}] {sc['narration']}" for i, sc in enumerate(scenes, 1))
         r = self.llm.json(CHECK_PROMPT.format(facts=_facts_text(facts), scenes=txt), temperature=0.0,
                           purpose="comedy_check")
         return [x for x in r.get("results", []) if not x.get("ok", True)]

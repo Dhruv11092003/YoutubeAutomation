@@ -319,6 +319,20 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class TestPriorityTopics(unittest.TestCase):
+    def test_takes_first_matching_and_removes_it(self):
+        import json, tempfile
+        from pathlib import Path
+        from unittest import mock
+        from pipeline import make_short as M
+        p = Path(tempfile.mkdtemp()) / "q.json"
+        p.write_text(json.dumps([{"group": "psychology", "topic": "A"}, {"group": "body", "topic": "B"}]))
+        with mock.patch.object(M, "PRIORITY", p):
+            self.assertEqual(M.take_priority_topic("body")["topic"], "B")
+            self.assertIsNone(M.take_priority_topic("science"))
+            self.assertEqual([x["topic"] for x in json.loads(p.read_text())], ["A"])
+
+
 class TestPacingAndSafety(unittest.TestCase):
     def test_cut_finds_paraphrased_unverified_claims(self):
         from pipeline.make_short import cut_sentences

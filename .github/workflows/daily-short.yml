@@ -202,7 +202,7 @@ jobs:
         run: |
           git config user.name "hidden-mind-bot"
           git config user.email "hidden-mind-bot@users.noreply.github.com"
-          for f in data/history.json data/hi/history.json data/topics.json data/asset_usage.json data/strategy.json data/strategy_history data/performance.db data/production_ids.txt data/youtube_uploads.json; do [ -e "$f" ] && git add "$f"; done; true
+          for f in data/history.json data/hi/history.json data/topics.json data/asset_usage.json data/strategy.json data/strategy_history data/performance.db data/production_ids.txt data/youtube_uploads.json data/priority_topics.json; do [ -e "$f" ] && git add "$f"; done; true
           mkdir -p "$RUNNER_TEMP/mine"; cp data/youtube_uploads.json data/production_ids.txt "$RUNNER_TEMP/mine/" 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "data: production state [skip ci]" && git pull --rebase -X ours)
           if [ "$(python tools/union_state.py "$RUNNER_TEMP/mine")" = changed ]; then git add data/youtube_uploads.json data/production_ids.txt; git commit -m "data: merge records [skip ci]"; fi
