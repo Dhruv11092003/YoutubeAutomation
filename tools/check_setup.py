@@ -141,7 +141,7 @@ def check_youtube_upload():
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
     from pipeline import youtube_upload as YU
-    info = _j.loads(secret("YOUTUBE_UPLOAD_TOKEN_JSON"))
+    info = YU.parse_token(secret("YOUTUBE_UPLOAD_TOKEN_JSON"))
     creds = Credentials.from_authorized_user_info(info, [YU.UPLOAD_SCOPE])
     creds.refresh(Request())
     granted = set(getattr(creds, "granted_scopes", None) or [])
@@ -160,7 +160,7 @@ def check_youtube_hi():
         report("youtube_upload_hi", "SKIPPED", "YOUTUBE_UPLOAD_TOKEN_JSON_HI not set")
     else:
         try:
-            creds = Credentials.from_authorized_user_info(_j.loads(secret("YOUTUBE_UPLOAD_TOKEN_JSON_HI")), [YU.UPLOAD_SCOPE])
+            creds = Credentials.from_authorized_user_info(YU.parse_token(secret("YOUTUBE_UPLOAD_TOKEN_JSON_HI")), [YU.UPLOAD_SCOPE])
             creds.refresh(Request())
             YU.check_scopes(set(getattr(creds, "granted_scopes", None) or []))
             report("youtube_upload_hi", "PASS", "Hindi upload key works (upload-only)")
@@ -171,7 +171,7 @@ def check_youtube_hi():
     try:
         from googleapiclient.discovery import build
         scopes = ["https://www.googleapis.com/auth/yt-analytics.readonly", "https://www.googleapis.com/auth/youtube.readonly"]
-        creds = Credentials.from_authorized_user_info(_j.loads(secret("YOUTUBE_TOKEN_JSON_HI")), scopes)
+        creds = Credentials.from_authorized_user_info(YU.parse_token(secret("YOUTUBE_TOKEN_JSON_HI")), scopes)
         creds.refresh(Request())
         broad = set(getattr(creds, "granted_scopes", None) or []) & set(YU.TOO_BROAD)
         if broad:
