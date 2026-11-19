@@ -1,0 +1,407 @@
+{
+  "schema_version": 1,
+  "version": 3,
+  "updated_at": "2026-11-19T15:14:32+00:00",
+  "data_source": "real YouTube analytics",
+  "core_identity": {
+    "channel_name": "The Hidden Mind",
+    "mission": "Evidence-based Shorts that reveal the hidden mechanics of the human mind, body and everyday science: why people think, feel and work the way they do.",
+    "handle": "@WatchHiddenMind",
+    "audience": "United States, American English",
+    "positioning": "Curious general audience; not a clinical or diagnostic service.",
+    "tone": "Calm, precise, curious; never sensational."
+  },
+  "brand": {
+    "design_system": "pipeline/brand_system.py (hidden-mind-v1)",
+    "ink": "#0E1116",
+    "paper": "#EDE8DF",
+    "accents": {
+      "gold": "#C9A227",
+      "teal": "#3E8E8A",
+      "clay": "#C2643C",
+      "violet": "#7C68C4"
+    },
+    "fonts": [
+      "Fraunces",
+      "Inter"
+    ],
+    "logo": "aperture-eye monogram (brand_system.logo_mark)"
+  },
+  "safeguards": {
+    "research_strictness": "strict",
+    "citation_required_for_claims": true,
+    "monetization_checks": "mandatory",
+    "advertiser_checks": "mandatory",
+    "copyright_checks": "mandatory",
+    "ai_disclosure_review": "mandatory",
+    "editorial_gate_before_render": true,
+    "never_lower_for_views": true
+  },
+  "permissions": {
+    "publishing_mode": "manual",
+    "paid_services_allowed": false,
+    "youtube_scopes": "read-only"
+  },
+  "learning_phase": "bootstrap",
+  "preferences": {
+    "content_pillars": {
+      "weights": {
+        "habits_productivity": 0.0321,
+        "attention_perception": 0.0321,
+        "relationships": 0.0321,
+        "human_behaviour": 0.0321,
+        "unusual_behaviour": 0.0321,
+        "psych_experiments": 0.0321,
+        "emotional_social": 0.0321,
+        "misconceptions": 0.0321,
+        "cognitive_biases": 0.0321,
+        "neuroscience": 0.0321,
+        "behavioural_economics": 0.0321,
+        "decision_making": 0.0321,
+        "social_psychology": 0.0321,
+        "memory_perception": 0.0321,
+        "body_mechanics": 0.1,
+        "body_myths": 0.1,
+        "senses_sleep": 0.1,
+        "everyday_physics": 0.0833,
+        "science_experiments": 0.0833,
+        "hidden_science": 0.0833
+      },
+      "confidence": {
+        "cognitive_biases": "no data",
+        "social_psychology": "no data",
+        "human_behaviour": "no data",
+        "neuroscience": "no data",
+        "relationships": "no data",
+        "behavioural_economics": "no data",
+        "psych_experiments": "no data",
+        "memory_perception": "no data",
+        "habits_productivity": "no data",
+        "decision_making": "no data",
+        "misconceptions": "no data",
+        "unusual_behaviour": "no data",
+        "attention_perception": "no data",
+        "emotional_social": "no data",
+        "body_mechanics": "no data",
+        "body_myths": "no data",
+        "senses_sleep": "no data",
+        "everyday_physics": "no data",
+        "science_experiments": "no data",
+        "hidden_science": "no data"
+      }
+    },
+    "hook_types": {
+      "weights": {
+        "curiosity": 0.1429,
+        "contradiction": 0.1429,
+        "relatable_situation": 0.1429,
+        "experiment_opening": 0.1429,
+        "unexpected_fact": 0.1429,
+        "question": 0.1429,
+        "story_opening": 0.1429
+      },
+      "confidence": {
+        "curiosity": "no data",
+        "contradiction": "no data",
+        "relatable_situation": "no data",
+        "experiment_opening": "no data",
+        "unexpected_fact": "no data",
+        "question": "no data",
+        "story_opening": "no data"
+      },
+      "by_pillar": {}
+    },
+    "storytelling_formats": {
+      "weights": {
+        "experiment_story": 0.125,
+        "bias_demonstration": 0.125,
+        "unexpected_behaviour": 0.125,
+        "myth_vs_evidence": 0.125,
+        "real_life_scenario": 0.125,
+        "neuroscience_explainer": 0.125,
+        "misconception": 0.125,
+        "practical_insight": 0.125
+      },
+      "confidence": {
+        "experiment_story": "no data",
+        "bias_demonstration": "no data",
+        "unexpected_behaviour": "no data",
+        "myth_vs_evidence": "no data",
+        "real_life_scenario": "no data",
+        "neuroscience_explainer": "no data",
+        "misconception": "no data",
+        "practical_insight": "no data"
+      }
+    },
+    "visual_approaches": {
+      "weights": {
+        "cinematic_stock": 0.1667,
+        "original_animation": 0.1667,
+        "animated_diagram": 0.1667,
+        "kinetic_typography": 0.1667,
+        "human_focused_scenes": 0.1667,
+        "minimalist": 0.1667
+      },
+      "confidence": {
+        "cinematic_stock": "no data",
+        "original_animation": "no data",
+        "animated_diagram": "no data",
+        "kinetic_typography": "no data",
+        "human_focused_scenes": "no data",
+        "minimalist": "no data"
+      }
+    },
+    "editing_styles": {
+      "weights": {
+        "calm_rhythm": 0.3333,
+        "moderate_rhythm": 0.3333,
+        "fast_rhythm": 0.3333
+      },
+      "confidence": {
+        "calm_rhythm": "no data",
+        "moderate_rhythm": "no data",
+        "fast_rhythm": "no data"
+      }
+    },
+    "music_styles": {
+      "weights": {
+        "ambient_minimal": 0.25,
+        "soft_piano": 0.25,
+        "low_pulse": 0.25,
+        "none": 0.25
+      },
+      "confidence": {
+        "ambient_minimal": "no data",
+        "soft_piano": "no data",
+        "low_pulse": "no data",
+        "none": "no data"
+      }
+    },
+    "subtitle_styles": {
+      "weights": {
+        "phrase_based": 0.5,
+        "keyword_emphasis": 0.5
+      },
+      "confidence": {
+        "phrase_based": "no data",
+        "keyword_emphasis": "no data"
+      }
+    },
+    "narration": {
+      "approved_voices": [
+        "kokoro:am_michael",
+        "edge:en-US-AndrewNeural"
+      ],
+      "primary_voice": "kokoro:am_michael",
+      "fallback_voice": "edge:en-US-AndrewNeural",
+      "target_wpm": 160,
+      "pause_style": "natural",
+      "confidence": "no data"
+    },
+    "duration": {
+      "default_range": [
+        38,
+        52
+      ],
+      "by_format": {
+        "experiment_story": [
+          38,
+          52
+        ],
+        "bias_demonstration": [
+          38,
+          52
+        ],
+        "unexpected_behaviour": [
+          38,
+          52
+        ],
+        "myth_vs_evidence": [
+          38,
+          52
+        ],
+        "real_life_scenario": [
+          38,
+          52
+        ],
+        "neuroscience_explainer": [
+          38,
+          52
+        ],
+        "misconception": [
+          38,
+          52
+        ],
+        "practical_insight": [
+          38,
+          52
+        ]
+      },
+      "confidence": "no data"
+    },
+    "script_guidelines": {
+      "hook_max_seconds": 3,
+      "max_explanation_seconds": 12,
+      "first_example_by_second": 15,
+      "require_specific_example": true,
+      "require_interpretation": true,
+      "require_meaningful_conclusion": true
+    },
+    "visual_guidelines": {
+      "scene_matching": "standard",
+      "max_stock_share": 0.6,
+      "prefer_variations_of_winning_style": false
+    }
+  },
+  "underexplored_topics": [],
+  "content_calendar": [
+    {
+      "slot": 1,
+      "pillar": "unusual_behaviour",
+      "topic": "(new topic from research)",
+      "hook": "unexpected_fact",
+      "format": "experiment_story",
+      "visual": "kinetic_typography",
+      "exploration": false
+    },
+    {
+      "slot": 2,
+      "pillar": "hidden_science",
+      "topic": "(new topic from research)",
+      "hook": "curiosity",
+      "format": "neuroscience_explainer",
+      "visual": "cinematic_stock",
+      "exploration": false
+    },
+    {
+      "slot": 3,
+      "pillar": "decision_making",
+      "topic": "(new topic from research)",
+      "hook": "contradiction",
+      "format": "misconception",
+      "visual": "cinematic_stock",
+      "exploration": false
+    },
+    {
+      "slot": 4,
+      "pillar": "memory_perception",
+      "topic": "(new topic from research)",
+      "hook": "unexpected_fact",
+      "format": "bias_demonstration",
+      "visual": "human_focused_scenes",
+      "exploration": false
+    },
+    {
+      "slot": 5,
+      "pillar": "body_myths",
+      "topic": "(new topic from research)",
+      "hook": "story_opening",
+      "format": "myth_vs_evidence",
+      "visual": "kinetic_typography",
+      "exploration": false
+    },
+    {
+      "slot": 6,
+      "pillar": "senses_sleep",
+      "topic": "(new topic from research)",
+      "hook": "experiment_opening",
+      "format": "bias_demonstration",
+      "visual": "cinematic_stock",
+      "exploration": false
+    },
+    {
+      "slot": 7,
+      "pillar": "senses_sleep",
+      "topic": "(new topic from research)",
+      "hook": "question",
+      "format": "misconception",
+      "visual": "original_animation",
+      "exploration": false
+    },
+    {
+      "slot": 8,
+      "pillar": "everyday_physics",
+      "topic": "(new topic from research)",
+      "hook": "contradiction",
+      "format": "unexpected_behaviour",
+      "visual": "original_animation",
+      "exploration": true
+    },
+    {
+      "slot": 9,
+      "pillar": "habits_productivity",
+      "topic": "(new topic from research)",
+      "hook": "question",
+      "format": "bias_demonstration",
+      "visual": "minimalist",
+      "exploration": false
+    },
+    {
+      "slot": 10,
+      "pillar": "body_mechanics",
+      "topic": "(new topic from research)",
+      "hook": "relatable_situation",
+      "format": "myth_vs_evidence",
+      "visual": "animated_diagram",
+      "exploration": false
+    },
+    {
+      "slot": 11,
+      "pillar": "everyday_physics",
+      "topic": "(new topic from research)",
+      "hook": "story_opening",
+      "format": "unexpected_behaviour",
+      "visual": "human_focused_scenes",
+      "exploration": false
+    },
+    {
+      "slot": 12,
+      "pillar": "body_mechanics",
+      "topic": "(new topic from research)",
+      "hook": "relatable_situation",
+      "format": "bias_demonstration",
+      "visual": "minimalist",
+      "exploration": true
+    },
+    {
+      "slot": 13,
+      "pillar": "everyday_physics",
+      "topic": "(new topic from research)",
+      "hook": "unexpected_fact",
+      "format": "real_life_scenario",
+      "visual": "animated_diagram",
+      "exploration": false
+    },
+    {
+      "slot": 14,
+      "pillar": "senses_sleep",
+      "topic": "(new topic from research)",
+      "hook": "question",
+      "format": "practical_insight",
+      "visual": "original_animation",
+      "exploration": false
+    }
+  ],
+  "experiments": {
+    "current": [],
+    "queue": [],
+    "completed": []
+  },
+  "notes": [
+    {
+      "version": 1,
+      "at": "2026-11-15T12:45:51+00:00",
+      "note": "initial default strategy"
+    },
+    {
+      "version": 2,
+      "at": "2026-11-16T11:03:18+00:00",
+      "note": "Owner-approved niche expansion: psychology 45%, human body 30%, everyday science 25% (starting weights; learning adjusts them)"
+    },
+    {
+      "version": 3,
+      "at": "2026-11-19T15:14:32+00:00",
+      "note": "learning cycle: 0 videos, phase bootstrap"
+    }
+  ]
+}
