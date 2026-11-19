@@ -4129,7 +4129,8 @@
     "duplicates": []
    },
    "total": 121.71,
-   "blockers": []
+   "blockers": [],
+   "used": true
   },
   {
    "topic": "Respiratory Sinus Arrhythmia",
