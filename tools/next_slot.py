@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Which daily Short is still missing today? (GitHub starts scheduled runs hours late and sometimes not at all, so
+every scheduled start makes the next missing one instead of relying on one timer per slot.)
+
+    python tools/next_slot.py            -> prints hindi | psychology | body | science | none
+    python tools/next_slot.py --mark X   -> records one attempt at slot X today
+
+Standard library only (runs before any dependency is installed). Days are UTC days. A slot counts as done when its
+history file has a production generated today; a slot is given up for the day after MAX_ATTEMPTS starts (so a broken
+topic or service cannot burn the whole day's minutes).
+"""
+import argparse
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+ORDER = ["hindi", "psychology", "body", "science"]   # Hindi first: its posting slot (19:15 IST) comes first
+MAX_ATTEMPTS = 2
+# must match pipeline/topic_selector.GROUPS (checked by tests/test_units.py)
+BODY = {"body_mechanics", "body_myths", "senses_sleep"}
+SCIENCE = {"everyday_physics", "science_experiments", "hidden_science"}
+LOG = ROOT / "data" / "slot_log.json"
+
+
+def _load(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def group_of(pillar: str) -> str:
+    return "body" if pillar in BODY else "science" if pillar in SCIENCE else "psychology"
+
+
+def today() -> str:
+    return datetime.now(timezone.utc).date().isoformat()
+
+
+def done_today(day: str) -> set:
+    done = set()
+    for v in _load(ROOT / "data" / "history.json").get("videos", []):
+        if str(v.get("generated_at", "")).startswith(day):
+            done.add(group_of(v.get("pillar") or ""))
+    if any(str(v.get("generated_at", "")).startswith(day) for v in _load(ROOT / "data" / "en_story" / "history.json").get("videos", [])):
+        done.add("science")
+    if any(str(v.get("generated_at", "")).startswith(day) for v in _load(ROOT / "data" / "hi" / "history.json").get("videos", [])):
+        done.add("hindi")
+    return done
+
+
+def enabled() -> list:
+    ch = _load(ROOT / "channel.json")
+    hi = _load(ROOT / "channels" / "hi.json")
+    out = []
+    for s in ORDER:
+        if s == "hindi" and hi.get("samples_approved"):
+            out.append(s)
+        elif s != "hindi" and ch.get("samples_approved"):
+            out.append(s)
+    return out
+
+
+def next_slot(day: str | None = None) -> str:
+    day = day or today()
+    done, tries = done_today(day), _load(LOG).get(day, {})
+    for s in enabled():
+        if s not in done and tries.get(s, 0) < MAX_ATTEMPTS:
+            return s
+    return "none"
+
+
+def mark(slot: str, day: str | None = None) -> None:
+    day = day or today()
+    log = _load(LOG)
+    log = {d: v for d, v in log.items() if d >= sorted(list(log) + [day])[-7:][0]}  # keep about a week
+    log.setdefault(day, {})[slot] = log.get(day, {}).get(slot, 0) + 1
+    LOG.write_text(json.dumps(log, indent=1), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mark")
+    a = ap.parse_args()
+    if a.mark:
+        mark(a.mark)
+    else:
+        print(next_slot())
+    sys.exit(0)

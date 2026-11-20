@@ -319,6 +319,44 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class TestNextSlot(unittest.TestCase):
+    def _env(self, tmp, hist=None, hi=None, story=None, log=None, approved=True):
+        import json
+        (tmp / "data" / "hi").mkdir(parents=True)
+        (tmp / "data" / "en_story").mkdir(parents=True)
+        (tmp / "channels").mkdir()
+        (tmp / "channel.json").write_text(json.dumps({"samples_approved": approved}))
+        (tmp / "channels" / "hi.json").write_text(json.dumps({"samples_approved": True}))
+        for path, vids in (("data/history.json", hist), ("data/hi/history.json", hi), ("data/en_story/history.json", story)):
+            (tmp / path).write_text(json.dumps({"videos": vids or []}))
+        if log:
+            (tmp / "data" / "slot_log.json").write_text(json.dumps(log))
+
+    def test_order_done_and_attempt_cap(self):
+        import importlib.util, tempfile
+        from pathlib import Path
+        from pipeline import topic_selector
+        spec = importlib.util.spec_from_file_location("next_slot", Path(__file__).resolve().parent.parent / "tools" / "next_slot.py")
+        ns = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ns)
+        self.assertEqual(ns.BODY, set(topic_selector.GROUPS["body"]))
+        self.assertEqual(ns.SCIENCE, set(topic_selector.GROUPS["science"]))
+        day = "2026-11-20"
+        tmp = Path(tempfile.mkdtemp())
+        self._env(tmp, hist=[{"pillar": "memory_perception", "generated_at": day + "T08:40:00"}],
+                  hi=[{"generated_at": day + "T10:50:00"}])
+        ns.ROOT, ns.LOG = tmp, tmp / "data" / "slot_log.json"
+        self.assertEqual(ns.next_slot(day), "body")                 # hindi and psychology are done
+        ns.mark("body", day)
+        ns.mark("body", day)
+        self.assertEqual(ns.next_slot(day), "science")              # body failed twice: given up for today
+        tmp2 = Path(tempfile.mkdtemp())
+        self._env(tmp2, story=[{"generated_at": day + "T13:00:00"}], approved=False)
+        ns.ROOT, ns.LOG = tmp2, tmp2 / "data" / "slot_log.json"
+        self.assertEqual(ns.next_slot(day), "hindi")                # English not approved; Hindi first
+        self.assertEqual(ns.next_slot("2026-11-21"), "hindi")
+
+
 class TestPriorityTopics(unittest.TestCase):
     def test_takes_first_matching_and_removes_it(self):
         import json, tempfile
