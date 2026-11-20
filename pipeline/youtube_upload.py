@@ -1,8 +1,11 @@
-"""Upload a finished Short to the owner's channel as PRIVATE (owner-approved 2026-11-16).
+"""Upload a finished Short to the owner's channel (owner-approved: private uploads 2026-11-16; scheduled public
+publishing 2026-11-20).
 
 Guarantees, by construction:
-  * privacyStatus is always "private". There is no code path that sets public, unlisted or publishAt, and the
-    response is checked: anything other than private is reported as an error.
+  * The video is uploaded as "private". When the channel's publish_mode is "scheduled_public", it also carries a
+    publishAt time and YouTube itself makes it public at that time (a scheduled publish; it can be cancelled in
+    YouTube Studio until then). There is no code path that uploads as public or unlisted directly, and the response
+    is checked: anything other than private (+ the requested publishAt) is reported as an error.
   * Uses a SEPARATE token (secret YOUTUBE_UPLOAD_TOKEN_JSON) that carries only the youtube.upload scope. The
     analytics token stays read-only. A token carrying broader YouTube scopes (full "youtube", force-ssl,
     partner) is refused, so this module cannot edit or delete existing videos even by mistake.
@@ -104,12 +107,36 @@ def _tags(tags: list[str]) -> list[str]:
     return out
 
 
-def body_for(meta: dict, synthetic: bool) -> dict:
+def body_for(meta: dict, synthetic: bool, publish_at: str | None = None) -> dict:
+    status = {"privacyStatus": "private", "selfDeclaredMadeForKids": False,
+              "containsSyntheticMedia": bool(synthetic), "embeddable": True}
+    if publish_at:
+        status["publishAt"] = publish_at
     return {"snippet": {"title": meta["title"][:100], "description": meta["description"][:4900],
                         "tags": _tags(meta.get("tags", [])), "categoryId": CATEGORY_EDUCATION,
                         "defaultLanguage": _lang(), "defaultAudioLanguage": _lang()},
-            "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False,
-                       "containsSyntheticMedia": bool(synthetic), "embeddable": True}}
+            "status": status}
+
+
+def next_publish_time(channel: dict, secret_name: str, now=None) -> str | None:
+    """The next free publishing slot for this channel (channel.json "publish": {"tz", "times"}), at least 45 minutes
+    ahead and not already taken by another scheduled Short of the same channel. RFC 3339 UTC, or None."""
+    from datetime import timedelta
+    from zoneinfo import ZoneInfo
+    cfg = channel.get("publish") or {}
+    if not cfg.get("times"):
+        return None
+    tz = ZoneInfo(cfg.get("tz", "UTC"))
+    now = (now or datetime.now(timezone.utc)).astimezone(tz)
+    taken = {r.get("publish_at") for r in _ledger().values() if r.get("secret", DEFAULT_SECRET) == secret_name}
+    for day in range(0, 8):
+        for t in sorted(cfg["times"]):
+            h, m = map(int, t.split(":"))
+            cand = (now + timedelta(days=day)).replace(hour=h, minute=m, second=0, microsecond=0)
+            iso = cand.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            if cand > now + timedelta(minutes=45) and iso not in taken:
+                return iso
+    return None
 
 
 def _lang() -> str:
@@ -117,7 +144,8 @@ def _lang() -> str:
     return lang.current()
 
 
-def upload_private(video: Path, meta: dict, synthetic: bool, production_id: str, secret_name: str = DEFAULT_SECRET) -> dict:
+def upload_private(video: Path, meta: dict, synthetic: bool, production_id: str, secret_name: str = DEFAULT_SECRET,
+                   publish_at: str | None = None) -> dict:
     from googleapiclient.errors import HttpError
     from googleapiclient.http import MediaFileUpload
     digest = sha256(video)
@@ -126,7 +154,7 @@ def upload_private(video: Path, meta: dict, synthetic: bool, production_id: str,
         L.info(f"[{production_id}] already uploaded as {done['video_id']}; not uploading again")
         return done
     yt = _client(secret_name)
-    body = body_for(meta, synthetic)
+    body = body_for(meta, synthetic, publish_at)
     assert body["status"]["privacyStatus"] == "private"
     req = yt.videos().insert(part="snippet,status", body=body, notifySubscribers=False,
                              media_body=MediaFileUpload(str(video), mimetype="video/mp4", chunksize=8 * 1024 * 1024,
@@ -150,12 +178,17 @@ def upload_private(video: Path, meta: dict, synthetic: bool, production_id: str,
     privacy = resp.get("status", {}).get("privacyStatus")
     if privacy != "private":
         raise UploadRefused(f"video {resp.get('id')} came back as '{privacy}', not private: check it in YouTube Studio now")
+    got = resp.get("status", {}).get("publishAt")
+    if publish_at and not got:
+        L.warning(f"[{production_id}] YouTube did not keep the publish time; the video stays private")
     rec = {"video_id": resp["id"], "production_id": production_id, "url": f"https://youtube.com/shorts/{resp['id']}",
            "studio": f"https://studio.youtube.com/video/{resp['id']}/edit", "privacy": privacy,
+           "publish_at": got or None, "secret": secret_name,
            "uploaded_at": datetime.now(timezone.utc).isoformat(), "synthetic_disclosed": bool(synthetic)}
     led = _ledger()
     led[digest] = rec
     LEDGER.parent.mkdir(parents=True, exist_ok=True)
     LEDGER.write_text(json.dumps(led, indent=1), encoding="utf-8")
-    L.info(f"[{production_id}] uploaded to YouTube as PRIVATE: {rec['studio']}")
+    L.info(f"[{production_id}] uploaded to YouTube as PRIVATE{' and SCHEDULED PUBLIC at ' + got if got else ''}: "
+           f"{rec['studio']}")
     return rec

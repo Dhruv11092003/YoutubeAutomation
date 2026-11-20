@@ -320,41 +320,58 @@ if __name__ == "__main__":
 
 
 class TestNextSlot(unittest.TestCase):
-    def _env(self, tmp, hist=None, hi=None, story=None, log=None, approved=True):
-        import json
+    def _ns(self, tmp, hist=None, hi=None, story=None, approved=True):
+        import importlib.util, json
+        from pathlib import Path
         (tmp / "data" / "hi").mkdir(parents=True)
         (tmp / "data" / "en_story").mkdir(parents=True)
         (tmp / "channels").mkdir()
-        (tmp / "channel.json").write_text(json.dumps({"samples_approved": approved}))
-        (tmp / "channels" / "hi.json").write_text(json.dumps({"samples_approved": True}))
+        (tmp / "channel.json").write_text(json.dumps({"samples_approved": approved, "daily_slots": ["psychology", "science"]}))
+        (tmp / "channels" / "hi.json").write_text(json.dumps({"samples_approved": True, "shorts_per_day": 2}))
         for path, vids in (("data/history.json", hist), ("data/hi/history.json", hi), ("data/en_story/history.json", story)):
             (tmp / path).write_text(json.dumps({"videos": vids or []}))
-        if log:
-            (tmp / "data" / "slot_log.json").write_text(json.dumps(log))
-
-    def test_order_done_and_attempt_cap(self):
-        import importlib.util, tempfile
-        from pathlib import Path
-        from pipeline import topic_selector
         spec = importlib.util.spec_from_file_location("next_slot", Path(__file__).resolve().parent.parent / "tools" / "next_slot.py")
         ns = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(ns)
+        ns.ROOT, ns.LOG = tmp, tmp / "data" / "slot_log.json"
+        return ns
+
+    def test_two_plus_two_order_counts_and_attempt_cap(self):
+        import tempfile
+        from pathlib import Path
+        from pipeline import topic_selector
+        day = "2026-11-20"
+        ns = self._ns(Path(tempfile.mkdtemp()), hist=[{"pillar": "memory_perception", "generated_at": day + "T08:40:00"}],
+                      hi=[{"generated_at": day + "T10:50:00"}])
         self.assertEqual(ns.BODY, set(topic_selector.GROUPS["body"]))
         self.assertEqual(ns.SCIENCE, set(topic_selector.GROUPS["science"]))
-        day = "2026-11-20"
-        tmp = Path(tempfile.mkdtemp())
-        self._env(tmp, hist=[{"pillar": "memory_perception", "generated_at": day + "T08:40:00"}],
-                  hi=[{"generated_at": day + "T10:50:00"}])
-        ns.ROOT, ns.LOG = tmp, tmp / "data" / "slot_log.json"
-        self.assertEqual(ns.next_slot(day), "body")                 # hindi and psychology are done
-        ns.mark("body", day)
-        ns.mark("body", day)
-        self.assertEqual(ns.next_slot(day), "science")              # body failed twice: given up for today
-        tmp2 = Path(tempfile.mkdtemp())
-        self._env(tmp2, story=[{"generated_at": day + "T13:00:00"}], approved=False)
-        ns.ROOT, ns.LOG = tmp2, tmp2 / "data" / "slot_log.json"
-        self.assertEqual(ns.next_slot(day), "hindi")                # English not approved; Hindi first
-        self.assertEqual(ns.next_slot("2026-11-21"), "hindi")
+        self.assertEqual(ns.plan(), ["hindi", "psychology", "hindi", "science"])
+        self.assertEqual(ns.next_slot(day), "hindi")                # 1 of 2 Hindi done -> the second one
+        for _ in range(4):
+            ns.mark("hindi", day)
+        self.assertEqual(ns.next_slot(day), "science")              # Hindi gave up after 2 tries per Short
+        self.assertEqual(ns.next_slot("2026-11-21"), "hindi")       # a new day starts over
+        ns2 = self._ns(Path(tempfile.mkdtemp()), hi=[{"generated_at": day + "T01:00:00"}] * 2, approved=False)
+        self.assertEqual(ns2.next_slot(day), "none")                # English not approved, Hindi done
+
+    def test_next_publish_time_skips_taken_and_too_soon(self):
+        import json, tempfile
+        from datetime import datetime, timezone
+        from pathlib import Path
+        from unittest import mock
+        from pipeline import youtube_upload as YU
+        led = Path(tempfile.mkdtemp()) / "l.json"
+        led.write_text(json.dumps({"a": {"publish_at": "2026-11-20T07:00:00Z", "secret": "K"}}))
+        ch = {"publish": {"tz": "Asia/Kolkata", "times": ["12:30", "19:30"]}}
+        with mock.patch.object(YU, "LEDGER", led):
+            now = datetime(2026, 11, 20, 5, 0, tzinfo=timezone.utc)                    # 10:30 IST
+            self.assertEqual(YU.next_publish_time(ch, "K", now), "2026-11-20T14:00:00Z")  # 12:30 IST taken
+            self.assertEqual(YU.next_publish_time(ch, "OTHER", now), "2026-11-20T07:00:00Z")
+            late = datetime(2026, 11, 20, 13, 30, tzinfo=timezone.utc)                  # 19:00 IST: too soon
+            self.assertEqual(YU.next_publish_time(ch, "K", late), "2026-11-21T07:00:00Z")
+            self.assertIsNone(YU.next_publish_time({}, "K", now))
+        body = YU.body_for({"title": "t", "description": "d"}, True, "2026-11-21T07:00:00Z")
+        self.assertEqual((body["status"]["privacyStatus"], body["status"]["publishAt"]), ("private", "2026-11-21T07:00:00Z"))
 
 
 class TestPriorityTopics(unittest.TestCase):

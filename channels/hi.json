@@ -30,8 +30,18 @@
   },
   "upload_secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
   "posting_times_ist": [
-    "19:15",
-    "20:45"
+    "12:30",
+    "19:30"
   ],
-  "samples_approved_at": "2026-11-19 (owner: go live)"
+  "samples_approved_at": "2026-11-19 (owner: go live)",
+  "publish_mode": "scheduled_public",
+  "publish": {
+    "tz": "Asia/Kolkata",
+    "times": [
+      "12:30",
+      "19:30"
+    ],
+    "_note": "Owner 2026-11-20: publish directly, 2 a day. Indian viewing peaks: lunch break and evening."
+  },
+  "shorts_per_day": 2
 }
