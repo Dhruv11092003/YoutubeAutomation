@@ -4343,7 +4343,8 @@
     "duplicates": []
    },
    "total": 119.26,
-   "blockers": []
+   "blockers": [],
+   "used": true
   },
   {
    "topic": "The Chronostasis Saccadic Illusion",
