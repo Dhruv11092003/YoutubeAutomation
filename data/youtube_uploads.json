@@ -98,5 +98,16 @@
   "privacy": "private",
   "uploaded_at": "2026-11-20T10:48:15.230978+00:00",
   "synthetic_disclosed": true
+ },
+ "7ea7b6b431697d68e449e932e660849ae838dc3fd6c59c0d3096524b4618adb5": {
+  "video_id": "sbVpm-tirAs",
+  "production_id": "HM-20261120-65-HI",
+  "url": "https://youtube.com/shorts/sbVpm-tirAs",
+  "studio": "https://studio.youtube.com/video/sbVpm-tirAs/edit",
+  "privacy": "private",
+  "publish_at": "2026-11-21T07:00:00Z",
+  "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
+  "uploaded_at": "2026-11-20T20:36:09.058183+00:00",
+  "synthetic_disclosed": true
  }
 }
