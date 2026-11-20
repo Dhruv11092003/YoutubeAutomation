@@ -22,9 +22,8 @@
     "root_folder": "HiddenMind"
   },
   "posting_times_et": [
-    "12:15",
-    "15:40",
-    "19:10"
+    "12:30",
+    "19:30"
   ],
   "disclosure_policy": {
     "synthetic_narrator_voice": "undecided",
@@ -45,5 +44,18 @@
     ],
     "hero_name": "Milo",
     "_note": "Owner 2026-11-19: use what worked on the Hindi channel (stick-figure curiosity stories) in the English science slot."
-  }
+  },
+  "publish_mode": "scheduled_public",
+  "publish": {
+    "tz": "America/New_York",
+    "times": [
+      "12:30",
+      "19:30"
+    ],
+    "_note": "Owner 2026-11-20: publish directly. Starting times from general US Shorts viewing peaks (lunch, evening); replace with the 'When your viewers are on YouTube' card in YouTube Studio once the channel has enough views."
+  },
+  "daily_slots": [
+    "psychology",
+    "science"
+  ]
 }

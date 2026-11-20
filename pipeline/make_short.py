@@ -597,7 +597,9 @@ class Production:
         self.mark("deliver", delivery=result)
 
     def stage_upload(self):
-        """Owner-approved: put the finished Short on the channel as PRIVATE for review in YouTube Studio."""
+        """Owner-approved: upload the finished Short. With publish_mode "scheduled_public" (owner, 2026-11-20) a Short
+        that passed every check, script quality included, is scheduled to go public at the channel's next free
+        publishing time; anything else is uploaded private for review in YouTube Studio."""
         from . import youtube_upload as YU
         if not self.s.channel.get("upload_private", True):
             return self.mark("upload", youtube={"status": "off (channel.json upload_private=false)"})
@@ -610,9 +612,20 @@ class Production:
             return self.mark("upload", youtube={"status": f"not uploaded: {why}"})
         policy = self.s.channel.get("disclosure_policy", {}).get("synthetic_narrator_voice", "undecided")
         synthetic = bool(self.d["metadata"].get("altered_content_disclosure")) or str(policy).lower() not in ("no", "not_required", "false")
+        publish_at, why_private = None, ""
+        if self.s.channel.get("publish_mode") == "scheduled_public":
+            gate = next((c for c in self.d["qc"].get("checks", []) if c["name"] == "editorial_gate"), None)
+            if gate and not gate["passed"]:
+                why_private = f"kept private for your review: script quality ({gate['detail'][:120]})"
+            else:
+                publish_at = YU.next_publish_time(self.s.channel, key)
         try:
-            rec = YU.upload_private(Path(self.d["package"]["video"]), self.d["metadata"], synthetic, self.pid, key)
-            self.mark("upload", youtube={"status": "uploaded_private", **rec})
+            rec = YU.upload_private(Path(self.d["package"]["video"]), self.d["metadata"], synthetic, self.pid, key,
+                                    publish_at=publish_at)
+            status = "scheduled_public" if rec.get("publish_at") else "uploaded_private"
+            if why_private:
+                L.warning(f"[{self.pid}] {why_private}")
+            self.mark("upload", youtube={"status": status, "note": why_private, **rec})
         except Exception as exc:  # never lose the production over an upload problem: it is already in Drive
             L.error(f"[{self.pid}] YouTube private upload failed: {str(exc)[:300]}")
             self.mark("upload", youtube={"status": f"failed: {str(exc)[:300]}"})

@@ -16,7 +16,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ORDER = ["hindi", "psychology", "body", "science"]   # Hindi first: its posting slot (19:15 IST) comes first
+# The making order (owner, 2026-11-20: 2 Hindi + 2 English a day). Hindi comes first: its first publishing time
+# (12:30 IST) is the earliest. Areas missing from channel.json "daily_slots" are not made.
+ORDER = ["hindi", "psychology", "hindi", "science", "body"]
 MAX_ATTEMPTS = 2
 # must match pipeline/topic_selector.GROUPS (checked by tests/test_units.py)
 BODY = {"body_mechanics", "body_myths", "senses_sleep"}
@@ -39,35 +41,48 @@ def today() -> str:
     return datetime.now(timezone.utc).date().isoformat()
 
 
-def done_today(day: str) -> set:
-    done = set()
+def done_today(day: str) -> dict:
+    """How many Shorts of each slot were made today."""
+    done: dict = {}
+    def add(slot):
+        done[slot] = done.get(slot, 0) + 1
     for v in _load(ROOT / "data" / "history.json").get("videos", []):
         if str(v.get("generated_at", "")).startswith(day):
-            done.add(group_of(v.get("pillar") or ""))
-    if any(str(v.get("generated_at", "")).startswith(day) for v in _load(ROOT / "data" / "en_story" / "history.json").get("videos", [])):
-        done.add("science")
-    if any(str(v.get("generated_at", "")).startswith(day) for v in _load(ROOT / "data" / "hi" / "history.json").get("videos", [])):
-        done.add("hindi")
+            add(group_of(v.get("pillar") or ""))
+    for v in _load(ROOT / "data" / "en_story" / "history.json").get("videos", []):
+        if str(v.get("generated_at", "")).startswith(day):
+            add("science")
+    for v in _load(ROOT / "data" / "hi" / "history.json").get("videos", []):
+        if str(v.get("generated_at", "")).startswith(day):
+            add("hindi")
     return done
 
 
-def enabled() -> list:
+def plan() -> list:
+    """Today's Shorts in making order, e.g. ["hindi", "psychology", "hindi", "science"]."""
     ch = _load(ROOT / "channel.json")
     hi = _load(ROOT / "channels" / "hi.json")
-    out = []
+    en_slots = ch.get("daily_slots", ["psychology", "body", "science"])
+    n_hi = int(hi.get("shorts_per_day", 1)) if hi.get("samples_approved") else 0
+    out, seen_hi = [], 0
     for s in ORDER:
-        if s == "hindi" and hi.get("samples_approved"):
+        if s == "hindi":
+            if seen_hi < n_hi:
+                out.append(s)
+                seen_hi += 1
+        elif ch.get("samples_approved") and s in en_slots:
             out.append(s)
-        elif s != "hindi" and ch.get("samples_approved"):
-            out.append(s)
+    out += ["hindi"] * (n_hi - seen_hi)
     return out
 
 
 def next_slot(day: str | None = None) -> str:
     day = day or today()
     done, tries = done_today(day), _load(LOG).get(day, {})
-    for s in enabled():
-        if s not in done and tries.get(s, 0) < MAX_ATTEMPTS:
+    want: dict = {}
+    for s in plan():
+        want[s] = want.get(s, 0) + 1
+        if done.get(s, 0) < want[s] and tries.get(s, 0) < MAX_ATTEMPTS * want[s]:
             return s
     return "none"
 
