@@ -1,17 +1,28 @@
 [
- {"group": "psychology", "pillar": "memory_perception", "topic": "The doorway effect: walking into another room makes you forget",
-  "angle": "Passing through a doorway marks an 'event boundary', and memory for what you were doing drops right after it.",
-  "key_study": "Radvansky, Krawietz & Tamplin (2011), Walking through doorways causes forgetting",
-  "search_queries": ["walking through doorways causes forgetting", "event boundaries doorway memory Radvansky", "location updating effect memory"],
-  "source": "owner-approved idea from YouTube Studio's Gemini, 2026-11-19"},
- {"group": "psychology", "pillar": "attention_perception", "topic": "Phantom phone vibrations: feeling your phone buzz when it didn't",
+ {
+  "group": "psychology",
+  "pillar": "attention_perception",
+  "topic": "Phantom phone vibrations: feeling your phone buzz when it didn't",
   "angle": "Most heavy phone users report feeling vibrations that never happened; the brain is primed to expect them.",
   "key_study": "Drouin, Kaiser & Miller (2012), Phantom vibrations among undergraduates; Rothberg et al. (2010), BMJ",
-  "search_queries": ["phantom vibration syndrome", "phantom vibrations among undergraduates", "phantom ringing vibrations mobile phone users"],
-  "source": "owner-approved idea from YouTube Studio's Gemini, 2026-11-19"},
- {"group": "psychology", "pillar": "memory_perception", "topic": "Semantic satiation: why a word starts looking fake when you stare at it",
+  "search_queries": [
+   "phantom vibration syndrome",
+   "phantom vibrations among undergraduates",
+   "phantom ringing vibrations mobile phone users"
+  ],
+  "source": "owner-approved idea from YouTube Studio's Gemini, 2026-11-19"
+ },
+ {
+  "group": "psychology",
+  "pillar": "memory_perception",
+  "topic": "Semantic satiation: why a word starts looking fake when you stare at it",
   "angle": "Repeating or staring at a word makes its meaning temporarily fade, a lab-measured effect called semantic satiation.",
   "key_study": "Lambert & Jakobovits (1960), Verbal satiation and changes in the intensity of meaning",
-  "search_queries": ["semantic satiation", "verbal satiation intensity of meaning", "associative account of semantic satiation"],
-  "source": "owner-approved idea from YouTube Studio's Gemini, 2026-11-19"}
+  "search_queries": [
+   "semantic satiation",
+   "verbal satiation intensity of meaning",
+   "associative account of semantic satiation"
+  ],
+  "source": "owner-approved idea from YouTube Studio's Gemini, 2026-11-19"
+ }
 ]
