@@ -57,7 +57,8 @@ explainer where the hero ({hero}) runs into everyday situations that reveal a RE
 people say "अरे, सच में?". Audience: Indian teens and young adults. Goal: people watch to the end and rewatch.
 Area for this video: {pillar} — {pillar_desc}.
 Propose 8 topics. Each must be (a) genuinely surprising and visual, (b) relatable to everyday Indian life,
-(c) answerable from peer-reviewed research (we only state what a paper's abstract says).
+(c) answerable from peer-reviewed research (we only state what a paper's abstract says), (d) with a clear,
+satisfying ANSWER (a cause, a "because"), never "scientists don't know yet".
 Do NOT repeat any of these past or rejected topics: {avoid}
 Return JSON {{"candidates": [{{"topic": "<English, specific>", "hook_hi": "<the question in conversational Hindi,
 Devanagari, max 8 words>", "angle": "<the surprising fact we expect>", "search_queries": ["<3 short English
@@ -80,19 +81,22 @@ orange muffler).
 Topic: {topic}
 VERIFIED FACTS (the ONLY facts you may state; say them simply, never add numbers, details or stronger words):
 {facts}
-GOAL: INTERESTING over funny. Viewers must want to know what comes next, watch to the end and rewatch. Natural
-spoken Hindi as young Indians talk (common English words are fine but write EVERYTHING in Devanagari, e.g. "फ़ोन",
-"साइंस"). Light, natural humour only where it fits; never force a joke.
-STORY: ONE continuous curiosity story, 7-10 scenes, each 4-14 words, one picture per scene:
-(1) a surprising question or situation {hero} (and the viewer) has lived, (2) the mystery deepens ("पर ऐसा क्यों?"),
-(3) the facts are revealed as the answer, one clear reveal at a time (narrator, doctor or teacher explains while
-{hero} reacts), (4) {hero} notices it in his own life, (5) a closing line that twists or loops back to scene 1 so
-the video makes people rewatch. Every scene follows from the previous one. Open a new "wait, why?" every 2-3 scenes.
-RULES:
-- Scene 1: the question or situation, max 8 words, no greeting, no "क्या आप जानते हैं".
+STORY OUTLINE (follow it beat by beat; it is the whole video):
+{outline}
+HOW TO WRITE IT:
+- 7-9 scenes, each 6-16 spoken words, one picture per scene. Every scene moves the story forward from the previous
+  one; a viewer must always know who, where and what is happening.
+- Scene 1 shows the concrete moment from the outline (who + where + what goes wrong), max 10 words. No greeting,
+  no "क्या आप जानते हैं".
+- Ask the question ONCE. No filler lines such as "पर ऐसा क्यों?", "तो फिर?", "समझ नहीं आता", "चलो जानते हैं".
+- Spoken Hindustani exactly as young Indians talk with friends. Write EVERYTHING in Devanagari; NO English words in
+  Latin letters. No technical or textbook words (e.g. हिप्पोकैम्पस, न्यूरॉन, कॉर्टेक्स, दीर्घकालिक, प्रभावित): explain
+  it the way you would to a younger brother. A simple everyday comparison is fine if it is clearly a comparison.
 - Every verified fact appears once, said PLAINLY and completely in one scene (so a viewer could repeat it to a
   friend), in a scene whose "fact" is its id (F1, F2...). Never replace the fact with a different scientific idea,
   and never leave it half-said. Scenes without a fact are story beats or reactions, never a factual-sounding claim.
+- The last scene is the outline's payoff: a statement that ties back to scene 1 (a callback or small twist), not a
+  question. Light humour only where it is natural.
 - Kind and safe: no insults to any religion, caste, region, gender or body; nothing adult; nothing dangerous
   anyone could copy; no medical advice.
 Each scene picks its animation from these lists ONLY:
@@ -116,17 +120,46 @@ SCENES:
 {scenes}
 For every scene answer: if it has a fact id, does the Hindi line state that fact correctly WITHOUT adding numbers,
 details or stronger claims? If it has no fact id, is it only a story beat or reaction (not something a viewer
-would take as a real fact)? Also flag anything unkind, unsafe or adult.
+would take as a real fact)? A simple everyday comparison that is clearly a comparison is fine. Also flag anything
+unkind, unsafe or adult.
 Return JSON {{"results": [{{"scene": <number>, "ok": true, "problem": ""}}]}}"""
 
-REVIEW_PROMPT = """You are the head writer of a Hindi Shorts channel for India (teens and young adults). Score this
-stick-figure script 1-5 on: hook (the first 2 seconds make you stay), curiosity (you keep wanting to know what comes
-next), clarity (one easy-to-follow story), fact_kept (the real fact is said clearly), relatable (Indian everyday
-life), ending (a twist or loop that makes you rewatch). Be strict.
+REVIEW_PROMPT = """You are the strict head writer of a {language} Shorts channel for {audience}. Read this stick-figure
+script the way a first-time viewer would hear it.
+1. story_one_line: what happens, in one sentence (who, where, what goes wrong, how it ends). Empty if there is no story.
+2. answer_one_line: the answer the video gives to its question. Empty if it gives none.
+3. confusing_lines: numbers of scenes that are confusing, jargon, filler, contradictory, unnatural ("AI-sounding")
+   or do not follow from the scene before.
+Then score 1-5 (5 = people would share it; 3 = forgettable, AI-sounding; 1 = confusing):
+hook (the first 2 seconds), story (clear beginning, middle and end with context), clarity (every line easy to follow),
+fact_kept (the real fact is said clearly), relatable ({everyday}), ending (a payoff that ties back to the start).
 SCRIPT:
 {script}
-Return JSON {{"scores": {{"hook": 0, "curiosity": 0, "clarity": 0, "fact_kept": 0, "relatable": 0, "ending": 0}},
- "biggest_problem": "", "fixes": ["<specific rewrite instruction>"]}}"""
+Return JSON {{"story_one_line": "", "answer_one_line": "", "confusing_lines": [], "scores": {{"hook": 0, "story": 0,
+ "clarity": 0, "fact_kept": 0, "relatable": 0, "ending": 0}}, "biggest_problem": "", "fixes": ["<specific rewrite
+ instruction>"]}}"""
+
+STORY_PROMPT = """You plan one {language} YouTube Short (30-45 seconds) for {audience}. Hero: {hero}.
+Topic and question: {topic}
+VERIFIED FACTS (the only facts the video may state): {facts}
+The answer in plain words: {answer}
+Write 3 DIFFERENT story outlines. Each is a tiny real-life story a viewer instantly recognises from their own day:
+- context: who, where, what is happening (one concrete everyday moment, e.g. "{hero} is studying at 2 AM for
+  tomorrow's maths exam")
+- problem: what goes wrong for the hero because of the thing the video explains
+- question: the ONE question the video answers
+- answer: the verified fact in everyday words (no technical terms; a clearly-marked everyday comparison is allowed)
+- proof_moment: the hero sees or feels the answer in his own life
+- payoff: the ending that ties back to the opening moment (a callback or small twist), never a question
+Then pick the best one: the clearest story, the most satisfying answer and the strongest payoff.
+Return JSON {{"outlines": [{{"context": "", "problem": "", "question": "", "answer": "", "proof_moment": "",
+ "payoff": ""}}], "best": 0, "why": ""}}"""
+
+ANSWER_PROMPT = """Question a Short asks: {question}
+Verified facts: {facts}
+Does at least one fact give a clear, satisfying ANSWER to the question (a cause, a "because"), and not just
+"it exists" or "scientists do not know yet"?
+Return JSON {{"answers": true, "answer_plain": "<the answer in one everyday sentence>", "strength": <1-5>}}"""
 
 REVISE_PROMPT = """Improve this Hindi stick-figure Shorts script (interesting first, humour only where natural). Keep the same JSON format and the same verified facts
 (never add a new fact, number or detail). Apply these fixes:
@@ -153,7 +186,8 @@ REAL, research-backed fact that makes people say "wait, really?". Audience: US t
 watch to the end and rewatch.
 Area for this video: {pillar} — {pillar_desc}.
 Propose 8 topics. Each must be (a) genuinely surprising and visual, (b) something people see or do every day,
-(c) answerable from peer-reviewed research (we only state what a paper's abstract says).
+(c) answerable from peer-reviewed research (we only state what a paper's abstract says), (d) with a clear,
+satisfying ANSWER (a cause, a "because"), never "scientists don't know yet".
 Do NOT repeat any of these past or rejected topics: {avoid}
 Return JSON {{"candidates": [{{"topic": "<specific>", "hook_hi": "<the question as the video opens with it, max 8
 words>", "angle": "<the surprising fact we expect>", "search_queries": ["<3 short academic search queries>"],
@@ -165,18 +199,20 @@ scarf).
 Topic: {topic}
 VERIFIED FACTS (the ONLY facts you may state; say them simply, never add numbers, details or stronger words):
 {facts}
-GOAL: INTERESTING over funny. Viewers must want to know what comes next, watch to the end and rewatch. Natural,
-conversational American English, short sentences. Light humour only where it fits; never force a joke.
-STORY: ONE continuous curiosity story, 7-10 scenes, each 4-14 words, one picture per scene:
-(1) a surprising question or moment {hero} (and the viewer) has lived, (2) the mystery deepens ("but why?"),
-(3) the facts are revealed as the answer, one clear reveal at a time (narrator, doctor or teacher explains while
-{hero} reacts), (4) {hero} notices it in his own life, (5) a closing line that twists or loops back to scene 1 so
-the video makes people rewatch. Every scene follows from the previous one. Open a new "wait, why?" every 2-3 scenes.
-RULES:
-- Scene 1: the question or moment, max 8 words, no greeting, no "Did you know".
+STORY OUTLINE (follow it beat by beat; it is the whole video):
+{outline}
+HOW TO WRITE IT:
+- 7-9 scenes, each 6-16 spoken words, one picture per scene. Every scene moves the story forward from the previous
+  one; a viewer must always know who, where and what is happening.
+- Scene 1 shows the concrete moment from the outline (who + where + what goes wrong), max 10 words. No greeting,
+  no "Did you know".
+- Ask the question ONCE. No filler lines such as "But why?", "So what's going on?", "Let's find out".
+- Conversational American English. No jargon: explain it the way you would to a 12-year-old. A simple everyday
+  comparison is fine if it is clearly a comparison.
 - Every verified fact appears once, said PLAINLY and completely in one scene, in a scene whose "fact" is its id
   (F1, F2...). Never replace the fact with a different scientific idea, and never leave it half-said. Scenes without
   a fact are story beats or reactions, never a factual-sounding claim.
+- The last scene is the outline's payoff: a statement that ties back to scene 1, not a question.
 - Kind and safe: no insults to any group; nothing adult; nothing dangerous anyone could copy; no medical advice.
 Each scene picks its animation from these lists ONLY:
   action: {actions}
@@ -320,6 +356,41 @@ def clean_script(raw: dict, n_facts: int) -> list[dict]:
     return scenes
 
 
+JARGON_HI = ("हिप्पोकैम्पस", "हिप्पोकैंपस", "कॉर्टेक्स", "न्यूरॉन", "रिसेप्टर", "मेटाबॉलिज़्म", "दीर्घकालिक", "प्रभावित",
+             "संरचना", "प्रक्रिया", "अनुसंधान", "उत्तेजना", "तंत्रिका")
+FILLER_HI = ("पर ऐसा क्यों", "तो फिर", "समझ नहीं आता", "चलो जानते हैं", "जानते हैं क्यों")
+FILLER_EN = ("but why", "let's find out", "so what's going on", "here's why")
+
+
+def lint_script(scenes: list[dict]) -> list[str]:
+    """Mechanical checks that catch what made earlier Hindi Shorts feel like AI slop (2026-11-21)."""
+    out = []
+    texts = [sc["narration"] for sc in scenes]
+    if not 7 <= len(scenes) <= 10:
+        out.append(f"Use 7-9 scenes (now {len(scenes)}).")
+    for i, t in enumerate(texts, 1):
+        if not english():
+            latin = re.findall(r"[A-Za-z]{2,}", t)
+            if latin:
+                out.append(f"Scene {i}: write everything in Devanagari, no English words ({', '.join(latin[:3])}).")
+            jar = [j for j in JARGON_HI if j in t]
+            if jar:
+                out.append(f"Scene {i}: replace the textbook/technical word(s) {jar} with everyday words.")
+        if i > 1 and len(t.split()) < 5 and not scenes[i - 1].get("reaction"):
+            out.append(f"Scene {i}: too thin; make it move the story (who does what).")
+    low = [t.lower() for t in texts]
+    filler = FILLER_EN if english() else FILLER_HI
+    hits = [i for i, t in enumerate(low, 1) if any(f in t for f in filler)]
+    if hits:
+        out.append(f"Scenes {hits}: remove filler questions/lines; ask the question once and keep the story moving.")
+    questions = [i for i, t in enumerate(texts, 1) if t.rstrip().endswith("?")]
+    if len(questions) > 2:
+        out.append(f"Too many questions (scenes {questions}); ask the real question once.")
+    if texts and texts[-1].rstrip().endswith("?"):
+        out.append("The last scene must be a payoff statement that ties back to scene 1, not a question.")
+    return out
+
+
 class ComedyProduction(Production):
     """Same production machinery (stages, checkpoints, QC, monetization guard, Drive, private upload) with the
     comedy channel's own topics, script, visuals, sound and history."""
@@ -435,24 +506,73 @@ class ComedyProduction(Production):
                           purpose="comedy_check")
         return [x for x in r.get("results", []) if not x.get("ok", True)]
 
-    def _review(self, scenes: list[dict]) -> dict:
+    def _review(self, scenes: list[dict], lint: list[str] | None = None) -> dict:
         txt = "\n".join(f"{i}. ({sc['speaker']}, {sc['action']}) {sc['narration']}" + (f"  [screen: {sc['reaction']}]"
                         if sc["reaction"] else "") for i, sc in enumerate(scenes, 1))
-        r = self.llm.json(prompt("REVIEW_PROMPT").format(script=txt), temperature=0.2, purpose="comedy_review")
+        lang_args = (dict(language="English", audience="the US (teens and young adults)", everyday="everyday life")
+                     if english() else
+                     dict(language="Hindi", audience="India (teens and young adults)", everyday="Indian everyday life"))
+        r = self.llm.json(REVIEW_PROMPT.format(script=txt, **lang_args), temperature=0.2, purpose="comedy_review")
         sc_ = {k: float(v) for k, v in (r.get("scores") or {}).items() if isinstance(v, (int, float))}
         avg = sum(sc_.values()) / len(sc_) if sc_ else 0.0
-        low = [k for k, v in sc_.items() if v < 3]
-        return {"passed": avg >= 3.5 and not low, "rubric": sc_, "average": round(avg, 2), "low": low,
-                "biggest_problem": r.get("biggest_problem", ""), "fixes": r.get("fixes", [])[:5],
-                "editorial_score": round(avg / 5 * 100, 1)}
+        low = [k for k, v in sc_.items() if v < 4]
+        confusing = [c for c in (r.get("confusing_lines") or []) if str(c).strip()]
+        lint = lint or []
+        # Owner, 2026-11-21: only clearly good scripts may go public on their own.
+        passed = (len(sc_) >= 6 and avg >= 4.2 and not low and not confusing and not lint
+                  and bool(str(r.get("story_one_line", "")).strip()) and bool(str(r.get("answer_one_line", "")).strip()))
+        fixes = list(r.get("fixes") or [])[:5] + lint
+        if confusing:
+            fixes.append(f"Rewrite the confusing scenes {confusing} so each one follows clearly from the one before.")
+        return {"passed": passed, "rubric": sc_, "average": round(avg, 2), "low": low, "confusing": confusing,
+                "story_one_line": r.get("story_one_line", ""), "answer_one_line": r.get("answer_one_line", ""),
+                "lint": lint, "biggest_problem": r.get("biggest_problem", "") or ("; ".join(lint[:2]) if lint else ""),
+                "fixes": fixes, "editorial_score": round(avg / 5 * 100, 1)}
+
+    def _answer(self, topic: dict, facts: list[dict]) -> str:
+        q = topic.get("hook_hi") or topic["topic"]
+        r = self.llm.json(ANSWER_PROMPT.format(question=f"{q} ({topic['topic']})", facts=_facts_text(facts)),
+                          temperature=0.0, purpose="comedy_answer")
+        if not r.get("answers") or float(r.get("strength", 0) or 0) < 4:
+            raise TopicRejected(f"the verified facts do not give a satisfying answer to the question "
+                                f"(strength {r.get('strength')}): {str(r.get('answer_plain'))[:120]}")
+        return str(r.get("answer_plain", ""))
+
+    def _outline(self, topic: dict, facts: list[dict], answer: str) -> dict:
+        lang_args = (dict(language="English", audience="the US (teens and young adults)") if english() else
+                     dict(language="Hindi", audience="India (teens and young adults)"))
+        r = self.llm.json(STORY_PROMPT.format(hero=self.hero, topic=f"{topic['topic']} ({topic.get('hook_hi', '')})",
+                                              facts=_facts_text(facts), answer=answer, **lang_args),
+                          temperature=0.8, purpose="comedy_story")
+        outs = [o for o in (r.get("outlines") or []) if isinstance(o, dict) and o.get("context")]
+        if not outs:
+            raise TopicRejected("no story outline could be written for this topic")
+        try:
+            best = outs[int(r.get("best", 0))]
+        except (ValueError, IndexError, TypeError):
+            best = outs[0]
+        L.info(f"[{self.pid}] story: {str(best.get('context'))[:120]} -> {str(best.get('payoff'))[:100]}")
+        return best
 
     def stage_script(self):
+        from .llm import StrongModelUnavailable
+        from .make_short import Postponed
+        try:
+            return self._write_script()
+        except StrongModelUnavailable as exc:
+            raise Postponed(str(exc)) from exc
+
+    def _write_script(self):
         plan, topic, sources = self.d["plan"], self.d["topic"], self._sources()
         facts, fact = self._fact_core(topic, sources)
+        answer = self._answer(topic, facts)
+        outline = self._outline(topic, facts, answer)
         lo, hi = plan["target_duration_range"]
         wpm = plan["narration_target_wpm"]
         args = dict(lo=lo, hi=hi, wlo=int(lo * wpm / 60), whi=int(hi * wpm / 60 * 0.9), hero=self.hero,
                     topic=f"{topic['topic']} (hook idea: {topic.get('hook_hi', '')})", facts=_facts_text(facts),
+                    outline="\n".join(f"- {k}: {v}" for k, v in outline.items() if k in (
+                        "context", "problem", "question", "answer", "proof_moment", "payoff")),
                     actions=", ".join(stickman.ACTIONS), expressions=", ".join(stickman.EXPRESSIONS),
                     props=", ".join(stickman.PROPS), sets=", ".join(stickman.SETS), friends=", ".join(stickman.FRIENDS),
                     cameras=", ".join(stickman.CAMERAS), sfx=", ".join(list(AP.COMIC) + ["whoosh"]))
@@ -461,12 +581,14 @@ class ComedyProduction(Production):
         attempts = []
         for rnd in range(3):
             problems = self._check_lines(scenes, facts)
-            ed = self._review(scenes)
+            ed = self._review(scenes, lint_script(scenes))
             attempts.append({"round": rnd, "line_problems": problems, "editorial": ed["average"], "passed": ed["passed"]})
             fixes = [f"Scene {p.get('scene')}: {p.get('problem')}" for p in problems] + ([] if ed["passed"] else ed["fixes"])
             if not fixes or rnd == 2:
                 break
-            new = self.llm.json(prompt("REVISE_PROMPT").format(fixes="\n".join(f"- {f}" for f in fixes), facts=_facts_text(facts),
+            new = self.llm.json(prompt("REVISE_PROMPT").format(fixes="\n".join(f"- {f}" for f in fixes + [
+                                    "Keep following this story outline: " + json.dumps(outline, ensure_ascii=False)]),
+                                facts=_facts_text(facts),
                                                      script=json.dumps({"title_hi": raw.get("title_hi"), "scenes": scenes},
                                                                        ensure_ascii=False)),
                                 temperature=0.6, purpose="comedy_revise")
@@ -496,6 +618,8 @@ class ComedyProduction(Production):
                   "structure": [sc["beat"] for sc in scenes], "scenes": scenes, "facts": facts,
                   "claims": [{"text": f["text"]} for f in facts], "central_claim": fact.central_claim,
                   "word_count": words(text), "examples": [], "editor_note": ed.get("biggest_problem", "")}
+        script["outline"] = outline
+        script["answer"] = answer
         self.mark("script", script=script, fact=fact.to_dict(), editorial=ed, script_attempts=attempts,
                   sources=[s.to_dict() for s in fact.sources])
 

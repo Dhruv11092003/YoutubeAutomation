@@ -31,6 +31,15 @@ class LLMUnavailable(RuntimeError):
     pass
 
 
+class StrongModelUnavailable(LLMUnavailable):
+    """Hindi story writing/review needs Gemini's full model; the backup models write poor Hindi stories."""
+
+
+# Owner, 2026-11-21: Hindi scripts written and reviewed by backup models were "AI slop". These purposes only run on
+# Gemini's full (non-lite) models when the language is Hindi; otherwise the Short is postponed, never downgraded.
+STRONG_ONLY_HI = {"comedy_story", "comedy_script", "comedy_revise", "comedy_review"}
+
+
 # Checking/extraction work goes to the fastest model; creative work to the best Flash model.
 FAST_PURPOSES = {"localize_check", "claim_extract", "claim_support", "claim_support_batch", "metadata", "setup_check", "footage_vision",
                  "framing_judge"}
@@ -413,6 +422,20 @@ class Router:
             return json.loads(path.read_text(encoding="utf-8"))["text"]
         fast = purpose.split(":")[0] in FAST_PURPOSES or purpose.endswith(":repair")
         last = None
+        from . import lang
+        if purpose.split(":")[0] in STRONG_ONLY_HI and not lang.is_english():
+            if self.gemini is None:
+                raise StrongModelUnavailable("Gemini is not configured")
+            for attempt in range(3):  # Gemini overload (503/504) is usually brief: wait instead of downgrading
+                try:
+                    return self.gemini.generate(prompt, system, json_mode, temp, purpose, cache, lite=False)
+                except LLMUnavailable as exc:
+                    last = exc
+                    if attempt < 2:
+                        L.warning(f"gemini busy for {purpose}: {str(exc)[:100]}; waiting {45 * (attempt + 1)}s")
+                        time.sleep(45 * (attempt + 1))
+                        self.gemini.slow.clear()
+            raise StrongModelUnavailable(f"Gemini's full model is unavailable for {purpose}: {str(last)[:160]}")
         # Writing work: Gemini Flash, then the large open models, and the small "lite" Gemini models only last
         # (when the daily Flash quota runs out, a 120B open model writes better scripts than Flash-Lite).
         chain = [(p, True) for p in self.providers]
