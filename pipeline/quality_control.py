@@ -46,7 +46,8 @@ def script_checks(script: dict, fact: dict, editorial: dict, plan: dict) -> list
     wpm = plan.get("narration_target_wpm", 160)
     out.append(Check("script", "word_count", lo * wpm * 0.8 / 60 <= len(words) <= hi * wpm * 1.0 / 60,
                      f"{len(words)} words", 1))
-    dup = re.findall(r"\b(\w+) \1\b", text.lower())
+    toks = [re.sub(r"[^\w\u0900-\u097F']", "", t) for t in text.lower().split()]  # whole words, Devanagari-safe
+    dup = [a for a, b in zip(toks, toks[1:]) if a and a == b]
     tri = [" ".join(words[i:i + 3]).lower() for i in range(len(words) - 2)]
     rep = {t for t in tri if tri.count(t) > 2 and not re.match(r"^(the|a|of|to|in|and) ", t)}
     out.append(Check("script", "repetition", not dup and not rep, f"doubled words {dup[:3]}, repeated phrases {sorted(rep)[:3]}", 1))

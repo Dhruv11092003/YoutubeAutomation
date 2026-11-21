@@ -315,8 +315,57 @@ class TestSecretsNeverLogged(unittest.TestCase):
             self.assertIn("***", buf.getvalue())
 
 
-if __name__ == "__main__":
-    unittest.main()
+
+
+class TestHindiQualityGates(unittest.TestCase):
+    def setUp(self):
+        import os
+        os.environ["HM_LANG"] = "hi"
+
+    def tearDown(self):
+        import os
+        os.environ.pop("HM_LANG", None)
+
+    def test_lint_catches_slop(self):
+        from pipeline import comedy as C
+        good = [{"narration": f"चिंटू कल के पेपर के लिए रात भर पढ़ रहा है {i}", "reaction": ""} for i in range(7)]
+        self.assertEqual(C.lint_script(good), [])
+        bad = good[:6] + [{"narration": "पर ऐसा क्यों? hippocampus क्या करता है?", "reaction": ""}]
+        probs = " ".join(C.lint_script(bad))
+        self.assertIn("Devanagari", probs)
+        self.assertIn("filler", probs)
+        self.assertIn("not a question", probs)
+
+    def test_hindi_story_never_uses_backup_models(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from pipeline import llm as LLM
+        used = []
+
+        class Gem:
+            slow = []
+
+            def generate(self, *a, lite=True, **k):
+                used.append(("gemini", lite))
+                raise LLM.LLMUnavailable("503 overloaded")
+
+        class Groq:
+            name = "groq"
+
+            def complete(self, *a):
+                used.append(("groq", None))
+                return '{"ok": true}'
+
+        g = Gem()
+        r = LLM.Router.__new__(LLM.Router)
+        r.temperature, r.gemini, r.providers = 0.7, g, [g, Groq()]
+        with mock.patch.object(LLM, "CACHE", Path(tempfile.mkdtemp())), mock.patch.object(LLM.time, "sleep"):
+            with self.assertRaises(LLM.StrongModelUnavailable):
+                r.generate("x", purpose="comedy_script", cache=False)
+            self.assertEqual(used, [("gemini", False)] * 3)            # waited and retried; never the backup
+            used.clear()
+            self.assertEqual(r.generate("y", purpose="comedy_check", cache=False), '{"ok": true}')  # checks may
 
 
 class TestNextSlot(unittest.TestCase):
@@ -595,3 +644,7 @@ class TestObjectListItems(unittest.TestCase):
         with mock.patch.dict(os.environ, {"GITHUB_RUN_NUMBER": "215"}), mock.patch.object(MS, "ROOT", Path(tempfile.mkdtemp())):
             pid = MS.new_production_id(Path(tempfile.mkdtemp()))
         self.assertTrue(pid.endswith("-45"), pid)
+
+
+if __name__ == "__main__":
+    unittest.main()

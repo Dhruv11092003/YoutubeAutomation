@@ -40,6 +40,10 @@ from .source_manager import Source, references_text
 from .strategy_manager import StrategyStore
 
 L = log.get("make_short")
+class Postponed(RuntimeError):
+    """Not made now (e.g. the model needed for a good Hindi script is busy); a later scheduled start tries again."""
+
+
 class TopicRejected(RuntimeError):
     """The topic's evidence did not hold up; the production can continue with another topic."""
 
@@ -173,6 +177,11 @@ class Production:
                         raise
             return {"production_id": self.pid, "status": self.d.get("final_status"), "dir": str(self.dir),
                     "youtube": self.d.get("youtube", {}).get("studio") or self.d.get("youtube", {}).get("status")}
+        except Postponed as exc:
+            self.state["postponed"] = str(exc)
+            self.save()
+            L.warning(f"[{self.pid}] postponed: {exc}")
+            return {"production_id": self.pid, "status": "postponed", "reason": str(exc)[:300]}
         except Exception as exc:
             self.state["error"] = f"{exc.__class__.__name__}: {exc}"
             self.state["traceback"] = traceback.format_exc()[-4000:]
