@@ -3,8 +3,22 @@
   "channel": "WatchHiddenMind",
   "subscribers": "2",
   "total_views": "27",
-  "video_count": "9",
+  "video_count": "10",
   "videos": [
+   {
+    "id": "cPTKjyEM_LE",
+    "title": "Why you feel your phone vibrate when it doesn't",
+    "published": "2026-11-21T13:15:08Z",
+    "privacy": "public",
+    "duration": "PT50S",
+    "views": 1,
+    "likes": 0,
+    "comments": 0,
+    "avg_view_seconds": null,
+    "avg_viewed_pct": null,
+    "shares": null,
+    "subs_gained": null
+   },
    {
     "id": "Cv6rVwcOCa0",
     "title": "Why a longer exhale lowers your heart rate instantly",
@@ -42,10 +56,10 @@
     "views": 1,
     "likes": 0,
     "comments": 0,
-    "avg_view_seconds": null,
-    "avg_viewed_pct": null,
-    "shares": null,
-    "subs_gained": null
+    "avg_view_seconds": 6,
+    "avg_viewed_pct": 19.71,
+    "shares": 0,
+    "subs_gained": 0
    },
    {
     "id": "rhQ5Y0x5HHI",
@@ -56,10 +70,10 @@
     "views": 2,
     "likes": 0,
     "comments": 0,
-    "avg_view_seconds": null,
-    "avg_viewed_pct": null,
-    "shares": null,
-    "subs_gained": null
+    "avg_view_seconds": 8,
+    "avg_viewed_pct": 22.86,
+    "shares": 0,
+    "subs_gained": 0
    },
    {
     "id": "-jmeBmQihgo",
@@ -70,10 +84,10 @@
     "views": 1,
     "likes": 0,
     "comments": 0,
-    "avg_view_seconds": null,
-    "avg_viewed_pct": null,
-    "shares": null,
-    "subs_gained": null
+    "avg_view_seconds": 0,
+    "avg_viewed_pct": 0,
+    "shares": 0,
+    "subs_gained": 0
    },
    {
     "id": "xO1mZwONhDU",
@@ -136,17 +150,31 @@
  "YOUTUBE_TOKEN_JSON_HI": {
   "channel": "ChintuKaGyaan",
   "subscribers": "5",
-  "total_views": "2710",
-  "video_count": "27",
+  "total_views": "2803",
+  "video_count": "29",
   "videos": [
+   {
+    "id": "PuarRObfPqA",
+    "title": "धूप में छींक? फोटिक स्नीज़ रिफ्लेक्स की रहस्यमयी कहानी 🌞",
+    "published": "2026-11-21T07:32:59Z",
+    "privacy": "public",
+    "duration": "PT48S",
+    "views": 871,
+    "likes": 8,
+    "comments": 0,
+    "avg_view_seconds": null,
+    "avg_viewed_pct": null,
+    "shares": null,
+    "subs_gained": null
+   },
    {
     "id": "sbVpm-tirAs",
     "title": "रात की नींद क्यों बनाती है याद‑महल? 🌙",
-    "published": "2026-11-20T20:36:06Z",
-    "privacy": "private",
+    "published": "2026-11-21T07:00:02Z",
+    "privacy": "public",
     "duration": "PT42S",
-    "views": 0,
-    "likes": 0,
+    "views": 806,
+    "likes": 3,
     "comments": 0,
     "avg_view_seconds": null,
     "avg_viewed_pct": null,
@@ -159,13 +187,13 @@
     "published": "2026-11-19T12:49:07Z",
     "privacy": "public",
     "duration": "PT35S",
-    "views": 874,
+    "views": 902,
     "likes": 7,
     "comments": 0,
-    "avg_view_seconds": null,
-    "avg_viewed_pct": null,
-    "shares": null,
-    "subs_gained": null
+    "avg_view_seconds": 20,
+    "avg_viewed_pct": 59.660000000000004,
+    "shares": 0,
+    "subs_gained": 1
    },
    {
     "id": "cNSvqHUXJRg",
@@ -173,13 +201,13 @@
     "published": "2026-11-19T11:41:35Z",
     "privacy": "public",
     "duration": "PT33S",
-    "views": 1096,
+    "views": 1095,
     "likes": 6,
     "comments": 0,
-    "avg_view_seconds": null,
-    "avg_viewed_pct": null,
-    "shares": null,
-    "subs_gained": null
+    "avg_view_seconds": 10,
+    "avg_viewed_pct": 32.03,
+    "shares": 0,
+    "subs_gained": 0
    },
    {
     "id": "pXAdQkAIl90",
@@ -204,8 +232,8 @@
     "views": 17,
     "likes": 0,
     "comments": 0,
-    "avg_view_seconds": 13,
-    "avg_viewed_pct": 26.6,
+    "avg_view_seconds": 12,
+    "avg_viewed_pct": 25.509999999999998,
     "shares": 0,
     "subs_gained": 0
    },
@@ -456,8 +484,8 @@
     "views": 30,
     "likes": 0,
     "comments": 0,
-    "avg_view_seconds": 38,
-    "avg_viewed_pct": 14.32,
+    "avg_view_seconds": 37,
+    "avg_viewed_pct": 13.889999999999999,
     "shares": 2,
     "subs_gained": 1
    },
