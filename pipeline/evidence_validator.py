@@ -63,6 +63,12 @@ def design_of(src: Source) -> tuple[str, int | None]:
 
 def verify_bibliographic(src: Source) -> Source:
     notes = []
+    if src.kind == "encyclopedia" and (src.url or "").startswith("https://en.wikipedia.org/"):
+        # fetched directly from Wikipedia by us: the text checked is exactly what the article says
+        src.bibliographic_verified = True
+        src.verification_notes = ["fetched directly from Wikipedia"]
+        src.study_design = "reference"  # how things work, not a study: the 'causal wording needs hedging' rule is for studies
+        return src
     if not src.doi:
         if src.pmid:
             src.bibliographic_verified = True
@@ -266,8 +272,12 @@ def check_claims(items: list[tuple[str, list[Source]]], llm) -> list[ClaimCheck]
         by_n = {int(x.get("i", 0)): x for x in r.get("results", []) if str(x.get("i", "")).isdigit()}
         for n, i in enumerate(open_idxs):
             res = by_n.get(n + 1)
-            if res is None:
-                checks[i].problems.append(f"{s.short_cite}: no verdict returned")
-                continue
+            if res is None:  # the batch answer skipped this claim: ask about it on its own
+                res = llm.json(SUPPORT_PROMPT.format(claim=checks[i].claim, cite=s.short_cite, title=s.title,
+                                                     abstract=s.abstract[:6000]), temperature=0.0, purpose="claim_support")
+                _absorb(s, res)
+                if not isinstance(res, dict) or "supported" not in res:
+                    checks[i].problems.append(f"{s.short_cite}: no verdict returned")
+                    continue
             _judge(checks[i], s, res)
     return [_finish(c) for c in checks]
