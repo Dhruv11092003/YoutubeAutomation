@@ -294,7 +294,8 @@ class Production:
             for c in fact.checks:
                 if c.status != "supported":
                     L.warning(f"[{self.pid}] final claim {c.status}: {c.claim[:160]} | {'; '.join(c.problems)[:240]}")
-        script = scriptwriter.split_long_scenes(script)
+        if script.get("story_format") != "build_chain":  # a build chain is already one short sentence per scene
+            script = scriptwriter.split_long_scenes(script)
         script.pop("_similarity", None)
         self.mark("script", script=script, fact=fact.to_dict(), editorial=ed, script_attempts=attempts,
                   sources=[s.to_dict() for s in sources])

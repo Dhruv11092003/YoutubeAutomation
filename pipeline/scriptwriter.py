@@ -182,7 +182,7 @@ def write(llm, topic: dict, sources: list[Source], plan: dict, history_avoid: di
                            avoid_ex=json.dumps(history_avoid.get("examples", [])[-20:]), banned=", ".join(BANNED))
     if build:
         from .build_format import RULES
-        prompt += RULES
+        prompt += RULES.replace("{parts}", ", ".join(topic.get("key_parts") or []) or "the basic working parts")
     for attempt in range(3):
         try:
             script = _normalise(llm.json(prompt + (" Every scene MUST have a \"narration\" string." if attempt else ""),

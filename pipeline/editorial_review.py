@@ -64,6 +64,14 @@ def measurable_checks(script: dict, plan: dict, history: dict, llm=None) -> list
     if len(hype) / words > 0.012:
         issues.append(f"too much dramatic language: {sorted(set(hype))}")
     build = script.get("story_format") == "build_chain"
+    if build:
+        names = len(re.findall(r"\bThis is (?:the |a |an )", text))
+        if names < 4:
+            issues.append(f"name each fix: only {names} 'This is the <name>.' lines; the chain needs at least 4 "
+                          "(problem -> 'So you <fix>.' -> 'This is the <name>.')")
+        long_ = [s["scene"] for s in script["scenes"] if len(s["narration"].split()) > 16]
+        if long_:
+            issues.append(f"scenes {long_}: one short sentence per scene (max 14 words)")
     if _specificity(text) < 1.5 and not build:  # a build explainer's specifics are its parts, not people or places
         issues.append("not specific enough: add concrete details (who, where, what was measured)")
     if not find_phrases(text, INTERPRETATION_MARKERS):

@@ -26,16 +26,21 @@ a refrigerator, a submarine, a toilet, a scab over a cut, a beehive, an igloo).
 Each must have a well-documented English Wikipedia article explaining its parts and why each exists.
 Do NOT repeat any of these past topics: {avoid}
 Propose 8. Return JSON {{"candidates": [{{"topic": "How a <simple start> becomes a <finished thing>",
-"subject": "<the finished thing>", "wikipedia_queries": ["<2-3 Wikipedia search phrases: the thing and its key
-parts>"], "steps": <how many distinct problem->fix steps the article supports, number>, "visual": <1-10>,
+"subject": "<the finished thing>", "key_parts": ["<4-6 parts that make it WORK at its most basic, in build
+order (e.g. submarine: watertight hull, ballast tank, propeller, periscope, snorkel)>"], "wikipedia_queries":
+["<2-3 Wikipedia search phrases: the thing and its key parts>"], "steps": <how many distinct problem->fix steps the article supports, number>, "visual": <1-10>,
 "surprise": <1-10>}}]}}"""
 
 RULES = """
 FORMAT: BUILD IT STEP BY STEP (this overrides the beat list above). A thought experiment in the present tense: YOU
 build ONE thing in ONE place, from its simplest start to the finished whole. It is not a history lesson.
 - Scene 1: the simplest version, in second person: "If you <simple action>, you've got <basic thing>." (max 14 words)
-- Then 5-6 links of the chain. Each link: a PROBLEM the current version has ("Then it rains." / "But <problem>."),
-  the FIX ("So you <fix>."), and its NAME ("This is the <name>."). Short sentences, one per scene.
+- Then 5-6 links of the chain. Each link is THREE scenes, one short sentence each (max 14 words, never split a
+  sentence across scenes): a PROBLEM the current version has ("Then it rains." / "But <problem>."), the FIX
+  ("So you <fix>."), and its NAME ("This is the <name>."). Name at least 4 fixes this way.
+- Build the parts that make the thing WORK at its most basic, in this order when SOURCES support them:
+  {parts}. Never "upgrade" materials or specs (stronger steel, a better engine): each step adds a new part
+  because the thing cannot work without it.
 - Each problem follows from the last fix; every step adds a physical part you could SEE in a cutaway drawing.
 - NO history: no centuries, dates, rulers, countries, cities, wars or "people used to". Only the parts, what each
   part is called and what problem it solves.
@@ -67,13 +72,15 @@ def select_topic(llm, history: dict) -> dict:
     L.info(f"build topic: {best['topic']} (score {score(best):.1f})")
     return {"topic": best["topic"], "angle": f"how a {best.get('subject', '')} is built, one problem and fix at a time",
             "pillar": PILLAR, "search_queries": best["wikipedia_queries"][:3], "story_format": FORMAT,
-            "sensitivity": "none", "subject": best.get("subject", "")}
+            "sensitivity": "none", "subject": best.get("subject", ""),
+            "key_parts": [str(p) for p in (best.get("key_parts") or [])][:6]}
 
 
 def sources_for(topic: dict) -> list[Source]:
     seen, out = set(), []
     for q in (topic.get("search_queries") or [topic["topic"]])[:3]:
         terms = re.findall(r"[A-Za-z]{4,}", " ".join([topic.get("subject", ""), topic["topic"]] +
+                                                        list(topic.get("key_parts") or []) +
                                                         list(topic.get("search_queries") or [])))
         for s in research.wikipedia(q, rows=2, focus=terms):
             if s.title not in seen:

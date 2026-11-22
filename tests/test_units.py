@@ -667,6 +667,7 @@ class TestBuildFormat(unittest.TestCase):
         from pipeline.source_manager import Source
         llm = ReplayLLM({"topic_candidates": {"candidates": [
             {"topic": "How a hole becomes a well", "subject": "water well", "wikipedia_queries": ["water well"],
+             "key_parts": ["shaft", "casing", "bucket", "windlass"],
              "steps": 6, "visual": 9, "surprise": 7},
             {"topic": "How a ditch becomes a trench", "subject": "trench", "wikipedia_queries": ["trench"],
              "steps": 6, "visual": 9, "surprise": 9}]}})
@@ -691,6 +692,8 @@ class TestBuildFormat(unittest.TestCase):
         self.assertIn("BUILD IT STEP BY STEP", seen["p"])
         self.assertIn("11-14", seen["p"])
         self.assertIn("NO history", seen["p"])
+        self.assertIn("shaft, casing, bucket, windlass", seen["p"])
+        self.assertEqual(t["key_parts"], ["shaft", "casing", "bucket", "windlass"])
         board = BF.style_board({"scenes": [{"narration": "So you line it with stones. This is the casing.",
                                             "visual_type": "stock", "image_prompt": "stone lining"}]},
                                {"topic": t["topic"], "subject": "water well"})
