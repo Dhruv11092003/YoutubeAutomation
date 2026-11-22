@@ -37,6 +37,13 @@ on:
       upload_description:
         description: "With upload_saved_run: optional replacement description (\\n = new line)"
         default: ""
+      auto:
+        description: "Make the next Short still missing today (used by the runs themselves to chain)"
+        type: boolean
+        default: false
+      depth:
+        description: "Internal: how many runs this chain has started (stops at 6)"
+        default: "0"
       checks_only:
         description: "Only check the API keys and print a read-only stats report for both channels (makes no video)"
         type: boolean
@@ -47,13 +54,13 @@ on:
         default: false
 permissions:
   contents: write                  # commits data/ (history, topics, strategy, performance db) back to the repo
-  actions: read                    # read saved videos from earlier runs (upload_saved_run)
+  actions: write                   # read saved videos from earlier runs; start the next run of the day (chaining)
 concurrency:
   group: hidden-mind-state
   cancel-in-progress: false
 jobs:
   decide:
-    if: ${{ github.event_name == 'schedule' }}
+    if: ${{ github.event_name == 'schedule' || inputs.auto == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -131,7 +138,7 @@ jobs:
           git push
   produce:
     needs: decide
-    if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.upload_saved_run == '' && inputs.checks_only != true) || (github.event_name == 'schedule' && needs.decide.result == 'success' && needs.decide.outputs.slot != 'none' && needs.decide.outputs.slot != '')) }}
+    if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.auto != true && inputs.upload_saved_run == '' && inputs.checks_only != true) || ((github.event_name == 'schedule' || inputs.auto == true) && needs.decide.result == 'success' && needs.decide.outputs.slot != 'none' && needs.decide.outputs.slot != '')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
@@ -198,7 +205,7 @@ jobs:
           ATTEMPT: ${{ github.run_attempt }}
         run: |
           args=()
-          [ "$EVENT" = "schedule" ] && args+=(--scheduled)
+          if [ "$EVENT" = "schedule" ] || [ -n "$SLOT" ]; then args+=(--scheduled); fi
           [ -n "$IN_COUNT" ] && args+=(--count "$IN_COUNT")
           [ -n "$IN_PILLAR" ] && args+=(--pillar "$IN_PILLAR")
           if [ -n "$SLOT" ]; then
@@ -246,3 +253,15 @@ jobs:
           git diff --cached --quiet || (git commit -m "data: production state [skip ci]" && git pull --rebase -X ours)
           if [ "$(python tools/union_state.py "$RUNNER_TEMP/mine")" = changed ]; then git add data/youtube_uploads.json data/production_ids.txt; git commit -m "data: merge records [skip ci]"; fi
           git push
+      - name: Start the next Short of the day (GitHub skips many scheduled starts)
+        if: ${{ always() && needs.decide.outputs.slot != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPTH: ${{ inputs.depth || '0' }}
+        run: |
+          git pull -q --rebase || true
+          next=$(python3 tools/next_slot.py)
+          echo "still missing today: $next (chain depth $DEPTH)"
+          if [ "$next" != "none" ] && [ "$DEPTH" -lt 6 ]; then
+            gh workflow run daily-short.yml --ref "${GITHUB_REF_NAME}" -f auto=true -f depth=$((DEPTH + 1))
+          fi

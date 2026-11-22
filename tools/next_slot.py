@@ -18,11 +18,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # The making order (owner, 2026-11-20: 2 Hindi + 2 English a day). Hindi comes first: its first publishing time
 # (12:30 IST) is the earliest. Areas missing from channel.json "daily_slots" are not made.
-ORDER = ["hindi", "psychology", "hindi", "science", "body"]
+ORDER = ["hindi", "build", "psychology", "hindi", "science", "body"]
 MAX_ATTEMPTS = 2
 # must match pipeline/topic_selector.GROUPS (checked by tests/test_units.py)
 BODY = {"body_mechanics", "body_myths", "senses_sleep"}
 SCIENCE = {"everyday_physics", "science_experiments", "hidden_science"}
+BUILD = {"how_its_built"}
 LOG = ROOT / "data" / "slot_log.json"
 
 
@@ -34,7 +35,8 @@ def _load(path: Path):
 
 
 def group_of(pillar: str) -> str:
-    return "body" if pillar in BODY else "science" if pillar in SCIENCE else "psychology"
+    return ("body" if pillar in BODY else "science" if pillar in SCIENCE else "build" if pillar in BUILD
+            else "psychology")
 
 
 def today() -> str:

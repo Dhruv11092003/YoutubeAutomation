@@ -375,7 +375,7 @@ class TestNextSlot(unittest.TestCase):
         (tmp / "data" / "hi").mkdir(parents=True)
         (tmp / "data" / "en_story").mkdir(parents=True)
         (tmp / "channels").mkdir()
-        (tmp / "channel.json").write_text(json.dumps({"samples_approved": approved, "daily_slots": ["psychology", "science"]}))
+        (tmp / "channel.json").write_text(json.dumps({"samples_approved": approved, "daily_slots": ["build", "science"]}))
         (tmp / "channels" / "hi.json").write_text(json.dumps({"samples_approved": True, "shorts_per_day": 2}))
         for path, vids in (("data/history.json", hist), ("data/hi/history.json", hi), ("data/en_story/history.json", story)):
             (tmp / path).write_text(json.dumps({"videos": vids or []}))
@@ -390,11 +390,13 @@ class TestNextSlot(unittest.TestCase):
         from pathlib import Path
         from pipeline import topic_selector
         day = "2026-11-20"
-        ns = self._ns(Path(tempfile.mkdtemp()), hist=[{"pillar": "memory_perception", "generated_at": day + "T08:40:00"}],
+        ns = self._ns(Path(tempfile.mkdtemp()), hist=[{"pillar": "how_its_built", "generated_at": day + "T08:40:00"}],
                       hi=[{"generated_at": day + "T10:50:00"}])
         self.assertEqual(ns.BODY, set(topic_selector.GROUPS["body"]))
         self.assertEqual(ns.SCIENCE, set(topic_selector.GROUPS["science"]))
-        self.assertEqual(ns.plan(), ["hindi", "psychology", "hindi", "science"])
+        self.assertEqual(ns.plan(), ["hindi", "build", "hindi", "science"])
+        self.assertEqual(ns.group_of("how_its_built"), "build")
+        self.assertEqual(ns.BUILD, set(topic_selector.GROUPS["build"]))
         self.assertEqual(ns.next_slot(day), "hindi")                # 1 of 2 Hindi done -> the second one
         for _ in range(4):
             ns.mark("hindi", day)
@@ -644,6 +646,45 @@ class TestObjectListItems(unittest.TestCase):
         with mock.patch.dict(os.environ, {"GITHUB_RUN_NUMBER": "215"}), mock.patch.object(MS, "ROOT", Path(tempfile.mkdtemp())):
             pid = MS.new_production_id(Path(tempfile.mkdtemp()))
         self.assertTrue(pid.endswith("-45"), pid)
+
+
+class TestBuildFormat(unittest.TestCase):
+    def test_topic_sources_rules_and_style(self):
+        from unittest import mock
+        from pipeline import build_format as BF, research, scriptwriter
+        from pipeline.evidence_validator import verify_bibliographic
+        from pipeline.llm import ReplayLLM
+        from pipeline.source_manager import Source
+        llm = ReplayLLM({"topic_candidates": {"candidates": [
+            {"topic": "How a hole becomes a well", "subject": "water well", "wikipedia_queries": ["water well"],
+             "steps": 6, "visual": 9, "surprise": 7},
+            {"topic": "How a ditch becomes a trench", "subject": "trench", "wikipedia_queries": ["trench"],
+             "steps": 6, "visual": 9, "surprise": 9}]}})
+        t = BF.select_topic(llm, {"videos": [{"topic": "How a ditch becomes a trench", "format": "build_chain"}]})
+        self.assertEqual(t["topic"], "How a hole becomes a well")          # never repeats a past build topic
+        self.assertEqual((t["story_format"], t["pillar"]), ("build_chain", "how_its_built"))
+        wiki = Source(title="Water well", authors=["Wikipedia contributors"], url="https://en.wikipedia.org/wiki/Water_well",
+                      kind="encyclopedia", abstract="A water well is an excavation ... " * 30)
+        with mock.patch.object(research, "wikipedia", return_value=[wiki]):
+            srcs = BF.sources_for(t)
+        self.assertEqual(len(srcs), 1)
+        self.assertTrue(verify_bibliographic(srcs[0]).bibliographic_verified)
+        self.assertEqual(srcs[0].short_cite, "Wikipedia: Water well")
+        seen = {}
+
+        def capture(prompt):
+            seen["p"] = prompt
+            return {"scenes": [{"narration": "If you dig a hole, you've got a well."}] * 5, "claims": []}
+        sw = ReplayLLM({"script_write": capture})
+        scriptwriter.write(sw, t, srcs, {"target_duration_range": BF.DURATION, "narration_target_wpm": 160}, {})
+        self.assertIn("BUILD IT STEP BY STEP", seen["p"])
+        self.assertIn("12-16", seen["p"])
+        board = BF.style_board({"scenes": [{"narration": "So you line it with stones. This is the casing.",
+                                            "visual_type": "stock", "image_prompt": "stone lining"}]},
+                               {"topic": t["topic"], "subject": "water well"})
+        sc = board["scenes"][0]
+        self.assertEqual((sc["visual_type"], sc["callout"]), ("illustration", "CASING"))
+        self.assertIn("isometric 3D cutaway", sc["image_prompt"])
 
 
 if __name__ == "__main__":

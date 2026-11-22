@@ -209,6 +209,9 @@ class Production:
         self.mark("plan", plan=plan)
 
     def stage_topic(self):
+        if self.d["plan"].get("storytelling_format") == "build_chain" and not self.steer.get("topic"):
+            from . import build_format
+            return self.mark("topic", topic=build_format.select_topic(self.llm, self.history))
         if self.steer.get("topic"):
             topic = {"topic": self.steer["topic"], "angle": self.steer.get("angle", ""), "pillar": self.d["plan"]["content_pillar"],
                      "search_queries": self.steer.get("search_queries") or [self.steer["topic"]],
@@ -221,8 +224,12 @@ class Production:
     def stage_research(self):
         t = self.d["topic"]
         queries = (t.get("search_queries") or [t["topic"]])[:3]
-        found = research.search(queries, per_source=5, topic=t["topic"], context=t.get("angle", ""),
-                                citation=t.get("key_study"))
+        if t.get("story_format") == "build_chain":  # engineering/history: Wikipedia, fetched directly
+            from . import build_format
+            found = build_format.sources_for(t)
+        else:
+            found = research.search(queries, per_source=5, topic=t["topic"], context=t.get("angle", ""),
+                                    citation=t.get("key_study"))
         from .evidence_validator import verify_bibliographic
         good = [s for s in found if (s.kind or "") not in research.BAD_KINDS][:8]
         for s in good:
@@ -346,6 +353,9 @@ class Production:
 
     def stage_storyboard(self):
         board = storyboard.build(self.llm, self.d["script"], self.d["fact"], self.strategy["preferences"])
+        if self.d["script"].get("story_format") == "build_chain":
+            from . import build_format
+            board = build_format.style_board(board, {**self.d["script"], "subject": self.d["topic"].get("subject")})
         self.mark("storyboard", storyboard=board)
 
     def stage_assets(self):
@@ -693,7 +703,7 @@ def main(argv=None) -> int:
     ap.add_argument("--count", type=int, default=None)
     ap.add_argument("--resume")
     ap.add_argument("--pillar")
-    ap.add_argument("--group", choices=["psychology", "body", "science"], help="pick the pillar from this area")
+    ap.add_argument("--group", choices=["psychology", "body", "science", "build"], help="pick the pillar from this area")
     ap.add_argument("--format", dest="storytelling_format")
     ap.add_argument("--hook")
     ap.add_argument("--topic")
@@ -722,6 +732,10 @@ def main(argv=None) -> int:
         a.pillar = random.choices(opts, weights=[max(w.get(p, 0.01), 0.01) for p in opts])[0]
         L.info(f"area '{a.group}': chose pillar {a.pillar}")
     steer = {"content_pillar": a.pillar, "storytelling_format": a.storytelling_format, "hook_type": a.hook, "topic": a.topic}
+    if a.group == "build":  # owner, 2026-11-22: "build it step by step" explainers
+        from . import build_format
+        steer.update(content_pillar=build_format.PILLAR, storytelling_format=build_format.FORMAT,
+                     target_duration_range=build_format.DURATION)
     if not a.topic and not a.resume and s.channel.get("format") != "stickman_comedy":
         pick = take_priority_topic(a.group)
         if pick:

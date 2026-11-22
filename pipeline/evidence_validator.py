@@ -63,6 +63,12 @@ def design_of(src: Source) -> tuple[str, int | None]:
 
 def verify_bibliographic(src: Source) -> Source:
     notes = []
+    if src.kind == "encyclopedia" and (src.url or "").startswith("https://en.wikipedia.org/"):
+        # fetched directly from Wikipedia by us: the text checked is exactly what the article says
+        src.bibliographic_verified = True
+        src.verification_notes = ["fetched directly from Wikipedia"]
+        src.study_design = "review"
+        return src
     if not src.doi:
         if src.pmid:
             src.bibliographic_verified = True

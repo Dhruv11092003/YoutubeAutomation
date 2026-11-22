@@ -47,10 +47,11 @@ PILLARS = {
     "everyday_physics": "The physics and chemistry of everyday things",
     "science_experiments": "Famous science experiments and discoveries",
     "hidden_science": "Surprising science hiding in ordinary life",
+    "how_its_built": "How things are built and work, step by step (pipeline/build_format.py)",
 }
 PSYCHOLOGY = set(list(PILLARS)[:14])
 GROUPS = {"psychology": sorted(PSYCHOLOGY), "body": ["body_mechanics", "body_myths", "senses_sleep"],
-          "science": ["everyday_physics", "science_experiments", "hidden_science"]}
+          "science": ["everyday_physics", "science_experiments", "hidden_science"], "build": ["how_its_built"]}
 MARKET_DOMAIN = {"psychology": "psychology", "body": "human_body", "science": "science"}
 
 

@@ -105,7 +105,7 @@ def audio_checks(final_audio: Path, narration: dict, video_duration: float, audi
     return out
 
 
-def file_checks(video: Path, ass_path: Path, duration_range=(15.0, 62.0)) -> list[Check]:
+def file_checks(video: Path, ass_path: Path, duration_range=(15.0, 120.0)) -> list[Check]:  # Shorts allow 3 min
     out = []
     err = _ff_stderr(["-v", "error", "-i", str(video), "-f", "null", "-"])
     out.append(Check("final", "file_integrity", not err.strip(), err.strip()[:200] or "decodes cleanly", 3, True))

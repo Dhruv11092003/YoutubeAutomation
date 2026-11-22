@@ -55,7 +55,8 @@
     "_note": "Owner 2026-11-20: publish directly. Starting times from general US Shorts viewing peaks (lunch, evening); replace with the 'When your viewers are on YouTube' card in YouTube Studio once the channel has enough views."
   },
   "daily_slots": [
-    "psychology",
+    "build",
     "science"
-  ]
+  ],
+  "_daily_slots_note": "Owner 2026-11-22: English = 1 'build it step by step' explainer + 1 Milo stick-figure story a day."
 }

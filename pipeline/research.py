@@ -151,6 +151,38 @@ def semantic_scholar(query: str, rows: int = 6) -> list[Source]:
     return out
 
 
+WIKI_API = "https://en.wikipedia.org/w/api.php"
+
+
+def wikipedia(query: str, rows: int = 3, chars: int = 6000) -> list[Source]:
+    """Encyclopedia articles for 'how it is built / how it works' topics, fetched directly from Wikipedia (plain-text
+    extracts). Used by the build-explainer format, where engineering and history facts rarely sit in paper abstracts."""
+    try:
+        hits = net.get_json(WIKI_API, {"action": "query", "list": "search", "srsearch": query, "srlimit": rows,
+                                       "format": "json"}, min_interval=0.3).get("query", {}).get("search", [])
+    except Exception as exc:
+        L.warning(f"wikipedia search failed: {str(exc)[:160]}")
+        return []
+    out = []
+    for h in hits:
+        try:
+            pages = net.get_json(WIKI_API, {"action": "query", "prop": "extracts|info", "explaintext": 1, "inprop": "url",
+                                            "titles": h["title"], "redirects": 1, "format": "json"},
+                                 min_interval=0.3).get("query", {}).get("pages", {})
+        except Exception as exc:
+            L.warning(f"wikipedia page failed: {str(exc)[:160]}")
+            continue
+        for pg in pages.values():
+            text = (pg.get("extract") or "").strip()
+            if len(text) < 400:
+                continue
+            text = "\n".join(line for line in text.splitlines() if line.strip() and not line.strip().startswith("=="))
+            out.append(Source(title=pg.get("title", h["title"]), authors=["Wikipedia contributors"], year=None,
+                              url=pg.get("fullurl") or f"https://en.wikipedia.org/wiki/{h['title'].replace(' ', '_')}",
+                              venue="Wikipedia", kind="encyclopedia", abstract=text[:chars], found_via=["wikipedia"]))
+    return out
+
+
 BAD_KINDS = {"reference-entry", "book", "posted-content", "dataset", "component", "peer-review", "editorial", "erratum", "other"}
 
 

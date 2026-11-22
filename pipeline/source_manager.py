@@ -38,6 +38,8 @@ class Source:
 
     @property
     def short_cite(self) -> str:
+        if self.kind == "encyclopedia":
+            return f"Wikipedia: {self.title}"
         names = [a.split(",")[0].split()[-1] for a in self.authors if a.strip()]
         who = names[0] if len(names) == 1 else f"{names[0]} & {names[1]}" if len(names) == 2 else f"{names[0]} et al." if names else "Unknown"
         return f"{who} ({self.year or 'n.d.'})"
