@@ -49,7 +49,8 @@ def script_checks(script: dict, fact: dict, editorial: dict, plan: dict) -> list
     toks = [re.sub(r"[^\w\u0900-\u097F']", "", t) for t in text.lower().split()]  # whole words, Devanagari-safe
     dup = [a for a, b in zip(toks, toks[1:]) if a and a == b]
     tri = [" ".join(words[i:i + 3]).lower() for i in range(len(words) - 2)]
-    rep = {t for t in tri if tri.count(t) > 2 and not re.match(r"^(the|a|of|to|in|and) ", t)}
+    rep = {t for t in tri if tri.count(t) > 2 and not re.match(r"^(the|a|of|to|in|and) ", t)
+           and not (script.get("story_format") == "build_chain" and re.match(r"^(this is|so you|that's called)", t))}
     out.append(Check("script", "repetition", not dup and not rep, f"doubled words {dup[:3]}, repeated phrases {sorted(rep)[:3]}", 1))
     grammar = [s for s in re.split(r"(?<=[.!?])\s+", text) if s and s[0].isascii() and s[0].isalpha() and s[0].islower()]
     out.append(Check("script", "grammar_basics", not grammar and "  " not in text, f"sentence-case issues: {grammar[:2]}", 0.5))

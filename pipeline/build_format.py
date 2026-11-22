@@ -35,9 +35,11 @@ RULES = """
 FORMAT: BUILD IT STEP BY STEP (this overrides the beat list above). A thought experiment in the present tense: YOU
 build ONE thing in ONE place, from its simplest start to the finished whole. It is not a history lesson.
 - Scene 1: the simplest version, in second person: "If you <simple action>, you've got <basic thing>." (max 14 words)
-- Then 5-6 links of the chain. Each link is THREE scenes, one short sentence each (max 14 words, never split a
+- Then 6 links of the chain. Each link is THREE scenes, one short sentence each (max 14 words, never split a
   sentence across scenes): a PROBLEM the current version has ("Then it rains." / "But <problem>."), the FIX
-  ("So you <fix>."), and its NAME ("This is the <name>."). Name at least 4 fixes this way.
+  ("So you <fix>."), and its NAME. The repeated problem -> fix -> name rhythm is the format, but vary the wording so
+  it never sounds mechanical: "This is the <name>." / "That's called a <name>." / "It's the <name>." / "Meet the
+  <name>." Name at least 4 fixes. Aim for 140-200 spoken words in total.
 - Build the parts that make the thing WORK at its most basic, in this order when SOURCES support them:
   {parts}. Never "upgrade" materials or specs (stronger steel, a better engine): each step adds a new part
   because the thing cannot work without it.
@@ -78,15 +80,17 @@ def select_topic(llm, history: dict) -> dict:
 
 def sources_for(topic: dict) -> list[Source]:
     seen, out = set(), []
-    for q in (topic.get("search_queries") or [topic["topic"]])[:3]:
+    queries = list(topic.get("search_queries") or [topic["topic"]])[:2]
+    queries += [f"{topic.get('subject', '')} {p}".strip() for p in (topic.get("key_parts") or [])[:4]]
+    for q in queries:
         terms = re.findall(r"[A-Za-z]{4,}", " ".join([topic.get("subject", ""), topic["topic"]] +
                                                         list(topic.get("key_parts") or []) +
                                                         list(topic.get("search_queries") or [])))
-        for s in research.wikipedia(q, rows=2, focus=terms):
+        for s in research.wikipedia(q, rows=1, chars=2500, focus=terms):
             if s.title not in seen:
                 seen.add(s.title)
                 out.append(s)
-    return out[:5]
+    return out[:6]
 
 
 def style_board(board: dict, script: dict) -> dict:
@@ -98,7 +102,8 @@ def style_board(board: dict, script: dict) -> dict:
         what = sc.get("image_prompt") or sc.get("visual_description") or sc.get("narration", "")
         sc["visual_type"] = "illustration"
         sc["image_prompt"] = f"{what}. {subject}. {STYLE}"
-        m = re.search(r"\bThis is (?:the |a |an )?([A-Za-z][\w\s-]{2,28}?)[.!]", sc.get("narration", ""))
+        m = re.search(r"\b(?:This is|That's called|It's|Meet) (?:the |a |an )?([A-Za-z][\w\s-]{2,28}?)[.!]",
+                      sc.get("narration", ""))
         sc["callout"] = m.group(1).upper() if m else ""
         sc["camera"] = moves[i % len(moves)]
     return board

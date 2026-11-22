@@ -39,7 +39,9 @@ Return JSON {{"scores": {{"teaches_something": {{"score": n, "reason": ""}}, ...
 
 BUILD_NOTE = """FORMAT NOTE: this is a "build it step by step" explainer. The story IS the build: the viewer adds one part at a
 time, each solving the problem the last version had. Do not ask for people, places, dates, studies or personal
-anecdotes. Judge specific_story as: is every step a concrete, visible part with its name and the problem it solves?
+anecdotes. The repeated rhythm (problem -> "So you <fix>" -> its name) is the format on purpose: it is what makes
+these Shorts addictive, so do not mark it down for being a pattern; only for wording that sounds robotic. Judge
+specific_story as: is every step a concrete, visible part with its name and the problem it solves?
 Judge conclusion_value as: does the ending show the finished whole and make the chain click?
 
 """
@@ -65,7 +67,7 @@ def measurable_checks(script: dict, plan: dict, history: dict, llm=None) -> list
         issues.append(f"too much dramatic language: {sorted(set(hype))}")
     build = script.get("story_format") == "build_chain"
     if build:
-        names = len(re.findall(r"\bThis is (?:the |a |an )", text))
+        names = len(re.findall(r"\b(?:This is|That's called|It's|Meet) (?:the |a |an )", text))
         if names < 4:
             issues.append(f"name each fix: only {names} 'This is the <name>.' lines; the chain needs at least 4 "
                           "(problem -> 'So you <fix>.' -> 'This is the <name>.')")
