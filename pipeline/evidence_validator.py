@@ -67,7 +67,7 @@ def verify_bibliographic(src: Source) -> Source:
         # fetched directly from Wikipedia by us: the text checked is exactly what the article says
         src.bibliographic_verified = True
         src.verification_notes = ["fetched directly from Wikipedia"]
-        src.study_design = "review"
+        src.study_design = "reference"  # how things work, not a study: the 'causal wording needs hedging' rule is for studies
         return src
     if not src.doi:
         if src.pmid:

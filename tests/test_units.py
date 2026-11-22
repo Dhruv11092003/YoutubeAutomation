@@ -679,6 +679,7 @@ class TestBuildFormat(unittest.TestCase):
             srcs = BF.sources_for(t)
         self.assertEqual(len(srcs), 1)
         self.assertTrue(verify_bibliographic(srcs[0]).bibliographic_verified)
+        self.assertEqual(srcs[0].study_design, "reference")
         self.assertEqual(srcs[0].short_cite, "Wikipedia: Water well")
         seen = {}
 
