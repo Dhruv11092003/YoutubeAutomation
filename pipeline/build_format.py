@@ -31,17 +31,18 @@ parts>"], "steps": <how many distinct problem->fix steps the article supports, n
 "surprise": <1-10>}}]}}"""
 
 RULES = """
-FORMAT: BUILD IT STEP BY STEP (this overrides the beat list above). The whole video builds ONE thing from its simplest
-start to the finished whole, as one chain:
+FORMAT: BUILD IT STEP BY STEP (this overrides the beat list above). A thought experiment in the present tense: YOU
+build ONE thing in ONE place, from its simplest start to the finished whole. It is not a history lesson.
 - Scene 1: the simplest version, in second person: "If you <simple action>, you've got <basic thing>." (max 14 words)
-- Then 5-7 links of the chain. Each link: a PROBLEM the current version has ("Then it rains." / "But <problem>."),
-  the FIX ("So you <fix>."), and its NAME when it has one ("This is the <name>."). Short sentences, one per scene.
-- Each problem follows from the last fix; every step adds or changes something you could SEE in a cutaway drawing.
-- One surprising detail near the end, taken from SOURCES.
+- Then 5-6 links of the chain. Each link: a PROBLEM the current version has ("Then it rains." / "But <problem>."),
+  the FIX ("So you <fix>."), and its NAME ("This is the <name>."). Short sentences, one per scene.
+- Each problem follows from the last fix; every step adds a physical part you could SEE in a cutaway drawing.
+- NO history: no centuries, dates, rulers, countries, cities, wars or "people used to". Only the parts, what each
+  part is called and what problem it solves.
+- Every part, name and "why it works" must be stated in SOURCES (cite the source id). If SOURCES do not say it, leave
+  it out. One surprising detail near the end, also from SOURCES.
 - Last scene: zoom out to the finished whole in one satisfying line that echoes scene 1. Do NOT end with
-  "Congratulations, you've built..." (that is another channel's line) and do not ask the viewer anything.
-- Every fix, name and "why it works" must come from SOURCES (cite the source id). No dates or numbers unless a source
-  states them.
+  "Congratulations, you've built..." (another channel's line) and do not ask the viewer anything.
 """
 
 STYLE = ("isometric 3D cutaway diorama, clean clay render, soft daylight, muted earthy colours, one consistent "
@@ -72,7 +73,9 @@ def select_topic(llm, history: dict) -> dict:
 def sources_for(topic: dict) -> list[Source]:
     seen, out = set(), []
     for q in (topic.get("search_queries") or [topic["topic"]])[:3]:
-        for s in research.wikipedia(q, rows=2):
+        terms = re.findall(r"[A-Za-z]{4,}", " ".join([topic.get("subject", ""), topic["topic"]] +
+                                                        list(topic.get("search_queries") or [])))
+        for s in research.wikipedia(q, rows=2, focus=terms):
             if s.title not in seen:
                 seen.add(s.title)
                 out.append(s)

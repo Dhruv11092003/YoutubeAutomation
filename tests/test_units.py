@@ -649,6 +649,16 @@ class TestObjectListItems(unittest.TestCase):
 
 
 class TestBuildFormat(unittest.TestCase):
+    def test_focus_text_keeps_intro_and_relevant_parts(self):
+        from pipeline.research import focus_text
+        paras = ["Intro paragraph about the castle and its parts " * 3, "Second intro paragraph for context " * 3,
+                 "History of kings and wars in the twelfth century " * 3, "The moat is a deep ditch filled with water " * 3]
+        out = focus_text("\n".join(paras), ["moat"], 600)
+        self.assertIn("Intro paragraph", out)
+        self.assertIn("moat is a deep ditch", out)
+        self.assertNotIn("kings and wars", out)
+
+
     def test_topic_sources_rules_and_style(self):
         from unittest import mock
         from pipeline import build_format as BF, research, scriptwriter
@@ -678,7 +688,8 @@ class TestBuildFormat(unittest.TestCase):
         sw = ReplayLLM({"script_write": capture})
         scriptwriter.write(sw, t, srcs, {"target_duration_range": BF.DURATION, "narration_target_wpm": 160}, {})
         self.assertIn("BUILD IT STEP BY STEP", seen["p"])
-        self.assertIn("12-16", seen["p"])
+        self.assertIn("11-14", seen["p"])
+        self.assertIn("NO history", seen["p"])
         board = BF.style_board({"scenes": [{"narration": "So you line it with stones. This is the casing.",
                                             "visual_type": "stock", "image_prompt": "stone lining"}]},
                                {"topic": t["topic"], "subject": "water well"})

@@ -102,7 +102,8 @@ def source_digest(sources: list[Source], limit: int = 6) -> tuple[str, dict[str,
     for i, s in enumerate(sources[:limit], 1):
         sid = f"S{i}"
         ids[sid] = s.id
-        abstract = (s.abstract or "(no abstract available — cite only for the basic fact that this study exists)")[:1400]
+        abstract = (s.abstract or "(no abstract available — cite only for the basic fact that this study exists)")[
+            :3800 if s.kind == "encyclopedia" else 1400]  # the writer sees the same article text the checker reads
         lines.append(f"[{sid}] {s.short_cite}. \"{s.title}\". {s.venue or ''}. DOI: {s.doi or 'n/a'}\n    Abstract: {abstract}")
     return "\n".join(lines), ids
 
@@ -171,7 +172,7 @@ def write(llm, topic: dict, sources: list[Source], plan: dict, history_avoid: di
     framing = None if build else choose_framing(llm, topic, hook_type, sources)
     framing_txt = (f'\nUse this title and open with this hook (polish wording only if needed for accuracy): '
                    f'title "{framing["title"]}", hook "{framing["hook"]}".') if framing else ""
-    n_scenes = "12-16" if build else "8-12" if hi <= 50 else "10-14"
+    n_scenes = "11-14" if build else "8-12" if hi <= 50 else "10-14"
     prompt = PROMPT.format(framing=framing_txt, n_scenes=n_scenes, market=plan.get("market_guidance", ""),duration_lo=lo, duration_hi=hi, words_lo=int(lo * eff), words_hi=int(hi * eff), wpm=wpm,
                            topic=topic["topic"], angle=topic.get("angle", ""), fmt=fmt, beats=" > ".join(FORMATS[fmt]),
                            hook_type=hook_type, hook_guide=HOOK_GUIDE.get(hook_type, ""), max_expl=sg.get("max_explanation_seconds", 12),

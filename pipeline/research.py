@@ -154,7 +154,25 @@ def semantic_scholar(query: str, rows: int = 6) -> list[Source]:
 WIKI_API = "https://en.wikipedia.org/w/api.php"
 
 
-def wikipedia(query: str, rows: int = 3, chars: int = 6000) -> list[Source]:
+def focus_text(text: str, terms: list[str], chars: int) -> str:
+    """The article's intro plus its paragraphs that mention the topic's terms, in article order, up to `chars`.
+    The writer and the fact-checker both read exactly this text."""
+    paras = [p.strip() for p in text.split("\n") if len(p.strip()) > 60]
+    if not paras:
+        return text[:chars]
+    keys = [t.lower() for t in terms if len(t) > 3]
+    score = {i: sum(p.lower().count(k) for k in keys) for i, p in enumerate(paras)}
+    keep = {0, 1} | {i for i, _ in sorted(score.items(), key=lambda x: -x[1]) if score[i] > 0}
+    out, size = [], 0
+    for i in sorted(keep, key=lambda i: (i > 1, -score[i])):
+        if size + len(paras[i]) > chars:
+            continue
+        out.append((i, paras[i]))
+        size += len(paras[i]) + 1
+    return "\n".join(p for _, p in sorted(out))
+
+
+def wikipedia(query: str, rows: int = 3, chars: int = 4000, focus: list[str] | None = None) -> list[Source]:
     """Encyclopedia articles for 'how it is built / how it works' topics, fetched directly from Wikipedia (plain-text
     extracts). Used by the build-explainer format, where engineering and history facts rarely sit in paper abstracts."""
     try:
@@ -179,7 +197,8 @@ def wikipedia(query: str, rows: int = 3, chars: int = 6000) -> list[Source]:
             text = "\n".join(line for line in text.splitlines() if line.strip() and not line.strip().startswith("=="))
             out.append(Source(title=pg.get("title", h["title"]), authors=["Wikipedia contributors"], year=None,
                               url=pg.get("fullurl") or f"https://en.wikipedia.org/wiki/{h['title'].replace(' ', '_')}",
-                              venue="Wikipedia", kind="encyclopedia", abstract=text[:chars], found_via=["wikipedia"]))
+                              venue="Wikipedia", kind="encyclopedia",
+                              abstract=focus_text(text, (focus or []) + query.split(), chars), found_via=["wikipedia"]))
     return out
 
 
