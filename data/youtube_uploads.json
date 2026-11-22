@@ -99,6 +99,61 @@
   "uploaded_at": "2026-11-20T10:48:15.230978+00:00",
   "synthetic_disclosed": true
  },
+ "7ea7b6b431697d68e449e932e660849ae838dc3fd6c59c0d3096524b4618adb5": {
+  "video_id": "sbVpm-tirAs",
+  "production_id": "HM-20261120-65-HI",
+  "url": "https://youtube.com/shorts/sbVpm-tirAs",
+  "studio": "https://studio.youtube.com/video/sbVpm-tirAs/edit",
+  "privacy": "private",
+  "publish_at": "2026-11-21T07:00:00Z",
+  "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
+  "uploaded_at": "2026-11-20T20:36:09.058183+00:00",
+  "synthetic_disclosed": true
+ },
+ "63eaaa7ce184e6a1441dcc4d185a62c84ab6cf57f4582307724f978eac73bca6": {
+  "video_id": "PuarRObfPqA",
+  "production_id": "HM-20261121-66-HI",
+  "url": "https://youtube.com/shorts/PuarRObfPqA",
+  "studio": "https://studio.youtube.com/video/PuarRObfPqA/edit",
+  "privacy": "private",
+  "publish_at": "2026-11-21T14:00:00Z",
+  "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
+  "uploaded_at": "2026-11-21T02:25:26.750558+00:00",
+  "synthetic_disclosed": true
+ },
+ "32f6ea5680c0737e84b8f2ba262c28537adfb1220eefbbabdd7480381a57d697": {
+  "video_id": "cPTKjyEM_LE",
+  "production_id": "HM-20261121-67",
+  "url": "https://youtube.com/shorts/cPTKjyEM_LE",
+  "studio": "https://studio.youtube.com/video/cPTKjyEM_LE/edit",
+  "privacy": "private",
+  "publish_at": null,
+  "secret": "YOUTUBE_UPLOAD_TOKEN_JSON",
+  "uploaded_at": "2026-11-21T11:47:48.455105+00:00",
+  "synthetic_disclosed": true
+ },
+ "61a201267fb65a0d4b78cc0f18e1977030ed9c9ca5cf99d469c4fa53bf98381c": {
+  "video_id": "iIhGu4bP8fE",
+  "production_id": "HM-20261122-70-HI",
+  "url": "https://youtube.com/shorts/iIhGu4bP8fE",
+  "studio": "https://studio.youtube.com/video/iIhGu4bP8fE/edit",
+  "privacy": "private",
+  "publish_at": "2026-11-22T14:00:00Z",
+  "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
+  "uploaded_at": "2026-11-22T11:26:49.133001+00:00",
+  "synthetic_disclosed": true
+ },
+ "b1cfd3d2cf39fea22555da17036d6b951101cf51dda2782027246212b07761d4": {
+  "video_id": "vdbk7ejJv6g",
+  "production_id": "HM-20261122-74",
+  "url": "https://youtube.com/shorts/vdbk7ejJv6g",
+  "studio": "https://studio.youtube.com/video/vdbk7ejJv6g/edit",
+  "privacy": "private",
+  "publish_at": null,
+  "secret": "YOUTUBE_UPLOAD_TOKEN_JSON",
+  "uploaded_at": "2026-11-22T19:51:42.138867+00:00",
+  "synthetic_disclosed": true
+ },
  "23a96db9cc0ab41d594ce98fdd6211d05361b6195084313578ad43a8f3e817d4": {
   "video_id": "pz9d4RQUmBo",
   "production_id": "HM-20261122-73",
