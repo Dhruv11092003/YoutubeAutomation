@@ -186,5 +186,16 @@
   "secret": "YOUTUBE_UPLOAD_TOKEN_JSON",
   "uploaded_at": "2026-11-23T02:49:41.646611+00:00",
   "synthetic_disclosed": true
+ },
+ "4ed3f9649cc39eb457e818074c270339f93c67aa6ea2242b72d26ff617baf47a": {
+  "video_id": "ezoxdp79_dM",
+  "production_id": "HM-20261124-83-HI",
+  "url": "https://youtube.com/shorts/ezoxdp79_dM",
+  "studio": "https://studio.youtube.com/video/ezoxdp79_dM/edit",
+  "privacy": "private",
+  "publish_at": null,
+  "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
+  "uploaded_at": "2026-11-24T02:21:23.566094+00:00",
+  "synthetic_disclosed": true
  }
 }
