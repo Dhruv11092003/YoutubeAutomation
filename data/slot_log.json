@@ -1,8 +1,4 @@
 {
- "2026-11-21": {
-  "hindi": 2,
-  "psychology": 1
- },
  "2026-11-22": {
   "hindi": 2,
   "psychology": 1
@@ -28,6 +24,7 @@
   "science": 1
  },
  "2026-11-27": {
-  "hindi": 1
+  "hindi": 1,
+  "build": 1
  }
 }
