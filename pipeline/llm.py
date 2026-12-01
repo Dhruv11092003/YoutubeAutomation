@@ -39,7 +39,7 @@ class StrongModelUnavailable(LLMUnavailable):
 # Gemini's full (non-lite) models when the language is Hindi; otherwise the Short is postponed, never downgraded.
 STRONG_ONLY_HI = {"comedy_story", "comedy_script", "comedy_revise", "comedy_review"}
 # when Gemini's full models are overloaded or out of quota: Google's free Gemma models on OpenRouter (multilingual)
-STRONG_FALLBACK_HI = ("gemma-4-31b", "gemma-4-26b", "gemma-3-27b")
+STRONG_FALLBACK_HI = ("gemma-4-31b", "gemma-4-26b", "gemma-3-27b", "deepseek", "nemotron-3-ultra")
 
 
 # Checking/extraction work goes to the fastest model; creative work to the best Flash model.
@@ -357,7 +357,7 @@ class OpenAICompat:
         last = None
         models = [m for m in self.models if m not in self.exhausted]
         if only:
-            models = [m for o in only for m in models if o in m][:2]
+            models = list(dict.fromkeys(m for o in only for m in models if o in m))[:4]
             if not models:
                 raise LLMUnavailable(f"{self.name}: none of {only} available")
         for model in models:
@@ -445,15 +445,20 @@ class Router:
                         L.warning(f"gemini busy for {purpose}: {str(exc)[:100]}; waiting {45 * (attempt + 1)}s")
                         time.sleep(45 * (attempt + 1))
                         self.gemini.slow.clear()
-            for p in self.providers:  # second choice: Google's free Gemma (good Hindi), never the weaker backups
-                if getattr(p, "name", "") != "openrouter":
-                    continue
-                try:
-                    text = p.complete(prompt, system, json_mode, temp, False, only=STRONG_FALLBACK_HI)
-                    L.info(f"{purpose}: Gemini unavailable, written by Gemma")
-                    return text
-                except LLMUnavailable as exc:
-                    last = exc
+            # second choice: large free multilingual models (Gemma first), never the weaker backups; the free servers
+            # are often briefly congested, so one patient retry
+            for rnd in range(2):
+                for p in self.providers:
+                    if getattr(p, "name", "") != "openrouter":
+                        continue
+                    try:
+                        text = p.complete(prompt, system, json_mode, temp, False, only=STRONG_FALLBACK_HI)
+                        L.info(f"{purpose}: Gemini unavailable, written by a large free multilingual model")
+                        return text
+                    except LLMUnavailable as exc:
+                        last = exc
+                if rnd == 0:
+                    time.sleep(60)
             raise StrongModelUnavailable(f"no strong model is available for {purpose}: {str(last)[:160]}")
         # Owner, 2026-12-01: Gemini's full models have a small free daily quota and were used up before the Hindi
         # scripts ran. Everything except Hindi script writing now uses the open models and Gemini's "lite" models.
