@@ -2,9 +2,23 @@
  "YOUTUBE_TOKEN_JSON": {
   "channel": "WatchHiddenMind",
   "subscribers": "3",
-  "total_views": "58",
-  "video_count": "26",
+  "total_views": "59",
+  "video_count": "27",
   "videos": [
+   {
+    "id": "8-HDx3qbHEw",
+    "title": "Milo’s Midnight Cup Explodes in the Microwave 🌟",
+    "published": "2026-12-01T02:02:34Z",
+    "privacy": "public",
+    "duration": "PT32S",
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "avg_view_seconds": null,
+    "avg_viewed_pct": null,
+    "shares": null,
+    "subs_gained": null
+   },
    {
     "id": "dHDTgyX7wts",
     "title": "Why a Pigeon’s Head Bob Beats My Shaky Phone 📱",
@@ -42,10 +56,10 @@
     "views": 2,
     "likes": 0,
     "comments": 0,
-    "avg_view_seconds": null,
-    "avg_viewed_pct": null,
-    "shares": null,
-    "subs_gained": null
+    "avg_view_seconds": 43,
+    "avg_viewed_pct": 105.85,
+    "shares": 0,
+    "subs_gained": 0
    },
    {
     "id": "sOM2k86I2bI",
@@ -70,10 +84,10 @@
     "views": 3,
     "likes": 1,
     "comments": 0,
-    "avg_view_seconds": null,
-    "avg_viewed_pct": null,
-    "shares": null,
-    "subs_gained": null
+    "avg_view_seconds": 53,
+    "avg_viewed_pct": 102.15,
+    "shares": 0,
+    "subs_gained": 0
    },
    {
     "id": "L60NCgAPYcQ",
@@ -140,10 +154,10 @@
     "views": 1,
     "likes": 0,
     "comments": 0,
-    "avg_view_seconds": null,
-    "avg_viewed_pct": null,
-    "shares": null,
-    "subs_gained": null
+    "avg_view_seconds": 0,
+    "avg_viewed_pct": 0,
+    "shares": 0,
+    "subs_gained": 0
    },
    {
     "id": "bVPXOC6xpqo",
@@ -374,7 +388,7 @@
  "YOUTUBE_TOKEN_JSON_HI": {
   "channel": "ChintuKaGyaan",
   "subscribers": "5",
-  "total_views": "7144",
+  "total_views": "8701",
   "video_count": "39",
   "videos": [
    {
@@ -383,7 +397,7 @@
     "published": "2026-11-29T14:00:08Z",
     "privacy": "public",
     "duration": "PT34S",
-    "views": 1145,
+    "views": 1149,
     "likes": 7,
     "comments": 0,
     "avg_view_seconds": null,
@@ -397,8 +411,8 @@
     "published": "2026-11-29T12:01:28Z",
     "privacy": "public",
     "duration": "PT57S",
-    "views": 139,
-    "likes": 1,
+    "views": 289,
+    "likes": 3,
     "comments": 0,
     "avg_view_seconds": null,
     "avg_viewed_pct": null,
@@ -411,13 +425,13 @@
     "published": "2026-11-29T02:33:34Z",
     "privacy": "public",
     "duration": "PT42S",
-    "views": 436,
+    "views": 541,
     "likes": 5,
     "comments": 0,
-    "avg_view_seconds": null,
-    "avg_viewed_pct": null,
-    "shares": null,
-    "subs_gained": null
+    "avg_view_seconds": 15,
+    "avg_viewed_pct": 37.08,
+    "shares": 0,
+    "subs_gained": 0
    },
    {
     "id": "eCbNeGAzjjI",
@@ -425,13 +439,13 @@
     "published": "2026-11-27T14:50:08Z",
     "privacy": "public",
     "duration": "PT49S",
-    "views": 413,
+    "views": 415,
     "likes": 7,
     "comments": 0,
-    "avg_view_seconds": 25,
-    "avg_viewed_pct": 52.75,
+    "avg_view_seconds": 24,
+    "avg_viewed_pct": 49.65,
     "shares": 0,
-    "subs_gained": 0
+    "subs_gained": 1
    },
    {
     "id": "gA354um16qY",
@@ -442,8 +456,8 @@
     "views": 408,
     "likes": 3,
     "comments": 0,
-    "avg_view_seconds": 19,
-    "avg_viewed_pct": 36.68,
+    "avg_view_seconds": 18,
+    "avg_viewed_pct": 35.97,
     "shares": 0,
     "subs_gained": 0
    },
@@ -467,7 +481,7 @@
     "published": "2026-11-25T13:00:40Z",
     "privacy": "public",
     "duration": "PT43S",
-    "views": 231,
+    "views": 233,
     "likes": 3,
     "comments": 0,
     "avg_view_seconds": 21,
