@@ -273,6 +273,26 @@ def story_cfg(channel: dict) -> dict:
     return {"hero_name": channel.get("hero_name") or "चिंटू", "voices": channel.get("voices", {})}
 
 
+def proven_hindi_topics(avoid: list[str], min_views: int = 300, n: int = 10) -> list[str]:
+    """Topics whose Hindi Short did well (from data/channel_stats.json), best first, minus topics already made or
+    rejected in English. Owner, 2026-12-01: the Hindi channel works and the English one does not, so the English
+    stories start from topics viewers have already shown they want."""
+    try:
+        stats = json.loads(STATS.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    views = {v["id"]: v.get("views", 0) for key, ch in stats.items() if key.endswith("_HI")
+             for v in ch.get("videos", []) if v.get("privacy") == "public"}
+    hist = topic_history.load(HIST)
+    ranked = sorted(((views[v["youtube"]], v.get("topic", "")) for v in hist.get("videos", [])
+                     if v.get("youtube") in views and v.get("topic")), reverse=True)
+    out = []
+    for vw, t in ranked:
+        if vw >= min_views and not any(title_similarity(t, a or "") > 0.7 for a in avoid) and t not in out:
+            out.append(t)
+    return out[:n]
+
+
 def pillar_weights(hist: dict, recent: list[str]) -> dict:
     """More of what works: average public views per pillar (from data/channel_stats.json, refreshed daily by the
     analytics run) raise that pillar's chance; untried pillars keep a fair chance; the last pillar is skipped."""
@@ -422,10 +442,15 @@ class ComedyProduction(Production):
                      "search_queries": self.steer.get("search_queries") or [self.steer["topic"]], "steered": True}
             return self.mark("topic", topic=topic)
         avoid = [v.get("topic") for v in self.history["videos"]] + self.history.get("rejected", [])
-        r = self.llm.json(prompt("TOPIC_PROMPT").format(hero=self.hero, pillar=plan["content_pillar"],
-                                                        pillar_desc=pillars()[plan["content_pillar"]],
-                                                        avoid=json.dumps(avoid[-60:], ensure_ascii=False)),
-                          temperature=0.9, purpose="comedy_topics")
+        ask = prompt("TOPIC_PROMPT").format(hero=self.hero, pillar=plan["content_pillar"],
+                                            pillar_desc=pillars()[plan["content_pillar"]],
+                                            avoid=json.dumps(avoid[-60:], ensure_ascii=False))
+        proven = proven_hindi_topics(avoid) if english() else []
+        if proven:
+            L.info(f"[{self.pid}] English topics from proven Hindi winners: {proven[:5]}")
+            ask += ("\nPROVEN TOPICS: each of these already did very well with viewers. Propose candidates ONLY from "
+                    "this list (adapt each for a US audience; keep the same science): " + json.dumps(proven))
+        r = self.llm.json(ask, temperature=0.9, purpose="comedy_topics")
         cands = [c for c in r.get("candidates", []) if c.get("topic") and c.get("search_queries")
                  and not any(title_similarity(c["topic"], a or "") > 0.8 for a in avoid)]
         if not cands:
