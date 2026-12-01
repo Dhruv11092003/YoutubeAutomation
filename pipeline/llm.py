@@ -320,6 +320,7 @@ class OpenAICompat:
             base = base.format(acc=acc)
         self.base = base
         self.exhausted: set[str] = set()
+        self.cooldown: dict[str, float] = {}   # model -> time it may be tried again (busy free servers)
         self._models: list[str] | None = None
 
     def _headers(self) -> dict:
@@ -357,7 +358,8 @@ class OpenAICompat:
                 if (system or json_mode) else [])
         msgs.append({"role": "user", "content": prompt})
         last = None
-        models = [m for m in self.models if m not in self.exhausted]
+        now = time.time()
+        models = [m for m in self.models if m not in self.exhausted and self.cooldown.get(m, 0) <= now]
         if only:
             models = list(dict.fromkeys(m for o in only for m in models if o in m))[:4]
             if not models:
@@ -393,7 +395,10 @@ class OpenAICompat:
                         time.sleep(3)
                         continue
                     L.warning(f"{self.name}/{model} failed ({msg[:100]}); trying next")
-                    self.exhausted.add(model)
+                    if "429" in msg or is_transient(exc) or "timed out" in msg.lower() or "choices" in msg:
+                        self.cooldown[model] = time.time() + 90   # busy free server: try again a bit later
+                    else:
+                        self.exhausted.add(model)                 # a real error: not this run
                     break
         raise LLMUnavailable(f"{self.name}: no model answered ({last})")
 

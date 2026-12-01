@@ -695,6 +695,28 @@ class TestObjectListItems(unittest.TestCase):
         self.assertTrue(pid.endswith("-45"), pid)
 
 
+class TestBusyFreeModels(unittest.TestCase):
+    def test_rate_limited_model_cools_down_instead_of_being_dropped(self):
+        from unittest import mock
+        from pipeline import llm as LLM
+        spec = next(x for x in LLM.PROVIDERS if x["name"] == "openrouter")
+        with mock.patch.object(LLM, "secret", lambda k: "k"):
+            p = LLM.OpenAICompat(spec)
+        p._models = ["google/gemma-4-31b-it:free"]
+
+        class R:
+            status_code = 429
+            headers = {}
+            text = "rate-limited upstream"
+
+        with mock.patch.object(type(p), "models", new_callable=mock.PropertyMock, return_value=p._models), \
+             mock.patch.object(p.requests, "post", return_value=R()), mock.patch.object(LLM.time, "sleep"):
+            with self.assertRaises(LLM.LLMUnavailable):
+                p.complete("x", None, False, 0.5, False, only=("gemma-4-31b",))
+        self.assertNotIn("google/gemma-4-31b-it:free", p.exhausted)          # not struck off for the run
+        self.assertIn("google/gemma-4-31b-it:free", p.cooldown)              # just rests for a moment
+
+
 class TestTopicResearchCheck(unittest.TestCase):
     def test_only_topics_with_abstracts_pass(self):
         from unittest import mock
