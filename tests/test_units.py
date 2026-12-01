@@ -695,6 +695,18 @@ class TestObjectListItems(unittest.TestCase):
         self.assertTrue(pid.endswith("-45"), pid)
 
 
+class TestTopicResearchCheck(unittest.TestCase):
+    def test_only_topics_with_abstracts_pass(self):
+        from unittest import mock
+        from pipeline import comedy as C, research
+        from pipeline.source_manager import Source
+        good = [Source(title=f"Paper {i}", kind="journal-article", abstract="A real abstract. " * 20) for i in range(2)]
+        bad = [Source(title="No abstract", kind="journal-article", abstract=None)]
+        with mock.patch.object(research, "search", side_effect=lambda q, **k: good if "crow" in q[0] else bad):
+            self.assertTrue(C.researchable({"topic": "Crows", "search_queries": ["crow face memory"]}))
+            self.assertFalse(C.researchable({"topic": "Spoons", "search_queries": ["metal spoon chai"]}))
+
+
 class TestProvenTopics(unittest.TestCase):
     def test_english_topics_come_from_hindi_winners(self):
         import json, tempfile

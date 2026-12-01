@@ -273,6 +273,20 @@ def story_cfg(channel: dict) -> dict:
     return {"hero_name": channel.get("hero_name") or "चिंटू", "voices": channel.get("voices", {})}
 
 
+def researchable(cand: dict, need: int = 2) -> bool:
+    """At least `need` relevant papers with real abstracts for this topic idea (searches are cached, so the research
+    stage that follows does not repeat the work)."""
+    from . import research
+    try:
+        found = research.search(list(cand.get("search_queries") or [cand["topic"]])[:2], per_source=3,
+                                topic=cand["topic"], context=cand.get("angle", ""))
+    except Exception as exc:
+        L.warning(f"research check failed for {cand.get('topic', '')[:60]}: {str(exc)[:120]}")
+        return False
+    good = [s for s in found if (s.kind or "") not in research.BAD_KINDS and s.abstract and len(s.abstract) > 200]
+    return len(good) >= need
+
+
 def proven_hindi_topics(avoid: list[str], min_views: int = 300, n: int = 10) -> list[str]:
     """Topics whose Hindi Short did well (from data/channel_stats.json), best first, minus topics already made or
     rejected in English. Owner, 2026-12-01: the Hindi channel works and the English one does not, so the English
@@ -456,7 +470,16 @@ class ComedyProduction(Production):
         if not cands:
             raise RuntimeError("no comedy topic candidates")
         score = lambda c: 1.2 * float(c.get("curious", c.get("funny", 5))) + float(c.get("relatable", 5)) + 1.5 * float(c.get("researchable", 5))
-        best = max(cands, key=score)
+        cands.sort(key=score, reverse=True)
+        best = None
+        for c in cands[:5]:  # check that research exists BEFORE choosing (an unresearchable topic wasted a whole try)
+            if researchable(c):
+                best = c
+                break
+            L.info(f"[{self.pid}] skipped topic (no papers with abstracts): {c['topic'][:90]}")
+        if best is None:
+            from .make_short import TopicRejected
+            raise TopicRejected("none of the proposed topics has research with abstracts")
         topic = {"topic": best["topic"], "angle": best.get("angle", ""), "hook_hi": best.get("hook_hi", ""),
                  "pillar": plan["content_pillar"], "search_queries": best["search_queries"][:3],
                  "sensitivity": "none", "score": round(score(best), 1)}

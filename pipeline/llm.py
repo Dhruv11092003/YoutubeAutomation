@@ -40,6 +40,8 @@ class StrongModelUnavailable(LLMUnavailable):
 STRONG_ONLY_HI = {"comedy_story", "comedy_script", "comedy_revise", "comedy_review"}
 # when Gemini's full models are overloaded or out of quota: Google's free Gemma models on OpenRouter (multilingual)
 STRONG_FALLBACK_HI = ("gemma-4-31b", "gemma-4-26b", "gemma-3-27b", "deepseek", "nemotron-3-ultra")
+# Hindi steps that are much better on Gemini's full model but may fall back (1 request each per Short)
+PREFER_STRONG_HI = {"comedy_topics", "comedy_facts"}
 
 
 # Checking/extraction work goes to the fastest model; creative work to the best Flash model.
@@ -465,9 +467,13 @@ class Router:
         others = [(p, True) for p in self.providers if p is not self.gemini]
         gem = [(self.gemini, True)] if self.gemini is not None else []
         chain = (gem + others) if fast else (others + gem)
+        if purpose.split(":")[0] in PREFER_STRONG_HI and not lang.is_english() and self.gemini is not None:
+            chain = [(self.gemini, False)] + chain  # one try on Gemini's full model first, no waiting
         for p, lite in chain:
             try:
                 if p is self.gemini:
+                    if lite is False:
+                        return p.generate(prompt, system, json_mode, temp, purpose, cache, lite=False, full=True)
                     return p.generate(prompt, system, json_mode, temp, purpose, cache, lite=True, full=False)
                 text = p.complete(prompt, system, json_mode, temp, fast)
                 if cache:
