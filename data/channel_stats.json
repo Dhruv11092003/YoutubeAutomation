@@ -3,8 +3,36 @@
   "channel": "WatchHiddenMind",
   "subscribers": "3",
   "total_views": "59",
-  "video_count": "27",
+  "video_count": "28",
   "videos": [
+   {
+    "id": "lFRLJffVNwQ",
+    "title": "How a zipper actually works",
+    "published": "2026-12-02T02:39:02Z",
+    "privacy": "public",
+    "duration": "PT52S",
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "avg_view_seconds": null,
+    "avg_viewed_pct": null,
+    "shares": null,
+    "subs_gained": null
+   },
+   {
+    "id": "3dYiOcsbmHk",
+    "title": "Why Milo’s Tears Flood the Kitchen at 7 PM 😢",
+    "published": "2026-12-02T02:38:54Z",
+    "privacy": "public",
+    "duration": "PT26S",
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "avg_view_seconds": null,
+    "avg_viewed_pct": null,
+    "shares": null,
+    "subs_gained": null
+   },
    {
     "id": "8-HDx3qbHEw",
     "title": "Milo’s Midnight Cup Explodes in the Microwave 🌟",
@@ -387,8 +415,8 @@
  },
  "YOUTUBE_TOKEN_JSON_HI": {
   "channel": "ChintuKaGyaan",
-  "subscribers": "5",
-  "total_views": "8701",
+  "subscribers": "6",
+  "total_views": "8948",
   "video_count": "39",
   "videos": [
    {
@@ -397,13 +425,13 @@
     "published": "2026-11-29T14:00:08Z",
     "privacy": "public",
     "duration": "PT34S",
-    "views": 1149,
+    "views": 1204,
     "likes": 7,
     "comments": 0,
-    "avg_view_seconds": null,
-    "avg_viewed_pct": null,
-    "shares": null,
-    "subs_gained": null
+    "avg_view_seconds": 18,
+    "avg_viewed_pct": 55.730000000000004,
+    "shares": 0,
+    "subs_gained": 0
    },
    {
     "id": "da-YVOKiPYw",
@@ -411,13 +439,13 @@
     "published": "2026-11-29T12:01:28Z",
     "privacy": "public",
     "duration": "PT57S",
-    "views": 289,
-    "likes": 3,
+    "views": 325,
+    "likes": 4,
     "comments": 0,
-    "avg_view_seconds": null,
-    "avg_viewed_pct": null,
-    "shares": null,
-    "subs_gained": null
+    "avg_view_seconds": 21,
+    "avg_viewed_pct": 37.8,
+    "shares": 0,
+    "subs_gained": 0
    },
    {
     "id": "AdZjGKngjro",
@@ -425,11 +453,11 @@
     "published": "2026-11-29T02:33:34Z",
     "privacy": "public",
     "duration": "PT42S",
-    "views": 541,
+    "views": 540,
     "likes": 5,
     "comments": 0,
-    "avg_view_seconds": 15,
-    "avg_viewed_pct": 37.08,
+    "avg_view_seconds": 37,
+    "avg_viewed_pct": 88.7,
     "shares": 0,
     "subs_gained": 0
    },
@@ -439,11 +467,11 @@
     "published": "2026-11-27T14:50:08Z",
     "privacy": "public",
     "duration": "PT49S",
-    "views": 415,
+    "views": 417,
     "likes": 7,
     "comments": 0,
     "avg_view_seconds": 24,
-    "avg_viewed_pct": 49.65,
+    "avg_viewed_pct": 49.53,
     "shares": 0,
     "subs_gained": 1
    },
