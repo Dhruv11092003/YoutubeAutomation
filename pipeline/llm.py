@@ -38,6 +38,10 @@ class StrongModelUnavailable(LLMUnavailable):
 # Owner, 2026-11-21: Hindi scripts written and reviewed by backup models were "AI slop". These purposes only run on
 # Gemini's full (non-lite) models when the language is Hindi; otherwise the Short is postponed, never downgraded.
 STRONG_ONLY_HI = {"comedy_story", "comedy_script", "comedy_revise", "comedy_review"}
+# when Gemini's full models are overloaded or out of quota: Google's free Gemma models on OpenRouter (multilingual)
+STRONG_FALLBACK_HI = ("gemma-4-31b", "gemma-4-26b", "gemma-3-27b", "deepseek", "nemotron-3-ultra")
+# Hindi steps that are much better on Gemini's full model but may fall back (1 request each per Short)
+PREFER_STRONG_HI = {"comedy_topics", "comedy_facts"}
 
 
 # Checking/extraction work goes to the fastest model; creative work to the best Flash model.
@@ -159,7 +163,7 @@ class Gemini:
         return resp.text or ""
 
     def generate(self, prompt: str, system: str | None = None, json_mode: bool = False, temperature: float | None = None,
-                 purpose: str = "", cache: bool = True, lite: bool = True) -> str:
+                 purpose: str = "", cache: bool = True, lite: bool = True, full: bool = True) -> str:
         temp = self.temperature if temperature is None else temperature
         key = hashlib.sha256(json.dumps([prompt, system, json_mode, temp]).encode()).hexdigest()
         path = CACHE / f"{key}.json"
@@ -171,6 +175,8 @@ class Gemini:
         order = [m for m in order if m not in self.slow] + [m for m in order if m in self.slow]
         if not lite:
             order = [m for m in order if "lite" not in m]
+        if not full:  # the full models' small free daily quota is kept for Hindi script writing
+            order = [m for m in order if "lite" in m]
         for model in [m for m in order if m not in self.exhausted]:
             for attempt in range(4):
                 try:
@@ -314,6 +320,7 @@ class OpenAICompat:
             base = base.format(acc=acc)
         self.base = base
         self.exhausted: set[str] = set()
+        self.cooldown: dict[str, float] = {}   # model -> time it may be tried again (busy free servers)
         self._models: list[str] | None = None
 
     def _headers(self) -> dict:
@@ -345,12 +352,19 @@ class OpenAICompat:
             self._models = rank_open_models(names, pref, ctx)[:6]
         return self._models
 
-    def complete(self, prompt: str, system: str | None, json_mode: bool, temperature: float, fast: bool) -> str:
+    def complete(self, prompt: str, system: str | None, json_mode: bool, temperature: float, fast: bool,
+                 only: tuple | None = None) -> str:
         msgs = ([{"role": "system", "content": (system or "") + ("\nRespond with one valid JSON object only." if json_mode else "")}]
                 if (system or json_mode) else [])
         msgs.append({"role": "user", "content": prompt})
         last = None
-        for model in [m for m in self.models if m not in self.exhausted]:
+        now = time.time()
+        models = [m for m in self.models if m not in self.exhausted and self.cooldown.get(m, 0) <= now]
+        if only:
+            models = list(dict.fromkeys(m for o in only for m in models if o in m))[:4]
+            if not models:
+                raise LLMUnavailable(f"{self.name}: none of {only} available")
+        for model in models:
             body = {"model": model, "messages": msgs, "temperature": temperature, "max_tokens": 8000}
             if json_mode:
                 body["response_format"] = {"type": "json_object"}
@@ -381,7 +395,10 @@ class OpenAICompat:
                         time.sleep(3)
                         continue
                     L.warning(f"{self.name}/{model} failed ({msg[:100]}); trying next")
-                    self.exhausted.add(model)
+                    if "429" in msg or is_transient(exc) or "timed out" in msg.lower() or "choices" in msg:
+                        self.cooldown[model] = time.time() + 90   # busy free server: try again a bit later
+                    else:
+                        self.exhausted.add(model)                 # a real error: not this run
                     break
         raise LLMUnavailable(f"{self.name}: no model answered ({last})")
 
@@ -435,16 +452,34 @@ class Router:
                         L.warning(f"gemini busy for {purpose}: {str(exc)[:100]}; waiting {45 * (attempt + 1)}s")
                         time.sleep(45 * (attempt + 1))
                         self.gemini.slow.clear()
-            raise StrongModelUnavailable(f"Gemini's full model is unavailable for {purpose}: {str(last)[:160]}")
-        # Writing work: Gemini Flash, then the large open models, and the small "lite" Gemini models only last
-        # (when the daily Flash quota runs out, a 120B open model writes better scripts than Flash-Lite).
-        chain = [(p, True) for p in self.providers]
-        if not fast and self.gemini is not None and len(self.providers) > 1:
-            chain = [(self.gemini, False)] + [(p, True) for p in self.providers if p is not self.gemini] + [(self.gemini, True)]
+            # second choice: large free multilingual models (Gemma first), never the weaker backups; the free servers
+            # are often briefly congested, so one patient retry
+            for rnd in range(2):
+                for p in self.providers:
+                    if getattr(p, "name", "") != "openrouter":
+                        continue
+                    try:
+                        text = p.complete(prompt, system, json_mode, temp, False, only=STRONG_FALLBACK_HI)
+                        L.info(f"{purpose}: Gemini unavailable, written by a large free multilingual model")
+                        return text
+                    except LLMUnavailable as exc:
+                        last = exc
+                if rnd == 0:
+                    time.sleep(60)
+            raise StrongModelUnavailable(f"no strong model is available for {purpose}: {str(last)[:160]}")
+        # Owner, 2026-12-01: Gemini's full models have a small free daily quota and were used up before the Hindi
+        # scripts ran. Everything except Hindi script writing now uses the open models and Gemini's "lite" models.
+        others = [(p, True) for p in self.providers if p is not self.gemini]
+        gem = [(self.gemini, True)] if self.gemini is not None else []
+        chain = (gem + others) if fast else (others + gem)
+        if purpose.split(":")[0] in PREFER_STRONG_HI and not lang.is_english() and self.gemini is not None:
+            chain = [(self.gemini, False)] + chain  # one try on Gemini's full model first, no waiting
         for p, lite in chain:
             try:
                 if p is self.gemini:
-                    return p.generate(prompt, system, json_mode, temp, purpose, cache, lite=lite)
+                    if lite is False:
+                        return p.generate(prompt, system, json_mode, temp, purpose, cache, lite=False, full=True)
+                    return p.generate(prompt, system, json_mode, temp, purpose, cache, lite=True, full=False)
                 text = p.complete(prompt, system, json_mode, temp, fast)
                 if cache:
                     CACHE.mkdir(parents=True, exist_ok=True)

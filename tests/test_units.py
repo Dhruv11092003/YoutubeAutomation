@@ -367,6 +367,39 @@ class TestHindiQualityGates(unittest.TestCase):
             used.clear()
             self.assertEqual(r.generate("y", purpose="comedy_check", cache=False), '{"ok": true}')  # checks may
 
+    def test_hindi_story_falls_back_to_gemma_only(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from pipeline import llm as LLM
+        asked = []
+
+        class Gem:
+            slow = []
+
+            def generate(self, *a, **k):
+                raise LLM.LLMUnavailable("429 quota")
+
+        class OpenRouter:
+            name = "openrouter"
+
+            def complete(self, prompt, system, json_mode, temp, fast, only=None):
+                asked.append(only)
+                return '{"by": "gemma"}'
+
+        class Groq:
+            name = "groq"
+
+            def complete(self, *a, **k):
+                raise AssertionError("the weak backup must never write Hindi scripts")
+
+        g = Gem()
+        r = LLM.Router.__new__(LLM.Router)
+        r.temperature, r.gemini, r.providers = 0.7, g, [g, Groq(), OpenRouter()]
+        with mock.patch.object(LLM, "CACHE", Path(tempfile.mkdtemp())), mock.patch.object(LLM.time, "sleep"):
+            self.assertEqual(r.generate("x", purpose="comedy_script", cache=False), '{"by": "gemma"}')
+        self.assertEqual(asked, [LLM.STRONG_FALLBACK_HI])
+
 
 class TestNextSlot(unittest.TestCase):
     def _ns(self, tmp, hist=None, hi=None, story=None, approved=True):
@@ -404,6 +437,20 @@ class TestNextSlot(unittest.TestCase):
         self.assertEqual(ns.next_slot("2026-11-21"), "hindi")       # a new day starts over
         ns2 = self._ns(Path(tempfile.mkdtemp()), hi=[{"generated_at": day + "T01:00:00"}] * 2, approved=False)
         self.assertEqual(ns2.next_slot(day), "none")                # English not approved, Hindi done
+
+    def test_postponed_is_not_a_failed_attempt(self):
+        import tempfile
+        from datetime import datetime, timezone
+        from pathlib import Path
+        day = "2026-12-01"
+        ns = self._ns(Path(tempfile.mkdtemp()))
+        t0 = datetime(2026, 12, 1, 16, 0, tzinfo=timezone.utc)
+        for _ in range(3):                      # 3 postponements would have used up both Hindi attempts before
+            ns.mark("hindi", day)
+            ns.postponed("hindi", day, t0)
+        self.assertEqual(ns.next_slot(day, t0), "build")                 # skipped for now: the chain moves on
+        later = datetime(2026, 12, 1, 18, 45, tzinfo=timezone.utc)
+        self.assertEqual(ns.next_slot(day, later), "hindi")              # retried at a later start
 
     def test_next_publish_time_skips_taken_and_too_soon(self):
         import json, tempfile
@@ -578,7 +625,7 @@ class TestFreeProviderRouter(unittest.TestCase):
         r = self._router([g, Groq()], gemini=g)
         with mock.patch.object(LLM, "CACHE", Path(tempfile.mkdtemp())):
             self.assertEqual(r.json("x", purpose="script_write"), {"by": "groq"})
-            self.assertEqual(seen, [("gemini", False), ("groq", None)])
+            self.assertEqual(seen, [("groq", None)])          # Gemini's full models are kept for Hindi scripts
             seen.clear()
             self.assertEqual(r.json("y", purpose="claim_extract"), {"by": "lite"})
             self.assertEqual(seen, [("gemini", True)])
@@ -646,6 +693,61 @@ class TestObjectListItems(unittest.TestCase):
         with mock.patch.dict(os.environ, {"GITHUB_RUN_NUMBER": "215"}), mock.patch.object(MS, "ROOT", Path(tempfile.mkdtemp())):
             pid = MS.new_production_id(Path(tempfile.mkdtemp()))
         self.assertTrue(pid.endswith("-45"), pid)
+
+
+class TestBusyFreeModels(unittest.TestCase):
+    def test_rate_limited_model_cools_down_instead_of_being_dropped(self):
+        from unittest import mock
+        from pipeline import llm as LLM
+        spec = next(x for x in LLM.PROVIDERS if x["name"] == "openrouter")
+        with mock.patch.object(LLM, "secret", lambda k: "k"):
+            p = LLM.OpenAICompat(spec)
+        p._models = ["google/gemma-4-31b-it:free"]
+
+        class R:
+            status_code = 429
+            headers = {}
+            text = "rate-limited upstream"
+
+        with mock.patch.object(type(p), "models", new_callable=mock.PropertyMock, return_value=p._models), \
+             mock.patch.object(p.requests, "post", return_value=R()), mock.patch.object(LLM.time, "sleep"):
+            with self.assertRaises(LLM.LLMUnavailable):
+                p.complete("x", None, False, 0.5, False, only=("gemma-4-31b",))
+        self.assertNotIn("google/gemma-4-31b-it:free", p.exhausted)          # not struck off for the run
+        self.assertIn("google/gemma-4-31b-it:free", p.cooldown)              # just rests for a moment
+
+
+class TestTopicResearchCheck(unittest.TestCase):
+    def test_only_topics_with_abstracts_pass(self):
+        from unittest import mock
+        from pipeline import comedy as C, research
+        from pipeline.source_manager import Source
+        good = [Source(title=f"Paper {i}", kind="journal-article", abstract="A real abstract. " * 20) for i in range(2)]
+        bad = [Source(title="No abstract", kind="journal-article", abstract=None)]
+        with mock.patch.object(research, "search", side_effect=lambda q, **k: good if "crow" in q[0] else bad):
+            self.assertTrue(C.researchable({"topic": "Crows", "search_queries": ["crow face memory"]}))
+            self.assertFalse(C.researchable({"topic": "Spoons", "search_queries": ["metal spoon chai"]}))
+
+
+class TestProvenTopics(unittest.TestCase):
+    def test_english_topics_come_from_hindi_winners(self):
+        import json, tempfile
+        from pathlib import Path
+        from unittest import mock
+        from pipeline import comedy as C, topic_history
+        tmp = Path(tempfile.mkdtemp())
+        stats, hist = tmp / "stats.json", tmp / "hi.json"
+        stats.write_text(json.dumps({"YOUTUBE_TOKEN_JSON_HI": {"videos": [
+            {"id": "a", "views": 1149, "privacy": "public"}, {"id": "b", "views": 912, "privacy": "public"},
+            {"id": "c", "views": 120, "privacy": "public"}, {"id": "d", "views": 5000, "privacy": "private"}]}}))
+        topic_history.save({"version": 2, "videos": [
+            {"production_id": "1", "topic": "Why you cannot tickle yourself", "youtube": "a"},
+            {"production_id": "2", "topic": "Crows remember human faces", "youtube": "b"},
+            {"production_id": "3", "topic": "Low views topic", "youtube": "c"},
+            {"production_id": "4", "topic": "Private one", "youtube": "d"}]}, hist)
+        with mock.patch.object(C, "STATS", stats), mock.patch.object(C, "HIST", hist):
+            self.assertEqual(C.proven_hindi_topics([]), ["Why you cannot tickle yourself", "Crows remember human faces"])
+            self.assertEqual(C.proven_hindi_topics(["Why you cannot tickle yourself"]), ["Crows remember human faces"])
 
 
 class TestBuildFormat(unittest.TestCase):

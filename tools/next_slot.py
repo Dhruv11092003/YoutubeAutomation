@@ -20,6 +20,9 @@ ROOT = Path(__file__).resolve().parent.parent
 # (12:30 IST) is the earliest. Areas missing from channel.json "daily_slots" are not made.
 ORDER = ["hindi", "build", "psychology", "hindi", "science", "body"]
 MAX_ATTEMPTS = 2
+# a Short postponed because the model it needs was busy is not a failed attempt: it is skipped for this long, so the
+# chain moves on, and a later scheduled start (every 3 hours) tries it again
+POSTPONE_MINUTES = 150
 # must match pipeline/topic_selector.GROUPS (checked by tests/test_units.py)
 BODY = {"body_mechanics", "body_myths", "senses_sleep"}
 SCIENCE = {"everyday_physics", "science_experiments", "hidden_science"}
@@ -78,15 +81,30 @@ def plan() -> list:
     return out
 
 
-def next_slot(day: str | None = None) -> str:
+def next_slot(day: str | None = None, now: datetime | None = None) -> str:
     day = day or today()
+    now = now or datetime.now(timezone.utc)
     done, tries = done_today(day), _load(LOG).get(day, {})
+    paused = tries.get("_postponed", {})
     want: dict = {}
     for s in plan():
         want[s] = want.get(s, 0) + 1
+        if s in paused and (now - datetime.fromisoformat(paused[s])).total_seconds() < POSTPONE_MINUTES * 60:
+            continue
         if done.get(s, 0) < want[s] and tries.get(s, 0) < MAX_ATTEMPTS * want[s]:
             return s
     return "none"
+
+
+def postponed(slot: str, day: str | None = None, now: datetime | None = None) -> None:
+    """Undo the attempt count for a postponed Short and remember when it was postponed."""
+    day = day or today()
+    now = now or datetime.now(timezone.utc)
+    log = _load(LOG)
+    d = log.setdefault(day, {})
+    d[slot] = max(0, d.get(slot, 0) - 1)
+    d.setdefault("_postponed", {})[slot] = now.isoformat()
+    LOG.write_text(json.dumps(log, indent=1), encoding="utf-8")
 
 
 def mark(slot: str, day: str | None = None) -> None:
@@ -100,9 +118,12 @@ def mark(slot: str, day: str | None = None) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--mark")
+    ap.add_argument("--postponed")
     a = ap.parse_args()
     if a.mark:
         mark(a.mark)
+    elif a.postponed:
+        postponed(a.postponed)
     else:
         print(next_slot())
     sys.exit(0)

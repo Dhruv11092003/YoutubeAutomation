@@ -204,6 +204,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           ATTEMPT: ${{ github.run_attempt }}
         run: |
+          set -o pipefail   # the "| tee" below must not hide a failed production
           args=()
           if [ "$EVENT" = "schedule" ] || [ -n "$SLOT" ]; then args+=(--scheduled); fi
           [ -n "$IN_COUNT" ] && args+=(--count "$IN_COUNT")
@@ -219,7 +220,10 @@ jobs:
           # a re-run of a failed job resumes the unfinished production from its checkpoint
           LAST=$(ls -1d work/HM-* 2>/dev/null | tail -1 || true)
           if [ -n "$LAST" ] && [ "$ATTEMPT" != "1" ] && ! grep -q '"record"' "$LAST/state.json"; then args=(--resume "$(basename "$LAST")"); fi
-          python -m pipeline.make_short "${args[@]}"
+          python -m pipeline.make_short "${args[@]}" | tee "$RUNNER_TEMP/result.json"
+          if [ -n "$SLOT" ] && grep -q '"status": "postponed"' "$RUNNER_TEMP/result.json"; then
+            python tools/next_slot.py --postponed "$SLOT"   # not a failed attempt: retried at a later start
+          fi
       - name: Save checkpoints
         if: always()
         uses: actions/cache/save@v4
