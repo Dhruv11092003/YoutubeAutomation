@@ -328,13 +328,28 @@ class TestHindiQualityGates(unittest.TestCase):
 
     def test_lint_catches_slop(self):
         from pipeline import comedy as C
-        good = [{"narration": f"चिंटू कल के पेपर के लिए रात भर पढ़ रहा है {i}", "reaction": ""} for i in range(7)]
+        good = [{"narration": "रात भर पढ़ा, फिर भी सब भूल गए?", "reaction": ""}] + [
+            {"narration": f"चिंटू कल के पेपर के लिए रात भर पढ़ रहा है {i}", "reaction": ""} for i in range(6)]
         self.assertEqual(C.lint_script(good), [])
+        slow = [{"narration": "चिंटू कल के पेपर के लिए रात भर बैठकर किताबें पढ़ रहा है", "reaction": ""}] + good[1:]
+        self.assertIn("hook", " ".join(C.lint_script(slow)))
+        late = [dict(g) for g in good]
+        late[5]["fact"] = "F1"
+        self.assertIn("by scene 3", " ".join(C.lint_script(late)))
+        lucky = good[:6] + [{"narration": "और फिर चिंटू एग्ज़ाम में पास हो गया", "reaction": ""}]
+        self.assertIn("unearned", " ".join(C.lint_script(lucky)))
         bad = good[:6] + [{"narration": "पर ऐसा क्यों? hippocampus क्या करता है?", "reaction": ""}]
         probs = " ".join(C.lint_script(bad))
         self.assertIn("Devanagari", probs)
         self.assertIn("filler", probs)
         self.assertIn("not a question", probs)
+
+    def test_title_drops_hero_name(self):
+        from pipeline import comedy as C
+        sc = {"hook": "खुद को गुदगुदी करने पर हंसी क्यों नहीं आती?", "working_title": "x"}
+        self.assertEqual(C.pick_title(["चिंटू का बासी सेब रहस्य 🍎", "सेब काटते ही भूरा क्यों हो जाता है? 🍎"], "चिंटू", sc),
+                         "सेब काटते ही भूरा क्यों हो जाता है? 🍎")
+        self.assertEqual(C.pick_title(["चिंटू की उबासी"], "चिंटू", sc), sc["hook"])
 
     def test_hindi_story_never_uses_backup_models(self):
         import tempfile
