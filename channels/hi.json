@@ -21,9 +21,10 @@
   },
   "production": {
     "duration_range": [
-      22,
-      45
-    ]
+      20,
+      32
+    ],
+    "_duration_note": "2026-12-06: Shorts ran 34-57 s but viewers watched only 10-20 s (25-58%); breakout Shorts in this niche are 24-32 s."
   },
   "drive": {
     "root_folder": "HiddenMind Hindi Comedy"

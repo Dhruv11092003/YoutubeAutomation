@@ -60,6 +60,8 @@ Propose 8 topics. Each must be (a) genuinely surprising and visual, (b) relatabl
 (c) answerable from peer-reviewed research (we only state what a paper's abstract says), (d) with a clear,
 satisfying ANSWER (a cause, a "because"), never "scientists don't know yet".
 Do NOT repeat any of these past or rejected topics: {avoid}
+The hook is the viewer's OWN question about their body or day (e.g. "खुद को गुदगुदी करने पर हंसी क्यों नहीं
+आती?"), never about the character.
 Return JSON {{"candidates": [{{"topic": "<English, specific>", "hook_hi": "<the question in conversational Hindi,
 Devanagari, max 8 words>", "angle": "<the surprising fact we expect>", "search_queries": ["<3 short English
 academic search queries>"], "curious": <1-10>, "relatable": <1-10>, "researchable": <1-10>}}]}}"""
@@ -83,12 +85,16 @@ VERIFIED FACTS (the ONLY facts you may state; say them simply, never add numbers
 {facts}
 STORY OUTLINE (follow it beat by beat; it is the whole video):
 {outline}
-HOW TO WRITE IT:
-- 7-9 scenes, each 6-16 spoken words, one picture per scene. Every scene moves the story forward from the previous
+HOW TO WRITE IT (our Shorts lose viewers in the middle: average watch was only 25-55%, so every line must earn
+its place; the best Shorts in this niche are 24-32 seconds):
+- 6-8 scenes, each 4-12 spoken words, one picture per scene. Every scene moves the story forward from the previous
   one; a viewer must always know who, where and what is happening.
-- Scene 1 shows the concrete moment from the outline (who + where + what goes wrong), max 10 words. No greeting,
-  no "क्या आप जानते हैं".
-- Ask the question ONCE. No filler lines such as "पर ऐसा क्यों?", "तो फिर?", "समझ नहीं आता", "चलो जानते हैं".
+- Scene 1 is the HOOK, max 8 words: ask the viewer the question directly, about THEIR OWN life ("तुम्हें ... क्यों
+  ...?" / "... पर ... क्यों होता है?"), while the picture shows {hero} in that moment. No greeting, no
+  "क्या आप जानते हैं", no setup before the question.
+- Ask the question ONCE (in scene 1). No filler lines such as "पर ऐसा क्यों?", "तो फिर?", "समझ नहीं आता",
+  "चलो जानते हैं".
+- Start answering by scene 3 at the latest (the first verified fact), never save the whole answer for the end.
 - Spoken Hindustani exactly as young Indians talk with friends. Write EVERYTHING in Devanagari; NO English words in
   Latin letters. No technical or textbook words (e.g. हिप्पोकैम्पस, न्यूरॉन, कॉर्टेक्स, दीर्घकालिक, प्रभावित): explain
   it the way you would to a younger brother. A simple everyday comparison is fine if it is clearly a comparison.
@@ -96,7 +102,9 @@ HOW TO WRITE IT:
   friend), in a scene whose "fact" is its id (F1, F2...). Never replace the fact with a different scientific idea,
   and never leave it half-said. Scenes without a fact are story beats or reactions, never a factual-sounding claim.
 - The last scene is the outline's payoff: a statement that ties back to scene 1 (a callback or small twist), not a
-  question. Light humour only where it is natural.
+  question, and it must FOLLOW FROM THE FACT: the hero uses what he just learned. Never an unearned happy ending
+  that the facts do not cause (e.g. "और फिर वो एग्ज़ाम में पास हो गया", "सब ठीक हो गया"). Best: a last line that
+  flows straight back into scene 1, so the Short loops. Light humour only where it is natural.
 - Kind and safe: no insults to any religion, caste, region, gender or body; nothing adult; nothing dangerous
   anyone could copy; no medical advice.
 Each scene picks its animation from these lists ONLY:
@@ -131,15 +139,17 @@ script the way a first-time viewer would hear it.
 3. confusing_lines: numbers of scenes that are confusing, jargon, filler, contradictory, unnatural ("AI-sounding")
    or do not follow from the scene before.
 Then score 1-5 (5 = people would share it; 3 = forgettable, AI-sounding; 1 = confusing):
-hook (the first 2 seconds), story (clear beginning, middle and end with context), clarity (every line easy to follow),
-fact_kept (the real fact is said clearly), relatable ({everyday}), ending (a payoff that ties back to the start).
+hook (the first 2 seconds: the viewer's own question, asked at once; a slow setup scores 2), story (clear beginning,
+middle and end with context), clarity (every line easy to follow), fact_kept (the real fact is said clearly, and
+the first part of the answer comes by scene 3), relatable ({everyday}), ending (a payoff that ties back to the start
+AND is caused by the fact; a lucky "and then he passed the exam" ending scores 2).
 SCRIPT:
 {script}
 Return JSON {{"story_one_line": "", "answer_one_line": "", "confusing_lines": [], "scores": {{"hook": 0, "story": 0,
  "clarity": 0, "fact_kept": 0, "relatable": 0, "ending": 0}}, "biggest_problem": "", "fixes": ["<specific rewrite
  instruction>"]}}"""
 
-STORY_PROMPT = """You plan one {language} YouTube Short (30-45 seconds) for {audience}. Hero: {hero}.
+STORY_PROMPT = """You plan one {language} YouTube Short (24-32 seconds) for {audience}. Hero: {hero}.
 Topic and question: {topic}
 VERIFIED FACTS (the only facts the video may state): {facts}
 The answer in plain words: {answer}
@@ -150,7 +160,8 @@ Write 3 DIFFERENT story outlines. Each is a tiny real-life story a viewer instan
 - question: the ONE question the video answers
 - answer: the verified fact in everyday words (no technical terms; a clearly-marked everyday comparison is allowed)
 - proof_moment: the hero sees or feels the answer in his own life
-- payoff: the ending that ties back to the opening moment (a callback or small twist), never a question
+- payoff: the ending that ties back to the opening moment (a callback or small twist), never a question; the
+  hero USES the answer, so the ending is caused by the fact (never "and then he passed the exam" luck)
 Then pick the best one: the clearest story, the most satisfying answer and the strongest payoff.
 Return JSON {{"outlines": [{{"context": "", "problem": "", "question": "", "answer": "", "proof_moment": "",
  "payoff": ""}}], "best": 0, "why": ""}}"""
@@ -173,8 +184,10 @@ Return the full improved JSON {{"title_hi": "", "scenes": [...]}}"""
 META_PROMPT = """Write YouTube metadata for a Hindi stick-figure Short ("चिंटू का ज्ञान") for Indian viewers.
 Script: \"\"\"{script}\"\"\"
 Real fact behind it: {fact}
-Rules: title in natural Hindi (Devanagari; common English words fine), max 55 characters, curiosity-making, honest
-(no fake promises), at most one emoji. Summary: 2 short Hindi sentences. Pinned comment: an interesting Hindi question that
+Rules: title in natural Hindi (Devanagari; common English words fine), max 55 characters, honest (no fake
+promises), at most one emoji. The title is the plain QUESTION a viewer would ask about their own life (our best
+Shorts: "खुद को गुदगुदी करने पर हंसी क्यों नहीं आती?", "पहाड़ों पर कान क्यों बंद हो जाते हैं?"). Do NOT put
+{hero} or "रहस्य"/"कहानी" in the title: strangers do not know the character. Summary: 2 short Hindi sentences. Pinned comment: an interesting Hindi question that
 invites replies. Tags: 12 search terms mixing Hindi and English (e.g. "hindi facts", "रोचक तथ्य").
 Return JSON {{"title": "", "alt_titles": ["", ""], "summary": "", "hashtags": ["<2-3, English letters>"],
  "tags": [], "pinned_comment": ""}}"""
@@ -201,18 +214,24 @@ VERIFIED FACTS (the ONLY facts you may state; say them simply, never add numbers
 {facts}
 STORY OUTLINE (follow it beat by beat; it is the whole video):
 {outline}
-HOW TO WRITE IT:
-- 7-9 scenes, each 6-16 spoken words, one picture per scene. Every scene moves the story forward from the previous
+HOW TO WRITE IT (Shorts lose viewers in the middle, so every line must earn its place; the best Shorts in this
+niche are 24-32 seconds):
+- 6-8 scenes, each 4-12 spoken words, one picture per scene. Every scene moves the story forward from the previous
   one; a viewer must always know who, where and what is happening.
-- Scene 1 shows the concrete moment from the outline (who + where + what goes wrong), max 10 words. No greeting,
-  no "Did you know".
-- Ask the question ONCE. No filler lines such as "But why?", "So what's going on?", "Let's find out".
+- Scene 1 is the HOOK, max 8 words: ask the viewer the question directly, about THEIR OWN body or day ("Why do
+  your fingers wrinkle in water?"), while the picture shows {hero} in that moment. No greeting, no "Did you know",
+  no setup before the question.
+- Ask the question ONCE (in scene 1). No filler lines such as "But why?", "So what's going on?", "Let's find out".
+- Start answering by scene 3 at the latest (the first verified fact), never save the whole answer for the end.
 - Conversational American English. No jargon: explain it the way you would to a 12-year-old. A simple everyday
   comparison is fine if it is clearly a comparison.
 - Every verified fact appears once, said PLAINLY and completely in one scene, in a scene whose "fact" is its id
   (F1, F2...). Never replace the fact with a different scientific idea, and never leave it half-said. Scenes without
   a fact are story beats or reactions, never a factual-sounding claim.
-- The last scene is the outline's payoff: a statement that ties back to scene 1, not a question.
+- The last scene is the outline's payoff: a statement that ties back to scene 1, not a question, and it must
+  FOLLOW FROM THE FACT: the hero uses what he just learned. Never an unearned happy ending the facts do not cause
+  ("and then he aced the test", "and everything was fine"). Best: a last line that flows straight back into scene
+  1, so the Short loops.
 - Kind and safe: no insults to any group; nothing adult; nothing dangerous anyone could copy; no medical advice.
 Each scene picks its animation from these lists ONLY:
   action: {actions}
@@ -231,8 +250,10 @@ Return JSON {{"title_hi": "<short working title>", "scenes": [{{"narration": "",
 META_PROMPT_EN = """Write YouTube metadata for an English stick-figure Short from "The Hidden Mind" (US audience).
 Script: \"\"\"{script}\"\"\"
 Real fact behind it: {fact}
-Rules: title max 55 characters: a concrete, surprising moment plus curiosity (e.g. "This Crow Stole My Sandwich (On
-Purpose)"), honest (no fake promises), no ALL CAPS words, at most one emoji. Summary: 2 short sentences. Pinned comment:
+Rules: title max 55 characters, honest (no fake promises), no ALL CAPS words, at most one emoji. The title is
+the plain QUESTION a viewer would ask about their own body or day (breakout Shorts in this niche: "Why Do Fingers
+Get Wrinkly in Water?", "Why Do We Get Goosebumps?", "Why Your Eye Won't Stop Twitching"). Do NOT put {hero} in
+the title (strangers do not know the character), and never a first-person "I" title. Summary: 2 short sentences. Pinned comment:
 an interesting question that invites replies. Tags: 12 search terms.
 Return JSON {{"title": "", "alt_titles": ["", ""], "summary": "", "hashtags": ["<2-3>"], "tags": [],
  "pinned_comment": ""}}"""
@@ -394,14 +415,23 @@ JARGON_HI = ("हिप्पोकैम्पस", "हिप्पोकै�
              "संरचना", "प्रक्रिया", "अनुसंधान", "उत्तेजना", "तंत्रिका")
 FILLER_HI = ("पर ऐसा क्यों", "तो फिर", "समझ नहीं आता", "चलो जानते हैं", "जानते हैं क्यों")
 FILLER_EN = ("but why", "let's find out", "so what's going on", "here's why")
+UNEARNED_HI = ("पास हो गया", "पास हो गई", "सब ठीक हो गया", "टॉप कर", "जीत गया", "हमेशा खुश")
+UNEARNED_EN = ("passed the exam", "passed the test", "aced the", "everything was fine", "lived happily", "won the")
 
 
 def lint_script(scenes: list[dict]) -> list[str]:
     """Mechanical checks that catch what made earlier Hindi Shorts feel like AI slop (2026-11-21)."""
     out = []
     texts = [sc["narration"] for sc in scenes]
-    if not 7 <= len(scenes) <= 10:
-        out.append(f"Use 7-9 scenes (now {len(scenes)}).")
+    if not 6 <= len(scenes) <= 9:
+        out.append(f"Use 6-8 scenes (now {len(scenes)}).")
+    if texts and len(texts[0].split()) > 10:
+        out.append("Scene 1 (the hook) must be at most 8 words: the viewer's question, nothing before it.")
+    if len(texts) >= 4 and not any(sc.get("fact") for sc in scenes[:3]) and any(sc.get("fact") for sc in scenes):
+        out.append("Give the first verified fact by scene 3; viewers leave if the answer is held back.")
+    unearned = UNEARNED_EN if english() else UNEARNED_HI
+    if texts and any(u in texts[-1].lower() for u in unearned):
+        out.append("The last scene is an unearned happy ending; end with the hero USING the fact (or loop to scene 1).")
     for i, t in enumerate(texts, 1):
         if not english():
             latin = re.findall(r"[A-Za-z]{2,}", t)
@@ -425,6 +455,24 @@ def lint_script(scenes: list[dict]) -> list[str]:
     return out
 
 
+TITLE_AVOID_HI = ("रहस्य", "कहानी")
+
+
+def pick_title(cands: list, hero: str, script: dict) -> str:
+    """The first candidate title without the hero's name (2026-12-06: strangers do not know चिंटू/Milo; on the Hindi
+    channel plain viewer questions such as "खुद को गुदगुदी करने पर हंसी क्यों नहीं आती?" got the most views, and
+    "चिंटू का बासी सेब रहस्य" style titles the fewest). Falls back to the hook question, then the first candidate."""
+    clean = [re.sub(r"\s+", " ", str(c)).strip()[:90] for c in cands if c and str(c).strip()]
+    bad = lambda t: hero.lower() in t.lower() or (not english() and any(w in t for w in TITLE_AVOID_HI))
+    for t in clean:
+        if not bad(t):
+            return t
+    hook = re.sub(r"\s+", " ", str(script.get("hook") or "")).strip()
+    if hook.endswith("?") and not bad(hook) and len(hook) <= 70:
+        return hook
+    return (clean or [script.get("working_title") or script.get("topic", "")])[0]
+
+
 class ComedyProduction(Production):
     """Same production machinery (stages, checkpoints, QC, monetization guard, Drive, private upload) with the
     comedy channel's own topics, script, visuals, sound and history."""
@@ -444,7 +492,8 @@ class ComedyProduction(Production):
         L.info(f"[{self.pid}] pillar weights {({k: round(x, 2) for k, x in w.items()})} -> {pillar}")
         plan = {"content_pillar": pillar, "narration_voice": ch["voice"]["primary"],
                 "narration_target_wpm": ch["voice"]["target_wpm"], "pause_style": ch["voice"].get("pause_style", "brisk"),
-                "target_duration_range": ch["production"]["duration_range"], "storytelling_format": "stickman_comedy",
+                "target_duration_range": (story_cfg(ch).get("duration_range") or ch["production"]["duration_range"]),
+                "storytelling_format": "stickman_comedy",
                 "hook_type": "comic_question", "music_style": "playful", "subtitle_style": "phrase_based",
                 "editing_style": "comic_cuts", "visual_approach": "original_animation"}
         self.mark("plan", plan=plan)
@@ -460,6 +509,12 @@ class ComedyProduction(Production):
                                             pillar_desc=pillars()[plan["content_pillar"]],
                                             avoid=json.dumps(avoid[-60:], ensure_ascii=False))
         proven = proven_hindi_topics(avoid) if english() else []
+        if not english():
+            winners = proven_hindi_topics([], min_views=600, n=8)
+            if winners:
+                ask += ("\nWHAT WORKS ON THIS CHANNEL: these got the most views. Do NOT repeat them; propose NEW topics "
+                        "of the same kind (a question about the viewer's own body or everyday moment, answered in "
+                        "one surprising sentence): " + json.dumps(winners, ensure_ascii=False))
         if proven:
             L.info(f"[{self.pid}] English topics from proven Hindi winners: {proven[:5]}")
             ask += ("\nPROVEN TOPICS: each of these already did very well with viewers. Propose candidates ONLY from "
@@ -641,16 +696,16 @@ class ComedyProduction(Production):
                                                                        ensure_ascii=False)),
                                 temperature=0.6, purpose="comedy_revise")
             cand = clean_script(new, len(facts))
-            if len(cand) >= 7:
+            if len(cand) >= 6:
                 raw, scenes = new, cand
         if problems:  # lines that still misstate a fact are removed; never published wrong
             drop = {int(p.get("scene", 0)) for p in problems}
             kept = [sc for i, sc in enumerate(scenes, 1) if i not in drop]
-            if len(kept) < 6 or not any(sc["fact"] for sc in kept):  # a cut may leave 6 scenes
+            if len(kept) < 5 or not any(sc["fact"] for sc in kept):  # a cut may leave 5 scenes
                 raise TopicRejected(f"the script kept misstating the facts: {problems[:2]}")
             L.warning(f"[{self.pid}] removed {len(drop)} line(s) that misstated a fact")
             scenes = kept
-        if len(scenes) < (6 if problems else 7):  # 7 when written; 6 is fine after removing a wrong line
+        if len(scenes) < (5 if problems else 6):  # 6 when written; 5 is fine after removing a wrong line
             raise TopicRejected("the script came out too short")
         for i, sc in enumerate(scenes, 1):
             sc["scene"] = i
@@ -753,9 +808,9 @@ class ComedyProduction(Production):
     def stage_metadata(self):
         sc, fact = self.d["script"], self.d["fact"]
         text = " ".join(s["narration"] for s in sc["scenes"])
-        m = self.llm.json(prompt("META_PROMPT").format(script=text, fact=fact.get("central_claim", "")), temperature=0.6,
-                          purpose="comedy_metadata")
-        title = re.sub(r"\s+", " ", m.get("title") or sc["working_title"]).strip()[:90]
+        m = self.llm.json(prompt("META_PROMPT").format(script=text, fact=fact.get("central_claim", ""), hero=self.hero),
+                          temperature=0.6, purpose="comedy_metadata")
+        title = pick_title([m.get("title")] + list(m.get("alt_titles") or []), self.hero, sc)
         tags = []
         base = ["#Shorts", "#science", "#facts"] if english() else ["#Shorts", "#HindiFacts", "#Facts"]
         for h in base + (m.get("hashtags") or []):
