@@ -350,6 +350,9 @@ class TestHindiQualityGates(unittest.TestCase):
         self.assertEqual(C.pick_title(["चिंटू का बासी सेब रहस्य 🍎", "सेब काटते ही भूरा क्यों हो जाता है? 🍎"], "चिंटू", sc),
                          "सेब काटते ही भूरा क्यों हो जाता है? 🍎")
         self.assertEqual(C.pick_title(["चिंटू की उबासी"], "चिंटू", sc), sc["hook"])
+        self.assertEqual(C.clean_tags(["US audience", "The Hidden Mind", "sleep paralysis"]), ["sleep paralysis"])
+        long = [{"narration": "एक दो तीन चार पांच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह", "reaction": ""}]
+        self.assertIn("too long", " ".join(C.lint_script(long)))
 
     def test_hindi_story_never_uses_backup_models(self):
         import tempfile

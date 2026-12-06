@@ -440,6 +440,8 @@ def lint_script(scenes: list[dict]) -> list[str]:
             jar = [j for j in JARGON_HI if j in t]
             if jar:
                 out.append(f"Scene {i}: replace the textbook/technical word(s) {jar} with everyday words.")
+        if len(t.split()) > 14:  # a long line holds one static picture for 5+ s, where viewers swipe away
+            out.append(f"Scene {i}: too long ({len(t.split())} words); split it so no picture stays up over ~4 seconds.")
         if i > 1 and len(t.split()) < 5 and not scenes[i - 1].get("reaction"):
             out.append(f"Scene {i}: too thin; make it move the story (who does what).")
     low = [t.lower() for t in texts]
@@ -456,6 +458,13 @@ def lint_script(scenes: list[dict]) -> list[str]:
 
 
 TITLE_AVOID_HI = ("रहस्य", "कहानी")
+# tags that describe our own planning, not what a viewer searches (seen on live videos 2026-12-06: "US audience",
+# "The Hidden Mind" after the channel was renamed)
+TAG_JUNK = ("audience", "the hidden mind", "stick figure animation", "shorts")
+
+
+def clean_tags(tags: list) -> list[str]:
+    return [str(t).strip() for t in tags if str(t).strip() and not any(j in str(t).lower() for j in TAG_JUNK)]
 
 
 def pick_title(cands: list, hero: str, script: dict) -> str:
@@ -817,12 +826,13 @@ class ComedyProduction(Production):
             h = "#" + re.sub(r"[^A-Za-z0-9]", "", h)
             if len(h) > 2 and h.lower() not in [x.lower() for x in tags]:
                 tags.append(h)
-        credit = ("Original animation, script and research by The Hidden Mind. AI voice narration." if english() else
+        credit = ("Original stick-figure animation; every fact is checked against published research. AI voice narration."
+                  if english() else
                   "ओरिजिनल एनिमेशन, स्क्रिप्ट और रिसर्च: चिंटू का ज्ञान। आवाज़ AI से बनी है।")
         desc = [m.get("summary", "").strip(), "", credit, " ".join(tags[:5])]
         from .metadata import no_links
         meta = {"title": title, "alt_titles": m.get("alt_titles", []), "description": no_links("\n".join(desc)),
-                "hashtags": tags[:5], "tags": (m.get("tags") or [])[:15], "pinned_comment": m.get("pinned_comment", ""),
+                "hashtags": tags[:5], "tags": clean_tags(m.get("tags") or [])[:15], "pinned_comment": m.get("pinned_comment", ""),
                 "posting_time": (metadata.posting_time(self.s.channel) if english() else posting_time_ist(self.s.channel)),
                 "altered_content_disclosure": self.d["monetization"]["disclosure"].get("status") == "required"}
         self.mark("metadata", metadata=meta)
