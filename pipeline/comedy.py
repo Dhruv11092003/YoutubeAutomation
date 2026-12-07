@@ -35,20 +35,36 @@ HIST_EN = ROOT / "data" / "en_story" / "history.json"
 STATS = ROOT / "data" / "channel_stats.json"
 PILLARS = {
     "body_funny": "surprising things your own body does (hiccups, yawns, goosebumps, stomach growls, sneezes, brain freeze)",
-    "agar_aisa_ho": "'what if' questions answered with real science (what if you never slept, ate only sugar, stopped blinking)",
+    "agar_aisa_ho": "'what if' questions answered with real science (what if the Moon vanished, all ants disappeared, Earth spun faster)",
     "desi_science": "the science inside everyday Indian life (chai, spicy food, monsoon, mosquitoes, ceiling fans, crowded trains)",
-    "food_science": "what food really does to you (sugar, spicy chilli, cold water, chocolate, late-night snacks)",
-    "sleep_brain": "sleep, dreams, phones at night, boredom, memory, exam-time brain",
+    "food_science": "the chemistry and physics of food and cooking (why onions make you cry, why popcorn pops, why dough rises)",
+    "sleep_brain": "brain glitches and perception (deja vu, optical illusions, memory quirks, why yawns spread)",
     "animal_facts": "surprising animal behaviour Indians see every day (crows, street dogs, cows, lizards, pigeons, mosquitoes)",
 }
 PILLARS_EN = {
     "body_funny": "surprising things your own body does (hiccups, yawns, goosebumps, stomach growls, sneezes, brain freeze)",
-    "agar_aisa_ho": "'what if' questions answered with real science (what if you never slept, ate only sugar, stopped blinking)",
+    "agar_aisa_ho": "'what if' questions answered with real science (what if the Moon vanished, all ants disappeared, Earth spun faster)",
     "desi_science": "the hidden science of everyday things (coffee, hot showers, rain, fridges, microwaves, traffic)",
-    "food_science": "what food really does to you (sugar, spicy peppers, cold water, chocolate, late-night snacks)",
-    "sleep_brain": "sleep, dreams, phones at night, boredom, memory, the brain before a test",
+    "food_science": "the chemistry and physics of food and cooking (why onions make you cry, why popcorn pops, why bread rises)",
+    "sleep_brain": "brain glitches and perception (deja vu, optical illusions, memory quirks, why yawns spread)",
     "animal_facts": "surprising behaviour of animals people see every day (crows, dogs, cats, squirrels, pigeons, bees)",
 }
+# YouTube monetization (2026): AI personas on health, legal, finance or politics are not monetizable, and "wellness
+# remedies" count as health. These Shorts explain how things WORK; never what is good or bad for you.
+RISKY = re.compile(r"\b(health\w*|wellness|remed\w*|cure\w*|treat(ment|s|ing)?|medic\w*|disease\w*|diet\w*|"
+                   r"nutrition\w*|weight[- ]loss|immun\w*|cancer|diabet\w*|blood pressure|supplement\w*|vitamin\w*|"
+                   r"detox\w*|doctor\w*|therap\w*|benefit\w*|sleep (better|tips?|hacks?)|insomnia|anxiety|depress\w*|"
+                   r"invest\w*|money|loan\w*|tax(es)?|stock market|crypto\w*|legal|laws?|court|election\w*|politic\w*|"
+                   r"government|religio\w*|caste|harmful|germs?|toxic\w*|poison\w*|healthy|unhealthy)\b", re.I)
+SAFE_RULE = ("(e) monetization-safe: explain how something WORKS (biology, physics, chemistry, animal behaviour, "
+             "engineering), never what is good or bad for you: no health advice, wellness, remedies, diet or "
+             "nutrition benefits, sleep tips, medicine, money, law, politics or religion.")
+
+
+def risky(text: str) -> bool:
+    return bool(RISKY.search(text or ""))
+
+
 FRIEND_VOICE = {"mummy": "female", "teacher": "female", "papa": "low", "doctor": "low", "dost": "male"}
 BEATS = ["hook", "explanation", "example", "explanation", "example", "explanation", "example", "conclusion"]
 
@@ -59,6 +75,9 @@ Area for this video: {pillar} — {pillar_desc}.
 Propose 8 topics. Each must be (a) genuinely surprising and visual, (b) relatable to everyday Indian life,
 (c) answerable from peer-reviewed research (we only state what a paper's abstract says), (d) with a clear,
 satisfying ANSWER (a cause, a "because"), never "scientists don't know yet".
+(e) monetization-safe: explain how something WORKS (biology, physics, chemistry, animal behaviour, engineering),
+never what is good or bad for you: no health advice, wellness, remedies, diet or nutrition benefits, sleep tips,
+medicine, money, law, politics or religion.
 Do NOT repeat any of these past or rejected topics: {avoid}
 The hook is the viewer's OWN question about their body or day (e.g. "खुद को गुदगुदी करने पर हंसी क्यों नहीं
 आती?"), never about the character.
@@ -201,6 +220,9 @@ Area for this video: {pillar} — {pillar_desc}.
 Propose 8 topics. Each must be (a) genuinely surprising and visual, (b) something people see or do every day,
 (c) answerable from peer-reviewed research (we only state what a paper's abstract says), (d) with a clear,
 satisfying ANSWER (a cause, a "because"), never "scientists don't know yet".
+(e) monetization-safe: explain how something WORKS (biology, physics, chemistry, animal behaviour, engineering),
+never what is good or bad for you: no health advice, wellness, remedies, diet or nutrition benefits, sleep tips,
+medicine, money, law, politics or religion.
 Do NOT repeat any of these past or rejected topics: {avoid}
 Return JSON {{"candidates": [{{"topic": "<specific>", "hook_hi": "<the question as the video opens with it, max 8
 words>", "angle": "<the surprising fact we expect>", "search_queries": ["<3 short academic search queries>"],
@@ -323,7 +345,7 @@ def proven_hindi_topics(avoid: list[str], min_views: int = 300, n: int = 10) -> 
                      if v.get("youtube") in views and v.get("topic")), reverse=True)
     out = []
     for vw, t in ranked:
-        if vw >= min_views and not any(title_similarity(t, a or "") > 0.7 for a in avoid) and t not in out:
+        if vw >= min_views and not risky(t) and not any(title_similarity(t, a or "") > 0.7 for a in avoid) and t not in out:
             out.append(t)
     return out[:n]
 
@@ -404,6 +426,10 @@ def clean_script(raw: dict, n_facts: int) -> list[dict]:
         if not text:
             continue
         spec = stickman.clean_scene(sc, len(scenes))
+        if spec.get("with") == "doctor":  # no AI "doctor" persona (YouTube: AI personas on health topics)
+            spec["with"] = "teacher"
+        if spec.get("set") == "hospital":
+            spec["set"] = "school"
         fact = str(sc.get("fact") or "").strip().upper()
         fact = fact if re.fullmatch(r"F\d+", fact) and 1 <= int(fact[1:]) <= n_facts else None
         sfx = sc.get("sfx") if sc.get("sfx") in AP.COMIC or sc.get("sfx") in ("whoosh", "hit") else None
@@ -500,7 +526,7 @@ class ComedyProduction(Production):
                   else random.choices(list(w), weights=[max(x, 0.0) for x in w.values()])[0])
         L.info(f"[{self.pid}] pillar weights {({k: round(x, 2) for k, x in w.items()})} -> {pillar}")
         plan = {"content_pillar": pillar, "narration_voice": ch["voice"]["primary"],
-                "narration_target_wpm": ch["voice"]["target_wpm"], "pause_style": ch["voice"].get("pause_style", "brisk"),
+                "narration_target_wpm": ch["voice"]["target_wpm"], "pause_style": "tight",  # no dead air: pauses kill Shorts retention
                 "target_duration_range": (story_cfg(ch).get("duration_range") or ch["production"]["duration_range"]),
                 "storytelling_format": "stickman_comedy",
                 "hook_type": "comic_question", "music_style": "playful", "subtitle_style": "phrase_based",
@@ -530,6 +556,7 @@ class ComedyProduction(Production):
                     "this list (adapt each for a US audience; keep the same science): " + json.dumps(proven))
         r = self.llm.json(ask, temperature=0.9, purpose="comedy_topics")
         cands = [c for c in r.get("candidates", []) if c.get("topic") and c.get("search_queries")
+                 and not risky(f"{c.get('topic', '')} {c.get('angle', '')}")
                  and not any(title_similarity(c["topic"], a or "") > 0.8 for a in avoid)]
         if not cands:
             raise RuntimeError("no comedy topic candidates")
@@ -686,7 +713,7 @@ class ComedyProduction(Production):
                     outline="\n".join(f"- {k}: {v}" for k, v in outline.items() if k in (
                         "context", "problem", "question", "answer", "proof_moment", "payoff")),
                     actions=", ".join(stickman.ACTIONS), expressions=", ".join(stickman.EXPRESSIONS),
-                    props=", ".join(stickman.PROPS), sets=", ".join(stickman.SETS), friends=", ".join(stickman.FRIENDS),
+                    props=", ".join(stickman.PROPS), sets=", ".join(x for x in stickman.SETS if x != "hospital"), friends=", ".join(f for f in stickman.FRIENDS if f != "doctor"),
                     cameras=", ".join(stickman.CAMERAS), sfx=", ".join(list(AP.COMIC) + ["whoosh"]))
         raw = self.llm.json(prompt("SCRIPT_PROMPT").format(**args), temperature=0.85, purpose="comedy_script")
         scenes = clean_script(raw, len(facts))
@@ -797,7 +824,11 @@ class ComedyProduction(Production):
             dur, t0 = nfr / fps, bounds[i] / fps
             rel = [(w, a - t0, b - t0) for w, a, b in words_all if t0 <= a < t0 + dur]
             out = work / f"scene_{i + 1:02d}.mp4"
-            stickman.render_scene(sc["spec"], dur, rel, out, i, seed=seed, reaction_at=min(0.3, dur * 0.25))
+            spec, react_at = sc["spec"], min(0.3, dur * 0.25)
+            if i == 0:  # first frame must stop the swipe: instant zoom punch + bold hook text from frame 1
+                hook = spec.get("reaction") or " ".join(sc["narration"].split()[:3]).rstrip(",.!।")
+                spec, react_at = {**spec, "camera": "punch", "reaction": hook[:28]}, 0.0
+            stickman.render_scene(spec, dur, rel, out, i, seed=seed, reaction_at=react_at)
             clips.append(out)
             sc["duration"], sc["rendered"] = round(dur, 3), True
         joined = scene_render.concat(clips, self.dir / "joined.mp4")

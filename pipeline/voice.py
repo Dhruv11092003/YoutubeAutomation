@@ -246,7 +246,7 @@ def narrate(scenes: list[dict], out_dir: Path, models_dir: Path, voice: str = DE
 
     pause_style: "natural" (default pauses) | "measured" (+25% pauses) | "brisk" (-25%).
     """
-    scale = {"natural": 1.0, "measured": 1.25, "brisk": 0.75}.get(pause_style, 1.0)
+    scale = {"natural": 1.0, "measured": 1.25, "brisk": 0.75, "tight": 0.5}.get(pause_style, 1.0)
     from . import lang
     table = load_pronunciations() if lang.is_english() else {}
     try:
