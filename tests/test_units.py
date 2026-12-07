@@ -747,6 +747,24 @@ class TestTopicResearchCheck(unittest.TestCase):
             self.assertFalse(C.researchable({"topic": "Spoons", "search_queries": ["metal spoon chai"]}))
 
 
+class TestMonetizationSafety(unittest.TestCase):
+    def test_health_finance_legal_topics_are_blocked(self):
+        from pipeline import comedy as C
+        for bad in ("Health benefits of copper water", "Why copper bottles kill harmful bacteria", "Sleep better tips",
+                    "Home remedies for a cold", "How to invest your pocket money", "Why this law exists"):
+            self.assertTrue(C.risky(bad), bad)
+        for ok in ("Why crows remember human faces", "Why your ears pop on a mountain road", "Why onions make you cry",
+                   "Why you cannot tickle yourself", "Why ceiling fans feel cooler"):
+            self.assertFalse(C.risky(ok), ok)
+
+    def test_no_doctor_persona_or_hospital(self):
+        from pipeline import comedy as C
+        sc = C.clean_script({"scenes": [{"narration": "line one here", "with": "doctor", "set": "hospital"}]}, 1)[0]
+        self.assertEqual((sc["with"], sc["set"]), ("teacher", "school"))
+        self.assertIn("never what is good or bad for you", C.TOPIC_PROMPT)
+        self.assertIn("never what is good or bad for you", C.TOPIC_PROMPT_EN)
+
+
 class TestProvenTopics(unittest.TestCase):
     def test_english_topics_come_from_hindi_winners(self):
         import json, tempfile

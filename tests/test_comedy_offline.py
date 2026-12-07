@@ -37,7 +37,7 @@ SCRIPT = {"title_hi": "शर्ट पर दाग़ और पूरी द�
     {"narration": "बेटा, किसी ने तुम्हारा दाग़ देखा ही नहीं!", "speaker": "friend", "fact": None, "action": "shrug",
      "expression": "smug", "props": [], "set": "kitchen", "with": "mummy", "with_action": "point",
      "with_expression": "happy", "reaction": "", "camera": "none", "sfx": "pop"},
-    {"narration": "हम अपनी नज़र से सोचते हैं और दूसरों के बारे में कम एडजस्ट करते हैं।", "speaker": "narrator",
+    {"narration": "हम अपनी नज़र से सोचते हैं, दूसरों पर कम ध्यान देते हैं।", "speaker": "narrator",
      "fact": "F3", "action": "mind_blown", "expression": "shocked", "props": ["brain"], "set": "none",
      "reaction": "दिमाग़ हिल गया", "camera": "punch", "sfx": "crash"},
     {"narration": "तो अगली बार दाग़ लगे तो टेंशन नहीं, सब अपनी फ़िल्म के हीरो हैं।", "speaker": "narrator",
