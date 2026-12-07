@@ -42,8 +42,8 @@ PILLARS = {
     "animal_facts": "surprising animal behaviour Indians see every day (crows, street dogs, cows, lizards, pigeons, mosquitoes)",
 }
 PILLARS_EN = {
-    "body_funny": "surprising things your own body does (hiccups, yawns, goosebumps, stomach growls, sneezes, brain freeze)",
-    "agar_aisa_ho": "'what if' questions answered with real science (what if the Moon vanished, all ants disappeared, Earth spun faster)",
+    "body_funny": "the series 'Why does your body ___?' - how an everyday body reaction WORKS (goosebumps, wrinkly fingers in water, ears popping, hiccups, brain freeze), never health advice",
+    "agar_aisa_ho": "the series 'What if ___ for 5 seconds?' answered with real physics (gravity switched off, Earth stopped spinning, all friction vanished, the Sun went dark)",
     "desi_science": "the hidden science of everyday things (coffee, hot showers, rain, fridges, microwaves, traffic)",
     "food_science": "the chemistry and physics of food and cooking (why onions make you cry, why popcorn pops, why bread rises)",
     "sleep_brain": "brain glitches and perception (deja vu, optical illusions, memory quirks, why yawns spread)",
@@ -350,10 +350,15 @@ def proven_hindi_topics(avoid: list[str], min_views: int = 300, n: int = 10) -> 
     return out[:n]
 
 
+# Owner, 2026-12-07: the English channel is locked for 30 days to the two series small English channels are breaking
+# out with right now ("Why does your body ___?" and "What if ___ for 5 seconds?"), alternating between them.
+EN_SERIES = ("body_funny", "agar_aisa_ho")
+
+
 def pillar_weights(hist: dict, recent: list[str]) -> dict:
     """More of what works: average public views per pillar (from data/channel_stats.json, refreshed daily by the
     analytics run) raise that pillar's chance; untried pillars keep a fair chance; the last pillar is skipped."""
-    names = list(pillars())
+    names = list(EN_SERIES) if english() else list(pillars())
     try:
         stats = json.loads(STATS.read_text(encoding="utf-8"))
     except Exception:
