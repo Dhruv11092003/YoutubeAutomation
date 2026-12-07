@@ -757,6 +757,13 @@ class TestMonetizationSafety(unittest.TestCase):
                    "Why you cannot tickle yourself", "Why ceiling fans feel cooler"):
             self.assertFalse(C.risky(ok), ok)
 
+    def test_english_is_locked_to_two_alternating_series(self):
+        import os
+        from pipeline import comedy as C
+        os.environ.pop("HM_LANG", None)
+        self.assertEqual(C.pillar_weights({"videos": []}, ["body_funny"]), {"body_funny": 0.0, "agar_aisa_ho": 1.5})
+        self.assertEqual(C.pillar_weights({"videos": []}, ["agar_aisa_ho"]), {"body_funny": 1.5, "agar_aisa_ho": 0.0})
+
     def test_no_doctor_persona_or_hospital(self):
         from pipeline import comedy as C
         sc = C.clean_script({"scenes": [{"narration": "line one here", "with": "doctor", "set": "hospital"}]}, 1)[0]

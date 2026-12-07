@@ -210,13 +210,15 @@ class EnglishStoryOfflineTest(unittest.TestCase):
         stats = self.tmp / "data" / "channel_stats.json"
         stats.write_text(json.dumps({"X": {"videos": [{"id": "vidA", "views": 500, "privacy": "public"}]}}))
         hist = self.tmp / "data" / "en_story.json"
-        topic_history.save({"version": 2, "videos": [{"production_id": "P1", "pillar": "animal_facts", "youtube": "vidA"}]},
+        topic_history.save({"version": 2, "videos": [{"production_id": "P1", "pillar": "body_funny", "youtube": "vidA"}]},
                            hist)
         w = None
         with mock.patch.object(comedy, "STATS", stats), mock.patch.object(comedy, "HIST_EN", hist):
-            w = comedy.pillar_weights(comedy.history(), ["sleep_brain"])
-        self.assertEqual(w["sleep_brain"], 0.0)                 # the last pillar is skipped
-        self.assertGreater(w["animal_facts"], w["food_science"])  # what got views is favoured
+            w = comedy.pillar_weights(comedy.history(), ["agar_aisa_ho"])
+            w2 = comedy.pillar_weights(comedy.history(), ["sleep_brain"])
+        self.assertEqual(set(w), set(comedy.EN_SERIES))        # English is locked to its two series
+        self.assertEqual(w["agar_aisa_ho"], 0.0)                # the last series is skipped
+        self.assertGreater(w2["body_funny"], w2["agar_aisa_ho"])  # what got views is favoured
         with mock.patch.object(research, "search", return_value=[F.PAPER]), \
              mock.patch.object(research, "crossref_by_doi", return_value=F.PAPER), \
              mock.patch.object(voice.EdgeEngine, "synth_words", fake_synth_words), \
