@@ -24,7 +24,7 @@ from zoneinfo import ZoneInfo
 from . import asset_manager as AM
 from . import audio_processor as AP
 from . import brand_system as B
-from . import fact_checker, log, metadata, scene_render, stickman, subtitles, topic_history, video_editor
+from . import fact_checker, log, metadata, scene_render, stickman, story_objects as SO, subtitles, topic_history, video_editor
 from .make_short import Production, TopicRejected, cut_sentences, slug
 from .settings import ROOT
 from .source_manager import Source, title_similarity
@@ -136,9 +136,10 @@ Each scene picks its animation from these lists ONLY:
   sfx: {sfx}
   speaker: narrator (tells the story) | hero ({hero} speaks) | friend (the second character speaks)
   reaction: optional big text on screen at a reveal, max 3 Hindi words (e.g. "सच में?!", "भाई क्या?!") — 2-4 scenes
+{visuals}
 Return JSON {{"title_hi": "<short Hindi working title>", "scenes": [{{"narration": "", "speaker": "narrator",
  "fact": "F1 or null", "action": "", "expression": "", "props": [], "set": "", "with": null, "with_action": "",
- "with_expression": "", "reaction": "", "camera": "", "sfx": ""}}]}}"""
+ "with_expression": "", "reaction": "", "camera": "", "sfx": "", "objects": [], "hero_does": "", "zoom": null}}]}}"""
 
 CHECK_PROMPT = """You check a Hindi Shorts script against its verified English facts.
 FACTS:
@@ -265,9 +266,10 @@ Each scene picks its animation from these lists ONLY:
   sfx: {sfx}
   speaker: narrator (tells the story) | hero ({hero} speaks) | friend (the second character speaks)
   reaction: optional big text on screen at a reveal, max 3 words (e.g. "WAIT, WHAT?!", "NO WAY") — 2-4 scenes
+{visuals}
 Return JSON {{"title_hi": "<short working title>", "scenes": [{{"narration": "", "speaker": "narrator",
  "fact": "F1 or null", "action": "", "expression": "", "props": [], "set": "", "with": null, "with_action": "",
- "with_expression": "", "reaction": "", "camera": "", "sfx": ""}}]}}"""
+ "with_expression": "", "reaction": "", "camera": "", "sfx": "", "objects": [], "hero_does": "", "zoom": null}}]}}"""
 
 META_PROMPT_EN = """Write YouTube metadata for an English stick-figure Short from "The Hidden Mind" (US audience).
 Script: \"\"\"{script}\"\"\"
@@ -719,7 +721,8 @@ class ComedyProduction(Production):
                         "context", "problem", "question", "answer", "proof_moment", "payoff")),
                     actions=", ".join(stickman.ACTIONS), expressions=", ".join(stickman.EXPRESSIONS),
                     props=", ".join(stickman.PROPS), sets=", ".join(x for x in stickman.SETS if x != "hospital"), friends=", ".join(f for f in stickman.FRIENDS if f != "doctor"),
-                    cameras=", ".join(stickman.CAMERAS), sfx=", ".join(list(AP.COMIC) + ["whoosh"]))
+                    cameras=", ".join(stickman.CAMERAS), sfx=", ".join(list(AP.COMIC) + ["whoosh"]),
+                    visuals=SO.PROMPT_GUIDE)
         raw = self.llm.json(prompt("SCRIPT_PROMPT").format(**args), temperature=0.85, purpose="comedy_script")
         scenes = clean_script(raw, len(facts))
         attempts = []
@@ -775,6 +778,7 @@ class ComedyProduction(Production):
             voice, speed = voice_for(sc, self.s.channel)
             spec = {k: sc[k] for k in ("action", "expression", "props", "set", "camera", "reaction", "with", "with_action",
                                        "with_expression", "speaker")}
+            spec.update(SO.fill_objects(sc))
             scenes.append({"scene": sc["scene"], "narration": sc["narration"], "beat": sc["beat"], "visual_type": "graphic",
                            "template": f"stickman:{sc['action']}", "spec": spec, "voice": voice, "speed": speed,
                            "sfx": sc.get("sfx"), "estimated_duration": round(words(sc["narration"]) / wpm * 60 + 0.4, 2),

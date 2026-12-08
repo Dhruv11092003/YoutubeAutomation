@@ -194,11 +194,14 @@ class EdgeEngine:
         import edge_tts
         rate = int(round((wpm / 165.0 - 1) * 100))
         last = None
-        for attempt in range(4):
+        for attempt in range(6):
             audio, bounds = bytearray(), []
+            # the service sometimes returns nothing for one exact (text, rate) pair and works at a rate 1% away
+            # (reproduced Dec 8 with 'ताकि साफ दिखे।' at -3%): nudge the rate on each retry, inaudible to a viewer
+            r = rate + (0, 1, -1, 2, -2, 0)[attempt]
             async def run():
                 name, _, pitch = voice.partition("|")  # "hi-IN-MadhurNeural|+15Hz" = same voice, higher pitch
-                c = edge_tts.Communicate(text, name, rate=f"{rate:+d}%", pitch=pitch or "+0Hz",
+                c = edge_tts.Communicate(text, name, rate=f"{r:+d}%", pitch=pitch or "+0Hz",
                                          proxy=os.environ.get("HTTPS_PROXY"), boundary="WordBoundary")
                 async for ch in c.stream():
                     if ch["type"] == "audio":
@@ -211,7 +214,7 @@ class EdgeEngine:
                     break
             except Exception as exc:
                 last = exc
-            _t.sleep(2 * (attempt + 1))
+            _t.sleep(1.5 * (attempt + 1))
         else:
             raise RuntimeError(f"Edge TTS returned no audio: {last}")
         out = self.tmp / f"edge_{abs(hash((text, voice, rate)))}.mp3"
@@ -277,7 +280,7 @@ def narrate(scenes: list[dict], out_dir: Path, models_dir: Path, voice: str = DE
             try:
                 audio, bounds = _synth(eng, spoken, vn, sw)
             except Exception as exc:
-                plain = re.sub(r"\s+", " ", re.sub(r"[^\w\s.,!?'\u0900-\u097F-]", " ", spoken)).strip()
+                plain = re.sub(r"\s+", " ", re.sub(r"[^\w\s.,!?'\u0900-\u0963\u0966-\u097F-]", " ", spoken)).strip()
                 try:  # once more as plain words and basic punctuation before changing the narrator's voice
                     if not plain or plain == spoken:
                         raise

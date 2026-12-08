@@ -785,6 +785,103 @@ class TestNarrationSkipsEmptySentences(unittest.TestCase):
         self.assertEqual(len(C.clean_script({"scenes": [{"narration": " ! "}, {"narration": "ok line"}]}, 1)), 1)
 
 
+class TestEdgeRetryNudgesRate(unittest.TestCase):
+    def test_retry_uses_a_slightly_different_rate(self):
+        """Dec 8: Edge returned no audio for 'ताकि साफ दिखे।' at exactly -3% but worked at -2%/-4%."""
+        import sys
+        import tempfile
+        import types
+        from pathlib import Path
+        from unittest import mock
+        from pipeline import voice
+        rates = []
+
+        class Comm:
+            def __init__(self, text, name, rate, **kw):
+                self.rate = rate
+                rates.append(rate)
+
+            async def stream(self):
+                if self.rate == "-3%":
+                    return
+                yield {"type": "audio", "data": b"x"}
+        fake = types.SimpleNamespace(Communicate=Comm)
+        eng = voice.EdgeEngine(Path(tempfile.mkdtemp()))
+        with mock.patch.dict(sys.modules, {"edge_tts": fake}), mock.patch("time.sleep"), \
+                mock.patch("subprocess.run", return_value=types.SimpleNamespace(stdout=b"\0" * 8)):
+            eng.synth_words("ताकि साफ दिखे।", "hi-IN-MadhurNeural", 160)
+        self.assertEqual(rates[0], "-3%")
+        self.assertEqual(len(rates), 2)
+        self.assertNotEqual(rates[1], "-3%")
+
+
+class TestStoryObjects(unittest.TestCase):
+    """Owner, Dec 8: the hero must interact with the topic, not stand still making faces."""
+    def test_clean_objects_keeps_valid_and_drops_junk(self):
+        from pipeline import story_objects as SO
+        out = SO.clean_objects({"objects": [{"kind": "bubble", "at": "hero_hand", "motion": "grow", "label": "x" * 40},
+                                            {"kind": "dragon"}, {"kind": "rain", "at": "nowhere", "motion": "?"}],
+                                "hero_does": "dance", "zoom": {"object": 5}})
+        self.assertEqual([o["kind"] for o in out["objects"]], ["bubble", "rain"])
+        self.assertEqual(out["objects"][1]["at"], "center")
+        self.assertLessEqual(len(out["objects"][0]["label"]), 22)
+        self.assertEqual(out["hero_does"], "point")     # invalid -> point at the object
+        self.assertIsNone(out["zoom"])                  # index out of range
+
+    def test_hero_moves_and_stays_clear_of_objects(self):
+        from pipeline import story_objects as SO
+        objs = SO.clean_objects({"objects": [{"kind": "bubble", "at": "right", "size": "xl"}]})["objects"]
+        x0, act0, _ = SO.hero_plan(objs, "walk_to", 0.0, 3.0)
+        x1, act1, _ = SO.hero_plan(objs, "walk_to", 2.9, 3.0)
+        self.assertEqual(act0, "walk")
+        self.assertGreater(x1, x0)
+        bx = SO.ANCHORS["right"][0] * SO.W
+        self.assertGreater(bx - x1, SO.SIZES["xl"])     # stops beside the bubble, not inside it
+        mid = SO.clean_objects({"objects": [{"kind": "bubble", "at": "center", "size": "xl"}]})["objects"]
+        self.assertLess(SO.hero_home(mid), SO.W * 0.3)
+
+    def test_scene_with_objects_renders_and_changes_over_time(self):
+        import tempfile
+        from pathlib import Path
+        from PIL import Image, ImageChops, ImageDraw
+        from pipeline import stickman, story_objects as SO
+        spec = stickman.clean_scene({"action": "talk", "set": "outdoor",
+                                     "objects": [{"kind": "bubble", "at": "right", "motion": "thin", "label": "परत"}],
+                                     "hero_does": "point", "zoom": {"object": 0, "label": "दो परतें"}}, 1)
+        frames = []
+        for t in (0.2, 2.0):
+            img = Image.new("RGB", (SO.W * SO.S, SO.H * SO.S), (255, 255, 255))
+            d = ImageDraw.Draw(img)
+            sk = stickman.draw_figure(d, "point", "happy", SO.W * 0.3, t)
+            SO.draw_objects(d, {**spec, "objects": [dict(o) for o in spec["objects"]]}, t, 3.0, sk)
+            SO.draw_zoom(d, spec, t, 3.0, sk)
+            frames.append(img.reduce(4))
+        self.assertIsNotNone(ImageChops.difference(*frames).getbbox())
+        out = Path(tempfile.mkdtemp()) / "s.mp4"
+        stickman.render_scene(spec, 0.5, [], out, 1)
+        self.assertGreater(out.stat().st_size, 1000)
+
+    def test_every_object_kind_draws(self):
+        from PIL import Image, ImageDraw
+        from pipeline import story_objects as SO
+        img = Image.new("RGB", (SO.W * SO.S, SO.H * SO.S), (255, 255, 255))
+        d = ImageDraw.Draw(img)
+        for k in SO.OBJECTS:
+            for m in SO.MOTIONS:
+                o = SO.clean_objects({"objects": [{"kind": k, "at": "center", "to": "right", "motion": m}]})["objects"]
+                SO.draw_objects(d, {"objects": o}, 1.0, 2.0, None)
+
+    def test_script_prompts_ask_for_objects_and_bare_scenes_never_block(self):
+        from pipeline import comedy as C, story_objects as SO
+        self.assertIn("{visuals}", C.SCRIPT_PROMPT)
+        self.assertIn("{visuals}", C.SCRIPT_PROMPT_EN)
+        bare = [{"narration": "एक दो तीन", "objects": []} for _ in range(6)]
+        self.assertFalse(any("object" in m for m in C.lint_script(bare)))   # missing visuals never block a Short
+        filled = SO.fill_objects({"narration": "x", "props": ["mosquito"]})
+        self.assertEqual(filled["objects"][0]["kind"], "mosquito")
+        self.assertEqual(SO.fill_objects({"narration": "x", "props": []})["objects"], [])
+
+
 class TestMonetizationSafety(unittest.TestCase):
     def test_health_finance_legal_topics_are_blocked(self):
         from pipeline import comedy as C
