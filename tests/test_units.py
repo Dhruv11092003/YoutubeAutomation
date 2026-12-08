@@ -456,6 +456,18 @@ class TestNextSlot(unittest.TestCase):
         ns2 = self._ns(Path(tempfile.mkdtemp()), hi=[{"generated_at": day + "T01:00:00"}] * 2, approved=False)
         self.assertEqual(ns2.next_slot(day), "none")                # English not approved, Hindi done
 
+    def test_hindi_waits_for_gemini_reset(self):
+        import json, tempfile
+        from datetime import datetime, timezone
+        from pathlib import Path
+        day = "2026-12-08"
+        tmp = Path(tempfile.mkdtemp())
+        ns = self._ns(tmp)
+        (tmp / "channels" / "hi.json").write_text(json.dumps({"samples_approved": True, "shorts_per_day": 2,
+                                                              "make_after_utc": "08:15"}))
+        self.assertEqual(ns.next_slot(day, datetime(2026, 12, 8, 4, 20, tzinfo=timezone.utc)), "build")   # English first
+        self.assertEqual(ns.next_slot(day, datetime(2026, 12, 8, 8, 30, tzinfo=timezone.utc)), "hindi")   # after reset
+
     def test_postponed_is_not_a_failed_attempt(self):
         import tempfile
         from datetime import datetime, timezone
