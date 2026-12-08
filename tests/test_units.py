@@ -759,6 +759,32 @@ class TestTopicResearchCheck(unittest.TestCase):
             self.assertFalse(C.researchable({"topic": "Spoons", "search_queries": ["metal spoon chai"]}))
 
 
+class TestNarrationSkipsEmptySentences(unittest.TestCase):
+    def test_punctuation_only_sentence_is_not_sent_to_tts(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        import numpy as np
+        from pipeline import voice
+        sent = []
+
+        def fake(self, text, voice_name, wpm):
+            import re as _re
+            if not _re.search(r"\w", text):
+                raise RuntimeError("Edge TTS returned no audio")
+            sent.append(text)
+            n = len(text.split())
+            return np.zeros(int(voice.SR * 0.3 * n), dtype=np.float32), [(i * 0.3, i * 0.3 + 0.25) for i in range(n)]
+        scenes = [{"narration": "—"}, {"narration": "दूसरी लाइन भी यहाँ है।"}]
+        with mock.patch.object(voice.EdgeEngine, "synth_words", fake):
+            nar, timing = voice.narrate(scenes, Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp()),
+                                        "edge:hi-IN-MadhurNeural", 150, "edge:hi-IN-SwaraNeural", "tight")
+        self.assertTrue(all(t.strip() for t in sent))
+        self.assertEqual(len(timing), 2)
+        from pipeline import comedy as C
+        self.assertEqual(len(C.clean_script({"scenes": [{"narration": " ! "}, {"narration": "ok line"}]}, 1)), 1)
+
+
 class TestMonetizationSafety(unittest.TestCase):
     def test_health_finance_legal_topics_are_blocked(self):
         from pipeline import comedy as C

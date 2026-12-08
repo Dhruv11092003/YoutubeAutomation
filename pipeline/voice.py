@@ -269,6 +269,8 @@ def narrate(scenes: list[dict], out_dir: Path, models_dir: Path, voice: str = DE
             explicit = sent.endswith("⏸")
             sent = sent.rstrip("⏸")
             spoken = apply_pronunciation(speakable(sent), table)
+            if not re.search(r"\w", spoken):  # punctuation only ("!", "—", "।"): nothing to say; sending it to a TTS
+                continue                       # service returns no audio and failed a whole Hindi Short (Dec 8)
             sv = scene.get("voice") or ""
             vn = sv.partition(":")[2] if sv.partition(":")[0] == used.partition(":")[0] and sv else vname
             sw = wpm * float(scene.get("speed", 1.0))

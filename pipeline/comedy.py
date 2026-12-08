@@ -428,7 +428,7 @@ def clean_script(raw: dict, n_facts: int) -> list[dict]:
     scenes = []
     for i, sc in enumerate(raw.get("scenes") or []):
         text = re.sub(r"\s+", " ", str(sc.get("narration") or "")).strip()
-        if not text:
+        if not re.search(r"\w", text):  # empty or punctuation-only: nothing to narrate
             continue
         spec = stickman.clean_scene(sc, len(scenes))
         if spec.get("with") == "doctor":  # no AI "doctor" persona (YouTube: AI personas on health topics)
