@@ -578,7 +578,13 @@ def clean_scene(sc: dict, i: int) -> dict:
             "reaction": str(sc.get("reaction") or "").strip()[:28], "with": friend,
             "with_action": sc.get("with_action") if sc.get("with_action") in ACTIONS else "talk",
             "with_expression": sc.get("with_expression") if sc.get("with_expression") in EXPRESSIONS else "normal",
-            "speaker": sc.get("speaker") if sc.get("speaker") in ("narrator", "hero", "friend") else "narrator"}
+            "speaker": sc.get("speaker") if sc.get("speaker") in ("narrator", "hero", "friend") else "narrator",
+            **_story_objects(sc)}
+
+
+def _story_objects(sc: dict) -> dict:
+    from . import story_objects as SO
+    return SO.clean_objects(sc)
 
 
 def render_scene(spec: dict, seconds: float, words: list[tuple[str, float, float]], out: Path, idx: int,
@@ -595,6 +601,9 @@ def render_scene(spec: dict, seconds: float, words: list[tuple[str, float, float
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
            "-i", "-", "-frames:v", str(n), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
            str(out)]
+    from . import story_objects as SO
+    objs = [dict(o) for o in spec.get("objects") or []]
+    spec = {**spec, "objects": objs}
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     try:
         for f in range(n):
@@ -604,12 +613,18 @@ def render_scene(spec: dict, seconds: float, words: list[tuple[str, float, float
             draw_set(d, spec["set"], bg, t)
             speaking = any(a <= t <= b for _, a, b in words)
             mouth = (0.5 + 0.5 * math.sin(t * 28)) if speaking else 0.0
-            hero_x = W * (0.36 if spec["with"] else 0.5)
-            draw_figure(d, spec["action"], spec["expression"], hero_x, t, "hero",
-                        mouth if spec["speaker"] == "hero" else 0.0, spec["props"], 1.0, seed)
+            hero_x, hero_act, hero_flip = W * (0.36 if spec["with"] else 0.5), spec["action"], False
+            if objs:  # story objects: the hero walks to / points at / ducks from the thing the line is about
+                hero_x, plan_act, hero_flip = SO.hero_plan(objs, spec.get("hero_does", "point"), t, seconds, bool(spec.get("zoom")))
+                hero_act = spec["action"] if plan_act == "idle" else plan_act
+            sk = draw_figure(d, hero_act, spec["expression"], hero_x, t, "hero",
+                             mouth if spec["speaker"] == "hero" else 0.0, spec["props"], 1.0, seed, flip=hero_flip)
             if spec["with"]:
                 draw_figure(d, spec["with_action"], spec["with_expression"], W * 0.72, t + 0.4, spec["with"],
                             mouth if spec["speaker"] == "friend" else 0.0, [], 0.95, seed + 1, flip=True)
+            if objs:
+                SO.draw_objects(d, spec, t, seconds, sk)
+                SO.draw_zoom(d, spec, t, seconds, sk)
             if spec["reaction"] and t >= react_t:
                 k = _pop((t - react_t) / 0.35)
                 r = _reaction_img(spec["reaction"], rcol)
@@ -626,6 +641,9 @@ def render_scene(spec: dict, seconds: float, words: list[tuple[str, float, float
                 zoom = 1.0 + 0.10 * k
             elif spec["camera"] == "shake" and t >= react_t and t - react_t < 0.5:
                 zoom, ox, oy = 1.04, rng.uniform(-14, 14), rng.uniform(-14, 14)
+            if objs and not spec.get("zoom") and spec["camera"] in ("slow_zoom", "none"):
+                ox_, oy_, _, _ = SO.object_state(dict(objs[0]), t, seconds, None)
+                zoom, ox, oy = 1.0 + 0.08 * SO._ease(t / 0.8), (ox_ - W / 2) * 0.25, (oy_ - H * 0.45) * 0.15
             zoom = max(1.0, zoom + 0.004 * (1 + math.sin(t * 2.0)))  # a breath of movement so no frame is ever static
             if zoom != 1.0 or ox or oy:
                 cw, ch = W / zoom, H / zoom
