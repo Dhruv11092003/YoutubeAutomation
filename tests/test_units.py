@@ -456,6 +456,18 @@ class TestNextSlot(unittest.TestCase):
         ns2 = self._ns(Path(tempfile.mkdtemp()), hi=[{"generated_at": day + "T01:00:00"}] * 2, approved=False)
         self.assertEqual(ns2.next_slot(day), "none")                # English not approved, Hindi done
 
+    def test_hindi_waits_for_gemini_reset(self):
+        import json, tempfile
+        from datetime import datetime, timezone
+        from pathlib import Path
+        day = "2026-12-08"
+        tmp = Path(tempfile.mkdtemp())
+        ns = self._ns(tmp)
+        (tmp / "channels" / "hi.json").write_text(json.dumps({"samples_approved": True, "shorts_per_day": 2,
+                                                              "make_after_utc": "08:15"}))
+        self.assertEqual(ns.next_slot(day, datetime(2026, 12, 8, 4, 20, tzinfo=timezone.utc)), "build")   # English first
+        self.assertEqual(ns.next_slot(day, datetime(2026, 12, 8, 8, 30, tzinfo=timezone.utc)), "hindi")   # after reset
+
     def test_postponed_is_not_a_failed_attempt(self):
         import tempfile
         from datetime import datetime, timezone
@@ -745,6 +757,32 @@ class TestTopicResearchCheck(unittest.TestCase):
         with mock.patch.object(research, "search", side_effect=lambda q, **k: good if "crow" in q[0] else bad):
             self.assertTrue(C.researchable({"topic": "Crows", "search_queries": ["crow face memory"]}))
             self.assertFalse(C.researchable({"topic": "Spoons", "search_queries": ["metal spoon chai"]}))
+
+
+class TestNarrationSkipsEmptySentences(unittest.TestCase):
+    def test_punctuation_only_sentence_is_not_sent_to_tts(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        import numpy as np
+        from pipeline import voice
+        sent = []
+
+        def fake(self, text, voice_name, wpm):
+            import re as _re
+            if not _re.search(r"\w", text):
+                raise RuntimeError("Edge TTS returned no audio")
+            sent.append(text)
+            n = len(text.split())
+            return np.zeros(int(voice.SR * 0.3 * n), dtype=np.float32), [(i * 0.3, i * 0.3 + 0.25) for i in range(n)]
+        scenes = [{"narration": "—"}, {"narration": "दूसरी लाइन भी यहाँ है।"}]
+        with mock.patch.object(voice.EdgeEngine, "synth_words", fake):
+            nar, timing = voice.narrate(scenes, Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp()),
+                                        "edge:hi-IN-MadhurNeural", 150, "edge:hi-IN-SwaraNeural", "tight")
+        self.assertTrue(all(t.strip() for t in sent))
+        self.assertEqual(len(timing), 2)
+        from pipeline import comedy as C
+        self.assertEqual(len(C.clean_script({"scenes": [{"narration": " ! "}, {"narration": "ok line"}]}, 1)), 1)
 
 
 class TestMonetizationSafety(unittest.TestCase):

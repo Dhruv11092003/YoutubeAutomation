@@ -31,18 +31,20 @@
   },
   "upload_secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
   "posting_times_ist": [
-    "12:30",
-    "19:30"
+    "17:00",
+    "20:00"
   ],
   "samples_approved_at": "2026-11-19 (owner: go live)",
   "publish_mode": "scheduled_public",
   "publish": {
     "tz": "Asia/Kolkata",
     "times": [
-      "12:30",
-      "19:30"
+      "17:00",
+      "20:00"
     ],
-    "_note": "Owner 2026-11-20: publish directly, 2 a day. Indian viewing peaks: lunch break and evening."
+    "_note": "2026-12-08: channel data (Nov 15-Dec 6) - Shorts published 3-9 PM IST averaged 570-620 views vs 430 at 12-3 PM and 270 at night/morning; Indian Shorts guides also point to the evening."
   },
-  "shorts_per_day": 2
+  "shorts_per_day": 2,
+  "make_after_utc": "08:15",
+  "_make_after_note": "Gemini's free daily allowance resets at 08:00 UTC (13:30 IST); Hindi scripts need it."
 }

@@ -86,10 +86,13 @@ def next_slot(day: str | None = None, now: datetime | None = None) -> str:
     now = now or datetime.now(timezone.utc)
     done, tries = done_today(day), _load(LOG).get(day, {})
     paused = tries.get("_postponed", {})
+    hi_after = _load(ROOT / "channels" / "hi.json").get("make_after_utc")  # e.g. "08:15": after Gemini's reset
     want: dict = {}
     for s in plan():
         want[s] = want.get(s, 0) + 1
         if s in paused and (now - datetime.fromisoformat(paused[s])).total_seconds() < POSTPONE_MINUTES * 60:
+            continue
+        if s == "hindi" and hi_after and now.strftime("%H:%M") < hi_after:
             continue
         if done.get(s, 0) < want[s] and tries.get(s, 0) < MAX_ATTEMPTS * want[s]:
             return s
