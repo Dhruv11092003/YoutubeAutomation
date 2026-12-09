@@ -1011,5 +1011,22 @@ class TestMotionAndPlates(unittest.TestCase):
         self.assertIn("NO people", ill.call_args.kwargs["style"])
 
 
+    def test_length_follows_watch_time(self):
+        from pipeline import comedy
+        self.assertEqual(comedy.fit_duration([20, 32], None), [20, 32])
+        self.assertEqual(comedy.fit_duration([20, 32], 18), [20, 26])   # 18 s watched -> 26 s video (~70% seen)
+        self.assertEqual(comedy.fit_duration([20, 32], 30), [20, 32])   # never above the configured maximum
+        self.assertEqual(comedy.fit_duration([20, 32], 8), [20, 24])    # never below 20 s
+        stats = {"YOUTUBE_TOKEN_JSON_HI": {"videos": [
+            {"privacy": "public", "views": 400, "avg_view_seconds": s_, "published": f"2026-12-0{i}"}
+            for i, s_ in enumerate([14, 18, 22, 15, 20, 99], 1)]}, "YOUTUBE_TOKEN_JSON": {"videos": []}}
+        stats["YOUTUBE_TOKEN_JSON_HI"]["videos"][-1]["views"] = 3   # too few views to count
+        d = Path(tempfile.mkdtemp())
+        (d / "s.json").write_text(json.dumps(stats), encoding="utf-8")
+        with mock.patch("pipeline.comedy.STATS", d / "s.json"):
+            self.assertEqual(comedy.watch_seconds(True), 18.0)
+            self.assertIsNone(comedy.watch_seconds(False))
+
+
 if __name__ == "__main__":
     unittest.main()

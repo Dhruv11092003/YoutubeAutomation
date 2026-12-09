@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import random
 import re
+import subprocess
 from dataclasses import asdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -348,7 +349,9 @@ def proven_hindi_topics(avoid: list[str], min_views: int = 300, n: int = 10) -> 
         stats = json.loads(STATS.read_text(encoding="utf-8"))
     except Exception:
         return []
-    views = {v["id"]: v.get("views", 0) for key, ch in stats.items() if key.endswith("_HI")
+    # 2026-12-09: ranked by views x share watched, so a topic people watched to the end beats one they swiped
+    views = {v["id"]: v.get("views", 0) * (0.5 + (v.get("avg_viewed_pct") or 50) / 100)
+             for key, ch in stats.items() if key.endswith("_HI")
              for v in ch.get("videos", []) if v.get("privacy") == "public"}
     hist = topic_history.load(HIST)
     ranked = sorted(((views[v["youtube"]], v.get("topic", "")) for v in hist.get("videos", [])
@@ -358,6 +361,49 @@ def proven_hindi_topics(avoid: list[str], min_views: int = 300, n: int = 10) -> 
         if vw >= min_views and not risky(t) and not any(title_similarity(t, a or "") > 0.7 for a in avoid) and t not in out:
             out.append(t)
     return out[:n]
+
+
+def watch_seconds(hindi: bool, n: int = 12, min_views: int = 50) -> float | None:
+    """Median seconds viewers actually watch, over the channel's last n public Shorts with enough views
+    (data/channel_stats.json, refreshed daily by analytics.yml). None until there are 5 such videos."""
+    try:
+        stats = json.loads(STATS.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    vids = [v for key, ch in stats.items() if key.endswith("_HI") == hindi for v in ch.get("videos", [])
+            if v.get("privacy") == "public" and v.get("avg_view_seconds") and (v.get("views") or 0) >= min_views]
+    secs = sorted(v["avg_view_seconds"] for v in sorted(vids, key=lambda v: v.get("published", ""), reverse=True)[:n])
+    return float(secs[len(secs) // 2]) if len(secs) >= 5 else None
+
+
+def fit_duration(base: list, watched: float | None) -> list:
+    """Shorts are pushed when most viewers reach the end: make the video about watched/0.7 seconds long (so the
+    average viewer sees ~70% of it), never shorter than 20 s or longer than the configured maximum."""
+    lo, hi = base
+    if not watched:
+        return [lo, hi]
+    top = int(min(hi, max(lo + 4, 20, round(watched / 0.7))))
+    return [min(lo, top - 4), top]
+
+
+def longest_still(video: Path, fps: int = 4, thr: float = 2.0) -> float:
+    """Longest stretch (seconds) in which the picture barely changes. Viewers swipe a picture that holds still,
+    so a finished video with a still stretch over STILL_LIMIT is not published (2026-12-09). Calibrated on a 72x128
+    grey copy at 4 fps: new-style shots change by 2.7+ per step, a still picture under a slow 4% zoom by about 1."""
+    w, h = 72, 128
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(video), "-vf", f"fps={fps},scale={w}:{h},format=gray",
+                          "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
+    n = len(raw) // (w * h)
+    frames = [raw[i * w * h:(i + 1) * w * h] for i in range(n)]
+    run = best = 0
+    for a, b in zip(frames, frames[1:]):
+        diff = sum(abs(x - y) for x, y in zip(a, b)) / (w * h)
+        run = run + 1 if diff < thr else 0
+        best = max(best, run)
+    return best / fps
+
+
+STILL_LIMIT = 4.0
 
 
 # Owner, 2026-12-07: the English channel is locked for 30 days to the two series small English channels are breaking
@@ -543,10 +589,12 @@ class ComedyProduction(Production):
         L.info(f"[{self.pid}] pillar weights {({k: round(x, 2) for k, x in w.items()})} -> {pillar}")
         plan = {"content_pillar": pillar, "narration_voice": ch["voice"]["primary"],
                 "narration_target_wpm": ch["voice"]["target_wpm"], "pause_style": "tight",  # no dead air: pauses kill Shorts retention
-                "target_duration_range": (story_cfg(ch).get("duration_range") or ch["production"]["duration_range"]),
+                "target_duration_range": fit_duration(list(story_cfg(ch).get("duration_range") or ch["production"]["duration_range"]),
+                                                      watch_seconds(not english())),
                 "storytelling_format": "stickman_comedy",
                 "hook_type": "comic_question", "music_style": "playful", "subtitle_style": "phrase_based",
                 "editing_style": "comic_cuts", "visual_approach": "original_animation"}
+        L.info(f"[{self.pid}] length target {plan['target_duration_range']} s (from how long viewers actually watch)")
         self.mark("plan", plan=plan)
 
     def stage_topic(self):
@@ -876,10 +924,14 @@ class ComedyProduction(Production):
         srt = subtitles.write_srt(self.dir / "captions.srt", words_all)
         name = f"{self.pid}_{slug(self.d['topic']['topic'])}.mp4"
         final = video_editor.finalize(joined, Path(self.d["audio"]["final"]), ass, nar["duration"], self.dir / name)
+        still = longest_still(final)
+        L.info(f"[{self.pid}] longest still stretch: {still:.2f}s")
+        if still > STILL_LIMIT:
+            raise RuntimeError(f"the picture holds still for {still:.1f}s (limit {STILL_LIMIT}s): not publishing a static video")
         thumb = self.dir / f"{self.pid}_thumbnail.jpg"
         video_editor._run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "0.8", "-i", str(final), "-frames:v", "1",
                            "-q:v", "3", str(thumb)])
-        self.mark("render", video=str(final), subtitles=str(ass), captions=str(srt), thumbnail=str(thumb), storyboard=board)
+        self.mark("render", longest_still_s=round(still, 2), video=str(final), subtitles=str(ass), captions=str(srt), thumbnail=str(thumb), storyboard=board)
 
     # ---------------------------------------------------------------- metadata & history
     def stage_metadata(self):
