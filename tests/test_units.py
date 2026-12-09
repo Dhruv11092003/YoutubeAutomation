@@ -982,5 +982,34 @@ class TestBuildFormat(unittest.TestCase):
         self.assertIn("isometric 3D cutaway", sc["image_prompt"])
 
 
+class TestMotionAndPlates(unittest.TestCase):
+    """2026-12-09: scenes were one held picture on a flat colour; now a new shot about every 2.3 s, painted places."""
+
+    def test_shot_plan_cuts_and_varies(self):
+        from pipeline import stickman
+        plan = stickman.shot_plan(7.0, 2, 42, friend=True)
+        self.assertEqual(len(plan), 3)
+        self.assertEqual(plan[0][0], 0.0)
+        self.assertTrue(all(a[1] != b[1] for a, b in zip(plan, plan[1:])))
+        self.assertEqual(plan, stickman.shot_plan(7.0, 2, 42, friend=True))  # audio uses the same cuts
+        self.assertEqual(stickman.shot_cuts(1.5, 0, 1), [])
+
+    def test_latin_text_gets_latin_font(self):
+        from pipeline import stickman
+        self.assertIn("Inter", stickman.text_font("WAIT, WHAT?!", 40).path)
+        self.assertIn("Devanagari", stickman.text_font("भाई क्या?!", 40).path)
+
+    def test_places_feed_plates(self):
+        from pipeline import comedy, plates
+        sc = comedy.clean_script({"scenes": [{"narration": "Why do fingers wrinkle?", "place": "  sunny  swimming pool "},
+                                             {"narration": "Because of nerves.", "place": "sunny swimming pool"}]}, 0)
+        self.assertEqual(sc[0]["place"], "sunny swimming pool")
+        with mock.patch("pipeline.illustrator.illustrate_all", return_value=[(Path("p.jpg"), "test")]) as ill:
+            out = plates.make_plates(sc, "wrinkly fingers", 1, Path(tempfile.mkdtemp()))
+        self.assertEqual(out, {"sunny swimming pool": "p.jpg"})
+        self.assertEqual(len(ill.call_args[0][0]), 1)
+        self.assertIn("NO people", ill.call_args.kwargs["style"])
+
+
 if __name__ == "__main__":
     unittest.main()

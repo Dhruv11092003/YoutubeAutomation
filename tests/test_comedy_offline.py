@@ -118,7 +118,7 @@ class ComedyOfflineTest(unittest.TestCase):
     def test_full_comedy_pipeline(self):
         from pipeline import make_short
         channel = json.loads((ROOT / "channel.json").read_text())
-        for k, v in json.loads((ROOT / "channels" / "hi.json").read_text()).items():
+        for k, v in json.loads((ROOT / "channels" / "hi.json").read_text(encoding="utf-8")).items():
             channel[k] = {**channel[k], **v} if isinstance(v, dict) and isinstance(channel.get(k), dict) else v
         settings = Settings(channel=channel, work_dir=self.tmp / "work", output_dir=self.tmp / "output",
                             cache_dir=self.tmp / "cache", models_dir=ROOT / ".cache" / "models", offline=True)

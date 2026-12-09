@@ -335,7 +335,7 @@ def _draw(d, o: dict, x: float, y: float, r: float, t: float, phase: float):
 def _label(d, text: str, x: float, y: float, k: float):
     if not text or k <= 0:
         return
-    f = SM._font(int(44 * S))
+    f = SM.text_font(text, int(44 * S))
     box = f.getbbox(text)
     w, h = (box[2] - box[0]) / S + 40, (box[3] - box[1]) / S + 26
     d.rounded_rectangle(((x - w / 2) * S, (y - h / 2) * S, (x + w / 2) * S, (y + h / 2) * S), radius=18 * S,

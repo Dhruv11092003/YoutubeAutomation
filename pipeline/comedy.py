@@ -137,9 +137,13 @@ Each scene picks its animation from these lists ONLY:
   speaker: narrator (tells the story) | hero ({hero} speaks) | friend (the second character speaks)
   reaction: optional big text on screen at a reveal, max 3 Hindi words (e.g. "सच में?!", "भाई क्या?!") — 2-4 scenes
 {visuals}
+  place: where the scene happens, in ENGLISH, 4-10 words, concrete and visual (e.g. "small Indian kitchen at
+  night with a steel stove", "sunny school playground with a mango tree", "crowded Mumbai local train"). It is
+  painted as the background. Use 2-4 different places in the whole video and repeat the EXACT same words while
+  the story stays in one place.
 Return JSON {{"title_hi": "<short Hindi working title>", "scenes": [{{"narration": "", "speaker": "narrator",
  "fact": "F1 or null", "action": "", "expression": "", "props": [], "set": "", "with": null, "with_action": "",
- "with_expression": "", "reaction": "", "camera": "", "sfx": "", "objects": [], "hero_does": "", "zoom": null}}]}}"""
+ "with_expression": "", "reaction": "", "camera": "", "sfx": "", "objects": [], "hero_does": "", "zoom": null, "place": ""}}]}}"""
 
 CHECK_PROMPT = """You check a Hindi Shorts script against its verified English facts.
 FACTS:
@@ -267,9 +271,13 @@ Each scene picks its animation from these lists ONLY:
   speaker: narrator (tells the story) | hero ({hero} speaks) | friend (the second character speaks)
   reaction: optional big text on screen at a reveal, max 3 words (e.g. "WAIT, WHAT?!", "NO WAY") — 2-4 scenes
 {visuals}
+  place: where the scene happens, in ENGLISH, 4-10 words, concrete and visual (e.g. "small Indian kitchen at
+  night with a steel stove", "sunny school playground with a mango tree", "crowded Mumbai local train"). It is
+  painted as the background. Use 2-4 different places in the whole video and repeat the EXACT same words while
+  the story stays in one place.
 Return JSON {{"title_hi": "<short working title>", "scenes": [{{"narration": "", "speaker": "narrator",
  "fact": "F1 or null", "action": "", "expression": "", "props": [], "set": "", "with": null, "with_action": "",
- "with_expression": "", "reaction": "", "camera": "", "sfx": "", "objects": [], "hero_does": "", "zoom": null}}]}}"""
+ "with_expression": "", "reaction": "", "camera": "", "sfx": "", "objects": [], "hero_does": "", "zoom": null, "place": ""}}]}}"""
 
 META_PROMPT_EN = """Write YouTube metadata for an English stick-figure Short from "The Hidden Mind" (US audience).
 Script: \"\"\"{script}\"\"\"
@@ -440,7 +448,8 @@ def clean_script(raw: dict, n_facts: int) -> list[dict]:
         fact = str(sc.get("fact") or "").strip().upper()
         fact = fact if re.fullmatch(r"F\d+", fact) and 1 <= int(fact[1:]) <= n_facts else None
         sfx = sc.get("sfx") if sc.get("sfx") in AP.COMIC or sc.get("sfx") in ("whoosh", "hit") else None
-        scenes.append({**spec, "narration": text, "fact": fact, "sfx": sfx})
+        place = re.sub(r"\s+", " ", str(sc.get("place") or "")).strip()[:90]
+        scenes.append({**spec, "narration": text, "fact": fact, "sfx": sfx, "place": place})
     return scenes
 
 
@@ -779,6 +788,9 @@ class ComedyProduction(Production):
             spec = {k: sc[k] for k in ("action", "expression", "props", "set", "camera", "reaction", "with", "with_action",
                                        "with_expression", "speaker")}
             spec.update(SO.fill_objects(sc))
+            spec["place"] = sc.get("place", "")
+            if sc is self.d["script"]["scenes"][-1]:  # a subtle subscribe nudge in the last 2 s (1K-wall fix, 2026-12-09)
+                spec["subscribe"] = "SUBSCRIBE" if english() else "सब्सक्राइब करें"
             scenes.append({"scene": sc["scene"], "narration": sc["narration"], "beat": sc["beat"], "visual_type": "graphic",
                            "template": f"stickman:{sc['action']}", "spec": spec, "voice": voice, "speed": speed,
                            "sfx": sc.get("sfx"), "estimated_duration": round(words(sc["narration"]) / wpm * 60 + 0.4, 2),
@@ -788,11 +800,23 @@ class ComedyProduction(Production):
 
     def stage_assets(self):
         look = B.look_for(self.pid, "phrase_based", [])
+        board = self.d["storyboard"]
+        plates = {}
+        if not self.s.offline:  # painted backgrounds (pipeline/plates.py); a place without one keeps the flat set
+            from . import illustrator, plates as PL
+            plates = PL.make_plates([sc["spec"] for sc in board["scenes"]], self.d["topic"]["topic"],
+                                    illustrator.video_seed(self.pid), self.dir / "plates")
+            for sc in board["scenes"]:
+                path = plates.get(PL.place_key(sc["spec"].get("place")))
+                if path:
+                    sc["spec"]["plate"] = path
         assets = [AM.original(f"original:{self.pid}:scene{sc['scene']}", "animation",
                               f"stick-figure animation scene {sc['scene']}", sc["scene"]) for sc in self.d["storyboard"]["scenes"]]
+        assets += [AM.original(f"original:{self.pid}:plate{i}", "illustration",
+                               f"AI-painted empty background (FLUX.1-schnell, Apache-2.0): {k}") for i, k in enumerate(plates, 1)]
         assets += [AM.original(f"original:{self.pid}:score", "music", "procedural playful score"),
                    AM.original(f"original:{self.pid}:sfx", "sfx", "synthesized comic sound effects")]
-        self.mark("assets", storyboard=self.d["storyboard"], assets=[asdict(a) for a in assets], look=asdict(look))
+        self.mark("assets", storyboard=board, assets=[asdict(a) for a in assets], look=asdict(look))
 
     def stage_audio(self):
         nar, board, timing = self.d["narration"], self.d["storyboard"], self.d["timing"]
@@ -800,6 +824,10 @@ class ComedyProduction(Production):
         for i, (sc, tm) in enumerate(zip(board["scenes"], timing)):
             if i > 0:
                 events.append({"kind": "whoosh", "at": max(0.0, tm["start"] - 0.2), "gain": 0.4})
+            end = timing[i + 1]["start"] if i + 1 < len(timing) else nar["duration"]
+            for c in stickman.shot_cuts(end - tm["start"], i, int(self.d["look"]["seed"]), bool(sc["spec"].get("with")),
+                                        bool(sc["spec"].get("objects"))):
+                events.append({"kind": "whoosh", "at": tm["start"] + c - 0.1, "gain": 0.25})  # a soft swish on every cut
             if sc["spec"].get("reaction"):
                 events.append({"kind": "pop", "at": tm["start"] + 0.3, "gain": 0.7})
             if sc.get("sfx"):
@@ -844,7 +872,7 @@ class ComedyProduction(Production):
         vdur = float(video_editor.probe(joined)["format"]["duration"])
         if abs(vdur - nar["duration"]) > 0.25:
             raise RuntimeError(f"joined video is {vdur:.2f}s but narration is {nar['duration']:.2f}s")
-        ass = subtitles.write_ass(self.dir / "subtitles.ass", words_all, look, set(), y_margin=430)
+        ass = subtitles.write_ass(self.dir / "subtitles.ass", words_all, look, set(), y_margin=430, max_words=2)
         srt = subtitles.write_srt(self.dir / "captions.srt", words_all)
         name = f"{self.pid}_{slug(self.d['topic']['topic'])}.mp4"
         final = video_editor.finalize(joined, Path(self.d["audio"]["final"]), ass, nar["duration"], self.dir / name)

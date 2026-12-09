@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 import random
+import re
 import subprocess
 from functools import lru_cache
 from pathlib import Path
@@ -211,8 +212,11 @@ def skeleton(p: dict, scale: float = 1.0, targets: dict | None = None) -> dict:
 
 # ------------------------------------------------------------------ drawing helpers
 @lru_cache(maxsize=16)
-def _font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont:
-    for name in ("NotoSansDevanagari-Black.ttf", "NotoSansDevanagari-Bold.ttf", "Inter-Black.ttf"):
+def _font(size: int, bold: bool = True, latin: bool = False) -> ImageFont.FreeTypeFont:
+    """Devanagari font for Hindi; `latin` picks Inter (the Devanagari file has no Latin letters: English text
+    drew as empty boxes)."""
+    names = ("Inter-Black.ttf",) if latin else ("NotoSansDevanagari-Black.ttf", "NotoSansDevanagari-Bold.ttf", "Inter-Black.ttf")
+    for name in names:
         f = FONTS / name
         if f.exists():
             return ImageFont.truetype(str(f), size, layout_engine=ImageFont.Layout.RAQM)
@@ -546,8 +550,12 @@ def draw_figure(d, action: str, expr: str, x: float, t: float, who: str = "hero"
 
 # ------------------------------------------------------------------ reaction text
 @lru_cache(maxsize=64)
+def text_font(text: str, size: int) -> ImageFont.FreeTypeFont:
+    return _font(size, latin=not re.search("[ऀ-ॿ]", text or ""))
+
+
 def _reaction_img(text: str, color: tuple) -> Image.Image:
-    f = _font(118 * S)
+    f = text_font(text, 118 * S)
     box = f.getbbox(text, stroke_width=12 * S)
     img = Image.new("RGBA", (box[2] - box[0] + 40 * S, box[3] - box[1] + 40 * S), (0, 0, 0, 0))
     ImageDraw.Draw(img).text((20 * S - box[0], 20 * S - box[1]), text, font=f, fill=color, stroke_width=12 * S,
@@ -587,13 +595,74 @@ def _story_objects(sc: dict) -> dict:
     return SO.clean_objects(sc)
 
 
+SHOT_SECONDS = 2.3   # top story Shorts cut about every 2.3 s (Ricks Clips: ~28 shots in 66 s); one held picture = swipe
+SHOTS = {  # framing: (zoom at start, zoom at end, focus, horizontal drift in px)
+    "wide": (1.00, 1.07, "center", 0), "medium": (1.30, 1.38, "body", 0), "close": (1.70, 1.82, "face", 0),
+    "pan": (1.22, 1.24, "body", 150), "pull": (1.45, 1.12, "body", 0), "friend": (1.35, 1.42, "friend", 0)}
+
+
+def shot_plan(seconds: float, idx: int, seed: int, friend: bool = False, objects: bool = False) -> list[tuple[float, str]]:
+    """[(start time, framing)] for one scene: a new camera angle about every SHOT_SECONDS, never the same framing
+    twice in a row. Deterministic (the audio stage uses the same cuts for its whooshes)."""
+    n = max(1, int(round(seconds / SHOT_SECONDS)))
+    rng = random.Random(seed * 131 + idx * 7)
+    pool = ["wide", "pan"] if objects else ["wide", "medium", "close", "pan", "pull"] + (["friend"] if friend else [])
+    first = "medium" if idx == 0 and not objects else rng.choice(pool)
+    plan, last = [], None
+    for k in range(n):
+        kind = first if k == 0 else rng.choice([x for x in pool if x != last])
+        plan.append((round(k * seconds / n, 3), kind))
+        last = kind
+    return plan
+
+
+def shot_cuts(seconds: float, idx: int, seed: int, friend: bool = False, objects: bool = False) -> list[float]:
+    """Cut times inside a scene (not its start), for the sound effects."""
+    return [t for t, _ in shot_plan(seconds, idx, seed, friend, objects)[1:]]
+
+
+@lru_cache(maxsize=8)
+def _plate(path: str) -> Image.Image:
+    """A painted background, cover-fitted to the supersampled frame and softly blurred (depth of field), so the
+    sharp stick figures stand out from it."""
+    from PIL import ImageFilter
+    img = Image.open(path).convert("RGB")
+    tw, th = W * S, H * S
+    k = max(tw / img.width, th / img.height)
+    img = img.resize((int(img.width * k) + 1, int(img.height * k) + 1), Image.LANCZOS)
+    x0, y0 = (img.width - tw) // 2, (img.height - th) // 2
+    return img.crop((x0, y0, x0 + tw, y0 + th)).filter(ImageFilter.GaussianBlur(3 * S))
+
+
+def _subscribe_img(text: str) -> Image.Image:
+    f = text_font(text, 64 * S)
+    box = f.getbbox(text)
+    w, h = box[2] - box[0] + 150 * S, box[3] - box[1] + 56 * S
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), radius=h // 2, fill=(230, 33, 23), outline=INK, width=5 * S)
+    bx, by = 52 * S, h // 2   # a simple bell
+    d.pieslice((bx - 26 * S, by - 30 * S, bx + 26 * S, by + 22 * S), 180, 360, fill=(255, 255, 255))
+    d.rectangle((bx - 26 * S, by - 4 * S, bx + 26 * S, by + 14 * S), fill=(255, 255, 255))
+    d.ellipse((bx - 7 * S, by + 14 * S, bx + 7 * S, by + 28 * S), fill=(255, 255, 255))
+    d.text((100 * S - box[0], 28 * S - box[1]), text, font=f, fill=(255, 255, 255))
+    return img
+
+
 def render_scene(spec: dict, seconds: float, words: list[tuple[str, float, float]], out: Path, idx: int,
                  seed: int = 0, reaction_at: float | None = None) -> Path:
     """Render one scene to an mp4 of exactly round(seconds*FPS) frames."""
     n = max(1, int(round(seconds * FPS)))
     rng = random.Random(seed * 31 + idx)
     bg = PALETTE[(seed + idx) % len(PALETTE)]
-    base = Image.new("RGB", (W * S, H * S), bg)
+    plate = spec.get("plate")
+    try:
+        base = _plate(plate).copy() if plate else None
+    except Exception:  # a broken picture file must not lose the scene: it keeps the flat set
+        base = None
+    plate = plate if base is not None else None
+    base = base or Image.new("RGB", (W * S, H * S), bg)
+    shots = shot_plan(seconds, idx, seed, bool(spec.get("with")), bool(spec.get("objects")))
     react_t = reaction_at if reaction_at is not None else min(0.35, seconds * 0.25)
     colors = [(255, 236, 60), (255, 255, 255), (120, 255, 160), (255, 140, 180)]
     rcol = colors[rng.randrange(len(colors))]
@@ -610,13 +679,18 @@ def render_scene(spec: dict, seconds: float, words: list[tuple[str, float, float
             t = f / FPS
             img = base.copy()
             d = ImageDraw.Draw(img)
-            draw_set(d, spec["set"], bg, t)
+            if not plate:
+                draw_set(d, spec["set"], bg, t)
             speaking = any(a <= t <= b for _, a, b in words)
             mouth = (0.5 + 0.5 * math.sin(t * 28)) if speaking else 0.0
             hero_x, hero_act, hero_flip = W * (0.36 if spec["with"] else 0.5), spec["action"], False
             if objs:  # story objects: the hero walks to / points at / ducks from the thing the line is about
                 hero_x, plan_act, hero_flip = SO.hero_plan(objs, spec.get("hero_does", "point"), t, seconds, bool(spec.get("zoom")))
                 hero_act = spec["action"] if plan_act == "idle" else plan_act
+            if plate:  # contact shadows: the figures stand in the painted world instead of floating on it
+                sh = ImageDraw.Draw(img, "RGBA")
+                for sx in [hero_x] + ([W * 0.72] if spec["with"] else []):
+                    sh.ellipse(((sx - 150) * S, (GROUND - 22) * S, (sx + 150) * S, (GROUND + 26) * S), fill=(0, 0, 0, 75))
             sk = draw_figure(d, hero_act, spec["expression"], hero_x, t, "hero",
                              mouth if spec["speaker"] == "hero" else 0.0, spec["props"], 1.0, seed, flip=hero_flip)
             if spec["with"]:
@@ -625,14 +699,30 @@ def render_scene(spec: dict, seconds: float, words: list[tuple[str, float, float
             if objs:
                 SO.draw_objects(d, spec, t, seconds, sk)
                 SO.draw_zoom(d, spec, t, seconds, sk)
+            overlays = []  # text on screen is added AFTER the camera move, so a close-up never crops it away
             if spec["reaction"] and t >= react_t:
                 k = _pop((t - react_t) / 0.35)
-                r = _reaction_img(spec["reaction"], rcol)
                 if k > 0.01:
-                    rr = r.resize((max(1, int(r.width * k)), max(1, int(r.height * k))), Image.BILINEAR).rotate(
-                        tilt, expand=True, resample=Image.BICUBIC)
-                    img.paste(rr, (int(W * S / 2 - rr.width / 2), int(270 * S - rr.height / 2)), rr)
-            frame = img.reduce(S)
+                    r = _reaction_img(spec["reaction"], rcol)
+                    overlays.append((r.resize((max(1, int(r.width * k)), max(1, int(r.height * k))), Image.BILINEAR)
+                                     .rotate(tilt, expand=True, resample=Image.BICUBIC), 270))
+            sub = spec.get("subscribe")
+            if sub and t >= seconds - 2.2:
+                k = _pop((t - (seconds - 2.2)) / 0.35)
+                if k > 0.01:
+                    si = _subscribe_img(sub)
+                    overlays.append((si.resize((max(1, int(si.width * k)), max(1, int(si.height * k))), Image.BILINEAR),
+                                     1335))  # below the feet, above the captions: never over a face
+            # camera: the scene is cut into shots (wide / medium / close / pan / pull), each with its own move
+            st = max([x for x in shots if x[0] <= t] or shots[:1])
+            nxt = [x[0] for x in shots if x[0] > t]
+            u = min(1.0, (t - st[0]) / max(0.1, (nxt[0] if nxt else seconds) - st[0]))
+            z0, z1, focus, drift = SHOTS[st[1]]
+            head = sk["head"]
+            fx, fy = {"center": (W / 2, H * 0.45), "body": (head[0], head[1] + 170), "face": (head[0], head[1] + 40),
+                      "friend": (W * 0.72, head[1] + 60)}[focus]
+            szoom = z0 + (z1 - z0) * (u * u * (3 - 2 * u))
+            fx += drift * (u - 0.5)
             zoom, ox, oy = 1.0, 0.0, 0.0
             if spec["camera"] == "slow_zoom":
                 zoom = 1.0 + 0.04 * t / max(seconds, 0.1)
@@ -644,14 +734,20 @@ def render_scene(spec: dict, seconds: float, words: list[tuple[str, float, float
             if objs and not spec.get("zoom") and spec["camera"] in ("slow_zoom", "none"):
                 ox_, oy_, _, _ = SO.object_state(dict(objs[0]), t, seconds, None)
                 zoom, ox, oy = 1.0 + 0.08 * SO._ease(t / 0.8), (ox_ - W / 2) * 0.25, (oy_ - H * 0.45) * 0.15
+            if not (objs and spec.get("zoom")):  # the shot framing multiplies the scene's own punch/shake moves
+                ox += (fx - W / 2) * (1 - 1 / szoom) * 1.15
+                oy += (fy - H * 0.45) * (1 - 1 / szoom)
+                zoom *= szoom
             zoom = max(1.0, zoom + 0.004 * (1 + math.sin(t * 2.0)))  # a breath of movement so no frame is ever static
-            if zoom != 1.0 or ox or oy:
-                cw, ch = W / zoom, H / zoom
-                cx, cy = W / 2 + ox, H * 0.45 + oy
-                x0 = min(max(0.0, cx - cw / 2), W - cw)
-                y0 = min(max(0.0, cy - ch * 0.45), H - ch)
-                box = (x0, y0, x0 + cw, y0 + ch)
-                frame = frame.resize((W, H), Image.BILINEAR, box=box)
+            cw, ch = W / zoom, H / zoom
+            x0 = min(max(0.0, W / 2 + ox - cw / 2), W - cw)
+            y0 = min(max(0.0, H * 0.45 + oy - ch * 0.45), H - ch)
+            # crop from the 2x drawing, so a 1.8x close-up is still sharp
+            frame = img.resize((W, H), Image.BILINEAR, box=(x0 * S, y0 * S, (x0 + cw) * S, (y0 + ch) * S),
+                               reducing_gap=None)
+            for ov, y in overlays:
+                ov = ov.reduce(S)
+                frame.paste(ov, (int(W / 2 - ov.width / 2), int(y - ov.height / 2)), ov)
             proc.stdin.write(frame.tobytes())
         proc.stdin.close()
         if proc.wait() != 0:

@@ -45,7 +45,7 @@ def group_words(words: list[tuple[str, float, float]], max_words: int = 5, max_c
 
 
 def build_ass(words: list[tuple[str, float, float]], look: Look, keywords: set[str] | None = None,
-              style: str | None = None, y_margin: int = 640) -> str:
+              style: str | None = None, y_margin: int = 640, max_words: int = 3) -> str:
     style = style or look.subtitle_style
     keywords = {_clean(k) for k in (keywords or set())}
     acc = _ass_color(look.accent)
@@ -86,7 +86,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             anim = "{\\fscx86\\fscy86\\t(0,140,\\fscx100\\fscy100)\\fad(60,60)}"
             lines.append(f"Dialogue: 0,{_ts(start)},{_ts(end)},{'Key' if is_key else 'Card'},,0,0,0,,{anim}{' '.join(parts)}")
     else:  # bold karaoke: 2-3 words at a time, each word turns yellow as it is spoken, small pop on entry
-        groups = group_words(words, max_words=3, max_chars=16)
+        groups = group_words(words, max_words=max_words, max_chars=16 if max_words >= 3 else 14)
         for gi, g in enumerate(groups):
             start = g[0][1]
             nxt = groups[gi + 1][0][1] if gi + 1 < len(groups) else g[-1][2] + 0.25
@@ -101,9 +101,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return header + "\n".join(lines) + "\n"
 
 
-def write_ass(path: Path, words, look: Look, keywords=None, style=None, y_margin: int = 640) -> Path:
+def write_ass(path: Path, words, look: Look, keywords=None, style=None, y_margin: int = 640,
+              max_words: int = 3) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(build_ass(words, look, keywords, style, y_margin), encoding="utf-8")
+    path.write_text(build_ass(words, look, keywords, style, y_margin, max_words), encoding="utf-8")
     return path
 
 

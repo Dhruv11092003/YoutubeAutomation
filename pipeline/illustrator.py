@@ -215,12 +215,14 @@ def _horde_batch(jobs: dict[int, tuple[str, int]], deadline: float) -> dict[int,
 
 
 def illustrate_all(prompts: list[str], art_direction: str, seed: int, out_dir: Path, workers: int = 3,
-                   budget: float = BUDGET_SECONDS, use_horde: bool = True) -> list[tuple[Path | None, str]]:
+                   budget: float = BUDGET_SECONDS, use_horde: bool = True,
+                   style: str | None = None) -> list[tuple[Path | None, str]]:
     """Every scene's picture within a fixed time budget. Scenes without a picture return (None, reason) and the
     caller falls back to licensed footage or an original graphic: a video never hangs on an image service."""
     out_dir.mkdir(parents=True, exist_ok=True)
     deadline = time.time() + budget
-    full = [f"{p}. {art_direction}. {STYLE}" for p in prompts]
+    style = STYLE if style is None else style  # backgrounds (pipeline/plates.py) bring their own style
+    full = [". ".join(x for x in (p, art_direction, style) if x) for p in prompts]
     seeds = [seed + i * 17 for i in range(len(prompts))]
     results: list[tuple[Path | None, str]] = [(None, "pending")] * len(prompts)
     for i, (fp, sd) in enumerate(zip(full, seeds)):
