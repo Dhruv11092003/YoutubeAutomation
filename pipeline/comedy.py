@@ -495,7 +495,8 @@ def clean_script(raw: dict, n_facts: int) -> list[dict]:
         fact = fact if re.fullmatch(r"F\d+", fact) and 1 <= int(fact[1:]) <= n_facts else None
         sfx = sc.get("sfx") if sc.get("sfx") in AP.COMIC or sc.get("sfx") in ("whoosh", "hit") else None
         place = re.sub(r"\s+", " ", str(sc.get("place") or "")).strip()[:90]
-        scenes.append({**spec, "narration": text, "fact": fact, "sfx": sfx, "place": place})
+        extra = {"shots": sc["shots"]} if isinstance(sc.get("shots"), list) else {}  # 3D explainer pictures
+        scenes.append({**spec, "narration": text, "fact": fact, "sfx": sfx, "place": place, **extra})
     return scenes
 
 
@@ -579,6 +580,10 @@ class ComedyProduction(Production):
         self.history = history()
         self.hero = story_cfg(settings.channel)["hero_name"]
 
+    def prompt(self, name: str) -> str:
+        """The prompt this production uses (a subclass, e.g. the English 3D explainer, brings its own)."""
+        return globals()[name] if name in ("REVIEW_PROMPT", "STORY_PROMPT") else prompt(name)
+
     # ---------------------------------------------------------------- plan & topic
     def stage_plan(self):
         ch = self.s.channel
@@ -604,7 +609,7 @@ class ComedyProduction(Production):
                      "search_queries": self.steer.get("search_queries") or [self.steer["topic"]], "steered": True}
             return self.mark("topic", topic=topic)
         avoid = [v.get("topic") for v in self.history["videos"]] + self.history.get("rejected", [])
-        ask = prompt("TOPIC_PROMPT").format(hero=self.hero, pillar=plan["content_pillar"],
+        ask = self.prompt("TOPIC_PROMPT").format(hero=self.hero, pillar=plan["content_pillar"],
                                             pillar_desc=pillars()[plan["content_pillar"]],
                                             avoid=json.dumps(avoid[-60:], ensure_ascii=False))
         proven = proven_hindi_topics(avoid) if english() else []
@@ -705,7 +710,7 @@ class ComedyProduction(Production):
 
     def _check_lines(self, scenes: list[dict], facts: list[dict]) -> list[dict]:
         txt = "\n".join(f"{i}. [{sc['fact'] or 'story'}] {sc['narration']}" for i, sc in enumerate(scenes, 1))
-        r = self.llm.json(prompt("CHECK_PROMPT").format(facts=_facts_text(facts), scenes=txt), temperature=0.0,
+        r = self.llm.json(self.prompt("CHECK_PROMPT").format(facts=_facts_text(facts), scenes=txt), temperature=0.0,
                           purpose="comedy_check")
         return [x for x in r.get("results", []) if not x.get("ok", True)]
 
@@ -715,7 +720,7 @@ class ComedyProduction(Production):
         lang_args = (dict(language="English", audience="the US (teens and young adults)", everyday="everyday life")
                      if english() else
                      dict(language="Hindi", audience="India (teens and young adults)", everyday="Indian everyday life"))
-        r = self.llm.json(REVIEW_PROMPT.format(script=txt, **lang_args), temperature=0.2, purpose="comedy_review")
+        r = self.llm.json(self.prompt("REVIEW_PROMPT").format(script=txt, **lang_args), temperature=0.2, purpose="comedy_review")
         sc_ = {k: float(v) for k, v in (r.get("scores") or {}).items() if isinstance(v, (int, float))}
         avg = sum(sc_.values()) / len(sc_) if sc_ else 0.0
         low = [k for k, v in sc_.items() if v < 4]
@@ -744,7 +749,7 @@ class ComedyProduction(Production):
     def _outline(self, topic: dict, facts: list[dict], answer: str) -> dict:
         lang_args = (dict(language="English", audience="the US (teens and young adults)") if english() else
                      dict(language="Hindi", audience="India (teens and young adults)"))
-        r = self.llm.json(STORY_PROMPT.format(hero=self.hero, topic=f"{topic['topic']} ({topic.get('hook_hi', '')})",
+        r = self.llm.json(self.prompt("STORY_PROMPT").format(hero=self.hero, topic=f"{topic['topic']} ({topic.get('hook_hi', '')})",
                                               facts=_facts_text(facts), answer=answer, **lang_args),
                           temperature=0.8, purpose="comedy_story")
         outs = [o for o in (r.get("outlines") or []) if isinstance(o, dict) and o.get("context")]
@@ -780,7 +785,7 @@ class ComedyProduction(Production):
                     props=", ".join(stickman.PROPS), sets=", ".join(x for x in stickman.SETS if x != "hospital"), friends=", ".join(f for f in stickman.FRIENDS if f != "doctor"),
                     cameras=", ".join(stickman.CAMERAS), sfx=", ".join(list(AP.COMIC) + ["whoosh"]),
                     visuals=SO.PROMPT_GUIDE)
-        raw = self.llm.json(prompt("SCRIPT_PROMPT").format(**args), temperature=0.85, purpose="comedy_script")
+        raw = self.llm.json(self.prompt("SCRIPT_PROMPT").format(**args), temperature=0.85, purpose="comedy_script")
         scenes = clean_script(raw, len(facts))
         attempts = []
         for rnd in range(3):
@@ -790,7 +795,7 @@ class ComedyProduction(Production):
             fixes = [f"Scene {p.get('scene')}: {p.get('problem')}" for p in problems] + ([] if ed["passed"] else ed["fixes"])
             if not fixes or rnd == 2:
                 break
-            new = self.llm.json(prompt("REVISE_PROMPT").format(fixes="\n".join(f"- {f}" for f in fixes + [
+            new = self.llm.json(self.prompt("REVISE_PROMPT").format(fixes="\n".join(f"- {f}" for f in fixes + [
                                     "Keep following this story outline: " + json.dumps(outline, ensure_ascii=False)]),
                                 facts=_facts_text(facts),
                                                      script=json.dumps({"title_hi": raw.get("title_hi"), "scenes": scenes},
@@ -937,7 +942,7 @@ class ComedyProduction(Production):
     def stage_metadata(self):
         sc, fact = self.d["script"], self.d["fact"]
         text = " ".join(s["narration"] for s in sc["scenes"])
-        m = self.llm.json(prompt("META_PROMPT").format(script=text, fact=fact.get("central_claim", ""), hero=self.hero),
+        m = self.llm.json(self.prompt("META_PROMPT").format(script=text, fact=fact.get("central_claim", ""), hero=self.hero),
                           temperature=0.6, purpose="comedy_metadata")
         title = pick_title([m.get("title")] + list(m.get("alt_titles") or []), self.hero, sc)
         tags = []
