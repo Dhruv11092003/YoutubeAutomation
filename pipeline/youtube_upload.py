@@ -90,7 +90,15 @@ def _client(secret_name: str = DEFAULT_SECRET):
     from googleapiclient.discovery import build
     info = parse_token(secret(secret_name))
     creds = Credentials.from_authorized_user_info(info, [UPLOAD_SCOPE])
-    creds.refresh(Request())
+    try:
+        creds.refresh(Request())
+    except Exception as exc:
+        if "unauthorized_client" in str(exc):  # the refresh token belongs to another OAuth client
+            raise UploadRefused(
+                f"Google refused {secret_name} (unauthorized_client): its refresh token was made with a different "
+                "OAuth client than the client_id/client_secret in the secret. Usually OAuth Playground's gear option "
+                "'Use your own OAuth credentials' was not ticked. Make the token again (docs/API_SETUP.md section 9).") from exc
+        raise
     granted = set(getattr(creds, "granted_scopes", None) or [])
     check_scopes(granted)
     return build("youtube", "v3", credentials=creds, cache_discovery=False)

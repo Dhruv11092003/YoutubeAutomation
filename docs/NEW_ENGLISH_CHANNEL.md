@@ -42,3 +42,10 @@ Until step 3 is done, English Shorts are still made every day but only saved (Go
 * After 14 Shorts, look at Studio -> Analytics -> Content -> Shorts: "Viewed vs swiped away" (aim for 65%+) and
   average percentage viewed (aim for 75%+). Tell Claude the numbers; the weak series gets dropped.
 * Never delete and re-upload a Short that stalled, never buy views or subscribers.
+
+## If the log says `unauthorized_client`
+Google refused the token because its refresh token was made with a different app than the `client_id` and
+`client_secret` in the secret. In OAuth Playground, click the **gear** (top right) and tick **Use your own OAuth
+credentials** *before* clicking Authorize APIs, then paste the same Client ID and Client secret that you put in the
+secret's JSON. Make the token again (API_SETUP.md §9, signing in to the NEW channel) and update the GitHub secret
+`YOUTUBE_UPLOAD_TOKEN_JSON_US`. Never paste the token into a chat.

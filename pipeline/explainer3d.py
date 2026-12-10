@@ -109,8 +109,10 @@ HOW TO WRITE IT (the US Shorts feed decides in 2 seconds and loses viewers in th
 - Stay within {whi} words in total; count them. Shorter wins on Shorts.
 - Every verified fact appears once, said PLAINLY and completely, in a scene whose "fact" is its id (F1, F2...).
   Scenes without a fact are vivid steps of the sequence, never a factual-sounding claim the facts do not support.
-- The last scene is the payoff from the outline: a twist or callback whose last words lead straight back into
-  scene 1, so the Short loops. Not a question, not a lesson.
+- The ENDING has two jobs. The second-to-last scene lands the payoff from the outline: the biggest, most surprising
+  consequence of the answer, said clearly (cause -> effect, the viewer feels "whoa"). The last scene is one short
+  line that closes it AND whose last words lead straight back into scene 1, so the Short loops. A loop without a
+  payoff is a weak ending. Not a question, not a lesson.
 - Safe: nothing gory, nothing adult, no advice of any kind, nothing anyone could copy dangerously.
 SHOTS (the pictures; this is what keeps people watching): every scene has 1-2 shots ("shots"), 2 when the scene has
 more than 8 words. Each shot is ONE full-screen 3D render that shows exactly what the words say at that moment:
@@ -476,8 +478,9 @@ class Explainer3DProduction(C.ComedyProduction):
                         accent, flash=k > 0)
             clips.append(out)
         ends = [tm["start"] for tm in timing[1:]] + [nar["duration"]]
-        for sc, tm, end in zip(board["scenes"], timing, ends):
+        for sc, tm, end, row in zip(board["scenes"], timing, ends, self._plan()):
             sc["duration"], sc["rendered"] = round(end - tm["start"], 3), True
+            sc["cuts"] = len(row)  # picture changes inside the scene (QC's visual pace counts these)
         joined = scene_render.concat(clips, self.dir / "joined.mp4")
         vdur = float(video_editor.probe(joined)["format"]["duration"])
         if abs(vdur - nar["duration"]) > 0.25:

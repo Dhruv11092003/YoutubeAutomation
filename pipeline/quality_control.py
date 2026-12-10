@@ -81,7 +81,8 @@ def visual_checks(video: Path, scenes: list[dict], assets: list[dict], duration:
     stock_share = sum(1 for s in scenes if s.get("visual_type") == "stock") / max(1, len(scenes))
     out.append(Check("visual", "not_a_slideshow", stock_share <= 0.75 and len(scenes) >= 6,
                      f"{len(scenes)} scenes, stock share {stock_share:.0%}", 1))
-    avg = (sum(durs) / len(durs)) if durs else 99
+    cuts = sum(max(1, int(s.get("cuts") or 1)) for s in scenes)  # a scene may cut between several pictures
+    avg = (sum(durs) / cuts) if durs else 99
     out.append(Check("visual", "visual_pace", avg <= 6.0, f"a new picture every {avg:.1f}s on average (target <= 6s)", 1.5))
     return out
 
