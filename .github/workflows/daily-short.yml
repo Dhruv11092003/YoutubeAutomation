@@ -68,6 +68,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: next
+        env:
+          GH_TOKEN: ${{ github.token }}   # read-only use: this month's Actions minutes (budget guard)
         run: |
           slot=$(python3 tools/next_slot.py)
           echo "next Short to make today: $slot"
