@@ -714,6 +714,10 @@ class ComedyProduction(Production):
                           purpose="comedy_check")
         return [x for x in r.get("results", []) if not x.get("ok", True)]
 
+    def lint(self, scenes: list[dict]) -> list[str]:
+        """Mechanical script checks (a format may add its own)."""
+        return lint_script(scenes)
+
     def _review(self, scenes: list[dict], lint: list[str] | None = None) -> dict:
         txt = "\n".join(f"{i}. ({sc['speaker']}, {sc['action']}) {sc['narration']}" + (f"  [screen: {sc['reaction']}]"
                         if sc["reaction"] else "") for i, sc in enumerate(scenes, 1))
@@ -790,7 +794,7 @@ class ComedyProduction(Production):
         attempts = []
         for rnd in range(3):
             problems = self._check_lines(scenes, facts)
-            ed = self._review(scenes, lint_script(scenes))
+            ed = self._review(scenes, self.lint(scenes))
             attempts.append({"round": rnd, "line_problems": problems, "editorial": ed["average"], "passed": ed["passed"]})
             fixes = [f"Scene {p.get('scene')}: {p.get('problem')}" for p in problems] + ([] if ed["passed"] else ed["fixes"])
             n_words = words(" ".join(sc["narration"] for sc in scenes))

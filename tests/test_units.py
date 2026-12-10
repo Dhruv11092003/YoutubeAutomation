@@ -1037,6 +1037,22 @@ class TestMotionAndPlates(unittest.TestCase):
             self.assertEqual(comedy.watch_seconds(True), 18.0)
             self.assertIsNone(comedy.watch_seconds(False))
 
+class TestOriginalityStructure(unittest.TestCase):
+    def test_positional_beats_are_not_a_repeat(self):
+        from unittest import mock
+        from pipeline import originality_checker as OC
+        beats = ["hook", "context", "problem", "answer", "proof", "conclusion"]
+        script = {"topic": "t", "scenes": [{"narration": "a b c"}] * 6, "structure": beats}
+        history = {"videos": [{"structure": beats, "production_id": f"V{i}"} for i in range(3)]}
+        with mock.patch.object(OC.TH, "similarity_report", return_value={"duplicates": []}), \
+             mock.patch.object(OC.TH, "recent_structures", return_value=[beats, beats]), \
+             mock.patch.object(OC, "load_usage", return_value={}):
+            self.assertIn("beat structure repeats two recent videos",
+                          OC.check("P", dict(script), {}, [], history)["issues"])
+            for fmt in ("explainer3d", "stickman_comedy"):
+                self.assertTrue(OC.check("P", {**script, "story_format": fmt}, {}, [], history)["passed"])
+
+
 
 if __name__ == "__main__":
     unittest.main()
