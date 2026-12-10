@@ -75,6 +75,32 @@ class Explainer3DTest(unittest.TestCase):
         self.assertIsNotNone(top)
         self.assertIsNone(img.crop((0, 900, 720, 1280)).getbbox())   # captions zone left free
 
+    def test_lint_catches_read_out_picture_directions_and_weak_hooks(self):
+        prod = E.Explainer3DProduction.__new__(E.Explainer3DProduction)
+        good = [{"narration": n, "fact": "F1" if i == 1 else None} for i, n in enumerate(
+            ["You just swallowed a fly.", "It slides down in seconds.", "Your stomach acid hits it.",
+             "The fly breaks apart fast.", "Nothing about it can hurt you.", "And you never even noticed."])]
+        self.assertEqual(prod.lint(good), [])
+        bad = [dict(sc) for sc in good]
+        bad[0]["narration"] = "Did you ever swallow a fly?"
+        bad[2]["narration"] = "A 3-D cutaway shows the acid."
+        out = " ".join(prod.lint(bad))
+        self.assertIn("Scene 1", out)
+        self.assertIn("Scene 3: the narration describes the picture", out)
+
+    def test_off_question_script_fails_the_editor(self):
+        from pipeline import comedy as C
+        prod = E.Explainer3DProduction.__new__(E.Explainer3DProduction)
+        prod.state = {"data": {"topic": {"hook_hi": "How does a coffee vending machine work?"}}}
+        prod.llm = ReplayLLM({"comedy_review:question": {"same_question": False, "answers_it": False,
+                                                         "problem": "It asks why coffee wakes you up."}})
+        ok = {"passed": True, "fixes": [], "biggest_problem": ""}
+        with mock.patch.object(C.ComedyProduction, "_review", return_value=dict(ok)):
+            ed = prod._review([{"narration": "Why does coffee wake you up?"}])
+        self.assertFalse(ed["passed"])
+        self.assertIn("off-question", ed["biggest_problem"])
+        self.assertIn("How does a coffee vending machine work?", ed["fixes"][0])
+
     def test_series_rotate(self):
         prod = E.Explainer3DProduction.__new__(E.Explainer3DProduction)
         prod.history = {"videos": [{"pillar": "what_if"}, {"pillar": "inside_you"}]}
@@ -94,7 +120,8 @@ class Explainer3DTest(unittest.TestCase):
         for d in (settings.work_dir, settings.output_dir):
             d.mkdir(parents=True, exist_ok=True)
         responses = {**RESPONSES, "comedy_script": SCRIPT_3D, "comedy_revise": SCRIPT_3D, "comedy_metadata": META_3D,
-                     "comedy_check": {"results": [{"scene": i, "ok": True, "problem": ""} for i in range(1, 7)]}}
+                     "comedy_check": {"results": [{"scene": i, "ok": True, "problem": ""} for i in range(1, 7)]},
+                     "comedy_review:question": {"same_question": True, "answers_it": True, "problem": ""}}
         hist = self.tmp / "data" / "en_story.json"
         topic_history.save({"version": 2, "videos": []}, hist)
         with mock.patch.object(research, "search", return_value=[F.PAPER]), \

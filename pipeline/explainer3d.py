@@ -46,6 +46,11 @@ SERIES = {
                     "trick behind everyday American things (elevators, microwaves, airplane toilets, self-checkout, "
                     "why Costco's hot dog is still $1.50, why hotels skip the 13th floor), explained, never money advice",
 }
+# Picture directions the narrator must never read out (run 48535510841: "A 3-D cutaway shows ...").
+STAGE_WORDS = re.compile(r"\b(cut-?away|camera|close-?up|zoom(s|ed)? (in|out)|3[\s\-\u2010-\u2014]?d\b|on screen|"
+                         r"the (scene|shot|picture|animation|frame) |we see|(shows?|showing) (a|an|the) )", re.I)
+WEAK_HOOK = re.compile(r"^\s*(did you (ever|know)|have you ever|ever wondered|what would happen)", re.I)
+
 MOVES = ("push_in", "pull_out", "pan_left", "pan_right", "tilt_up", "push_in_fast")
 STYLE_3D = ("high-quality stylized 3D render, Pixar-like realism, soft global illumination, cinematic rim light, "
             "glossy detailed materials, shallow depth of field, vertical composition with the main subject large in "
@@ -103,6 +108,12 @@ HOW TO WRITE IT (the US Shorts feed decides in 2 seconds and loses viewers in th
   swallowed a fly.", "Never stand here when the Earth stops."). No greeting, no "Did you know", no setup.
 - Give the first verified fact by scene 3. No filler ("But why?", "Let's find out", "Here's the thing").
 - Plain, punchy American English a 12-year-old follows; short sentences; present tense ("Your stomach acid hits it").
+- The narration is ONLY what the narrator says to the viewer. Never describe the picture, camera, cutaway, 3D view
+  or animation in the narration ("A cutaway shows...", "The camera pulls back..." are forbidden); that goes in shots.
+- ONE QUESTION: the video answers exactly the topic's question. "title_hi" is that question; scene 1 asks it in
+  the same words or makes a shock/POV statement about it; every later scene moves toward answering THAT question
+  with the verified facts. Never switch to a neighbouring question (a "how does the coffee machine work" video
+  never opens with "why does coffee wake you up").
 - NO jargon: never a scientific name of a body part, nerve, gland, chemical, law or machine part. Say what it is or
   does instead ("the spit glands under your ears", not "the parotid gland"; "your rest-and-digest nerves", not
   "parasympathetic nerves").
@@ -126,6 +137,14 @@ more than 8 words. Each shot is ONE full-screen 3D render that shows exactly wha
 Return JSON {{"title_hi": "<the on-screen question, max 7 words>", "scenes": [{{"narration": "", "fact": "F1 or null",
  "sfx": "", "shots": [{{"image": "", "move": "push_in", "label": ""}}]}}]}}
 sfx (optional per scene): whoosh, pop, ding, crash, boing or ""."""
+
+QUESTION_CHECK = """A YouTube Short promises to answer this question: "{question}"
+Its narration:
+{script}
+Judge strictly as a viewer. same_question: does scene 1 ask this same question (synonyms are fine, e.g. "mouth
+water" = "salivate") or set it up, rather than a different one? answers_it: by the end, does the narration clearly
+answer THIS question with a cause and its effect?
+Return JSON {{"same_question": true, "answers_it": true, "problem": "<one sentence if either is false, else ''>"}}"""
 
 REVISE_PROMPT_3D = """Improve this English 3D-explainer Shorts script. Keep the same JSON format (including every
 scene's "shots") and the same verified facts (never add a new fact, number or detail). Apply these fixes:
@@ -368,6 +387,36 @@ class Explainer3DProduction(C.ComedyProduction):
             raise TopicRejected(f"no verifiable source found for '{t['topic']}'")
         self.mark("research", sources=[s.to_dict() for s in good], research_credibility=research.credibility(good))
 
+    def _review(self, scenes: list[dict], lint: list[str] | None = None) -> dict:
+        """The editor also gets the question the video promises to answer, and fails a script that opens with or
+        answers a different question (coffee Short, 2026-12-10: "why does coffee wake you up" over a video about
+        how the vending machine brews)."""
+        q = ((getattr(self, "d", None) or {}).get("topic") or {}).get("hook_hi") or ""
+        ed = super()._review(scenes, lint)
+        if not q:
+            return ed
+        r = self.llm.json(QUESTION_CHECK.format(question=q, script="\n".join(
+            f"{i}. {sc['narration']}" for i, sc in enumerate(scenes, 1))), temperature=0.1, purpose="comedy_review:question")
+        if not (r.get("same_question") and r.get("answers_it")):
+            why = str(r.get("problem") or "the script does not answer the video's question").strip()
+            ed["passed"] = False
+            ed["biggest_problem"] = f"off-question: {why}"
+            ed["fixes"] = [f'The video must answer exactly this question: "{q}". {why} Scene 1 asks it (or makes a '
+                           "shock/POV statement about it) and the facts answer it plainly."] + ed["fixes"]
+        return ed
+
+    def lint(self, scenes: list[dict]) -> list[str]:
+        out = C.lint_script(scenes)
+        for i, sc in enumerate(scenes, 1):
+            hit = STAGE_WORDS.search(sc["narration"])
+            if hit:
+                out.append(f"Scene {i}: the narration describes the picture ('{hit.group(0)}'). The narrator only talks "
+                           "to the viewer about what happens; camera, cutaways and 3D views belong in the shots.")
+        if scenes and WEAK_HOOK.search(scenes[0]["narration"]):
+            out.append("Scene 1: no 'Did you ever / Have you ever / Ever wondered' opener. Start with a shock statement, "
+                       "a POV setup or a negation about the viewer.")
+        return out
+
     def stage_script(self):
         super().stage_script()
         if "script" in self.d and self.d["script"].get("story_format") != "explainer3d":
@@ -385,7 +434,11 @@ class Explainer3DProduction(C.ComedyProduction):
                            "template": "explainer3d", "spec": {"shots": shots}, "voice": voice, "speed": speed,
                            "sfx": sc.get("sfx"), "estimated_duration": round(C.words(sc["narration"]) / wpm * 60 + 0.4, 2),
                            "visual_description": " | ".join(s["image"] for s in shots), "subtitle_emphasis": []})
-        title = (self.d["script"].get("working_title") or self.d["topic"].get("hook_hi") or self.d["topic"]["topic"]).strip()
+        # One question everywhere (coffee Short, 2026-12-10: the card, the hook and the body asked three different
+        # things): a spoken question hook IS the on-screen title; otherwise the script's title question.
+        hook = self.d["script"]["scenes"][0]["narration"].strip()
+        title = (hook if hook.endswith("?") and len(hook) <= 60 else
+                 self.d["script"].get("working_title") or self.d["topic"].get("hook_hi") or self.d["topic"]["topic"]).strip()
         self.mark("storyboard", storyboard={"scenes": scenes, "music_mood": "curious", "art_direction": "3d render",
                                             "title": title[:60]})
 

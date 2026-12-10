@@ -31,6 +31,7 @@ def check(production_id: str, script: dict, storyboard: dict, assets: list[dict]
     if reused:
         issues.append(f"stock assets already used in earlier videos: {reused}")
     struct = script.get("structure")
-    if struct and TH.recent_structures(history, 5).count(struct) >= 2:
+    positional = script.get("story_format") in ("stickman_comedy", "explainer3d")  # labels follow scene count only
+    if struct and not positional and TH.recent_structures(history, 5).count(struct) >= 2:
         issues.append("beat structure repeats two recent videos")
     return {"passed": not issues, "issues": issues, "similarity": sim, "templates": templ}
