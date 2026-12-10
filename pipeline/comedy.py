@@ -624,7 +624,7 @@ class ComedyProduction(Production):
             ask += ("\nPROVEN TOPICS: each of these already did very well with viewers. Propose candidates ONLY from "
                     "this list (adapt each for a US audience; keep the same science): " + json.dumps(proven))
         r = self.llm.json(ask, temperature=0.9, purpose="comedy_topics")
-        cands = [c for c in r.get("candidates", []) if c.get("topic") and c.get("search_queries")
+        cands = [c for c in ((r.get("candidates") if isinstance(r, dict) else r) or []) if isinstance(c, dict) and c.get("topic") and c.get("search_queries")
                  and not risky(f"{c.get('topic', '')} {c.get('angle', '')}")
                  and not any(title_similarity(c["topic"], a or "") > 0.8 for a in avoid)]
         if not cands:
@@ -793,6 +793,10 @@ class ComedyProduction(Production):
             ed = self._review(scenes, lint_script(scenes))
             attempts.append({"round": rnd, "line_problems": problems, "editorial": ed["average"], "passed": ed["passed"]})
             fixes = [f"Scene {p.get('scene')}: {p.get('problem')}" for p in problems] + ([] if ed["passed"] else ed["fixes"])
+            n_words = words(" ".join(sc["narration"] for sc in scenes))
+            if n_words > args["whi"] / 0.9:  # longer than the Short can hold (QC fails it)
+                fixes.append(f"The script has {n_words} words; cut it to at most {args['whi']} words. Remove the "
+                             "least important words and lines, keep every verified fact and the hook.")
             if not fixes or rnd == 2:
                 break
             new = self.llm.json(self.prompt("REVISE_PROMPT").format(fixes="\n".join(f"- {f}" for f in fixes + [

@@ -43,10 +43,7 @@
       "science"
     ],
     "hero_name": "Milo",
-    "duration_range": [
-      25,
-      38
-    ],
+    "duration_range": [28, 40],
     "_duration_note": "2026-12-06: breakout 'why does your body...' Shorts are 24-32 s; the English story slot only, explainers keep production.duration_range.",
     "_note": "Owner 2026-11-19: use what worked on the Hindi channel (stick-figure curiosity stories) in the English science slot.",
     "format": "explainer3d",
