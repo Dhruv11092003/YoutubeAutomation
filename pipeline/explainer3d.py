@@ -54,7 +54,7 @@ STYLE_3D = ("high-quality stylized 3D render, Pixar-like realism, soft global il
 ART = {"what_if": "epic cinematic scale, dramatic sky and lighting",
        "inside_you": "translucent anatomical cutaway view, warm pink and red tones, glowing details, friendly not gory",
        "how_it_works": "clean cutaway / x-ray view of the object, bright studio lighting, miniature diorama feel"}
-DURATION = [25, 38]
+DURATION = [28, 40]
 
 TOPIC_PROMPT_3D = """You plan an English YouTube Shorts channel for a US audience: 3D-animated explainers that answer
 a question people are curious about (the style of the 3D "what happens if" channels that blow up in the US feed).
@@ -73,7 +73,7 @@ Return JSON {{"candidates": [{{"topic": "<specific>", "hook_hi": "<the on-screen
 search queries>", "<1 Wikipedia article title that explains it>"], "curious": <1-10>, "relatable": <1-10>,
 "researchable": <1-10>}}]}}"""
 
-STORY_PROMPT_3D = """You plan one {language} YouTube Short (25-38 seconds) for {audience}: a 3D-animated explainer
+STORY_PROMPT_3D = """You plan one {language} YouTube Short (28-40 seconds) for {audience}: a 3D-animated explainer
 told to the viewer in the second person ("you"), like the 3D "what happens if" channels.
 Topic and question: {topic}
 VERIFIED FACTS (the only facts the video may state): {facts}
@@ -103,6 +103,10 @@ HOW TO WRITE IT (the US Shorts feed decides in 2 seconds and loses viewers in th
   swallowed a fly.", "Never stand here when the Earth stops."). No greeting, no "Did you know", no setup.
 - Give the first verified fact by scene 3. No filler ("But why?", "Let's find out", "Here's the thing").
 - Plain, punchy American English a 12-year-old follows; short sentences; present tense ("Your stomach acid hits it").
+- NO jargon: never a scientific name of a body part, nerve, gland, chemical, law or machine part. Say what it is or
+  does instead ("the spit glands under your ears", not "the parotid gland"; "your rest-and-digest nerves", not
+  "parasympathetic nerves").
+- Stay within {whi} words in total; count them. Shorter wins on Shorts.
 - Every verified fact appears once, said PLAINLY and completely, in a scene whose "fact" is its id (F1, F2...).
   Scenes without a fact are vivid steps of the sequence, never a factual-sounding claim the facts do not support.
 - The last scene is the payoff from the outline: a twist or callback whose last words lead straight back into
@@ -124,6 +128,7 @@ sfx (optional per scene): whoosh, pop, ding, crash, boing or ""."""
 REVISE_PROMPT_3D = """Improve this English 3D-explainer Shorts script. Keep the same JSON format (including every
 scene's "shots") and the same verified facts (never add a new fact, number or detail). Apply these fixes:
 {fixes}
+- Plain words only: replace every scientific or technical name with what it is or does.
 VERIFIED FACTS:
 {facts}
 SCRIPT JSON:
@@ -329,7 +334,7 @@ class Explainer3DProduction(C.ComedyProduction):
         ask = self.prompt("TOPIC_PROMPT").format(pillar=plan["content_pillar"], pillar_desc=SERIES[plan["content_pillar"]],
                                                  avoid=json.dumps(avoid[-60:], ensure_ascii=False))
         r = self.llm.json(ask, temperature=0.9, purpose="comedy_topics")
-        cands = [c for c in r.get("candidates", []) if c.get("topic") and c.get("search_queries")
+        cands = [c for c in ((r.get("candidates") if isinstance(r, dict) else r) or []) if isinstance(c, dict) and c.get("topic") and c.get("search_queries")
                  and not C.risky(f"{c.get('topic', '')} {c.get('angle', '')}")
                  and not any(title_similarity(c["topic"], a or "") > 0.8 for a in avoid)]
         if not cands:

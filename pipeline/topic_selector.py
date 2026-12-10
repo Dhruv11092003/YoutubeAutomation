@@ -124,7 +124,9 @@ def generate_candidates(llm, pillar: str, history: dict, strategy: dict, n: int 
     r = llm.json(CANDIDATE_PROMPT.format(n=n, pillar_name=PILLARS.get(pillar, pillar), strategy_hint=hint,
                                          avoid=json.dumps(avoid)), temperature=0.9, purpose="topic_candidates")
     out = []
-    for c in r.get("candidates", []):
+    for c in (r.get("candidates") or []) if isinstance(r, dict) else []:
+        if not isinstance(c, dict):  # a model sometimes returns plain strings
+            continue
         c["pillar"] = pillar
         c["proposed_at"] = datetime.now(timezone.utc).isoformat()
         out.append(c)

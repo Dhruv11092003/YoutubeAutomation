@@ -60,7 +60,7 @@ def select_topic(llm, history: dict) -> dict:
     avoid = [v.get("topic", "") for v in history.get("videos", []) if v.get("format") == FORMAT or
              v.get("pillar") == PILLAR]
     r = llm.json(TOPIC_PROMPT.format(avoid=avoid[-40:]), temperature=0.9, purpose="topic_candidates")
-    cands = [c for c in r.get("candidates", []) if c.get("topic") and c.get("wikipedia_queries")
+    cands = [c for c in ((r.get("candidates") if isinstance(r, dict) else r) or []) if isinstance(c, dict) and c.get("topic") and c.get("wikipedia_queries")
              and not any(title_similarity(c["topic"], a) > 0.75 for a in avoid)]
     if not cands:
         raise RuntimeError("no build-format topic candidates")
