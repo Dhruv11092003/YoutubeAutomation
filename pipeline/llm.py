@@ -36,7 +36,7 @@ class StrongModelUnavailable(LLMUnavailable):
 
 
 # Owner, 2026-11-21: Hindi scripts written and reviewed by backup models were "AI slop". These purposes only run on
-# Gemini's full (non-lite) models when the language is Hindi; otherwise the Short is postponed, never downgraded.
+# Gemini's full (non-lite) models (or the large free Gemma models); otherwise the Short is postponed, never downgraded.
 STRONG_ONLY_HI = {"comedy_story", "comedy_script", "comedy_revise", "comedy_review"}
 # when Gemini's full models are overloaded or out of quota: Google's free Gemma models on OpenRouter (multilingual)
 STRONG_FALLBACK_HI = ("gemma-4-31b", "gemma-4-26b", "gemma-3-27b", "deepseek", "nemotron-3-ultra")
@@ -440,7 +440,10 @@ class Router:
         fast = purpose.split(":")[0] in FAST_PURPOSES or purpose.endswith(":repair")
         last = None
         from . import lang
-        if purpose.split(":")[0] in STRONG_ONLY_HI and not lang.is_english():
+        # Owner, 2026-12-10: the English 3D scripts written by the open models failed the editor 4 times out of 4
+        # (gpt-oss-120b, run 48541767219), so the same rule now holds for both channels. Hindi is made first each
+        # day, so it still gets Gemini's quota first.
+        if purpose.split(":")[0] in STRONG_ONLY_HI:
             if self.gemini is None:
                 raise StrongModelUnavailable("Gemini is not configured")
             for attempt in range(3):  # Gemini overload (503/504) is usually brief: wait instead of downgrading

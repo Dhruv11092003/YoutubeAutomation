@@ -383,6 +383,12 @@ class TestHindiQualityGates(unittest.TestCase):
                 r.generate("x", purpose="comedy_script", cache=False)
             self.assertEqual(used, [("gemini", False)] * 3)            # waited and retried; never the backup
             used.clear()
+            from pipeline import lang as _lang
+            with mock.patch.object(_lang, "is_english", return_value=True), \
+                 self.assertRaises(LLM.StrongModelUnavailable):        # English 3D scripts too (2026-12-10)
+                r.generate("x2", purpose="comedy_review:question", cache=False)
+            self.assertNotIn(("groq", None), used)
+            used.clear()
             self.assertEqual(r.generate("y", purpose="comedy_check", cache=False), '{"ok": true}')  # checks may
 
     def test_hindi_story_falls_back_to_gemma_only(self):
