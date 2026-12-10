@@ -482,6 +482,16 @@ class TestNextSlot(unittest.TestCase):
         later = datetime(2026, 12, 1, 18, 45, tzinfo=timezone.utc)
         self.assertEqual(ns.next_slot(day, later), "hindi")              # retried at a later start
 
+    def test_actions_budget_limits_production(self):
+        import tools.next_slot as ns
+        from datetime import datetime, timezone
+        now = datetime(2026, 12, 11, 10, 0, tzinfo=timezone.utc)   # 21 days left including today
+        self.assertIsNone(ns.shorts_affordable(now, None))           # unknown usage: no limit
+        self.assertEqual(ns.shorts_affordable(now, (900, 0)), 4)     # (2700-900)/21 = 85 min -> 4 Shorts
+        self.assertEqual(ns.shorts_affordable(now, (2400, 0)), 0)    # 14 min a day left: none
+        self.assertEqual(ns.shorts_affordable(now, (2700, 0)), 0)    # budget reached: stop
+        self.assertEqual(ns.next_slot("2026-12-11", now, used=(2700, 0)), "none")
+
     def test_next_publish_time_skips_taken_and_too_soon(self):
         import json, tempfile
         from datetime import datetime, timezone

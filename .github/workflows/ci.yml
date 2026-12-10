@@ -1,6 +1,7 @@
 name: CI
 on:
   push:
+    branches: [main]   # branch pushes are tested once, by their pull request (saves Actions minutes)
   pull_request:
   workflow_dispatch:
 permissions:

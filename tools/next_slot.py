@@ -10,8 +10,12 @@ history file has a production generated today; a slot is given up for the day af
 topic or service cannot burn the whole day's minutes).
 """
 import argparse
+import calendar
 import json
+import math
+import os
 import sys
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -28,6 +32,51 @@ BODY = {"body_mechanics", "body_myths", "senses_sleep"}
 SCIENCE = {"everyday_physics", "science_experiments", "hidden_science"}
 BUILD = {"how_its_built"}
 LOG = ROOT / "data" / "slot_log.json"
+# GitHub Actions budget (owner, 2026-12-10: the account includes 3,000 minutes a month and must never be charged).
+# Production stops at BUDGET_MINUTES, which leaves a margin for CI and the analytics job; before that, each day gets
+# an equal share of what is left and only as many Shorts as that share pays for (Hindi first: it is the one growing).
+BUDGET_MINUTES = 2700
+MINUTES_PER_SHORT = 20   # measured December 2026: a production job takes 14-17 minutes, plus the decide job
+
+
+def minutes_used(now: datetime) -> tuple[int, int] | None:
+    """(this month's Actions minutes so far, of which today) for this repository, a slightly high estimate from the
+    run list (each job is billed rounded up to the minute). None when the API cannot be read."""
+    repo, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if not repo or not token:
+        return None
+    start, total, today_m, page = now.strftime("%Y-%m-01"), 0, 0, 1
+    try:
+        while True:
+            req = urllib.request.Request(
+                f"https://api.github.com/repos/{repo}/actions/runs?created=%3E%3D{start}&per_page=100&page={page}",
+                headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"})
+            runs = json.load(urllib.request.urlopen(req, timeout=30)).get("workflow_runs", [])
+            for r in runs:
+                a = datetime.fromisoformat(r["run_started_at"].replace("Z", "+00:00"))
+                b = now if r.get("status") != "completed" else datetime.fromisoformat(r["updated_at"].replace("Z", "+00:00"))
+                m = math.ceil(max(0.0, (b - a).total_seconds()) / 60) + 1
+                total += m
+                if r["run_started_at"][:10] == now.date().isoformat():
+                    today_m += m
+            if len(runs) < 100:
+                return total, today_m
+            page += 1
+    except Exception as exc:  # never block the channel on a flaky API call; the margin covers a missed check
+        print(f"budget check unavailable: {exc}", file=sys.stderr)
+        return None
+
+
+def shorts_affordable(now: datetime, used: tuple[int, int] | None) -> int | None:
+    """How many Shorts today's share of the monthly budget pays for (None = no limit known)."""
+    if used is None:
+        return None
+    total, today_m = used
+    if total >= BUDGET_MINUTES:
+        return 0
+    days_left = calendar.monthrange(now.year, now.month)[1] - now.day + 1
+    share = (BUDGET_MINUTES - (total - today_m)) / days_left
+    return max(0, int(share // MINUTES_PER_SHORT))
 
 
 def _load(path: Path):
@@ -81,10 +130,17 @@ def plan() -> list:
     return out
 
 
-def next_slot(day: str | None = None, now: datetime | None = None) -> str:
+def next_slot(day: str | None = None, now: datetime | None = None, used: tuple[int, int] | None = None) -> str:
     day = day or today()
     now = now or datetime.now(timezone.utc)
     done, tries = done_today(day), _load(LOG).get(day, {})
+    cap = shorts_affordable(now, used)
+    if cap is not None:
+        attempts = sum(v for k, v in tries.items() if not k.startswith("_"))
+        if attempts >= cap:
+            print(f"Actions budget: {used[0]} of {BUDGET_MINUTES} minutes used this month; today's share pays for "
+                  f"{cap} production run(s), {attempts} already started", file=sys.stderr)
+            return "none"
     paused = tries.get("_postponed", {})
     hi_after = _load(ROOT / "channels" / "hi.json").get("make_after_utc")  # e.g. "08:15": after Gemini's reset
     want: dict = {}
@@ -128,5 +184,10 @@ if __name__ == "__main__":
     elif a.postponed:
         postponed(a.postponed)
     else:
-        print(next_slot())
+        now = datetime.now(timezone.utc)
+        used = minutes_used(now)
+        if used:
+            print(f"Actions minutes this month (estimate): {used[0]} (today {used[1]}); budget {BUDGET_MINUTES}",
+                  file=sys.stderr)
+        print(next_slot(now=now, used=used))
     sys.exit(0)
