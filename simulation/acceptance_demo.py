@@ -153,7 +153,8 @@ def run_demo(verbose: bool = True) -> int:
             results.append((label, True))
     from pipeline.topic_selector import PILLARS
     eff_floor = min(cfg["adaptation"]["pillar_min_weight_floor"], 0.5 / len(PILLARS))  # same rule as _bounded_reweight
-    floor_ok = all(w >= eff_floor - 1e-4 for w in pw.values()) and len(pw) == len(PILLARS)
+    start = set(v1["preferences"]["content_pillars"]["weights"])  # pillars the demo's strategy started with
+    floor_ok = all(w >= eff_floor - 1e-4 for w in pw.values()) and start <= set(pw) <= set(PILLARS)
     results.append(("no pillar removed; floors respected", floor_ok))
     good = submit_production(db, cfg, sm.good_manifest())
     results.append((f"well-sourced original script -> {good['route']} (human disclosure decision)", good["route"] == "needs_review"))

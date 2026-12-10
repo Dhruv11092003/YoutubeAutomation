@@ -1,0 +1,128 @@
+"""Offline end-to-end test of the English 3D-explainer format (mocked LLM, research and voice; REAL fact gate,
+shot rendering, audio mix, captions, QC, monetization guard, metadata and packaging).
+
+Run:  python -m unittest tests.test_explainer3d -v
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from PIL import Image
+
+from pipeline import comedy, explainer3d as E, research, topic_history, voice
+from pipeline.config import load_config
+from pipeline.llm import ReplayLLM
+from pipeline.settings import ROOT, Settings
+from tests import fixtures_production as F
+from tests.test_comedy_offline import FACTS, RESPONSES, fake_synth_words
+
+
+def shot(image, move="push_in", label=""):
+    return {"image": image, "move": move, "label": label}
+
+
+SCRIPT_3D = {"title_hi": "Does Everyone See Your Stain?", "scenes": [
+    {"narration": "You walk into class with a ketchup stain.", "fact": None, "sfx": "pop",
+     "shots": [shot("a student walking into a bright classroom, a big red ketchup stain on a white t-shirt, close-up", "push_in_fast")]},
+    {"narration": "You are sure every single person is staring right at it.", "fact": None, "sfx": "",
+     "shots": [shot("dozens of giant cartoon eyes floating around a nervous student, dramatic low angle"),
+               shot("the ketchup stain glowing like a spotlight target", "pull_out", "SPOTLIGHT")]},
+    {"narration": "Researchers made students wear an embarrassing shirt into a room.", "fact": "F1", "sfx": "whoosh",
+     "shots": [shot("a student in a silly t-shirt stepping into a room full of seated people", "pan_right")]},
+    {"narration": "They guessed far more people would remember the shirt than really did.", "fact": "F2", "sfx": "ding",
+     "shots": [shot("a tall bar of guesses next to a tiny bar of real memories, 3D chart in a classroom", "tilt_up", "GUESS VS REAL"),
+               shot("people in the room looking at their own phones, ignoring the shirt", "pan_left")]},
+    {"narration": "Your own feelings feel huge, so you think others notice too.", "fact": "F3", "sfx": "",
+     "shots": [shot("a giant glowing brain over a tiny student, warm light", "push_in")]},
+    {"narration": "Nobody saw the stain. They were busy worrying about their own.", "fact": None, "sfx": "boing",
+     "shots": [shot("every student in the class secretly checking their own shirt for stains", "pull_out")]},
+]}
+META_3D = {"title": "Why Everyone Seems to Notice Your Stain", "alt_titles": ["You Think Everyone Saw It"],
+           "summary": "You walk in with a stain and feel watched. Research says almost nobody noticed.",
+           "hashtags": ["#psychology"], "tags": ["spotlight effect"], "pinned_comment": "When did you last feel watched?"}
+
+
+class Explainer3DTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        (self.tmp / "data").mkdir()
+        os.environ.pop("HM_LANG", None)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_shots_are_cleaned(self):
+        sh = E.clean_shots({"narration": "You fall", "shots": [{"image": "tiny", "move": "x"},
+                                                               {"image": "a person falling past a giant moon", "move": "warp",
+                                                                "label": "way too long label for the screen"}, {}]}, 0)
+        self.assertEqual(len(sh), 1)                      # too-short image prompt dropped, max 2 shots
+        self.assertIn(sh[0]["move"], E.MOVES)
+        self.assertLessEqual(len(sh[0]["label"]), 22)
+        self.assertEqual(E.clean_shots({"narration": "You fall into Jupiter", "shots": []}, 1)[0]["image"],
+                         "3D scene showing: You fall into Jupiter")
+
+    def test_title_and_label_drawn_in_top_safe_zone(self):
+        img = Image.new("RGB", (720, 1280), (0, 0, 0))
+        E.draw_title(img, "What If the Moon Vanished Tonight?", (255, 200, 40))
+        E.draw_label(img, "TIDES", 1.0, (255, 200, 40))
+        top = img.crop((0, 120, 720, 420)).getbbox()
+        self.assertIsNotNone(top)
+        self.assertIsNone(img.crop((0, 900, 720, 1280)).getbbox())   # captions zone left free
+
+    def test_series_rotate(self):
+        prod = E.Explainer3DProduction.__new__(E.Explainer3DProduction)
+        prod.history = {"videos": [{"pillar": "what_if"}, {"pillar": "inside_you"}]}
+        prod.steer, prod.pid = {}, "T"
+        marked = {}
+        prod.mark = lambda st, **kw: marked.update(kw)
+        prod.s = mock.Mock(channel=json.loads((ROOT / "channel.json").read_text()))
+        prod.stage_plan()
+        self.assertEqual(marked["plan"]["content_pillar"], "how_it_works")
+
+    def test_full_3d_pipeline(self):
+        from pipeline import make_short
+        channel = json.loads((ROOT / "channel.json").read_text())
+        self.assertEqual(channel["story_format"]["format"], "explainer3d")
+        settings = Settings(channel=channel, work_dir=self.tmp / "work", output_dir=self.tmp / "output",
+                            cache_dir=self.tmp / "cache", models_dir=ROOT / ".cache" / "models", offline=True)
+        for d in (settings.work_dir, settings.output_dir):
+            d.mkdir(parents=True, exist_ok=True)
+        responses = {**RESPONSES, "comedy_script": SCRIPT_3D, "comedy_revise": SCRIPT_3D, "comedy_metadata": META_3D,
+                     "comedy_check": {"results": [{"scene": i, "ok": True, "problem": ""} for i in range(1, 7)]}}
+        hist = self.tmp / "data" / "en_story.json"
+        topic_history.save({"version": 2, "videos": []}, hist)
+        with mock.patch.object(research, "search", return_value=[F.PAPER]), \
+             mock.patch.object(research, "wikipedia", return_value=[]), \
+             mock.patch.object(research, "crossref_by_doi", return_value=F.PAPER), \
+             mock.patch.object(voice.EdgeEngine, "synth_words", fake_synth_words), \
+             mock.patch.object(comedy, "HIST_EN", hist), \
+             mock.patch.object(topic_history, "PATH", self.tmp / "data" / "history.json"), \
+             mock.patch.object(make_short, "load_config", return_value=load_config(root=self.tmp)):
+            prod = E.Explainer3DProduction("HM-TEST-3D", settings, ReplayLLM(responses),
+                                           steer={"topic": "Spotlight effect", "search_queries": ["spotlight effect"],
+                                                  "hook": "Does everyone see your stain?"})
+            prod.run()
+            d = prod.state["data"]
+        crit = [c["name"] for c in d["qc"]["checks"] if not c["passed"] and c["critical"]]
+        self.assertFalse(crit, crit)
+        board = d["storyboard"]
+        self.assertEqual(sum(len(sc["spec"]["shots"]) for sc in board["scenes"]), 8)   # 1-2 shots per scene
+        self.assertTrue(all(Path(sh["path"]).exists() for sc in board["scenes"] for sh in sc["spec"]["shots"]))
+        self.assertEqual(board["title"], "Does Everyone See Your Stain?")
+        self.assertEqual(d["script"]["story_format"], "explainer3d")
+        self.assertEqual(d["metadata"]["title"], META_3D["title"])
+        self.assertIn("#3danimation", d["metadata"]["hashtags"])
+        self.assertNotIn("stick", d["metadata"]["description"].lower())
+        self.assertLess(d["longest_still_s"], comedy.STILL_LIMIT)
+        self.assertTrue(Path(d["render"]["video"] if "render" in d else d["video"]).exists())
+        self.assertEqual(json.loads(hist.read_text())["videos"][-1]["format"], "explainer3d")
+
+
+if __name__ == "__main__":
+    unittest.main()

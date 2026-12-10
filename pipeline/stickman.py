@@ -261,8 +261,17 @@ def _face(d, c, r, expr: str, t: float, mouth_open: float, blink_seed: int):
                 _arc(d, e, 5 + k * 5, (t * 400 + k * 120) % 360, (t * 400 + k * 120 + 220) % 360, w=4)
         elif expr == "smug":
             _line(d, (e[0] - 10, e[1]), (e[0] + 10, e[1]), w=7)
-        else:
-            _circle(d, e, 8, fill=INK, outline=None)
+        else:  # v2: an eye with a white, a pupil that glances around, and a shine
+            look = 3 * math.sin(t * 0.9 + blink_seed)
+            d.ellipse(((e[0] - 12) * S, (e[1] - 15) * S, (e[0] + 12) * S, (e[1] + 15) * S), fill=(255, 255, 255),
+                      outline=INK, width=int(4 * S))
+            _circle(d, (e[0] + look, e[1] + 2), 8, fill=INK, outline=None)
+            _circle(d, (e[0] + look + 3, e[1] - 2), 3, fill=(255, 255, 255), outline=None)
+        if expr in ("normal", "happy", "smug"):  # v2: relaxed eyebrows
+            _arc(d, (e[0], e[1] - 14), 14, 230, 310, w=5)
+        if expr in ("happy", "smug") or (expr == "normal" and mouth_open > 0.15):  # v2: blush
+            d.ellipse(((e[0] + side * 8 - 14) * S, (e[1] + r * 0.28 - 7) * S, (e[0] + side * 8 + 14) * S,
+                       (e[1] + r * 0.28 + 7) * S), fill=(255, 170, 170))
         if expr == "angry":
             _line(d, (e[0] - 16 * side, e[1] - 26), (e[0] + 12 * side, e[1] - 16), w=6)
         elif expr in ("sad", "scared"):
@@ -277,6 +286,7 @@ def _face(d, c, r, expr: str, t: float, mouth_open: float, blink_seed: int):
         _circle(d, m, 12, fill=INK, outline=None)
     elif expr == "happy":
         d.chord(((m[0] - 24) * S, (m[1] - 20) * S, (m[0] + 24) * S, (m[1] + 14) * S), 0, 180, fill=INK)
+        d.chord(((m[0] - 12) * S, (m[1] + 2) * S, (m[0] + 12) * S, (m[1] + 14) * S), 0, 180, fill=(235, 90, 100))
     elif expr in ("sad", "angry"):
         _arc(d, (m[0], m[1] + 16), 20, 210, 330)
     elif expr == "smug":
@@ -291,7 +301,11 @@ def _face(d, c, r, expr: str, t: float, mouth_open: float, blink_seed: int):
 def _features(d, sk, who: str, t: float, scale: float):
     hx, hy = sk["head"]
     r = HEAD_R * scale
-    if who == "hero":       # the main character: one curl of hair and an orange muffler
+    if who == "hero":       # the main character: spiky hair with his curl, and an orange muffler
+        for k, (dx, ln, ang) in enumerate(((-22, 28, 205), (-4, 34, 182), (16, 28, 158))):  # 180 = straight up
+            base = (hx + dx, hy - r + 6)
+            tip = _add(base, ang + 6 * math.sin(t * 3 + k), ln)
+            _poly(d, [(base[0] - 9, base[1]), (base[0] + 9, base[1]), tip], fill=INK, w=2)
         _arc(d, (hx + 8, hy - r - 14), 16, 180, 420, w=8)
         n = sk["neck"]
         d.rounded_rectangle(((n[0] - 34) * S, (n[1] - 6) * S, (n[0] + 34) * S, (n[1] + 18) * S), radius=10 * S,
@@ -503,6 +517,51 @@ def draw_set(d, name: str, bg: tuple, t: float):
 
 
 # ------------------------------------------------------------------ figure
+# Character look v2 (owner, 2026-12-10: "redesign the stick character, add more features"): same stick limbs and
+# big round head (the Hindi audience knows them), plus clothes in each character's colour, sleeves, round hands,
+# shoes, a ground shadow, bigger eyes with pupils and shine, eyebrows and blush (pipeline/stickman._face).
+OUTFIT = {"hero": (58, 124, 230), "mummy": (214, 64, 130), "papa": (104, 116, 134), "doctor": (236, 238, 244),
+          "dost": (52, 168, 92), "teacher": (140, 92, 204)}
+SKIN = (255, 255, 255)
+SHOE = (46, 46, 58)
+
+
+def _shade(c: tuple, k: float) -> tuple:
+    return tuple(max(0, min(255, int(v * k))) for v in c)
+
+
+def _torso(d, sk: dict, color: tuple, scale: float):
+    """A shirt: a rounded trapezoid from the shoulders to the hips, following the body's lean."""
+    nx, ny = sk["neck"]
+    hx, hy = sk["hip"]
+    vx, vy = nx - hx, ny - hy
+    ln = math.hypot(vx, vy) or 1.0
+    px, py = -vy / ln, vx / ln                     # perpendicular to the spine
+    top, bot = 38 * scale, 27 * scale
+    nx2, ny2 = nx - vx / ln * 6 * scale, ny - vy / ln * 6 * scale   # just under the chin
+    hx2, hy2 = hx + vx / ln * -10 * scale, hy + vy / ln * -10 * scale  # hem a little below the hip joint
+    pts = [(nx2 + px * top, ny2 + py * top), (nx2 - px * top, ny2 - py * top),
+           (hx2 - px * bot, hy2 - py * bot), (hx2 + px * bot, hy2 + py * bot)]
+    d.polygon([(a * S, b * S) for a, b in pts], fill=color, outline=INK, width=int(5 * S))
+
+
+def _limb_arm(d, sk: dict, side: str, w: float, color: tuple, scale: float, sleeve: float = 0.55):
+    sh, el, hn = sk["sh"], sk[side + "e"], sk[side + "h"]
+    _line(d, sh, el, w=w)
+    _line(d, el, hn, w=w)
+    mid = (sh[0] + (el[0] - sh[0]) * sleeve, sh[1] + (el[1] - sh[1]) * sleeve)   # short sleeve
+    _line(d, sh, mid, w=w * 2.1)
+    _line(d, sh, mid, w=w * 2.1 - 8 * scale, fill=color)
+    _circle(d, hn, 12 * scale, fill=SKIN, w=4 * scale)
+
+
+def _shoe(d, foot: tuple, toward: float, scale: float):
+    x, y = foot
+    dx = 10 * scale * (1 if toward >= 0 else -1)
+    d.ellipse(((x - 20 * scale + dx) * S, (y - 12 * scale) * S, (x + 20 * scale + dx) * S, (y + 8 * scale) * S),
+              fill=SHOE, outline=INK, width=int(3 * S))
+
+
 def draw_figure(d, action: str, expr: str, x: float, t: float, who: str = "hero", mouth: float = 0.0,
                 props: list[str] = (), scale: float = 1.0, seed: int = 0, flip: bool = False):
     p = pose_at(action, t)
@@ -523,20 +582,25 @@ def draw_figure(d, action: str, expr: str, x: float, t: float, who: str = "hero"
         for side in (-1, 1):
             _line(d, (hip[0] + side * 60, hip[1] + 30), (hip[0] + side * 60, GROUND), w=10, fill=(120, 80, 50))
     w = LINE * scale
+    color = OUTFIT.get(who, OUTFIT["hero"])
     front = {side for side, (ref, _, _) in tg.items() if ref == "head" and p.get(side + "w", 0) > 0.3}
-    arms = {"l": (("sh", "le"), ("le", "lh")), "r": (("sh", "re"), ("re", "rh"))}
-    bones = [("hip", "neck"), ("hip", "lk"), ("lk", "lf"), ("hip", "rk"), ("rk", "rf")]
+    if p["dy"] < 60:  # soft shadow on the ground (shrinks while jumping)
+        sw = 70 * scale * max(0.5, 1 - p["dy"] / 160)
+        d.ellipse(((sk["hip"][0] - sw) * S, (GROUND - 9) * S, (sk["hip"][0] + sw) * S, (GROUND + 9) * S),
+                  fill=_shade(_BG[0], 0.82))
+    for a, b in (("hip", "lk"), ("lk", "lf"), ("hip", "rk"), ("rk", "rf")):
+        _line(d, sk[a], sk[b], w=w)
+    for foot, knee in (("lf", "lk"), ("rf", "rk")):
+        _shoe(d, sk[foot], sk[foot][0] - sk[knee][0] + (-1 if flip else 1), scale)
     for side in ("l", "r"):
         if side not in front:
-            bones += list(arms[side])
-    for a, b in bones:
-        _line(d, sk[a], sk[b], w=w)
-    _circle(d, sk["head"], HEAD_R * scale, fill=(255, 255, 255), w=w)
+            _limb_arm(d, sk, side, w, color, scale)
+    _torso(d, sk, color, scale)
+    _circle(d, sk["head"], HEAD_R * scale, fill=SKIN, w=w)
     _features(d, sk, who, t, scale)
     _face(d, sk["head"], HEAD_R * scale, expr, t, mouth, seed)
-    for side in sorted(front):
-        for a, b in arms[side]:
-            _line(d, sk[a], sk[b], w=w)
+    for side in sorted(front):  # a hand at the face: a short sleeve so the face stays visible
+        _limb_arm(d, sk, side, w, color, scale, sleeve=0.2)
     if action == "mind_blown":
         k = min(1.0, t / 0.4)
         for j in range(10):

@@ -751,9 +751,13 @@ def main(argv=None) -> int:
         suffix = "-HI"
         steer["content_pillar"] = None if a.group else steer["content_pillar"]
     elif a.group and a.group in (s.channel.get("story_format") or {}).get("slots", []):
-        # the stick-figure curiosity story that works on the Hindi channel, tested in this English slot
-        from .comedy import ComedyProduction as cls
-        L.info(f"area '{a.group}': stick-figure story format")
+        if (s.channel.get("story_format") or {}).get("format") == "explainer3d":
+            # owner, 2026-12-10: the English channel drops stick figures for 3D explainers (pipeline/explainer3d.py)
+            from .explainer3d import Explainer3DProduction as cls
+            L.info(f"area '{a.group}': 3D explainer format")
+        else:  # the stick-figure curiosity story that works on the Hindi channel
+            from .comedy import ComedyProduction as cls
+            L.info(f"area '{a.group}': stick-figure story format")
         steer["content_pillar"] = None
     for i in range(count if not a.resume else 1):
         pid = ids[0] if ids else new_production_id(s.work_dir) + suffix
