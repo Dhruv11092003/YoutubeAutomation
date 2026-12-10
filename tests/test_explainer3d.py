@@ -110,6 +110,8 @@ class Explainer3DTest(unittest.TestCase):
             prod.run()
             d = prod.state["data"]
         crit = [c["name"] for c in d["qc"]["checks"] if not c["passed"] and c["critical"]]
+        pace = next(c for c in d["qc"]["checks"] if c["name"] == "visual_pace")
+        self.assertTrue(pace["passed"], pace)  # counts the cuts inside scenes, not just scenes
         self.assertFalse(crit, crit)
         board = d["storyboard"]
         self.assertEqual(sum(len(sc["spec"]["shots"]) for sc in board["scenes"]), 8)   # 1-2 shots per scene
