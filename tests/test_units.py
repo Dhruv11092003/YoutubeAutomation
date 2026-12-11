@@ -343,6 +343,8 @@ class TestHindiQualityGates(unittest.TestCase):
         self.assertIn("Devanagari", probs)
         self.assertIn("filler", probs)
         self.assertIn("not a question", probs)
+        sci = good[:3] + [{"narration": "गरम तेल में मेलार्ड रिएक्शन शुरू होता है", "reaction": ""}] + good[4:]
+        self.assertIn("मेलार्ड", " ".join(C.lint_script(sci)))   # science names in Devanagari (samosa Short)
 
     def test_title_drops_hero_name(self):
         from pipeline import comedy as C

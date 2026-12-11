@@ -1,0 +1,28 @@
+name: Backup start
+# GitHub runs only some scheduled starts (December 2026: about 2 of the 8 daily "Daily Short" starts happened, and on
+# 2026-12-11 no Hindi Short was made). This tiny job, on its own timers, starts the day's chain when a Short is still
+# missing. It takes a few seconds (about 1 billed minute) and stays inside the Actions budget guard in next_slot.py.
+on:
+  schedule:
+    - cron: "47 8 * * *"     # 14:17 IST: just after Hindi may be made (channels/hi.json make_after_utc 08:15)
+    - cron: "53 11 * * *"    # 17:23 IST
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write             # start the Daily Short workflow
+jobs:
+  kick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the Daily Short chain if a Short is still missing today
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          busy=$(gh run list --workflow daily-short.yml --status in_progress --json databaseId --jq 'length')
+          next=$(python3 tools/next_slot.py)
+          echo "still missing today: $next (Daily Short runs in progress: $busy)"
+          if [ "$next" != "none" ] && [ "$busy" = "0" ]; then
+            gh workflow run daily-short.yml --ref main -f auto=true -f depth=1
+          fi
