@@ -118,6 +118,10 @@ its place; the best Shorts in this niche are 24-32 seconds):
 - Spoken Hindustani exactly as young Indians talk with friends. Write EVERYTHING in Devanagari; NO English words in
   Latin letters. No technical or textbook words (e.g. हिप्पोकैम्पस, न्यूरॉन, कॉर्टेक्स, दीर्घकालिक, प्रभावित): explain
   it the way you would to a younger brother. A simple everyday comparison is fine if it is clearly a comparison.
+- NEVER a scientific name, even if the fact contains one and even in Devanagari (no मेलार्ड, मेलानोइडिन,
+  फैरिंगोटिम्पैनिक ट्यूब, एंजाइम, रिफ्लेक्स...): say what it DOES. A fact counts as said when its meaning is there
+  ("गरम तेल में आटे की चीनी और प्रोटीन मिलकर भूरे और खुशबूदार हो जाते हैं", not "मेलार्ड रिएक्शन होता है").
+- Say the answer ONCE, clearly, then move on; never repeat the same point in other words.
 - Every verified fact appears once, said PLAINLY and completely in one scene (so a viewer could repeat it to a
   friend), in a scene whose "fact" is its id (F1, F2...). Never replace the fact with a different scientific idea,
   and never leave it half-said. Scenes without a fact are story beats or reactions, never a factual-sounding claim.
@@ -152,7 +156,8 @@ FACTS:
 SCENES:
 {scenes}
 For every scene answer: if it has a fact id, does the Hindi line state that fact correctly WITHOUT adding numbers,
-details or stronger claims? If it has no fact id, is it only a story beat or reaction (not something a viewer
+details or stronger claims? Saying the fact's MEANING in plain everyday words without its scientific name is
+correct: never ask for the scientific or technical term. If it has no fact id, is it only a story beat or reaction (not something a viewer
 would take as a real fact)? A simple everyday comparison that is clearly a comparison is fine. Also flag anything
 unkind, unsafe or adult.
 Return JSON {{"results": [{{"scene": <number>, "ok": true, "problem": ""}}]}}"""
@@ -200,6 +205,7 @@ Return JSON {{"answers": true, "answer_plain": "<the answer in one everyday sent
 REVISE_PROMPT = """Improve this Hindi stick-figure Shorts script (interesting first, humour only where natural). Keep the same JSON format and the same verified facts
 (never add a new fact, number or detail). Apply these fixes:
 {fixes}
+- Plain spoken words only: replace every scientific or technical name (in any script) with what it does.
 VERIFIED FACTS:
 {facts}
 SCRIPT JSON:
@@ -501,7 +507,10 @@ def clean_script(raw: dict, n_facts: int) -> list[dict]:
 
 
 JARGON_HI = ("हिप्पोकैम्पस", "हिप्पोकैंपस", "कॉर्टेक्स", "न्यूरॉन", "रिसेप्टर", "मेटाबॉलिज़्म", "दीर्घकालिक", "प्रभावित",
-             "संरचना", "प्रक्रिया", "अनुसंधान", "उत्तेजना", "तंत्रिका")
+             "संरचना", "प्रक्रिया", "अनुसंधान", "उत्तेजना", "तंत्रिका",
+             # science names that reached viewers anyway (Dec 2026)
+             "मेलार्ड", "मैलार्ड", "मेलानोइड", "मेलानॉइड", "फैरिंगो", "फेरिंगो", "यूस्टेशियन", "रिफ्लेक्स", "एंजाइम",
+             "रिएक्शन", "न्यूरोट्रांसमीटर", "डोपामाइन", "सेरोटोनिन")
 FILLER_HI = ("पर ऐसा क्यों", "तो फिर", "समझ नहीं आता", "चलो जानते हैं", "जानते हैं क्यों")
 FILLER_EN = ("but why", "let's find out", "so what's going on", "here's why")
 UNEARNED_HI = ("पास हो गया", "पास हो गई", "सब ठीक हो गया", "टॉप कर", "जीत गया", "हमेशा खुश")
@@ -633,6 +642,8 @@ class ComedyProduction(Production):
         cands.sort(key=score, reverse=True)
         best = None
         for c in cands[:5]:  # check that research exists BEFORE choosing (an unresearchable topic wasted a whole try)
+            if self._is_repeat(c):
+                continue
             if researchable(c):
                 best = c
                 break
@@ -645,6 +656,21 @@ class ComedyProduction(Production):
                  "sensitivity": "none", "score": round(score(best), 1)}
         L.info(f"[{self.pid}] comedy topic: {topic['topic']} ({topic['hook_hi']}) score {topic['score']}")
         self.mark("topic", topic=topic)
+
+    def _is_repeat(self, cand: dict) -> bool:
+        """A topic too close in meaning to an earlier video (Dec 11: the doorway-effect topic was made again, 0.95
+        similar to a Nov 22 Short, and the repeat was only caught after the whole video was made)."""
+        try:
+            rep = topic_history.similarity_report({"production_id": self.pid, "topic": cand["topic"],
+                                                   "angle": cand.get("angle", "")}, self.history,
+                                                  self.llm if hasattr(self.llm, "client") else None)
+        except Exception as exc:  # the final originality check still runs
+            L.warning(f"[{self.pid}] topic repeat check unavailable: {str(exc)[:120]}")
+            return False
+        dup = [d for d in rep["duplicates"] if d.startswith("topic")]
+        if dup:
+            L.info(f"[{self.pid}] skipped topic (repeat: {dup[0]}): {cand['topic'][:90]}")
+        return bool(dup)
 
     def _next_topic(self, reason: str) -> bool:
         attempts = self.state.setdefault("topic_attempts", [])

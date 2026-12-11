@@ -343,6 +343,8 @@ class TestHindiQualityGates(unittest.TestCase):
         self.assertIn("Devanagari", probs)
         self.assertIn("filler", probs)
         self.assertIn("not a question", probs)
+        sci = good[:3] + [{"narration": "गरम तेल में मेलार्ड रिएक्शन शुरू होता है", "reaction": ""}] + good[4:]
+        self.assertIn("मेलार्ड", " ".join(C.lint_script(sci)))   # science names in Devanagari (samosa Short)
 
     def test_title_drops_hero_name(self):
         from pipeline import comedy as C
@@ -1042,6 +1044,21 @@ class TestMotionAndPlates(unittest.TestCase):
         with mock.patch("pipeline.comedy.STATS", d / "s.json"):
             self.assertEqual(comedy.watch_seconds(True), 18.0)
             self.assertIsNone(comedy.watch_seconds(False))
+
+class TestTopicRepeat(unittest.TestCase):
+    def test_repeat_topic_is_skipped_before_research(self):
+        from unittest import mock
+        from pipeline import comedy as C
+        prod = C.ComedyProduction.__new__(C.ComedyProduction)
+        prod.pid, prod.history, prod.llm = "P", {"videos": []}, object()
+        dup = {"duplicates": ["topic too similar to HM-20261122-70-HI (0.95 >= 0.86)"]}
+        with mock.patch.object(C.topic_history, "similarity_report", return_value=dup):
+            self.assertTrue(prod._is_repeat({"topic": "The doorway effect"}))
+        with mock.patch.object(C.topic_history, "similarity_report", return_value={"duplicates": ["hook too similar"]}):
+            self.assertFalse(prod._is_repeat({"topic": "Why soap bubbles shine"}))
+        with mock.patch.object(C.topic_history, "similarity_report", side_effect=RuntimeError("down")):
+            self.assertFalse(prod._is_repeat({"topic": "x"}))   # never blocks; the final check still runs
+
 
 class TestOriginalityStructure(unittest.TestCase):
     def test_positional_beats_are_not_a_repeat(self):

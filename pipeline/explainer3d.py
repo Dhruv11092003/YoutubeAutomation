@@ -362,7 +362,7 @@ class Explainer3DProduction(C.ComedyProduction):
             raise RuntimeError("no topic candidates")
         score = lambda c: 1.4 * float(c.get("curious", 5)) + float(c.get("relatable", 5)) + float(c.get("researchable", 5))
         cands.sort(key=score, reverse=True)
-        best = next((c for c in cands[:5] if researchable_any(c)), None)
+        best = next((c for c in cands[:5] if not self._is_repeat(c) and researchable_any(c)), None)
         if best is None:
             raise TopicRejected("none of the proposed topics has research or an encyclopedia article")
         topic = {"topic": best["topic"], "angle": best.get("angle", ""), "hook_hi": best.get("hook_hi", ""),
