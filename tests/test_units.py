@@ -1045,6 +1045,21 @@ class TestMotionAndPlates(unittest.TestCase):
             self.assertEqual(comedy.watch_seconds(True), 18.0)
             self.assertIsNone(comedy.watch_seconds(False))
 
+class TestTopicRepeat(unittest.TestCase):
+    def test_repeat_topic_is_skipped_before_research(self):
+        from unittest import mock
+        from pipeline import comedy as C
+        prod = C.ComedyProduction.__new__(C.ComedyProduction)
+        prod.pid, prod.history, prod.llm = "P", {"videos": []}, object()
+        dup = {"duplicates": ["topic too similar to HM-20261122-70-HI (0.95 >= 0.86)"]}
+        with mock.patch.object(C.topic_history, "similarity_report", return_value=dup):
+            self.assertTrue(prod._is_repeat({"topic": "The doorway effect"}))
+        with mock.patch.object(C.topic_history, "similarity_report", return_value={"duplicates": ["hook too similar"]}):
+            self.assertFalse(prod._is_repeat({"topic": "Why soap bubbles shine"}))
+        with mock.patch.object(C.topic_history, "similarity_report", side_effect=RuntimeError("down")):
+            self.assertFalse(prod._is_repeat({"topic": "x"}))   # never blocks; the final check still runs
+
+
 class TestOriginalityStructure(unittest.TestCase):
     def test_positional_beats_are_not_a_repeat(self):
         from unittest import mock

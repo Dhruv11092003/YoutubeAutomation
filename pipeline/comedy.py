@@ -642,6 +642,8 @@ class ComedyProduction(Production):
         cands.sort(key=score, reverse=True)
         best = None
         for c in cands[:5]:  # check that research exists BEFORE choosing (an unresearchable topic wasted a whole try)
+            if self._is_repeat(c):
+                continue
             if researchable(c):
                 best = c
                 break
@@ -654,6 +656,21 @@ class ComedyProduction(Production):
                  "sensitivity": "none", "score": round(score(best), 1)}
         L.info(f"[{self.pid}] comedy topic: {topic['topic']} ({topic['hook_hi']}) score {topic['score']}")
         self.mark("topic", topic=topic)
+
+    def _is_repeat(self, cand: dict) -> bool:
+        """A topic too close in meaning to an earlier video (Dec 11: the doorway-effect topic was made again, 0.95
+        similar to a Nov 22 Short, and the repeat was only caught after the whole video was made)."""
+        try:
+            rep = topic_history.similarity_report({"production_id": self.pid, "topic": cand["topic"],
+                                                   "angle": cand.get("angle", "")}, self.history,
+                                                  self.llm if hasattr(self.llm, "client") else None)
+        except Exception as exc:  # the final originality check still runs
+            L.warning(f"[{self.pid}] topic repeat check unavailable: {str(exc)[:120]}")
+            return False
+        dup = [d for d in rep["duplicates"] if d.startswith("topic")]
+        if dup:
+            L.info(f"[{self.pid}] skipped topic (repeat: {dup[0]}): {cand['topic'][:90]}")
+        return bool(dup)
 
     def _next_topic(self, reason: str) -> bool:
         attempts = self.state.setdefault("topic_attempts", [])
