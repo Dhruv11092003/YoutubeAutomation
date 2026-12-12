@@ -48,6 +48,9 @@ SERIES = {
                     "trick behind everyday American things (elevators, microwaves, airplane toilets, self-checkout, "
                     "why Costco's hot dog is still $1.50, why hotels skip the 13th floor), explained, never money advice",
 }
+# Owner 2026-12-12: favour 'inside you' and 'what if'; 'how it works' scripts came out dry and technical and were
+# rejected by the editor (airplane toilet, drive-through speakers), so it runs about once in seven Shorts.
+SERIES_WEIGHT = {"what_if": 1.0, "inside_you": 1.0, "how_it_works": 0.25}
 # Picture directions the narrator must never read out (run 48535510841: "A 3-D cutaway shows ...").
 STAGE_WORDS = re.compile(r"\b(cut-?away|camera|close-?up|zoom(s|ed)? (in|out)|3[\s\-\u2010-\u2014]?d\b|on screen|"
                          r"the (scene|shot|picture|animation|frame) |we see|(shows?|showing) (a|an|the) )", re.I)
@@ -375,9 +378,10 @@ class Explainer3DProduction(C.ComedyProduction):
         ch = self.s.channel
         recent = [v.get("pillar") for v in self.history["videos"] if v.get("pillar") in SERIES][-6:]
         last = lambda s: max((i for i, x in enumerate(recent) if x == s), default=-1)
-        # rotate: the series made least lately, then the one made longest ago
+        # rotate by weight: the series made least lately (for its weight), then the one made longest ago
         series = (self.steer.get("content_pillar") if self.steer.get("content_pillar") in SERIES
-                  else min(SERIES, key=lambda s: (recent.count(s), last(s), random.random())))
+                  else min(SERIES, key=lambda s: ((recent.count(s) + 1) / SERIES_WEIGHT.get(s, 1.0), last(s),
+                                                  random.random())))
         cfg = ch.get("story_format") or {}
         plan = {"content_pillar": series, "narration_voice": ch["voice"]["primary"],
                 "narration_target_wpm": ch["voice"]["target_wpm"], "pause_style": "tight",

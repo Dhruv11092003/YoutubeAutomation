@@ -111,7 +111,24 @@ class Explainer3DTest(unittest.TestCase):
         prod.mark = lambda st, **kw: marked.update(kw)
         prod.s = mock.Mock(channel=json.loads((ROOT / "channel.json").read_text()))
         prod.stage_plan()
-        self.assertEqual(marked["plan"]["content_pillar"], "how_it_works")
+        self.assertEqual(marked["plan"]["content_pillar"], "what_if")  # favoured series, the one made longest ago
+        prod.history = {"videos": [{"pillar": "what_if"}, {"pillar": "inside_you"}, {"pillar": "how_it_works"}]}
+        picks = []
+        for _ in range(7):  # 'inside you' and 'what if' are favoured; 'how it works' about once in seven
+            prod.stage_plan()
+            picks.append(marked["plan"]["content_pillar"])
+            prod.history["videos"].append({"pillar": picks[-1]})
+        self.assertLessEqual(picks.count("how_it_works"), 1)
+        self.assertGreaterEqual(min(picks.count("what_if"), picks.count("inside_you")), 3)
+
+    def test_rejected_topic_blocked_for_a_week(self):
+        import datetime as dt
+        h = {"rejected_at": [{"topic": "Airplane toilet vacuum flush", "at": "2026-12-12"}], "rejected": []}
+        today = dt.date(2026, 12, 13)
+        self.assertTrue(comedy.recently_rejected("Airplane toilet vacuum flush", h, today))
+        self.assertTrue(comedy.recently_rejected("Airplane toilet vacuum flushing", h, today))
+        self.assertFalse(comedy.recently_rejected("Why do you get goosebumps", h, today))
+        self.assertFalse(comedy.recently_rejected("Airplane toilet vacuum flush", h, dt.date(2026, 12, 25)))
 
     def test_full_3d_pipeline(self):
         from pipeline import make_short
