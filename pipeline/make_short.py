@@ -763,7 +763,11 @@ def main(argv=None) -> int:
         from .comedy import ComedyProduction as cls
         suffix = "-HI"
         steer["content_pillar"] = None if a.group else steer["content_pillar"]
-    elif a.group and a.group in (s.channel.get("story_format") or {}).get("slots", []):
+    elif (a.group and a.group in (s.channel.get("story_format") or {}).get("slots", [])) or (
+            (s.channel.get("story_format") or {}).get("format") == "explainer3d" and not a.group
+            and not a.storytelling_format):
+        # the English channel is 3D-only (owner 2026-12-10): a manual run without an area must not fall back to
+        # the old stock-footage format
         if (s.channel.get("story_format") or {}).get("format") == "explainer3d":
             # owner, 2026-12-10: the English channel drops stick figures for 3D explainers (pipeline/explainer3d.py)
             from .explainer3d import Explainer3DProduction as cls

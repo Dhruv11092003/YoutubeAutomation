@@ -112,6 +112,9 @@ its place; the best Shorts in this niche are 24-32 seconds):
 - Scene 1 is the HOOK, max 8 words: ask the viewer the question directly, about THEIR OWN life ("तुम्हें ... क्यों
   ...?" / "... पर ... क्यों होता है?"), while the picture shows {hero} in that moment. No greeting, no
   "क्या आप जानते हैं", no setup before the question.
+- Scene 2 puts {hero} BY NAME into ONE concrete everyday moment where the question happens: where he is and what
+  he is doing ("चिंटू बस पकड़ने के लिए भाग रहा था..."). Every later scene stays in that same moment, so the viewer
+  always sees who, where and what. Never a character or setting that appears for the first time later.
 - Ask the question ONCE (in scene 1). No filler lines such as "पर ऐसा क्यों?", "तो फिर?", "समझ नहीं आता",
   "चलो जानते हैं".
 - Start answering by scene 3 at the latest (the first verified fact), never save the whole answer for the end.
@@ -525,6 +528,9 @@ def lint_script(scenes: list[dict]) -> list[str]:
         out.append(f"Use 6-8 scenes (now {len(scenes)}).")
     if texts and len(texts[0].split()) > 10:
         out.append("Scene 1 (the hook) must be at most 8 words: the viewer's question, nothing before it.")
+    if not english() and len(texts) >= 3 and not any("चिंटू" in t for t in texts[:2]):
+        out.append("Scene 2 must put चिंटू (by name) in one concrete moment: where he is and what he is doing; "
+                   "the story stays in that moment.")
     if len(texts) >= 4 and not any(sc.get("fact") for sc in scenes[:3]) and any(sc.get("fact") for sc in scenes):
         out.append("Give the first verified fact by scene 3; viewers leave if the answer is held back.")
     unearned = UNEARNED_EN if english() else UNEARNED_HI
