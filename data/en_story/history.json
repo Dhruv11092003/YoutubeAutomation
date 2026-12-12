@@ -472388,6 +472388,23 @@
   "Espresso Machine Crema Formation",
   "Airplane toilet vacuum flush",
   "Drive‑through order speakers",
-  "Airplane window pressure equalization"
+  "Airplane window pressure equalization",
+  "Tinnitus after loud concert",
+  "Limb falling asleep (paresthesia)",
+  "A sneeze can travel over 100 mph"
+ ],
+ "rejected_at": [
+  {
+   "topic": "Tinnitus after loud concert",
+   "at": "2026-12-12"
+  },
+  {
+   "topic": "Limb falling asleep (paresthesia)",
+   "at": "2026-12-12"
+  },
+  {
+   "topic": "A sneeze can travel over 100 mph",
+   "at": "2026-12-12"
+  }
  ]
 }
