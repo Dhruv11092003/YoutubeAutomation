@@ -964,6 +964,8 @@ class ComedyProduction(Production):
             stickman.render_scene(spec, dur, rel, out, i, seed=seed, reaction_at=react_at)
             clips.append(out)
             sc["duration"], sc["rendered"] = round(dur, 3), True
+            # the camera cuts inside the scene count as picture changes for the visual-pace check
+            sc["cuts"] = len(stickman.shot_plan(dur, i, seed, bool(spec.get("with")), bool(spec.get("objects"))))
         joined = scene_render.concat(clips, self.dir / "joined.mp4")
         vdur = float(video_editor.probe(joined)["format"]["duration"])
         if abs(vdur - nar["duration"]) > 0.25:
