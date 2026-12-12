@@ -373,7 +373,11 @@ class TestHindiQualityGates(unittest.TestCase):
         class Groq:
             name = "groq"
 
-            def complete(self, *a):
+            def complete(self, *a, only=None, **k):
+                if only:  # the strong fallback asks only for Groq's large models; they are busy here
+                    assert not any("gpt-oss" in o for o in only)
+                    used.append(("groq-large", None))
+                    raise LLM.LLMUnavailable("groq: busy")
                 used.append(("groq", None))
                 return '{"ok": true}'
 
@@ -383,7 +387,8 @@ class TestHindiQualityGates(unittest.TestCase):
         with mock.patch.object(LLM, "CACHE", Path(tempfile.mkdtemp())), mock.patch.object(LLM.time, "sleep"):
             with self.assertRaises(LLM.StrongModelUnavailable):
                 r.generate("x", purpose="comedy_script", cache=False)
-            self.assertEqual(used, [("gemini", False)] * 3)            # waited and retried; never the backup
+            self.assertEqual([u for u in used if u[0] == "gemini"], [("gemini", False)] * 3)   # waited and retried
+            self.assertNotIn(("groq", None), used)                     # never the weak backup
             used.clear()
             from pipeline import lang as _lang
             with mock.patch.object(_lang, "is_english", return_value=True), \
@@ -416,8 +421,10 @@ class TestHindiQualityGates(unittest.TestCase):
         class Groq:
             name = "groq"
 
-            def complete(self, *a, **k):
-                raise AssertionError("the weak backup must never write Hindi scripts")
+            def complete(self, *a, only=None, **k):
+                if not only or any("gpt-oss" in o for o in only):
+                    raise AssertionError("the weak backup must never write Hindi scripts")
+                raise LLM.LLMUnavailable("groq: busy")
 
         g = Gem()
         r = LLM.Router.__new__(LLM.Router)
@@ -1044,6 +1051,25 @@ class TestMotionAndPlates(unittest.TestCase):
         with mock.patch("pipeline.comedy.STATS", d / "s.json"):
             self.assertEqual(comedy.watch_seconds(True), 18.0)
             self.assertIsNone(comedy.watch_seconds(False))
+
+class TestEditorialBar(unittest.TestCase):
+    def test_channel_editorial_bar(self):
+        from types import SimpleNamespace
+        from pipeline import comedy as C
+        from pipeline.llm import ReplayLLM
+        review = {"story_one_line": "s", "answer_one_line": "a", "confusing_lines": [],
+                  "scores": {k: 3.6 for k in ("hook", "story", "clarity", "fact", "relatable", "ending")}}
+        prod = C.ComedyProduction.__new__(C.ComedyProduction)
+        prod.llm = ReplayLLM({"comedy_review": review})
+        scenes = [{"speaker": "narrator", "action": "talk", "narration": "x", "reaction": ""}] * 6
+        prod.s = SimpleNamespace(channel={})
+        self.assertFalse(prod._review(scenes)["passed"])                       # default bar 4.2
+        prod.s = SimpleNamespace(channel={"editorial_bar": {"min_average": 3.5, "min_score": 3}})
+        self.assertTrue(prod._review(scenes)["passed"])                        # Hindi bar 3.5
+        self.assertFalse(prod._review(scenes, ["Scene 2: jargon"])["passed"])  # lint stays a hard check
+        hi = json.loads((Path(__file__).resolve().parent.parent / "channels" / "hi.json").read_text(encoding="utf-8"))
+        self.assertEqual(hi["editorial_bar"]["min_average"], 3.5)
+
 
 class TestTopicRepeat(unittest.TestCase):
     def test_repeat_topic_is_skipped_before_research(self):

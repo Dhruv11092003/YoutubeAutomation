@@ -753,11 +753,16 @@ class ComedyProduction(Production):
         r = self.llm.json(self.prompt("REVIEW_PROMPT").format(script=txt, **lang_args), temperature=0.2, purpose="comedy_review")
         sc_ = {k: float(v) for k, v in (r.get("scores") or {}).items() if isinstance(v, (int, float))}
         avg = sum(sc_.values()) / len(sc_) if sc_ else 0.0
-        low = [k for k, v in sc_.items() if v < 4]
         confusing = [c for c in (r.get("confusing_lines") or []) if str(c).strip()]
         lint = lint or []
-        # Owner, 2026-11-21: only clearly good scripts may go public on their own.
-        passed = (len(sc_) >= 6 and avg >= 4.2 and not low and not confusing and not lint
+        # Owner, 2026-11-21: only clearly good scripts may go public on their own. Owner, 2026-12-12: the bar is set per
+        # channel ("editorial_bar" in its config): Hindi 3.5, because Shorts the strict 4.2 bar failed got as many views
+        # as the ones it passed (median 356 vs 396); facts, safety, originality and lint stay hard checks.
+        bar = (getattr(getattr(self, "s", None), "channel", None) or {}).get("editorial_bar", {})
+        min_avg, min_one = float(bar.get("min_average", 4.2)), float(bar.get("min_score", 4))
+        low = [k for k, v in sc_.items() if v < min_one]
+        passed = (len(sc_) >= 6 and avg >= min_avg and not low and len(confusing) <= int(bar.get("max_confusing", 0))
+                  and not lint
                   and bool(str(r.get("story_one_line", "")).strip()) and bool(str(r.get("answer_one_line", "")).strip()))
         fixes = list(r.get("fixes") or [])[:5] + lint
         if confusing:
@@ -863,6 +868,10 @@ class ComedyProduction(Production):
                   "word_count": words(text), "examples": [], "editor_note": ed.get("biggest_problem", "")}
         script["outline"] = outline
         script["answer"] = answer
+        if not ed["passed"] and (getattr(getattr(self, "s", None), "channel", None) or {}).get("reject_before_render", True):
+            # Owner, 2026-12-12: no Actions minutes on pictures and rendering for a script that cannot be published
+            from .make_short import TopicRejected
+            raise TopicRejected(f"script below the editorial bar after revisions: {ed.get('biggest_problem', '')[:200]}")
         self.mark("script", script=script, fact=fact.to_dict(), editorial=ed, script_attempts=attempts,
                   sources=[s.to_dict() for s in fact.sources])
 

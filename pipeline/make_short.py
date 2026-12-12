@@ -174,7 +174,12 @@ class Production:
                     break
                 except TopicRejected as exc:
                     if not self._next_topic(str(exc)):
-                        raise
+                        # every topic was rejected BEFORE any picture or render (no Actions minutes spent on a video
+                        # that could not be published); the slot is tried again at a later start if attempts remain
+                        self.state["rejected"] = str(exc)[:500]
+                        self.save()
+                        L.warning(f"[{self.pid}] rejected before rendering: {str(exc)[:200]}")
+                        return {"production_id": self.pid, "status": "rejected", "reason": str(exc)[:300]}
             return {"production_id": self.pid, "status": self.d.get("final_status"), "dir": str(self.dir),
                     "youtube": self.d.get("youtube", {}).get("studio") or self.d.get("youtube", {}).get("status")}
         except Postponed as exc:
