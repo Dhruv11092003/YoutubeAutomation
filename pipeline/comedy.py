@@ -460,6 +460,27 @@ def history() -> dict:
     return topic_history.load(hist_path())
 
 
+REJECT_BLOCK_DAYS = 7
+
+
+def recently_rejected(topic: str, hist: dict, today=None) -> bool:
+    """True when ``topic`` (or a near copy) was rejected in the last week. The model was told to avoid rejected
+    topics, but still proposed 'Airplane toilet vacuum flush' again the same day (2026-12-12)."""
+    from .source_manager import title_similarity
+    today = today or datetime.now(timezone.utc).date()
+    recent = [r["topic"] for r in hist.get("rejected_at", [])
+              if isinstance(r, dict) and r.get("topic") and _days_since(r.get("at"), today) <= REJECT_BLOCK_DAYS]
+    recent += [t for t in hist.get("rejected", [])[-10:] if isinstance(t, str)]  # older entries carry no date
+    return any(title_similarity(topic, t) >= 0.75 for t in recent if t)
+
+
+def _days_since(day: str | None, today) -> int:
+    try:
+        return (today - datetime.fromisoformat(str(day)).date()).days
+    except ValueError:
+        return 999
+
+
 def posting_time_ist(channel: dict) -> str:
     tz = ZoneInfo("Asia/Kolkata")
     now = datetime.now(timezone.utc).astimezone(tz)
@@ -666,6 +687,9 @@ class ComedyProduction(Production):
     def _is_repeat(self, cand: dict) -> bool:
         """A topic too close in meaning to an earlier video (Dec 11: the doorway-effect topic was made again, 0.95
         similar to a Nov 22 Short, and the repeat was only caught after the whole video was made)."""
+        if recently_rejected(cand.get("topic", ""), self.history):
+            L.info(f"[{self.pid}] skipped topic (rejected in the last {REJECT_BLOCK_DAYS} days): {cand['topic'][:90]}")
+            return True
         try:
             rep = topic_history.similarity_report({"production_id": self.pid, "topic": cand["topic"],
                                                    "angle": cand.get("angle", "")}, self.history,
@@ -681,12 +705,17 @@ class ComedyProduction(Production):
     def _next_topic(self, reason: str) -> bool:
         attempts = self.state.setdefault("topic_attempts", [])
         attempts.append({"topic": self.d.get("topic", {}).get("topic"), "reason": reason[:500]})
+        if not self.d.get("topic", {}).get("steered") and self.d.get("topic", {}).get("topic"):
+            # remembered with the date (also the last attempt), so the topic is not proposed again for a week
+            h = history()
+            name = self.d["topic"]["topic"]
+            h.setdefault("rejected", []).append(name)
+            h.setdefault("rejected_at", []).append({"topic": name, "at": datetime.now(timezone.utc).date().isoformat()})
+            h["rejected_at"] = h["rejected_at"][-200:]
+            topic_history.save(h, hist_path())
+            self.history = h
         if self.d.get("topic", {}).get("steered") or len(attempts) >= self.s.channel["production"].get("max_topic_attempts", 3):
             return False
-        h = history()
-        h.setdefault("rejected", []).append(self.d.get("topic", {}).get("topic"))
-        topic_history.save(h, hist_path())
-        self.history = h
         self.state["done"] = [st for st in self.state["done"] if st == "plan"]
         for k in ("topic", "sources", "research_credibility", "script", "fact", "editorial", "script_attempts"):
             self.d.pop(k, None)
