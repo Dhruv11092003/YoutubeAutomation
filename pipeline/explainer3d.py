@@ -16,6 +16,7 @@ Wikipedia and fact-checked, a story outline, a script that is linted and reviewe
 from __future__ import annotations
 
 import math
+import os
 import random
 import re
 import subprocess
@@ -29,6 +30,7 @@ from . import asset_manager as AM
 from . import audio_processor as AP
 from . import brand_system as B
 from . import comedy as C
+from . import depth_parallax as DP
 from . import log, research, scene_render, subtitles, video_editor
 from .make_short import TopicRejected, slug
 from .source_manager import Source, merge, title_similarity
@@ -261,6 +263,44 @@ def draw_label(frame: Image.Image, label: str, t: float, accent: tuple) -> None:
     d.text((RW / 2, y + pad * 0.8), label, font=f, fill=(14, 17, 22, int(255 * k)), anchor="ma")
 
 
+PICTURE_CHECK = """This picture will be on screen while the narrator of a science Short says: "{narration}"
+It was meant to show: "{intended}"
+Judge it like a strict video editor. Does it clearly show the thing being said, correctly? Mark it down for: the wrong
+object or process, something scientifically wrong or misleading, garbled or fake text and labels, broken anatomy
+(extra fingers, melted faces), or anything disturbing. Return JSON {{"score": 0-10, "problem": "<short, or empty>",
+"better_prompt": "<one sentence describing the picture that WOULD show the line correctly, no text in the image>"}}"""
+MATCH_OK = 6.0  # a picture scoring below this is redrawn once, then swapped or flagged
+
+
+def picture_score(llm, path: Path, narration: str, intended: str) -> dict | None:
+    """Free Gemini vision check: does this picture show what is being said? None when no vision model answers
+    (the video is then made exactly as before)."""
+    if llm is None or not hasattr(llm, "client"):
+        return None
+    try:
+        import json as _j
+        from google.genai import types
+        data = Path(path).read_bytes()
+        mime = "image/png" if str(path).lower().endswith(".png") else "image/jpeg"
+        for model in list(getattr(llm, "fast_models", None) or getattr(llm, "models", []))[:3]:
+            try:
+                r = llm.client.models.generate_content(
+                    model=model, contents=[types.Part.from_bytes(data=data, mime_type=mime),
+                                           PICTURE_CHECK.format(narration=narration, intended=intended)],
+                    config=types.GenerateContentConfig(response_mime_type="application/json", temperature=0))
+                out = _j.loads(r.text)
+                out = out[0] if isinstance(out, list) and out else out
+                return {"score": float(out.get("score", 0)), "problem": str(out.get("problem", ""))[:200],
+                        "better_prompt": str(out.get("better_prompt", ""))[:300]}
+            except Exception as exc:
+                if any(c in str(exc) for c in ("429", "404", "503", "RESOURCE_EXHAUSTED")):
+                    continue
+                raise
+    except Exception as exc:
+        L.info(f"picture check skipped: {str(exc)[:120]}")
+    return None
+
+
 def render_shot(img_path: Path, seconds: float, out: Path, idx: int, move: str, title: str, label: str,
                 accent: tuple, flash: bool) -> Path:
     """One shot: slow camera move over the 3D render (never a still frame), title card, label, flash on the cut."""
@@ -271,6 +311,7 @@ def render_shot(img_path: Path, seconds: float, out: Path, idx: int, move: str, 
     scale = max(RW * pad / img.width, RH * pad / img.height)
     big = img.resize((int(img.width * scale), int(img.height * scale)), Image.LANCZOS)
     m = min(big.width / (RW * pad), big.height / (RH * pad))
+    cam = DP.DepthCamera.for_image(big) if os.environ.get("HM_PARALLAX", "1") != "0" else None
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{RW}x{RH}", "-r", str(FPS),
            "-i", "-", "-vf", f"scale={B.W}:{B.H}:flags=lanczos,format=yuv420p", "-frames:v", str(n),
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-r", str(FPS), str(out)]
@@ -291,7 +332,10 @@ def render_shot(img_path: Path, seconds: float, out: Path, idx: int, move: str, 
                 cx -= rx * (2 * e - 1)
             elif move == "tilt_up":
                 cy += ry * (1 - 2 * e)
-            frame = big.resize((RW, RH), Image.BILINEAR, box=(cx - vw / 2, cy - vh / 2, cx + vw / 2, cy + vh / 2))
+            box = (cx - vw / 2, cy - vh / 2, cx + vw / 2, cy + vh / 2)
+            frame = big.resize((RW, RH), Image.BILINEAR, box=box)
+            if cam is not None:  # 2.5D depth on the bare picture, before any text is drawn on it
+                frame = cam.warp(frame, box, e, move)
             draw_title(frame, title, accent)
             draw_label(frame, label, t, accent)
             if flash and f < 3:  # 3-frame flash on the cut: a pattern interrupt
@@ -461,12 +505,58 @@ class Explainer3DProduction(C.ComedyProduction):
         for sh, (p, src) in zip(shots, paths):  # a missing picture repeats the previous one with a different move
             sh["path"], sh["source"] = str(p or last), src if p else "repeat"
             last = p or last
+        check = None if self.s.offline else self._check_pictures(board, art, seed, out)
         assets = [AM.original(f"original:{self.pid}:shot{k}", "illustration",
                               f"AI-generated stylised 3D render (FLUX.1-schnell, Apache-2.0): {sh['image'][:120]}")
                   for k, sh in enumerate(shots, 1)]
         assets += [AM.original(f"original:{self.pid}:score", "music", "procedural tension-pulse score"),
                    AM.original(f"original:{self.pid}:sfx", "sfx", "synthesized sound effects")]
-        self.mark("assets", storyboard=board, assets=[asdict(a) for a in assets], look=asdict(look))
+        self.mark("assets", storyboard=board, assets=[asdict(a) for a in assets], look=asdict(look),
+                  picture_check=check)
+
+    def _check_pictures(self, board: dict, art: str, seed: int, out: Path) -> dict | None:
+        """Every picture must show what the narrator is saying at that moment. A weak picture is redrawn once from
+        the checker's corrected description; if it is still wrong, the scene reuses its other, matching picture.
+        A scene with no matching picture is flagged, and the Short is then uploaded private for review."""
+        from . import illustrator
+        llm = self.llm if hasattr(self.llm, "client") else None
+        if llm is None:
+            return None
+        checked = redrawn = 0
+        bad_scenes = []
+        for i, sc in enumerate(board["scenes"]):
+            for k, sh in enumerate(sc["spec"]["shots"]):
+                if sh.get("source") == "repeat":
+                    continue
+                r = picture_score(llm, Path(sh["path"]), sc["narration"], sh["image"])
+                if r is None:
+                    return None if not checked else {"checked": checked, "redrawn": redrawn, "partial": True,
+                                                     "mismatched_scenes": bad_scenes, "passed": not bad_scenes}
+                checked += 1
+                if r["score"] < MATCH_OK and r["better_prompt"]:
+                    (p, src), = illustrator.illustrate_all([r["better_prompt"]], art, seed + 500 + 31 * i + k, out,
+                                                           budget=150, use_horde=False, style=STYLE_3D)
+                    if p:
+                        r2 = picture_score(llm, Path(p), sc["narration"], r["better_prompt"])
+                        if r2 and r2["score"] > r["score"]:
+                            redrawn += 1
+                            sh.update(path=str(p), source=src, image=r["better_prompt"])
+                            r = r2
+                sh["match"] = round(r["score"], 1)
+                if r["score"] < MATCH_OK:
+                    sh["match_problem"] = r["problem"]
+                    L.warning(f"[{self.pid}] scene {sc['scene']} picture does not fit '{sc['narration'][:60]}': {r['problem']}")
+            good = [sh for sh in sc["spec"]["shots"] if sh.get("match", 10) >= MATCH_OK]
+            if not good:
+                bad_scenes.append(sc["scene"])
+                continue
+            for sh in sc["spec"]["shots"]:  # never show a wrong picture when this scene has a right one
+                if sh.get("match", 10) < MATCH_OK:
+                    alt = good[0]
+                    sh.update(path=alt["path"], source="repeat", match=alt.get("match"),
+                              move=MOVES[(MOVES.index(alt["move"]) + 2) % len(MOVES)] if alt.get("move") in MOVES else sh["move"])
+        L.info(f"[{self.pid}] picture check: {checked} checked, {redrawn} redrawn, mismatched scenes {bad_scenes or 'none'}")
+        return {"checked": checked, "redrawn": redrawn, "mismatched_scenes": bad_scenes, "passed": not bad_scenes}
 
     # ---------------------------------------------------------------- sound
     MAX_SHOT = 3.0  # seconds: the US research's "visual change every 2-3 s"

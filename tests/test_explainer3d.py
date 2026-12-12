@@ -53,8 +53,10 @@ class Explainer3DTest(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         (self.tmp / "data").mkdir()
         os.environ.pop("HM_LANG", None)
+        os.environ["HM_PARALLAX"] = "0"  # flat camera moves: fast, no model needed (parallax has its own tests)
 
     def tearDown(self):
+        os.environ.pop("HM_PARALLAX", None)
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def test_shots_are_cleaned(self):
@@ -155,3 +157,64 @@ class Explainer3DTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DepthParallaxTest(unittest.TestCase):
+    def test_near_pixels_move_more_than_far_ones(self):
+        import numpy as np
+        from pipeline import depth_parallax as DP
+        W, H = 120, 200
+        img = Image.fromarray((np.indices((H, W))[1] * 2 % 256).astype(np.uint8)).convert("RGB")  # vertical stripes
+        depth = np.zeros((H, W), np.float32)
+        depth[:, W // 2:] = 1.0  # right half near, left half far
+        cam = DP.DepthCamera(depth)
+        a = np.asarray(cam.warp(img, (0, 0, W, H), 0.0, "pan_right"), np.int16)
+        b = np.asarray(cam.warp(img, (0, 0, W, H), 1.0, "pan_right"), np.int16)
+        far, near = np.abs(a - b)[:, 5:40].mean(), np.abs(a - b)[:, 75:115].mean()
+        self.assertGreater(near, far * 2)
+        self.assertEqual(cam.warp(img, (0, 0, W, H), 0.5, "push_in").size, (W, H))
+
+    def test_missing_model_offline_falls_back_to_flat_moves(self):
+        from pipeline import depth_parallax as DP
+        with mock.patch.object(DP, "MODEL_PATH", Path(tempfile.mkdtemp()) / "none.onnx"), \
+                mock.patch.object(DP, "_session", None), mock.patch.object(DP, "_failed", False), \
+                mock.patch.dict(os.environ, {"HIDDEN_MIND_OFFLINE": "1"}):
+            self.assertIsNone(DP.DepthCamera.for_image(Image.new("RGB", (64, 64))))
+
+
+class PictureCheckTest(unittest.TestCase):
+    def _llm(self, scores):
+        calls = iter(scores)
+
+        class Models:
+            def generate_content(self, model, contents, config):
+                return mock.Mock(text=json.dumps(next(calls)))
+        return mock.Mock(client=mock.Mock(models=Models()), fast_models=["lite"])
+
+    def test_wrong_picture_is_replaced_by_the_scenes_matching_one(self):
+        tmp = Path(tempfile.mkdtemp())
+        pics = []
+        for k in range(3):
+            pics.append(tmp / f"p{k}.png")
+            Image.new("RGB", (8, 8), (k * 60, 0, 0)).save(pics[-1])
+        board = {"scenes": [
+            {"scene": 1, "narration": "Caffeine blocks the sleepy signal.",
+             "spec": {"shots": [{"path": str(pics[0]), "image": "a", "move": "push_in", "source": "cf"},
+                                {"path": str(pics[1]), "image": "b", "move": "pan_left", "source": "cf"}]}},
+            {"scene": 2, "narration": "So you feel awake.",
+             "spec": {"shots": [{"path": str(pics[2]), "image": "c", "move": "tilt_up", "source": "cf"}]}}]}
+        prod = E.Explainer3DProduction.__new__(E.Explainer3DProduction)
+        prod.pid = "t"
+        bad = {"score": 2, "problem": "shows tea", "better_prompt": ""}
+        prod.llm = self._llm([{"score": 9}, bad, bad])
+        fake = mock.Mock()  # google-genai's request types (not needed: the client above is a stub)
+        with mock.patch.dict("sys.modules", {"google.genai": mock.Mock(types=fake), "google.genai.types": fake}):
+            res = prod._check_pictures(board, "", 1, tmp)
+        shots = board["scenes"][0]["spec"]["shots"]
+        self.assertEqual(shots[1]["path"], str(pics[0]))          # the wrong picture now shows the right one
+        self.assertNotEqual(shots[1]["move"], shots[0]["move"])   # with a different camera move
+        self.assertEqual(res["mismatched_scenes"], [2])           # scene 2 has no right picture: flagged
+        self.assertFalse(res["passed"])
+
+    def test_no_vision_model_changes_nothing(self):
+        self.assertIsNone(E.picture_score(None, Path("x.png"), "a", "b"))

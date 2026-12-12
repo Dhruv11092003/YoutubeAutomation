@@ -502,6 +502,11 @@ class Production:
         orig = originality_checker.check(self.pid, script, self.d["storyboard"], self.d["assets"], self.history,
                                          self.llm if hasattr(self.llm, "client") else None)
         checks.append(QC.Check("script", "originality_full", orig["passed"], "; ".join(orig["issues"]) or "original", 2, True))
+        pc = self.d.get("picture_check")
+        if pc:  # every picture shows what is being said (explainer3d's vision check)
+            checks.append(QC.Check("visual", "picture_match", bool(pc.get("passed")),
+                                   f"{pc.get('checked')} pictures checked, {pc.get('redrawn')} redrawn; "
+                                   f"scenes without a matching picture: {pc.get('mismatched_scenes') or 'none'}", 2))
         qc = QC.evaluate(checks)
         QC.save(qc, self.dir / "quality_report", self.d["script"].get("working_title", self.pid))
         self.mark("qc", qc=qc, originality=orig)
@@ -640,8 +645,11 @@ class Production:
         publish_at, why_private = None, ""
         if self.s.channel.get("publish_mode") == "scheduled_public":
             gate = next((c for c in self.d["qc"].get("checks", []) if c["name"] == "editorial_gate"), None)
+            pic = next((c for c in self.d["qc"].get("checks", []) if c["name"] == "picture_match"), None)
             if gate and not gate["passed"]:
                 why_private = f"kept private for your review: script quality ({gate['detail'][:120]})"
+            elif pic and not pic["passed"]:
+                why_private = f"kept private for your review: pictures ({pic['detail'][:120]})"
             else:
                 publish_at = YU.next_publish_time(self.s.channel, key)
         try:
