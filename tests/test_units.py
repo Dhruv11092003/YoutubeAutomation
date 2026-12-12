@@ -345,6 +345,8 @@ class TestHindiQualityGates(unittest.TestCase):
         self.assertIn("not a question", probs)
         sci = good[:3] + [{"narration": "गरम तेल में मेलार्ड रिएक्शन शुरू होता है", "reaction": ""}] + good[4:]
         self.assertIn("मेलार्ड", " ".join(C.lint_script(sci)))   # science names in Devanagari (samosa Short)
+        nobody = [good[0]] + [{"narration": f"दौड़ते समय पेट के पास तेज़ दर्द होता है {i}", "reaction": ""} for i in range(6)]
+        self.assertIn("चिंटू", " ".join(C.lint_script(nobody)))  # hero and setting must arrive by scene 2
 
     def test_title_drops_hero_name(self):
         from pipeline import comedy as C
