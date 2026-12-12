@@ -39,7 +39,11 @@ class StrongModelUnavailable(LLMUnavailable):
 # Gemini's full (non-lite) models (or the large free Gemma models); otherwise the Short is postponed, never downgraded.
 STRONG_ONLY_HI = {"comedy_story", "comedy_script", "comedy_revise", "comedy_review"}
 # when Gemini's full models are overloaded or out of quota: Google's free Gemma models on OpenRouter (multilingual)
-STRONG_FALLBACK_HI = ("gemma-4-31b", "gemma-4-26b", "gemma-3-27b", "deepseek", "nemotron-3-ultra")
+STRONG_FALLBACK_HI = ("gemma-4-31b", "gemma-4-26b", "deepseek", "qwen3-235b", "llama-4-maverick", "kimi-k2",
+                      "gemma-3-27b", "nemotron-3-ultra", "glm-4")
+# Owner, 2026-12-12: never rely on one Gemini account. Third choice for script writing: the large models Groq serves
+# free (never gpt-oss, whose scripts failed the editor every time).
+STRONG_FALLBACK_GROQ = ("kimi-k2", "llama-4-maverick", "qwen3-235b", "qwen3-32b", "llama-3.3-70b")
 # Hindi steps that are much better on Gemini's full model but may fall back (1 request each per Short)
 PREFER_STRONG_HI = {"comedy_topics", "comedy_facts"}
 
@@ -458,12 +462,13 @@ class Router:
             # second choice: large free multilingual models (Gemma first), never the weaker backups; the free servers
             # are often briefly congested, so one patient retry
             for rnd in range(2):
-                for p in self.providers:
-                    if getattr(p, "name", "") != "openrouter":
-                        continue
+                strong = {"openrouter": STRONG_FALLBACK_HI, "groq": STRONG_FALLBACK_GROQ}
+                for p in sorted((p for p in self.providers if getattr(p, "name", "") in strong),
+                                key=lambda p: list(strong).index(p.name)):  # OpenRouter's large models first
+                    only = strong[p.name]
                     try:
-                        text = p.complete(prompt, system, json_mode, temp, False, only=STRONG_FALLBACK_HI)
-                        L.info(f"{purpose}: Gemini unavailable, written by a large free multilingual model")
+                        text = p.complete(prompt, system, json_mode, temp, False, only=only)
+                        L.info(f"{purpose}: Gemini unavailable, written by a large free model on {p.name}")
                         return text
                     except LLMUnavailable as exc:
                         last = exc

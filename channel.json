@@ -22,8 +22,8 @@
     "root_folder": "HiddenMind"
   },
   "posting_times_et": [
-    "09:00",
-    "18:00"
+    "16:00",
+    "19:00"
   ],
   "disclosure_policy": {
     "synthetic_narrator_voice": "undecided",
@@ -50,13 +50,15 @@
     "_format_note": "Owner 2026-12-10: no stick figures on the English channel. 3D-render explainers in three series (what_if, inside_you, how_it_works), pipeline/explainer3d.py. Chosen from US Shorts outliers: tiny new channels reach 13K-600K views with 3D 'what happens if / how it really works' Shorts."
   },
   "publish_mode": "scheduled_public",
+  "editorial_bar": {"min_average": 3.8, "min_score": 3, "max_confusing": 0,
+    "_note": "Owner 2026-12-12: Shorts are scheduled public without manual review. English starts a little stricter than Hindi (3.8) until the new channel has data; the one-question check, facts, safety and lint stay hard checks."},
   "publish": {
     "tz": "America/New_York",
     "times": [
-      "09:00",
-      "18:00"
+      "16:00",
+      "19:00"
     ],
-    "_note": "Owner 2026-12-10: 1 Short a day for the first 2 weeks, alternating a US-morning slot (9:00 ET = 19:30 IST) and a US-evening slot (18:00 ET = 04:30 IST next day), the split test from the US research; then keep the winner and add a second Short a day. Replace with YouTube Studio's 'When your viewers are on YouTube' after 28 days."
+    "_note": "Owner 2026-12-12: research-based US times, 1 Short a day alternating 16:00 ET (02:30 IST) and 19:00 ET (05:30 IST): Buffer (1.8M videos) found 4, 6 and 7 PM the top Shorts slots, SocialPilot (301k) 4-7 PM, vidIQ 2-4 PM ET for US audiences. Replace with YouTube Studio's 'When your viewers are on YouTube' after 28 days."
   },
   "daily_slots": [
     "science"
