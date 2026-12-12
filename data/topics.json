@@ -6087,7 +6087,8 @@
     "duplicates": []
    },
    "total": 120.28,
-   "blockers": []
+   "blockers": [],
+   "used": true
   },
   {
    "topic": "The Cold Weather Immunity Myth",
