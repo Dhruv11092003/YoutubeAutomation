@@ -456,6 +456,11 @@ def words(text: str) -> int:
     return len(text.split())
 
 
+# a script gets up to 4 rewrites from the editor's notes before the topic is dropped: rewrites cost a few LLM calls,
+# a new topic costs fresh research, facts, story and script (2026-12-13: every topic was dropped after 2 rewrites)
+REVISION_ROUNDS = 5
+
+
 def history() -> dict:
     return topic_history.load(hist_path())
 
@@ -857,17 +862,22 @@ class ComedyProduction(Production):
                     visuals=SO.PROMPT_GUIDE)
         raw = self.llm.json(self.prompt("SCRIPT_PROMPT").format(**args), temperature=0.85, purpose="comedy_script")
         scenes = clean_script(raw, len(facts))
-        attempts = []
-        for rnd in range(3):
+        attempts, best = [], None
+        rounds = REVISION_ROUNDS
+        for rnd in range(rounds):
             problems = self._check_lines(scenes, facts)
             ed = self._review(scenes, self.lint(scenes))
             attempts.append({"round": rnd, "line_problems": problems, "editorial": ed["average"], "passed": ed["passed"]})
+            # keep the best version so far: a rewrite can make a script worse (2026-12-13)
+            rank = (ed["passed"] and not problems, -len(problems), ed["average"])
+            if best is None or rank > best[0]:
+                best = (rank, raw, scenes, problems, ed)
             fixes = [f"Scene {p.get('scene')}: {p.get('problem')}" for p in problems] + ([] if ed["passed"] else ed["fixes"])
             n_words = words(" ".join(sc["narration"] for sc in scenes))
             if n_words > args["whi"] / 0.9:  # longer than the Short can hold (QC fails it)
                 fixes.append(f"The script has {n_words} words; cut it to at most {args['whi']} words. Remove the "
                              "least important words and lines, keep every verified fact and the hook.")
-            if not fixes or rnd == 2:
+            if not fixes or rnd == rounds - 1:
                 break
             new = self.llm.json(self.prompt("REVISE_PROMPT").format(fixes="\n".join(f"- {f}" for f in fixes + [
                                     "Keep following this story outline: " + json.dumps(outline, ensure_ascii=False)]),
@@ -878,6 +888,7 @@ class ComedyProduction(Production):
             cand = clean_script(new, len(facts))
             if len(cand) >= 6:
                 raw, scenes = new, cand
+        _, raw, scenes, problems, ed = best
         if problems:  # lines that still misstate a fact are removed; never published wrong
             drop = {int(p.get("scene", 0)) for p in problems}
             kept = [sc for i, sc in enumerate(scenes, 1) if i not in drop]
@@ -906,7 +917,8 @@ class ComedyProduction(Production):
         if not ed["passed"] and (getattr(getattr(self, "s", None), "channel", None) or {}).get("reject_before_render", True):
             # Owner, 2026-12-12: no Actions minutes on pictures and rendering for a script that cannot be published
             from .make_short import TopicRejected
-            raise TopicRejected(f"script below the editorial bar after revisions: {ed.get('biggest_problem', '')[:200]}")
+            raise TopicRejected(f"script below the editorial bar after revisions (best {ed.get('average')}): "
+                                f"{ed.get('biggest_problem', '')[:200]}")
         self.mark("script", script=script, fact=fact.to_dict(), editorial=ed, script_attempts=attempts,
                   sources=[s.to_dict() for s in fact.sources])
 
