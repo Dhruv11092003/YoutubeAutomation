@@ -698325,6 +698325,18 @@
   "Why onions make your eyes water when you cut them (lachrymatory factor synthase)",
   null,
   "Why you hear phantom phone vibrations in your pocket when your phone never rang (Phantom Vibration Syndrome)",
-  "Why repeating a simple Hindi word over and over makes it suddenly sound totally meaningless (Semantic Satiation)"
+  "Why repeating a simple Hindi word over and over makes it suddenly sound totally meaningless (Semantic Satiation)",
+  "Why crispy biscuits turn soft and soggy during the monsoon",
+  "Why raw garlic only smells pungent after crushing or chopping"
+ ],
+ "rejected_at": [
+  {
+   "topic": "Why crispy biscuits turn soft and soggy during the monsoon",
+   "at": "2026-12-13"
+  },
+  {
+   "topic": "Why raw garlic only smells pungent after crushing or chopping",
+   "at": "2026-12-13"
+  }
  ]
 }
