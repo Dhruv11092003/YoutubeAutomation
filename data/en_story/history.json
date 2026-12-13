@@ -472391,7 +472391,10 @@
   "Airplane window pressure equalization",
   "Tinnitus after loud concert",
   "Limb falling asleep (paresthesia)",
-  "A sneeze can travel over 100 mph"
+  "A sneeze can travel over 100 mph",
+  "Cracking knuckles",
+  "Laugh",
+  "Hiccups"
  ],
  "rejected_at": [
   {
@@ -472405,6 +472408,18 @@
   {
    "topic": "A sneeze can travel over 100 mph",
    "at": "2026-12-12"
+  },
+  {
+   "topic": "Cracking knuckles",
+   "at": "2026-12-13"
+  },
+  {
+   "topic": "Laugh",
+   "at": "2026-12-13"
+  },
+  {
+   "topic": "Hiccups",
+   "at": "2026-12-13"
   }
  ]
 }
