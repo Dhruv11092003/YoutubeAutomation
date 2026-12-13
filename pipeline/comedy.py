@@ -802,7 +802,7 @@ class ComedyProduction(Production):
         min_avg, min_one = float(bar.get("min_average", 4.2)), float(bar.get("min_score", 4))
         low = [k for k, v in sc_.items() if v < min_one]
         passed = (len(sc_) >= 6 and avg >= min_avg and not low and len(confusing) <= int(bar.get("max_confusing", 0))
-                  and not lint
+                  and (not lint or not bar.get("lint_blocks", True))
                   and bool(str(r.get("story_one_line", "")).strip()) and bool(str(r.get("answer_one_line", "")).strip()))
         fixes = list(r.get("fixes") or [])[:5] + lint
         if confusing:
