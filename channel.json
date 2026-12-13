@@ -50,7 +50,8 @@
     "_format_note": "Owner 2026-12-10: no stick figures on the English channel. 3D-render explainers in three series (what_if, inside_you, how_it_works), pipeline/explainer3d.py. Chosen from US Shorts outliers: tiny new channels reach 13K-600K views with 3D 'what happens if / how it really works' Shorts."
   },
   "publish_mode": "scheduled_public",
-  "editorial_bar": {"min_average": 3.8, "min_score": 3, "max_confusing": 0,
+  "editorial_bar": {"min_average": 3.0, "min_score": 2, "max_confusing": 2, "lint_blocks": false,
+    "_owner_2026_12_13": "Owner: publish good content without heavy quality checks. Style rubric 3.0 and style lint are guidance for rewrites only; facts, the one-question check, safety, originality stay hard checks.",
     "_note": "Owner 2026-12-12: Shorts are scheduled public without manual review. English starts a little stricter than Hindi (3.8) until the new channel has data; the one-question check, facts, safety and lint stay hard checks."},
   "publish": {
     "tz": "America/New_York",

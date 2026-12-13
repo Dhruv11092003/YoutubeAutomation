@@ -1091,9 +1091,12 @@ class TestEditorialBar(unittest.TestCase):
         self.assertFalse(prod._review(scenes)["passed"])                       # default bar 4.2
         prod.s = SimpleNamespace(channel={"editorial_bar": {"min_average": 3.5, "min_score": 3}})
         self.assertTrue(prod._review(scenes)["passed"])                        # Hindi bar 3.5
-        self.assertFalse(prod._review(scenes, ["Scene 2: jargon"])["passed"])  # lint stays a hard check
+        self.assertFalse(prod._review(scenes, ["Scene 2: jargon"])["passed"])  # lint blocks by default
+        prod.s = SimpleNamespace(channel={"editorial_bar": {"min_average": 3.0, "min_score": 2, "lint_blocks": False}})
+        self.assertTrue(prod._review(scenes, ["Scene 2: jargon"])["passed"])   # owner 2026-12-13: guidance only
         hi = json.loads((Path(__file__).resolve().parent.parent / "channels" / "hi.json").read_text(encoding="utf-8"))
-        self.assertEqual(hi["editorial_bar"]["min_average"], 3.5)
+        self.assertEqual(hi["editorial_bar"]["min_average"], 3.0)
+        self.assertFalse(hi["editorial_bar"]["lint_blocks"])
 
 
 class TestTopicRepeat(unittest.TestCase):

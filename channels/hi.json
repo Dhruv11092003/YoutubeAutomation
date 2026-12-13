@@ -36,7 +36,8 @@
   ],
   "samples_approved_at": "2026-11-19 (owner: go live)",
   "publish_mode": "scheduled_public",
-  "editorial_bar": {"min_average": 3.5, "min_score": 3, "max_confusing": 1,
+  "editorial_bar": {"min_average": 3.0, "min_score": 2, "max_confusing": 2, "lint_blocks": false,
+    "_owner_2026_12_13": "Owner: publish good content without heavy quality checks. Style rubric 3.0 and style lint are guidance for rewrites only; facts, the one-question check, safety, originality stay hard checks.",
     "_note": "Owner 2026-12-12: Hindi Shorts the strict 4.2 bar failed got as many views as the ones it passed (median 356 vs 396, Nov 20-Dec 9). Facts, safety, originality and lint stay hard checks; a script below this bar is dropped before rendering."},
   "publish": {
     "tz": "Asia/Kolkata",
