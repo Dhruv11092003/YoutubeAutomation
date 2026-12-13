@@ -43,7 +43,9 @@ STRONG_FALLBACK_HI = ("gemma-4-31b", "gemma-4-26b", "deepseek", "qwen3-235b", "l
                       "gemma-3-27b", "nemotron-3-ultra", "glm-4")
 # Owner, 2026-12-12: never rely on one Gemini account. Third choice for script writing: the large models Groq serves
 # free (never gpt-oss, whose scripts failed the editor every time).
-STRONG_FALLBACK_GROQ = ("kimi-k2", "llama-4-maverick", "qwen3-235b", "qwen3-32b", "llama-3.3-70b")
+# Groq retired llama-3.3-70b / kimi-k2 / llama-4 (2026); its current large text models are MiniMax M2.7 and
+# Qwen 3.8 27B (console.groq.com/docs/models, checked 2026-12-12). gpt-oss stays banned for scripts.
+STRONG_FALLBACK_GROQ = ("minimax-m2", "qwen3.8", "kimi-k2", "llama-4-maverick", "qwen3-235b", "qwen3-32b", "llama-3.3-70b")
 # Hindi steps that are much better on Gemini's full model but may fall back (1 request each per Short)
 PREFER_STRONG_HI = {"comedy_topics", "comedy_facts"}
 
@@ -353,7 +355,8 @@ class OpenAICompat:
             pref = self.spec["prefer"]
             if self.spec.get("fixed") or not names:
                 names = list(pref)
-            self._models = rank_open_models(names, pref, ctx)[:6]
+            self._all = rank_open_models(names, pref, ctx)
+            self._models = self._all[:6]
         return self._models
 
     def complete(self, prompt: str, system: str | None, json_mode: bool, temperature: float, fast: bool,
@@ -364,8 +367,10 @@ class OpenAICompat:
         last = None
         now = time.time()
         models = [m for m in self.models if m not in self.exhausted and self.cooldown.get(m, 0) <= now]
-        if only:
-            models = list(dict.fromkeys(m for o in only for m in models if o in m))[:4]
+        if only:  # strong models are looked up in the provider's whole list, not just its top six
+            pool = [m for m in (getattr(self, "_all", None) or self.models)
+                    if m not in self.exhausted and self.cooldown.get(m, 0) <= now]
+            models = list(dict.fromkeys(m for o in only for m in pool if o in m.lower()))[:4]
             if not models:
                 raise LLMUnavailable(f"{self.name}: none of {only} available")
         for model in models:

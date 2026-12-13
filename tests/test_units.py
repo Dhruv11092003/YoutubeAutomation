@@ -773,6 +773,29 @@ class TestBusyFreeModels(unittest.TestCase):
         self.assertNotIn("google/gemma-4-31b-it:free", p.exhausted)          # not struck off for the run
         self.assertIn("google/gemma-4-31b-it:free", p.cooldown)              # just rests for a moment
 
+    def test_groq_strong_model_found_beyond_top_six(self):
+        from unittest import mock
+        from pipeline import llm as LLM
+        spec = next(x for x in LLM.PROVIDERS if x["name"] == "groq")
+        with mock.patch.object(LLM, "secret", lambda k: "k"):
+            p = LLM.OpenAICompat(spec)
+        names = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.1-8b-instant", "a/x-70b", "b/y-70b", "c/z-70b",
+                 "minimax/minimax-m2.7"]
+
+        class Listing:
+            def raise_for_status(self): pass
+            def json(self): return {"data": [{"id": n} for n in names]}
+
+        class Ok:
+            status_code = 200
+            def raise_for_status(self): pass
+            def json(self): return {"choices": [{"message": {"content": "hi"}}]}
+
+        with mock.patch.object(p.requests, "get", return_value=Listing()), \
+             mock.patch.object(p.requests, "post", return_value=Ok()) as post:
+            self.assertEqual(p.complete("x", None, False, 0.5, False, only=LLM.STRONG_FALLBACK_GROQ), "hi")
+        self.assertEqual(post.call_args.kwargs["json"]["model"], "minimax/minimax-m2.7")  # never gpt-oss
+
 
 class TestTopicResearchCheck(unittest.TestCase):
     def test_only_topics_with_abstracts_pass(self):
