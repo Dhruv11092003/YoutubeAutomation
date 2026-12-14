@@ -1133,3 +1133,51 @@ class TestOriginalityStructure(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestClaudeWriter(unittest.TestCase):
+    def _cli(self, stdout, rc=0):
+        from unittest import mock
+        from pipeline import llm as LLM
+        with mock.patch.object(LLM, "secret", lambda k: "tok"), mock.patch("shutil.which", return_value="/bin/claude"):
+            c = LLM.ClaudeCLI()
+        run = mock.Mock(return_value=mock.Mock(returncode=rc, stdout=stdout, stderr=""))
+        return c, run
+
+    def test_writes_text_without_tools(self):
+        import json as J
+        from unittest import mock
+        c, run = self._cli(J.dumps({"type": "result", "is_error": False, "result": '{"scenes": []}'}))
+        with mock.patch("subprocess.run", run):
+            self.assertEqual(c.complete("write", None, True, 0.8, False), '{"scenes": []}')
+        cmd = run.call_args.args[0]
+        self.assertEqual(cmd[cmd.index("--tools") + 1], "")          # it can only write text
+        self.assertEqual(run.call_args.kwargs["input"], "write")
+
+    def test_plan_limit_stops_claude_for_the_run(self):
+        import json as J
+        from unittest import mock
+        from pipeline import llm as LLM
+        c, run = self._cli(J.dumps({"is_error": True, "result": "Claude usage limit reached"}), rc=1)
+        with mock.patch("subprocess.run", run):
+            with self.assertRaises(LLM.LLMUnavailable):
+                c.complete("x", None, False, 0.8, False)
+            with self.assertRaises(LLM.LLMUnavailable):
+                c.complete("x", None, False, 0.8, False)
+        self.assertEqual(run.call_count, 1)                              # not asked again after the limit
+
+    def test_router_uses_claude_for_scripts_and_gemini_for_review(self):
+        from unittest import mock
+        from pipeline import llm as LLM
+        r = LLM.Router.__new__(LLM.Router)
+        r.temperature = 0.8
+        r.claude = mock.Mock()
+        r.claude.complete.return_value = "by claude"
+        r.gemini = mock.Mock()
+        r.gemini.generate.return_value = "by gemini"
+        r.providers = [r.gemini]
+        with mock.patch.object(LLM, "CACHE", Path(tempfile.mkdtemp())):
+            self.assertEqual(r.generate("p1", purpose="comedy_script", cache=False), "by claude")
+            self.assertEqual(r.generate("p2", purpose="comedy_review", cache=False), "by gemini")
+            r.claude.complete.side_effect = LLM.LLMUnavailable("claude: usage limit")
+            self.assertEqual(r.generate("p3", purpose="comedy_revise", cache=False), "by gemini")  # falls back
