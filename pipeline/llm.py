@@ -38,6 +38,10 @@ class StrongModelUnavailable(LLMUnavailable):
 # Owner, 2026-11-21: Hindi scripts written and reviewed by backup models were "AI slop". These purposes only run on
 # Gemini's full (non-lite) models (or the large free Gemma models); otherwise the Short is postponed, never downgraded.
 STRONG_ONLY_HI = {"comedy_story", "comedy_script", "comedy_revise", "comedy_review"}
+# Owner, 2026-12-14: Claude (the owner's Claude subscription, through the Claude Code CLI) is the main script writer.
+# The editor review stays on Gemini, so a different model judges Claude's work.
+CLAUDE_PURPOSES = {"comedy_story", "comedy_script", "comedy_revise"}
+CLAUDE_MAX_CALLS = 40   # per run: keeps the shared subscription limit for the owner's own use
 # when Gemini's full models are overloaded or out of quota: Google's free Gemma models on OpenRouter (multilingual)
 STRONG_FALLBACK_HI = ("gemma-4-31b", "gemma-4-26b", "deepseek", "qwen3-235b", "llama-4-maverick", "kimi-k2",
                       "gemma-3-27b", "nemotron-3-ultra", "glm-4")
@@ -412,6 +416,53 @@ class OpenAICompat:
         raise LLMUnavailable(f"{self.name}: no model answered ({last})")
 
 
+class ClaudeCLI:
+    """Claude through the Claude Code CLI in non-interactive mode, signed in with the owner's subscription token
+    (CLAUDE_CODE_OAUTH_TOKEN, a GitHub secret). No tools, one turn: it only writes text."""
+    name = "claude"
+
+    def __init__(self):
+        import os
+        import shutil
+        if not secret("CLAUDE_CODE_OAUTH_TOKEN"):
+            raise LLMUnavailable("CLAUDE_CODE_OAUTH_TOKEN not set")
+        self.bin = shutil.which("claude")
+        if not self.bin:
+            raise LLMUnavailable("the claude CLI is not installed")
+        self.model = os.environ.get("HM_CLAUDE_MODEL", "sonnet")
+        self.calls, self.down = 0, ""
+
+    def complete(self, prompt: str, system: str | None, json_mode: bool, temperature: float, fast: bool,
+                 only: tuple | None = None) -> str:
+        import subprocess
+        import tempfile
+        if self.down:
+            raise LLMUnavailable(f"claude: {self.down}")
+        if self.calls >= CLAUDE_MAX_CALLS:
+            raise LLMUnavailable("claude: call budget for this run used")
+        self.calls += 1
+        sys_txt = ((system or "") + ("\nReply with one valid JSON object only, no prose, no code fences."
+                                     if json_mode else "")).strip()
+        cmd = [self.bin, "-p", "--output-format", "json", "--model", self.model, "--tools", ""]  # no tools at all
+        if sys_txt:
+            cmd += ["--append-system-prompt", sys_txt]
+        t0 = time.time()
+        try:
+            with tempfile.TemporaryDirectory() as empty:  # nothing of the repository is visible to it
+                r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=300, cwd=empty)
+            out = json.loads(r.stdout or "{}")
+        except (subprocess.TimeoutExpired, json.JSONDecodeError, OSError) as exc:
+            raise LLMUnavailable(f"claude: {str(exc)[:120]}")
+        text = str(out.get("result") or "").strip()
+        if r.returncode != 0 or out.get("is_error") or not text:
+            why = (text or r.stderr or "no answer")[:160]
+            if re.search(r"limit|quota|credit|unauthori|invalid.*token|login", why, re.I):
+                self.down = why  # out of the plan's limit or a bad token: not again this run
+            raise LLMUnavailable(f"claude: {why}")
+        L.info(f"llm ok provider=claude model={self.model} {time.time() - t0:.1f}s")
+        return text
+
+
 class Router:
     """Gemini first (best quality, also watches videos), then the other free providers. Same interface as Gemini."""
 
@@ -420,6 +471,11 @@ class Router:
         self.gemini = None
         self.providers: list = []
         notes = []
+        try:
+            self.claude = ClaudeCLI()
+        except LLMUnavailable as exc:
+            self.claude = None
+            notes.append(str(exc))
         try:
             self.gemini = Gemini(preferred, temperature)
             self.providers.append(self.gemini)
@@ -432,7 +488,8 @@ class Router:
                 notes.append(str(exc))
         if not self.providers:
             raise LLMUnavailable("no LLM provider configured: " + "; ".join(notes))
-        L.info(f"LLM providers in order: {[getattr(p, 'name', 'gemini') for p in self.providers]}")
+        L.info(f"LLM providers in order: {[getattr(p, 'name', 'gemini') for p in self.providers]}"
+               f"; script writer: {'claude' if self.claude else 'gemini'}")
 
     def __getattr__(self, item):  # Gemini-only features (video understanding) when Gemini is configured
         gem = self.__dict__.get("gemini")
@@ -452,6 +509,16 @@ class Router:
         # Owner, 2026-12-10: the English 3D scripts written by the open models failed the editor 4 times out of 4
         # (gpt-oss-120b, run 48541767219), so the same rule now holds for both channels. Hindi is made first each
         # day, so it still gets Gemini's quota first.
+        claude = self.__dict__.get("claude")
+        if claude is not None and purpose.split(":")[0] in CLAUDE_PURPOSES and not purpose.endswith(":repair"):
+            try:
+                text = claude.complete(prompt, system, json_mode, temp, False)
+                if cache:
+                    CACHE.mkdir(parents=True, exist_ok=True)
+                    path.write_text(json.dumps({"model": "claude", "text": text}), encoding="utf-8")
+                return text
+            except LLMUnavailable as exc:
+                L.warning(f"{purpose}: {str(exc)[:140]}; Gemini writes it instead")
         if purpose.split(":")[0] in STRONG_ONLY_HI:
             if self.gemini is None:
                 raise StrongModelUnavailable("Gemini is not configured")
