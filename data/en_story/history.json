@@ -492934,7 +492934,8 @@
   "Cracking knuckles",
   "Laugh",
   "Hiccups",
-  "Swallowing gum"
+  "Swallowing gum",
+  "Gravity off for five seconds in a city"
  ],
  "rejected_at": [
   {
@@ -492964,6 +492965,10 @@
   {
    "topic": "Swallowing gum",
    "at": "2026-12-13"
+  },
+  {
+   "topic": "Gravity off for five seconds in a city",
+   "at": "2026-12-14"
   }
  ]
 }
