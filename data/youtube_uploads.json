@@ -791,5 +791,16 @@
   "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
   "uploaded_at": "2026-12-13T12:33:17.639787+00:00",
   "synthetic_disclosed": true
+ },
+ "4b1a10b72cf65747392b066392696dc3564ebd5f9bb04124e333e30a4c985f5d": {
+  "video_id": "mKvOPhAOi4M",
+  "production_id": "HM-20261214-25-HI",
+  "url": "https://youtube.com/shorts/mKvOPhAOi4M",
+  "studio": "https://studio.youtube.com/video/mKvOPhAOi4M/edit",
+  "privacy": "private",
+  "publish_at": "2026-12-14T11:30:00Z",
+  "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
+  "uploaded_at": "2026-12-14T08:29:49.419579+00:00",
+  "synthetic_disclosed": true
  }
 }
