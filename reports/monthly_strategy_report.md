@@ -1,6 +1,6 @@
 # The Hidden Mind — monthly strategy report
 
-Generated 2026-11-19 · strategy **v3** · phase **bootstrap** · data: real YouTube analytics
+Generated 2026-12-14 · strategy **v3** · phase **bootstrap** · data: real YouTube analytics
 
 ## Current learned preferences
 
