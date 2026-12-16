@@ -2,7 +2,7 @@
  "YOUTUBE_TOKEN_JSON": {
   "channel": "MiloSketchTales",
   "subscribers": "3",
-  "total_views": "99",
+  "total_views": "100",
   "video_count": "37",
   "videos": [
    {
@@ -141,7 +141,7 @@
     "likes": 0,
     "comments": 0,
     "avg_view_seconds": 7,
-    "avg_viewed_pct": 27.16,
+    "avg_viewed_pct": 27.18,
     "shares": 0,
     "subs_gained": 0
    },
@@ -473,7 +473,7 @@
     "published": "2026-11-18T17:07:48Z",
     "privacy": "public",
     "duration": "PT56S",
-    "views": 5,
+    "views": 6,
     "likes": 0,
     "comments": 0,
     "avg_view_seconds": 38,
@@ -528,7 +528,7 @@
  "YOUTUBE_TOKEN_JSON_HI": {
   "channel": "ChintuKaGyaan",
   "subscribers": "8",
-  "total_views": "16223",
+  "total_views": "16587",
   "video_count": "55",
   "videos": [
    {
@@ -537,8 +537,8 @@
     "published": "2026-12-15T11:30:10Z",
     "privacy": "public",
     "duration": "PT51S",
-    "views": 0,
-    "likes": 0,
+    "views": 291,
+    "likes": 2,
     "comments": 0,
     "avg_view_seconds": null,
     "avg_viewed_pct": null,
@@ -551,8 +551,8 @@
     "published": "2026-12-14T11:30:10Z",
     "privacy": "public",
     "duration": "PT26S",
-    "views": 959,
-    "likes": 4,
+    "views": 1063,
+    "likes": 3,
     "comments": 0,
     "avg_view_seconds": null,
     "avg_viewed_pct": null,
@@ -568,10 +568,10 @@
     "views": 1010,
     "likes": 3,
     "comments": 0,
-    "avg_view_seconds": null,
-    "avg_viewed_pct": null,
-    "shares": null,
-    "subs_gained": null
+    "avg_view_seconds": 11,
+    "avg_viewed_pct": 33.39,
+    "shares": 0,
+    "subs_gained": 0
    },
    {
     "id": "DS3ur4b7PdY",
@@ -596,8 +596,8 @@
     "views": 342,
     "likes": 2,
     "comments": 0,
-    "avg_view_seconds": 15,
-    "avg_viewed_pct": 40.61,
+    "avg_view_seconds": 14,
+    "avg_viewed_pct": 40.17,
     "shares": 0,
     "subs_gained": 0
    },
@@ -694,8 +694,8 @@
     "views": 90,
     "likes": 0,
     "comments": 0,
-    "avg_view_seconds": 16,
-    "avg_viewed_pct": 38.26,
+    "avg_view_seconds": 17,
+    "avg_viewed_pct": 41.27,
     "shares": 0,
     "subs_gained": 0
    },
@@ -737,7 +737,7 @@
     "likes": 8,
     "comments": 0,
     "avg_view_seconds": 15,
-    "avg_viewed_pct": 35.2,
+    "avg_viewed_pct": 35.08,
     "shares": 0,
     "subs_gained": 1
    },
@@ -831,7 +831,7 @@
     "published": "2026-11-29T12:01:28Z",
     "privacy": "public",
     "duration": "PT57S",
-    "views": 326,
+    "views": 332,
     "likes": 4,
     "comments": 0,
     "avg_view_seconds": 20,
@@ -877,7 +877,7 @@
     "likes": 3,
     "comments": 0,
     "avg_view_seconds": 18,
-    "avg_viewed_pct": 35.9,
+    "avg_viewed_pct": 35.98,
     "shares": 0,
     "subs_gained": 0
    },
