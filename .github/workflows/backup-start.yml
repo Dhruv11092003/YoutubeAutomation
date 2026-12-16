@@ -4,8 +4,16 @@ name: Backup start
 # missing. It takes a few seconds (about 1 billed minute) and stays inside the Actions budget guard in next_slot.py.
 on:
   schedule:
-    - cron: "47 8 * * *"     # 14:17 IST: just after Hindi may be made (channels/hi.json make_after_utc 08:15)
-    - cron: "53 11 * * *"    # 17:23 IST
+    # Owner 2026-12-16: GitHub dropped both backup starts that day, so there are more of them, on odd minutes (GitHub
+    # skips most starts at the top of the hour). Each is about 1 billed minute and starts nothing when no Short is
+    # missing or one is already running.
+    - cron: "41 1 * * *"     # 07:11 IST
+    - cron: "23 4 * * *"     # 09:53 IST
+    - cron: "47 8 * * *"     # 14:17 IST
+    - cron: "13 10 * * *"    # 15:43 IST: still in time for Hindi's 17:00 IST slot
+    - cron: "53 11 * * *"    # 17:23 IST: Hindi's 20:00 IST slot
+    - cron: "37 14 * * *"    # 20:07 IST / 09:37 New York: English's 16:00 ET slot
+    - cron: "19 17 * * *"    # 12:19 New York: English's 16:00 ET slot
   workflow_dispatch:
 permissions:
   contents: read

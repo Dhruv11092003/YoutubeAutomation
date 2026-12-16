@@ -484,6 +484,11 @@ class TestNextSlot(unittest.TestCase):
                                                               "make_after_utc": "08:15"}))
         self.assertEqual(ns.next_slot(day, datetime(2026, 12, 8, 4, 20, tzinfo=timezone.utc)), "build")   # English first
         self.assertEqual(ns.next_slot(day, datetime(2026, 12, 8, 8, 30, tzinfo=timezone.utc)), "hindi")   # after reset
+        (tmp / "channels" / "hi.json").write_text(json.dumps({"samples_approved": True, "shorts_per_day": 2,
+                                                              "make_after_utc": None}))
+        self.assertEqual(ns.next_slot(day, datetime(2026, 12, 8, 1, 41, tzinfo=timezone.utc)), "hindi")   # no wait
+        real = json.loads((Path(__file__).resolve().parent.parent / "channels" / "hi.json").read_text(encoding="utf-8"))
+        self.assertIsNone(real["make_after_utc"])  # owner 2026-12-16: Claude writes, so Hindi is made at the first start
 
     def test_postponed_is_not_a_failed_attempt(self):
         import tempfile

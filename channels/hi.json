@@ -48,6 +48,6 @@
     "_note": "2026-12-08: channel data (Nov 15-Dec 6) - Shorts published 3-9 PM IST averaged 570-620 views vs 430 at 12-3 PM and 270 at night/morning; Indian Shorts guides also point to the evening."
   },
   "shorts_per_day": 2,
-  "make_after_utc": "08:15",
-  "_make_after_note": "Gemini's free daily allowance resets at 08:00 UTC (13:30 IST); Hindi scripts need it."
+  "make_after_utc": null,
+  "_make_after_note": "Was 08:15 (after Gemini's 08:00 UTC reset). Owner 2026-12-16: Claude writes the scripts now, and GitHub often skips the later timers (no Hindi Short on Dec 16), so Hindi may be made from the first start of the UTC day and is scheduled into that evening's slots."
 }
