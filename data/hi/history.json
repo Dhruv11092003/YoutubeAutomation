@@ -801006,7 +801006,8 @@
   "Why crispy biscuits turn soft and soggy during the monsoon",
   "Why raw garlic only smells pungent after crushing or chopping",
   "Why staring at a spinning ceiling fan and looking away makes stationary walls appear to swirl (Motion Aftereffect)",
-  "Why reading while riding in an auto-rickshaw or bus causes dizziness (Sensory Conflict Theory of Motion Sickness)"
+  "Why reading while riding in an auto-rickshaw or bus causes dizziness (Sensory Conflict Theory of Motion Sickness)",
+  "What if all honeybees and wild pollinators disappeared tomorrow (Agricultural Collapse and Autogamy Limits)"
  ],
  "rejected_at": [
   {
@@ -801024,6 +801025,10 @@
   {
    "topic": "Why reading while riding in an auto-rickshaw or bus causes dizziness (Sensory Conflict Theory of Motion Sickness)",
    "at": "2026-12-14"
+  },
+  {
+   "topic": "What if all honeybees and wild pollinators disappeared tomorrow (Agricultural Collapse and Autogamy Limits)",
+   "at": "2026-12-17"
   }
  ]
 }
