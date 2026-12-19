@@ -528,16 +528,30 @@
  "YOUTUBE_TOKEN_JSON_HI": {
   "channel": "ChintuKaGyaan",
   "subscribers": "8",
-  "total_views": "17292",
-  "video_count": "59",
+  "total_views": "17402",
+  "video_count": "61",
   "videos": [
+   {
+    "id": "EyTYVrHzxZA",
+    "title": "मटके का पानी बिना रेफ्रिजरेटर के ठंडा कैसे रहता है?",
+    "published": "2026-12-19T11:30:29Z",
+    "privacy": "public",
+    "duration": "PT55S",
+    "views": 1061,
+    "likes": 5,
+    "comments": 0,
+    "avg_view_seconds": null,
+    "avg_viewed_pct": null,
+    "shares": null,
+    "subs_gained": null
+   },
    {
     "id": "zbAk1XboEYI",
     "title": "तेल में खाना भूरा क्यों हो जाता है?",
     "published": "2026-12-18T14:30:17Z",
     "privacy": "public",
     "duration": "PT26S",
-    "views": 0,
+    "views": 6,
     "likes": 0,
     "comments": 0,
     "avg_view_seconds": null,
@@ -551,8 +565,8 @@
     "published": "2026-12-18T11:30:13Z",
     "privacy": "public",
     "duration": "PT1M10S",
-    "views": 42,
-    "likes": 1,
+    "views": 297,
+    "likes": 3,
     "comments": 0,
     "avg_view_seconds": null,
     "avg_viewed_pct": null,
@@ -596,10 +610,10 @@
     "views": 386,
     "likes": 0,
     "comments": 0,
-    "avg_view_seconds": null,
-    "avg_viewed_pct": null,
-    "shares": null,
-    "subs_gained": null
+    "avg_view_seconds": 10,
+    "avg_viewed_pct": 39.63,
+    "shares": 0,
+    "subs_gained": 0
    },
    {
     "id": "J9VhlKObNz0",
@@ -610,8 +624,8 @@
     "views": 327,
     "likes": 2,
     "comments": 0,
-    "avg_view_seconds": 18,
-    "avg_viewed_pct": 36.84,
+    "avg_view_seconds": 19,
+    "avg_viewed_pct": 39.04,
     "shares": 0,
     "subs_gained": 0
    },
@@ -625,9 +639,9 @@
     "likes": 3,
     "comments": 0,
     "avg_view_seconds": 17,
-    "avg_viewed_pct": 68.93,
+    "avg_viewed_pct": 68.79,
     "shares": 0,
-    "subs_gained": 0
+    "subs_gained": 1
    },
    {
     "id": "wxJHEbLaots",
@@ -639,7 +653,7 @@
     "likes": 3,
     "comments": 0,
     "avg_view_seconds": 11,
-    "avg_viewed_pct": 33.02,
+    "avg_viewed_pct": 33.06,
     "shares": 0,
     "subs_gained": 0
    },
@@ -677,7 +691,7 @@
     "published": "2026-12-11T02:30:13Z",
     "privacy": "public",
     "duration": "PT29S",
-    "views": 6,
+    "views": 7,
     "likes": 0,
     "comments": 0,
     "avg_view_seconds": 23,
@@ -933,7 +947,7 @@
     "likes": 7,
     "comments": 0,
     "avg_view_seconds": 24,
-    "avg_viewed_pct": 49.78,
+    "avg_viewed_pct": 49.83,
     "shares": 0,
     "subs_gained": 1
    },
@@ -1027,7 +1041,7 @@
     "published": "2026-11-21T07:32:59Z",
     "privacy": "public",
     "duration": "PT48S",
-    "views": 879,
+    "views": 881,
     "likes": 8,
     "comments": 0,
     "avg_view_seconds": 12,
