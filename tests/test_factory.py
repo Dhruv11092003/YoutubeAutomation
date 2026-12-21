@@ -552,6 +552,18 @@ class TestSecretsKernelWorkflows(unittest.TestCase):
             meta2 = build_kernel.metadata("someone", config.load_factory(), secrets_dataset=True)
             self.assertEqual(meta2["dataset_sources"], ["someone/content-factory-secrets"])
 
+    def test_trigger_build_command_parses(self):
+        """Runner args start with '--', so they must be passed as --args=VALUE (argparse rejects '--args --setup')."""
+        text = (ROOT / ".github" / "workflows" / "weekly_kaggle_trigger.yml").read_text()
+        line = next(l for l in text.splitlines() if "build_kernel.py" in l and "--args" in l)
+        self.assertIn('--args="$RUNNER_ARGS"', line)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = subprocess.run([sys.executable, str(ROOT / "kaggle_kernel" / "build_kernel.py"), "--owner", "someone",
+                                  "--out", tmp, "--args=--setup --limit 3", "--secrets-dataset"],
+                                 capture_output=True, text=True)
+            self.assertEqual(out.returncode, 0, out.stderr)
+            self.assertIn("ARGS = ['--setup', '--limit', '3']", (Path(tmp) / "factory_kernel.py").read_text())
+
     def test_factory_workflows_are_gated_and_light(self):
         for name in ("weekly_kaggle_trigger.yml", "daily_youtube_publisher.yml"):
             wf = yaml.safe_load((ROOT / ".github" / "workflows" / name).read_text())
