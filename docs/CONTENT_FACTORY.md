@@ -15,10 +15,12 @@ A zero-cost weekly batch for three channels:
  Sunday 02:17 UTC: same push = resume run (skips finished items, exits at once if none are left)
 
  Every day 05:47 UTC        GitHub Actions (≈2–3 min): read weekly_manifest.json → download due MP4s
-                            → YouTube Data API v3 upload (private; publishAt when enabled) → write status back
+                            → YouTube Data API v3 upload (scheduled public release at publish_at) → write status back
 ```
 
-Both new workflows do nothing until the repository variable `FACTORY_ENABLED` is `true`, so they can't double-post alongside the existing *Daily Short* pipeline.
+**Fully automatic, on by default.** Both workflows run unless the repository variable `FACTORY_ENABLED` is `false`. The weekly trigger also starts when factory code or config is merged to `main`. The publisher writes `data/factory_schedule.json`; the older *Daily Short* pipeline reads it, counts the factory's Shorts as that day's Shorts and never takes their times. When the factory has a video for a day, Daily Short makes one Hindi Short at 17:00 IST and no English Short. When the factory has nothing (a failed render or an empty week), Daily Short makes its usual Shorts, so the channels never go quiet.
+
+Every video passes an automatic gate before it reaches Drive: the script needs a retention score ≥ 7, a fact-check pass and a safety check; the render must have the exact size, fps, codecs and length, and must not be black, frozen or silent. A video that fails is never uploaded.
 
 ---
 
@@ -112,29 +114,29 @@ Run the YouTube command once per channel and pick that channel in the browser. Y
 | `HF_TOKEN` | if Indic Parler-TTS is gated | Hugging Face read token, after accepting the model terms |
 | `CLAUDE_CODE_OAUTH_TOKEN` | optional | first script writer when present |
 
-> Secrets attached in the Kaggle editor are reported **not** to carry over to versions pushed with `kaggle kernels push` ([kaggle-cli #582](https://github.com/Kaggle/kaggle-cli/issues/582)). If a run log says `Secret GOOGLE_DRIVE_TOKEN is not set`, switch on the fallback: set the repository variable `FACTORY_SECRETS_DATASET=true` and add the same values as GitHub secrets. The trigger then uploads them each week as a **private** Kaggle dataset (`content-factory-secrets`, old versions deleted) attached only to this private kernel. Trade-off: the values then also live in your private Kaggle storage. Never make that dataset public.
+> Secrets attached in the Kaggle editor are reported **not** to carry over to versions pushed with `kaggle kernels push` ([kaggle-cli #582](https://github.com/Kaggle/kaggle-cli/issues/582)). This is now the default: the trigger uploads them each run as a **private** Kaggle dataset (`content-factory-secrets`, old versions deleted) attached only to this private kernel. Trade-off: the values then also live in your private Kaggle storage. Never make that dataset public.
 
 ### 3.4 GitHub (Settings → Secrets and variables → Actions)
 
 | Secret | Used by | Notes |
 |---|---|---|
 | `KAGGLE_USERNAME`, `KAGGLE_KEY` | weekly trigger | from `kaggle.json` |
-| `GOOGLE_DRIVE_TOKEN` | publisher (+ secrets dataset) | same Drive token as on Kaggle (`GDRIVE_TOKEN_JSON` also works only if it came from the same OAuth client that created the files) |
+| `GDRIVE_TOKEN_JSON` (or `GOOGLE_DRIVE_TOKEN`) | publisher + Kaggle (via the secrets dataset) | the existing Drive token is reused; both sides use the same token, so both see the factory's files |
 | `YOUTUBE_UPLOAD_TOKEN_JSON_US` / `_HI` / `_STUDY` | publisher | authorized-user JSON per channel (`_US` and `_HI` already exist) |
 | `YOUTUBE_CLIENT_SECRET` + `YOUTUBE_REFRESH_TOKEN_EN` / `_HI` / `_STUDY` | publisher | alternative: the client JSON plus bare refresh tokens |
-| `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `CEREBRAS_API_KEY`, `HF_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN` | only with `FACTORY_SECRETS_DATASET=true` | mirrored into the private Kaggle dataset |
+| `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `CEREBRAS_API_KEY`, `HF_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN` | Kaggle, via the secrets dataset | mirrored into the private Kaggle dataset each run |
 
 | Variable | Value |
 |---|---|
-| `FACTORY_ENABLED` | `true` turns both factory workflows on |
-| `FACTORY_SECRETS_DATASET` | `true` only if Kaggle Secrets don't reach pushed runs |
+| `FACTORY_ENABLED` | optional: `false` stops both factory workflows (on when unset) |
+| `FACTORY_SECRETS_DATASET` | optional: `false` uses Kaggle notebook secrets instead of the private dataset (dataset when unset) |
 
 ### 3.5 Go-live sequence
-1. Run the dry run locally (section 4). Expect exit code 0 and 20 manifest items.
-2. Set `FACTORY_ENABLED=true` and run *Weekly Kaggle trigger* by hand with `runner_args`: `--setup --limit 3 --hours 2` (one item per channel).
-3. Check `ContentFactory/state/<week>/summary.json` and the MP4s on Drive.
-4. Run *Daily YouTube publisher* with `dry_run` ticked, then without. Videos arrive **private** for review.
-5. When you trust it, set `youtube.use_publish_at: true` in a channel YAML so videos release themselves at `publish_at`. Then disable *Daily Short* and *Backup start* for that channel so it doesn't post twice.
+Nothing to do by hand once `KAGGLE_USERNAME` and `KAGGLE_KEY` exist (and the Kaggle account is phone-verified):
+1. Merging factory changes to `main` starts a Kaggle batch for next Monday–Sunday. Saturday and Sunday runs finish anything left.
+2. Each day at 05:47 UTC the publisher schedules the next 48 h of Shorts on YouTube (English and Hindi have `use_publish_at: true`). A slot that has already passed is published straight away instead of being left private.
+3. The Study channel's videos wait on Drive until `YOUTUBE_UPLOAD_TOKEN_JSON_STUDY` exists; nothing else is affected.
+4. To review videos before they go out, set `use_publish_at: false` in a channel YAML: uploads then stay private.
 
 ## 4. Dry run (no GPU, no LLM, no uploads)
 

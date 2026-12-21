@@ -84,7 +84,7 @@ youtube:
   category_id: "28"
   default_language: en
   privacy: private
-  use_publish_at: false
+  use_publish_at: true
   made_for_kids: false
   ai_disclosure: true
   title_template: "{title} #shorts"

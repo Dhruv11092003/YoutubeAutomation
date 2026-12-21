@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 import urllib.parse
@@ -141,6 +142,40 @@ def check_output(path: Path, spec: dict[str, Any]) -> list[str]:
         problems.append(f"codecs {info['vcodec']}/{info['acodec']}")
     if not spec["min_seconds"] - 1 <= info["duration"] <= spec["max_seconds"] + 1:
         problems.append(f"duration {info['duration']:.1f}s outside {spec['min_seconds']}-{spec['max_seconds']}s")
+    return problems
+
+
+def content_report(path: Path) -> dict[str, float]:
+    """What the picture and sound actually contain: seconds of black, seconds of frozen picture, mean loudness.
+
+    Catches the failures a probe cannot see: a Blender shot that rendered black, a scene that never moved, a
+    narration track that came out silent."""
+    proc = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-vf",
+                           "blackdetect=d=0.5:pix_th=0.10,freezedetect=n=0.003:d=2", "-af", "volumedetect",
+                           "-f", "null", "-"], capture_output=True, text=True)
+    err = proc.stderr
+    black = sum(float(x) for x in re.findall(r"black_duration:\s*([\d.]+)", err))
+    frozen = sum(float(x) for x in re.findall(r"freeze_duration:\s*([\d.]+)", err))
+    duration = probe(path)["duration"]
+    starts = re.findall(r"freeze_start:\s*([\d.]+)", err)
+    if len(starts) > len(re.findall(r"freeze_end:", err)):  # still frozen when the video ends
+        frozen += max(0.0, duration - float(starts[-1]))
+    m = re.search(r"mean_volume:\s*(-?[\d.]+|-inf) dB", err)
+    mean = float(m.group(1)) if m and m.group(1) != "-inf" else -99.0
+    return {"duration": duration, "black": black, "frozen": frozen, "mean_volume": mean}
+
+
+def check_content(path: Path, kind: str) -> list[str]:
+    """Automatic quality gate before anything goes to Drive (and from there to YouTube)."""
+    r = content_report(path)
+    dur = max(r["duration"], 0.1)
+    problems = []
+    if r["black"] > 0.15 * dur:
+        problems.append(f"{r['black']:.1f}s of black picture")
+    if kind == "short" and r["frozen"] > 0.35 * dur:
+        problems.append(f"{r['frozen']:.1f}s of frozen picture")
+    if r["mean_volume"] < -40:
+        problems.append(f"audio nearly silent ({r['mean_volume']:.0f} dB)")
     return problems
 
 

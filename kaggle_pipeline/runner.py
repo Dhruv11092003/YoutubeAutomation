@@ -217,6 +217,8 @@ class Batch:
                            spec=spec, kind=item["kind"], offline=OFFLINE, caption_res=full,
                            crf=28 if self.dry else 19, preset="ultrafast" if self.dry else "medium")
         problems = compositor.check_output(final, spec)
+        if not self.dry:
+            problems += compositor.check_content(final, item["kind"])
         if problems:
             raise ValueError(f"output check failed: {problems}")
         if thumb is not None:
