@@ -5,17 +5,34 @@ fonts. Blender is NOT installed here: blender_renderer downloads the official ta
 """
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
+import time
 
-PIP = ["kokoro>=0.9.4", "misaki[en]", "faster-whisper", "pyloudnorm", "soundfile", "manim", "PyYAML", "requests"]
+PIP = ["kokoro>=0.9.4", "misaki[en]", "transformers<5", "faster-whisper", "pyloudnorm", "soundfile", "manim", "PyYAML", "requests"]
 APT = ["espeak-ng", "libpango1.0-dev", "libcairo2-dev", "pkg-config", "ffmpeg", "fonts-dejavu-core"]
 
 
+LOG = print   # replaced by the runner's logger, so install steps reach run.log (and Drive)
+
+
 def run(cmd: list[str], timeout: int = 1800) -> None:
-    print("[setup] " + " ".join(cmd[:6]) + (" ..." if len(cmd) > 6 else ""), flush=True)
-    subprocess.run(cmd, check=True, timeout=timeout)
+    """Run one install step non-interactively; on failure the error carries the end of its output."""
+    label = " ".join(cmd[:6]) + (" ..." if len(cmd) > 6 else "")
+    LOG(f"[setup] {label}")
+    t0 = time.time()
+    env = {**os.environ, "DEBIAN_FRONTEND": "noninteractive", "PIP_NO_INPUT": "1"}
+    try:
+        proc = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=timeout, env=env)
+    except subprocess.TimeoutExpired as exc:
+        out = exc.stdout or ""
+        out = out.decode(errors="replace") if isinstance(out, bytes) else out
+        raise RuntimeError(f"[setup] timed out after {timeout}s: {label}\n{out[-1500:]}") from None
+    LOG(f"[setup]   done in {time.time() - t0:.0f}s (exit {proc.returncode})")
+    if proc.returncode != 0:
+        raise RuntimeError(f"[setup] exit {proc.returncode}: {label}\n{(proc.stdout + proc.stderr)[-2000:]}")
 
 
 def setup(need_blender: bool, need_manim: bool, need_kokoro: bool) -> None:
@@ -24,7 +41,8 @@ def setup(need_blender: bool, need_manim: bool, need_kokoro: bool) -> None:
         try:
             run(["apt-get", "update", "-qq"], 600)
             run(["apt-get", "install", "-y", "-qq", *apt], 1200)
-        except subprocess.SubprocessError as exc:
-            print(f"[setup] apt-get failed ({exc}); continuing with what is installed")
+        except (subprocess.SubprocessError, RuntimeError) as exc:
+            LOG(f"[setup] apt-get failed ({str(exc)[-600:]}); continuing with what is installed")
     pkgs = [p for p in PIP if (need_manim or p != "manim") and (need_kokoro or not p.startswith(("kokoro", "misaki")))]
-    run([sys.executable, "-m", "pip", "install", "-q", *pkgs], 2400)
+    from .pyenv import pip_install
+    run(pip_install(pkgs), 2400)

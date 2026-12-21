@@ -15,6 +15,7 @@ import json
 import os
 import shutil
 import sys
+import threading
 import time
 import traceback
 import zlib
@@ -60,6 +61,27 @@ class Batch:
             self.llm = Waterfall(self.factory["llm"])
         self.report: list[dict[str, Any]] = []
         self.blender_bin = None
+
+    def upload_log(self, name: str = "run_live.log") -> None:
+        """Mirror run.log to Drive so a stuck or crashed session can be diagnosed without Kaggle's UI."""
+        if self.dry or not (self.work / "run.log").exists():
+            return
+        try:
+            self.storage.upload(self.work / "run.log", drive_sync.state_folder(self.week), name, mime="text/plain")
+        except Exception as exc:
+            print(f"[heartbeat] log upload failed: {type(exc).__name__}: {str(exc)[:160]}", flush=True)
+
+    def start_heartbeat(self, every_seconds: int = 300) -> None:
+        if self.dry:
+            return
+
+        def beat() -> None:
+            while True:
+                time.sleep(every_seconds)
+                self.log(f"[heartbeat] alive; {len(self.ckpt.data.get('items', {}))} item(s) with progress")
+                self.upload_log()
+
+        threading.Thread(target=beat, name="heartbeat", daemon=True).start()
 
     def log(self, msg: str) -> None:
         stamp = time.strftime("%H:%M:%S")
@@ -302,6 +324,7 @@ class Batch:
                 self.report.append({"id": item["id"], "status": "deferred to resume run"})
                 continue
             d = self.item_dir(item)
+            self.log(f"{item['id']}: start ({item['channel']} {item['kind']}, est {est / 60:.0f} min)")
             stage = "script"
             try:
                 script = self.stage_script(item, ch, d)
@@ -409,16 +432,31 @@ def main(argv: list[str] | None = None) -> int:
         print("config errors:\n  " + "\n  ".join(errors))
         return 2
     batch = Batch(args)
-    if args.setup and not args.dry_run:
-        pending = batch.pending()
-        if not pending:
-            batch.log(f"week {batch.week}: every item is already done; nothing to resume")
-            return 0
-        renderers = {batch.channels[it["channel"]]["renderer"] for it in pending}
-        engines = {batch.channels[it["channel"]]["voice"]["engine"] for it in pending}
-        from .setup_env import setup
-        setup(need_blender="blender" in renderers, need_manim="manim" in renderers, need_kokoro="kokoro" in engines)
-    return batch.run()
+    batch.log(f"session start: week {batch.week}, args {argv if argv is not None else sys.argv[1:]}")
+    batch.start_heartbeat()
+    try:
+        if args.setup and not args.dry_run:
+            pending = batch.pending()
+            if not pending:
+                batch.log(f"week {batch.week}: every item is already done; nothing to resume")
+                batch.upload_log()
+                return 0
+            renderers = {batch.channels[it["channel"]]["renderer"] for it in pending}
+            engines = {batch.channels[it["channel"]]["voice"]["engine"] for it in pending}
+            from . import setup_env
+            setup_env.LOG = batch.log
+            batch.log(f"setup for {len(pending)} pending item(s): renderers {sorted(renderers)}, voices {sorted(engines)}")
+            batch.upload_log()
+            setup_env.setup(need_blender="blender" in renderers, need_manim="manim" in renderers,
+                            need_kokoro="kokoro" in engines)
+            batch.log("setup finished")
+            batch.upload_log()
+        return batch.run()
+    except BaseException as exc:
+        batch.log(f"CRASHED: {type(exc).__name__}: {str(exc)[:1500]}")
+        batch.log(traceback.format_exc()[-4000:])
+        batch.upload_log()
+        raise
 
 
 if __name__ == "__main__":
