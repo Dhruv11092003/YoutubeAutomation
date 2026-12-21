@@ -552,6 +552,29 @@ class TestSecretsKernelWorkflows(unittest.TestCase):
             meta2 = build_kernel.metadata("someone", config.load_factory(), secrets_dataset=True)
             self.assertEqual(meta2["dataset_sources"], ["someone/content-factory-secrets"])
 
+    def test_kaggle_batch_runs_in_pinned_python(self):
+        """Kaggle's image Python moved past what kokoro supports; the kernel re-runs in a pinned 3.12 venv."""
+        from kaggle_pipeline import pyenv
+        self.assertEqual(pyenv.PYTHON, "3.12")
+        self.assertTrue(any(t.startswith("torch==") for t in pyenv.TORCH))
+        with mock.patch.dict(os.environ, {"FACTORY_USE_VENV": "0"}):
+            self.assertIsNone(pyenv.reexec_runner(["--dry-run"]))      # off Kaggle: run in place
+        with mock.patch.dict(os.environ, {"FACTORY_USE_VENV": "1", "FACTORY_IN_VENV": "1"}):
+            self.assertIsNone(pyenv.reexec_runner(["--dry-run"]))      # already inside the venv
+        with mock.patch.dict(os.environ, {"FACTORY_UV": "/opt/uv"}):
+            self.assertEqual(pyenv.pip_install(["kokoro"])[:3], ["/opt/uv", "pip", "install"])
+        sys.path.insert(0, str(ROOT / "kaggle_kernel"))
+        try:
+            import build_kernel
+        finally:
+            sys.path.pop(0)
+        with tempfile.TemporaryDirectory() as tmp:
+            build_kernel.build("someone", Path(tmp), ["--setup"], secrets_dataset=True)
+            code = (Path(tmp) / "factory_kernel.py").read_text()
+            self.assertIn("pyenv.reexec_runner(ARGS)", code)
+        from kaggle_pipeline import setup_env
+        self.assertIn("transformers<5", setup_env.PIP)
+
     def test_setup_steps_are_logged_and_failures_carry_output(self):
         from kaggle_pipeline import setup_env
         lines = []

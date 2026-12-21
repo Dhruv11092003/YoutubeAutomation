@@ -11,7 +11,7 @@ import subprocess
 import sys
 import time
 
-PIP = ["kokoro>=0.9.4", "misaki[en]", "faster-whisper", "pyloudnorm", "soundfile", "manim", "PyYAML", "requests"]
+PIP = ["kokoro>=0.9.4", "misaki[en]", "transformers<5", "faster-whisper", "pyloudnorm", "soundfile", "manim", "PyYAML", "requests"]
 APT = ["espeak-ng", "libpango1.0-dev", "libcairo2-dev", "pkg-config", "ffmpeg", "fonts-dejavu-core"]
 
 
@@ -44,4 +44,5 @@ def setup(need_blender: bool, need_manim: bool, need_kokoro: bool) -> None:
         except (subprocess.SubprocessError, RuntimeError) as exc:
             LOG(f"[setup] apt-get failed ({str(exc)[-600:]}); continuing with what is installed")
     pkgs = [p for p in PIP if (need_manim or p != "manim") and (need_kokoro or not p.startswith(("kokoro", "misaki")))]
-    run([sys.executable, "-m", "pip", "install", "-q", *pkgs], 2400)
+    from .pyenv import pip_install
+    run(pip_install(pkgs), 2400)

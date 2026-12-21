@@ -98,6 +98,11 @@ def ensure_indic_venv() -> Path:
     marker = INDIC_VENV / ".ready"
     if marker.exists():
         return py
+    if os.environ.get("FACTORY_UV"):
+        # own pinned 3.12 venv: parler-tts pins an older transformers than kokoro needs
+        from .pyenv import make_venv
+        return make_venv(INDIC_VENV, ["git+https://github.com/huggingface/parler-tts.git", "soundfile",
+                                      "sentencepiece", "numpy<2.4"])
     subprocess.run([sys.executable, "-m", "venv", "--system-site-packages", str(INDIC_VENV)], check=True)
     pip = [str(py), "-m", "pip", "install", "-q"]
     subprocess.run(pip + ["git+https://github.com/huggingface/parler-tts.git"], check=True, timeout=1800)
