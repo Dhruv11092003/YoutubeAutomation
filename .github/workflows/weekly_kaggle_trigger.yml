@@ -1,0 +1,77 @@
+name: Weekly Kaggle trigger
+# Pushes the content-factory kernel to Kaggle, which starts a GPU run there (about 1 minute here).
+# Saturday: main batch for next Monday-Sunday. Sunday: resume run; it finishes items the Saturday
+# session could not (Kaggle caps one session) and exits at once when everything is done.
+# Off until the repository variable FACTORY_ENABLED is 'true' (Settings > Secrets and variables >
+# Actions > Variables), so it never doubles up with the existing Daily Short workflow.
+on:
+  schedule:
+    - cron: "17 2 * * 6"
+    - cron: "17 2 * * 0"
+  workflow_dispatch:
+    inputs:
+      runner_args:
+        description: "Arguments for kaggle_pipeline.runner inside the kernel"
+        required: false
+        default: "--setup"
+permissions:
+  contents: read
+concurrency:
+  group: weekly-kaggle-trigger
+  cancel-in-progress: false
+jobs:
+  push-kernel:
+    if: vars.FACTORY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      RUNNER_ARGS: ${{ inputs.runner_args || '--setup' }}
+      SECRETS_DATASET: ${{ vars.FACTORY_SECRETS_DATASET == 'true' && '--secrets-dataset' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Kaggle CLI
+        run: pip install -q kaggle PyYAML==6.0.3 requests==2.34.2 numpy==2.4.6
+      - name: Check credentials
+        run: |
+          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
+            echo "::error::Add the KAGGLE_USERNAME and KAGGLE_KEY secrets (docs/CONTENT_FACTORY.md)"; exit 1
+          fi
+      - name: Validate configs
+        env:
+          FACTORY_OFFLINE: "1"
+        run: python -c "from kaggle_pipeline.runner import validate_configs as v; e = v(); print(e or 'configs ok'); raise SystemExit(1 if e else 0)"
+      - name: Refresh the private secrets dataset (opt-in)
+        if: vars.FACTORY_SECRETS_DATASET == 'true'
+        env:
+          GOOGLE_DRIVE_TOKEN: ${{ secrets.GOOGLE_DRIVE_TOKEN }}
+          GDRIVE_TOKEN_JSON: ${{ secrets.GDRIVE_TOKEN_JSON }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          umask 077
+          python kaggle_kernel/build_kernel.py --owner "$KAGGLE_USERNAME" --out build/kernel --write-secrets-dataset build/secrets_dataset
+          slug=$(python -c "import yaml; print(yaml.safe_load(open('config/factory.yaml'))['kaggle']['secrets_dataset_slug'])")
+          if kaggle datasets status "$KAGGLE_USERNAME/$slug" >/dev/null 2>&1; then
+            kaggle datasets version -p build/secrets_dataset -m "refresh" -d -q
+          else
+            kaggle datasets create -p build/secrets_dataset -q   # private unless --public is passed
+          fi
+          rm -rf build/secrets_dataset
+      - name: Build kernel
+        run: python kaggle_kernel/build_kernel.py --owner "$KAGGLE_USERNAME" --out build/kernel --args "$RUNNER_ARGS" $SECRETS_DATASET
+      - name: Push (starts the Kaggle GPU run)
+        run: |
+          kaggle kernels push -p build/kernel
+          slug=$(python -c "import json; print(json.load(open('build/kernel/kernel-metadata.json'))['id'])")
+          sleep 20
+          kaggle kernels status "$slug" || true
+          echo "Kaggle run started: https://www.kaggle.com/code/$slug" >> "$GITHUB_STEP_SUMMARY"
