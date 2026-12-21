@@ -20,6 +20,11 @@ on:
       - ".github/workflows/weekly_kaggle_trigger.yml"
   workflow_dispatch:
     inputs:
+      action:
+        description: "push = start a Kaggle run; status = only print the current run's status and log tail"
+        type: choice
+        options: [push, status]
+        default: push
       runner_args:
         description: "Arguments for kaggle_pipeline.runner inside the kernel"
         required: false
@@ -31,7 +36,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   push-kernel:
-    if: vars.FACTORY_ENABLED != 'false'
+    if: vars.FACTORY_ENABLED != 'false' && inputs.action != 'status'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
@@ -106,3 +111,28 @@ jobs:
           sleep 20
           kaggle kernels status "$slug" || true
           echo "Kaggle run started: https://www.kaggle.com/code/$slug" >> "$GITHUB_STEP_SUMMARY"
+  status:
+    # Read-only: the Kaggle run's state and the end of its log (about 1 minute).
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'status'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q kaggle six
+      - name: Status and log tail
+        run: |
+          case "$KAGGLE_KEY" in KGAT_*) export KAGGLE_API_TOKEN="$KAGGLE_KEY";; esac
+          slug="$KAGGLE_USERNAME/content-factory-weekly"
+          kaggle kernels status "$slug" || true
+          mkdir -p out
+          kaggle kernels output "$slug" -p out -o -q || true
+          ls -la out || true
+          for f in out/*.log; do
+            [ -f "$f" ] || continue
+            python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(''.join(x.get('data','') for x in d)[-20000:])" "$f" || tail -c 20000 "$f"
+          done

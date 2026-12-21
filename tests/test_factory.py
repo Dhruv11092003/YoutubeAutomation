@@ -552,6 +552,19 @@ class TestSecretsKernelWorkflows(unittest.TestCase):
             meta2 = build_kernel.metadata("someone", config.load_factory(), secrets_dataset=True)
             self.assertEqual(meta2["dataset_sources"], ["someone/content-factory-secrets"])
 
+    def test_setup_steps_are_logged_and_failures_carry_output(self):
+        from kaggle_pipeline import setup_env
+        lines = []
+        with mock.patch.object(setup_env, "LOG", lines.append):
+            setup_env.run(["true"])
+            with self.assertRaises(RuntimeError) as ctx:
+                setup_env.run(["sh", "-c", "echo pip says no; exit 3"])
+            self.assertIn("pip says no", str(ctx.exception))
+            with self.assertRaises(RuntimeError) as ctx:
+                setup_env.run(["sleep", "5"], timeout=1)
+            self.assertIn("timed out", str(ctx.exception))
+        self.assertTrue(any("done in" in l for l in lines))
+
     def test_trigger_build_command_parses(self):
         """Runner args start with '--', so they must be passed as --args=VALUE (argparse rejects '--args --setup')."""
         text = (ROOT / ".github" / "workflows" / "weekly_kaggle_trigger.yml").read_text()
@@ -568,7 +581,7 @@ class TestSecretsKernelWorkflows(unittest.TestCase):
         for name in ("weekly_kaggle_trigger.yml", "daily_youtube_publisher.yml"):
             wf = yaml.safe_load((ROOT / ".github" / "workflows" / name).read_text())
             job = next(iter(wf["jobs"].values()))
-            self.assertEqual(job["if"], "vars.FACTORY_ENABLED != 'false'")  # on unless switched off
+            self.assertTrue(job["if"].startswith("vars.FACTORY_ENABLED != 'false'"))  # on unless switched off
             self.assertLessEqual(job["timeout-minutes"], 20)
             text = (ROOT / ".github" / "workflows" / name).read_text()
             self.assertNotIn("${{ inputs.", "\n".join(l for l in text.splitlines() if l.strip().startswith("run:")))
