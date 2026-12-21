@@ -16,6 +16,7 @@ Only the items it touched are written back (read-merge-write), so it never clobb
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 import tempfile
@@ -38,6 +39,9 @@ SCOPES = ["https://www.googleapis.com/auth/youtube.upload", "https://www.googlea
 COST = {"insert": 1600, "thumbnail": 50, "list": 1}
 CHUNK = 16 * 1024 * 1024
 STALE_UPLOADING = timedelta(hours=2)
+# What the factory has put on YouTube, for the older Daily Short pipeline: it counts these as that day's Short and
+# never schedules its own Short at the same time on the same channel (tools/next_slot.py, pipeline/youtube_upload.py).
+SCHEDULE_FILE = ROOT / "data" / "factory_schedule.json"
 
 
 class QuotaExhausted(RuntimeError):
@@ -67,6 +71,8 @@ def video_body(item: dict[str, Any], channel: dict[str, Any], now: datetime) -> 
     if yt.get("use_publish_at") and when > now + timedelta(minutes=15):
         status["privacyStatus"] = "private"  # YouTube requires private for scheduled release
         status["publishAt"] = when.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    elif yt.get("use_publish_at"):
+        status["privacyStatus"] = "public"   # automatic channel, slot already reached: release now, never strand it
     else:
         status["privacyStatus"] = item.get("privacy", "private")
     lang = item.get("language", yt.get("default_language", "en"))
@@ -272,8 +278,35 @@ class Publisher:
                     self.units += COST["thumbnail"]
         return vid
 
+    def write_schedule(self) -> None:
+        path = Path(os.environ.get("FACTORY_SCHEDULE_FILE") or SCHEDULE_FILE)
+        try:
+            old = json.loads(path.read_text(encoding="utf-8")).get("slots", [])
+        except Exception:
+            old = []
+        keep_from = self.now - timedelta(days=3)
+        slots = {(s["channel"], s["publish_at"]): s for s in old if mf.parse_iso(s["publish_at"]) >= keep_from}
+        for week in self.weeks():
+            manifest = self.storage.read_json(drive_sync.week_folder(week), "weekly_manifest.json")
+            for item in (manifest or {}).get("items", []):
+                if item.get("status") in ("scheduled", "uploaded") and item.get("youtube_video_id") \
+                        and mf.parse_iso(item["publish_at"]) >= keep_from:
+                    yt = self.channels[item["channel"]]["youtube"]
+                    when = mf.parse_iso(item["publish_at"]).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                    slots[(item["channel"], when)] = {"channel": item["channel"], "secret": yt.get("token_secret"),
+                                                      "publish_at": when, "video_id": item["youtube_video_id"]}
+        data = {"_note": "written by publisher/youtube_publisher.py; read by tools/next_slot.py and "
+                         "pipeline/youtube_upload.py", "slots": sorted(slots.values(), key=lambda s: s["publish_at"])}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+
     def finish(self, uploaded: int, failed: int) -> int:
         self.say(f"done: {uploaded} uploaded, {failed} failed, ~{self.units} quota units used")
+        if not self.args.dry_run:
+            try:
+                self.write_schedule()
+            except Exception as exc:  # never fail the upload run over the hand-over file
+                self.say(f"schedule file not written: {exc}")
         summary = os.environ.get("GITHUB_STEP_SUMMARY")
         if summary:
             with open(summary, "a", encoding="utf-8") as fh:

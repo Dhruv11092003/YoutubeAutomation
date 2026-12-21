@@ -32,6 +32,8 @@ BODY = {"body_mechanics", "body_myths", "senses_sleep"}
 SCIENCE = {"everyday_physics", "science_experiments", "hidden_science"}
 BUILD = {"how_its_built"}
 LOG = ROOT / "data" / "slot_log.json"
+FACTORY_FILE = "factory_schedule.json"   # in data/, written by publisher/youtube_publisher.py
+FACTORY_SLOT = {"english": "science", "hindi": "hindi"}
 # GitHub Actions budget (owner, 2026-12-10: the account includes 3,000 minutes a month and must never be charged).
 # Production stops at BUDGET_MINUTES, which leaves a margin for CI and the analytics job; before that, each day gets
 # an equal share of what is left and only as many Shorts as that share pays for (Hindi first: it is the one growing).
@@ -109,6 +111,11 @@ def done_today(day: str) -> dict:
     for v in _load(ROOT / "data" / "hi" / "history.json").get("videos", []):
         if str(v.get("generated_at", "")).startswith(day):
             add("hindi")
+    # Shorts the Kaggle content factory has already scheduled for this day count as made (it publishes 1 English and
+    # 1 Hindi a day; this pipeline then only makes the rest, and fills in on any day the factory has nothing)
+    for s in _load(ROOT / "data" / FACTORY_FILE).get("slots", []):
+        if str(s.get("publish_at", "")).startswith(day) and s.get("channel") in FACTORY_SLOT:
+            add(FACTORY_SLOT[s["channel"]])
     return done
 
 

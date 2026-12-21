@@ -126,6 +126,15 @@ def body_for(meta: dict, synthetic: bool, publish_at: str | None = None) -> dict
             "status": status}
 
 
+def factory_times(secret_name: str) -> set:
+    """Publishing times the Kaggle content factory already holds on this channel (data/factory_schedule.json)."""
+    try:
+        slots = json.loads((LEDGER.parent / "factory_schedule.json").read_text(encoding="utf-8")).get("slots", [])
+    except Exception:
+        return set()
+    return {s.get("publish_at") for s in slots if s.get("secret") == secret_name}
+
+
 def next_publish_time(channel: dict, secret_name: str, now=None) -> str | None:
     """The next free publishing slot for this channel (channel.json "publish": {"tz", "times"}), at least 45 minutes
     ahead and not already taken by another scheduled Short of the same channel. RFC 3339 UTC, or None."""
@@ -137,6 +146,7 @@ def next_publish_time(channel: dict, secret_name: str, now=None) -> str | None:
     tz = ZoneInfo(cfg.get("tz", "UTC"))
     now = (now or datetime.now(timezone.utc)).astimezone(tz)
     taken = {r.get("publish_at") for r in _ledger().values() if r.get("secret", DEFAULT_SECRET) == secret_name}
+    taken |= factory_times(secret_name)
     for day in range(0, 8):
         for t in sorted(cfg["times"]):
             h, m = map(int, t.split(":"))

@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -326,6 +327,17 @@ class TestManifestAndCheckpoint(unittest.TestCase):
 
 
 class TestDryRunBatch(unittest.TestCase):
+    def setUp(self):
+        # live publisher runs write the hand-over file; keep it out of the repository's data/
+        self._tmp = tempfile.TemporaryDirectory()
+        self.schedule_file = Path(self._tmp.name) / "factory_schedule.json"
+        self._env = mock.patch.dict(os.environ, {"FACTORY_SCHEDULE_FILE": str(self.schedule_file)})
+        self._env.start()
+
+    def tearDown(self):
+        self._env.stop()
+        self._tmp.cleanup()
+
     def test_full_dry_run_then_resume(self):
         with tempfile.TemporaryDirectory() as tmp:
             code = runner.main(["--dry-run", "--week", "2027-W02", "--out", tmp])
@@ -377,6 +389,7 @@ class TestDryRunBatch(unittest.TestCase):
                 # English schedules ahead with publishAt; Hindi waits for its slot (default config)
                 cfg = config.load_channels()
                 cfg["english"]["youtube"]["use_publish_at"] = True
+                cfg["hindi"]["youtube"]["use_publish_at"] = False
                 with mock.patch.object(yp.config, "load_channels", return_value=cfg):
                     code = yp.main(["--local-drive", tmp, "--now", now])
             self.assertEqual(code, 0)
@@ -389,6 +402,10 @@ class TestDryRunBatch(unittest.TestCase):
             hi = next(i for i in after["items"] if i["channel"] == "hindi")
             self.assertEqual((en["status"], en["youtube_video_id"]), ("scheduled", "vid1"))
             self.assertEqual(hi["status"], "rendered")
+            # the hand-over file for the older Daily Short pipeline
+            slots = json.loads(self.schedule_file.read_text())["slots"]
+            self.assertEqual(slots, [{"channel": "english", "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_US",
+                                      "publish_at": "2027-01-11T21:00:00Z", "video_id": "vid1"}])
 
     def test_publisher_stops_on_quota(self):
         from publisher import youtube_publisher as yp
@@ -459,6 +476,37 @@ class TestDryRunBatch(unittest.TestCase):
             self.assertEqual(int(after["study"].get("attempts", 0)), 0)
 
 
+class TestHandOverToDailyShort(unittest.TestCase):
+    """The older Daily Short pipeline makes only what the factory has not scheduled, and never the same time."""
+
+    def test_next_slot_counts_factory_shorts_and_upload_skips_their_times(self):
+        import importlib
+        sys.path.insert(0, str(ROOT / "tools"))
+        try:
+            next_slot = importlib.import_module("next_slot")
+        finally:
+            sys.path.pop(0)
+        from pipeline import youtube_upload as yu
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "data").mkdir()
+            f = Path(tmp) / "data" / "factory_schedule.json"
+            f.write_text(json.dumps({"slots": [
+                {"channel": "english", "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_US", "publish_at": "2027-01-11T21:00:00Z"},
+                {"channel": "hindi", "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI", "publish_at": "2027-01-11T14:30:00Z"}]}))
+            with mock.patch.object(next_slot, "ROOT", Path(tmp)):
+                self.assertEqual(next_slot.done_today("2027-01-11"), {"science": 1, "hindi": 1})
+                self.assertEqual(next_slot.done_today("2027-01-12"), {})
+            ledger = Path(tmp) / "data" / "youtube_uploads.json"
+            ledger.write_text("{}")
+            channel = {"publish": {"tz": "Asia/Kolkata", "times": ["17:00", "20:00"]}}
+            with mock.patch.object(yu, "LEDGER", ledger):
+                now = datetime(2027, 1, 11, 10, 0, tzinfo=timezone.utc)  # 15:30 IST
+                # 17:00 IST is free; 20:00 IST belongs to the factory
+                self.assertEqual(yu.next_publish_time(channel, "YOUTUBE_UPLOAD_TOKEN_JSON_HI", now), "2027-01-11T11:30:00Z")
+                later = datetime(2027, 1, 11, 12, 0, tzinfo=timezone.utc)  # 17:30 IST: 20:00 IST belongs to the factory
+                self.assertEqual(yu.next_publish_time(channel, "YOUTUBE_UPLOAD_TOKEN_JSON_HI", later), "2027-01-12T11:30:00Z")
+
+
 class TestSecretsKernelWorkflows(unittest.TestCase):
     def test_secret_store_reads_dataset_file_and_names_missing(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -508,7 +556,7 @@ class TestSecretsKernelWorkflows(unittest.TestCase):
         for name in ("weekly_kaggle_trigger.yml", "daily_youtube_publisher.yml"):
             wf = yaml.safe_load((ROOT / ".github" / "workflows" / name).read_text())
             job = next(iter(wf["jobs"].values()))
-            self.assertEqual(job["if"], "vars.FACTORY_ENABLED == 'true'")
+            self.assertEqual(job["if"], "vars.FACTORY_ENABLED != 'false'")  # on unless switched off
             self.assertLessEqual(job["timeout-minutes"], 20)
             text = (ROOT / ".github" / "workflows" / name).read_text()
             self.assertNotIn("${{ inputs.", "\n".join(l for l in text.splitlines() if l.strip().startswith("run:")))

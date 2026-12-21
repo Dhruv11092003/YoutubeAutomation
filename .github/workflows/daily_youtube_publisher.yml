@@ -2,10 +2,11 @@ name: Daily YouTube publisher
 # Reads weekly_manifest.json from Google Drive, downloads only the videos that are due and
 # uploads them with the YouTube Data API (private by default; publishAt when the channel config
 # sets youtube.use_publish_at). About 2-3 minutes a day.
-# Off until the repository variable FACTORY_ENABLED is 'true'.
+# On by default (repository variable FACTORY_ENABLED='false' stops it). Writes data/factory_schedule.json so the
+# older Daily Short workflow skips the Shorts the factory already scheduled and never takes the same time.
 on:
   schedule:
-    - cron: "47 5 * * *"   # 05:47 UTC: covers the next 36 h of slots (IST evening, US afternoon/evening)
+    - cron: "47 5 * * *"   # 05:47 UTC: schedules the next 48 h of slots, a day before the Daily Short starts
   workflow_dispatch:
     inputs:
       dry_run:
@@ -13,13 +14,13 @@ on:
         type: boolean
         default: false
 permissions:
-  contents: read
+  contents: write   # commits data/factory_schedule.json
 concurrency:
   group: daily-youtube-publisher
   cancel-in-progress: false
 jobs:
   publish:
-    if: vars.FACTORY_ENABLED == 'true'
+    if: vars.FACTORY_ENABLED != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -43,3 +44,17 @@ jobs:
         run: pip install -q requests==2.34.2 PyYAML==6.0.3 numpy==2.4.6
       - name: Upload due videos
         run: python -m publisher.youtube_publisher $DRY_RUN
+      - name: Record the factory schedule for the Daily Short
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f data/factory_schedule.json ] || exit 0
+          git add data/factory_schedule.json
+          git diff --cached --quiet && { echo "schedule unchanged"; exit 0; }
+          git commit -q -m "data: factory schedule [skip ci]"
+          for i in 1 2 3 4; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep $((i * 15))
+          done
+          echo "::error::could not push data/factory_schedule.json"; exit 1
