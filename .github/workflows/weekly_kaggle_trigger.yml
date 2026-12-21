@@ -129,6 +129,9 @@ jobs:
           case "$KAGGLE_KEY" in KGAT_*) export KAGGLE_API_TOKEN="$KAGGLE_KEY";; esac
           slug="$KAGGLE_USERNAME/content-factory-weekly"
           kaggle kernels status "$slug" || true
+          echo "--- GPU quota"; kaggle quota || true
+          echo "--- recent versions"; kaggle kernels list --mine --page-size 5 || true
+          echo "--- live log (if running)"; timeout 25 kaggle kernels logs "$slug" 2>&1 | tail -80 || true
           mkdir -p out
           kaggle kernels output "$slug" -p out -o -q || true
           ls -la out || true
