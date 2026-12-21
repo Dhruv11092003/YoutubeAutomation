@@ -16,3 +16,8 @@ output/
 simulation/output/
 __pycache__/
 *.pyc
+# content factory build output (kernel bundle, dry-run results, secret dataset staging)
+build/
+factory_out/
+*client_secret*.json
+factory_secrets.json

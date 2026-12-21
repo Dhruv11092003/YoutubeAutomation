@@ -1,0 +1,417 @@
+"""Scripts as structured JSON: draft -> schema check -> safety -> fact-check -> retention score -> revise.
+
+Shorts (English, Hindi) use a beat list whose visuals drive the Blender scene builder.
+Study topics use segments whose visuals drive the Manim renderer, so the same JSON renders
+both the 16:9 long-form and re-flowed 9:16 Shorts.
+"""
+from __future__ import annotations
+
+import copy
+import json
+import random
+import re
+from typing import Any
+
+from . import schemas
+
+GREETINGS = ("hey guys", "hi guys", "hello everyone", "welcome back", "welcome to", "in this video",
+             "नमस्ते", "नमस्कार", "दोस्तों आज", "स्वागत")
+CURIOSITY_MARKERS = re.compile(
+    r"\d|\?|!|what if|never|actually|secret|nobody|impossible|wrong|instead|but|until|why|how|should|"
+    r"almost|only|weird|strange|opposite|really|"
+    r"क्यों|कैसे|असल में|लेकिन|पर |सोचो|कभी|राज़|गलत|अचानक", re.I)
+DEVANAGARI = re.compile(r"[\u0900-\u097F]")
+LATIN_WORD = re.compile(r"[A-Za-z]{3,}")
+
+
+class ScriptRejected(RuntimeError):
+    pass
+
+
+# ------------------------------------------------------------------ measuring
+
+def words(text: str) -> list[str]:
+    return [w for w in re.split(r"\s+", text.strip()) if w]
+
+
+def script_text(script: dict[str, Any]) -> str:
+    if "beats" in script:
+        return " ".join(b["text"] for b in script["beats"])
+    return " ".join(s["narration"] for s in script.get("segments", []))
+
+
+def estimate_seconds(script: dict[str, Any], wps: float, pause: float = 0.0) -> float:
+    n = len(words(script_text(script)))
+    pauses = pause * len(script.get("segments", []))
+    return n / wps + pauses
+
+
+def check_safety(script: dict[str, Any], banned: list[str]) -> list[str]:
+    blob = " ".join([script.get("title", ""), script.get("description", ""), script_text(script)]).lower()
+    return [b for b in banned if re.search(r"\b" + re.escape(b.lower()) + r"\b", blob)]
+
+
+def _shared_keywords(a: str, b: str) -> bool:
+    stop = {"the", "a", "an", "and", "is", "it", "to", "of", "in", "that", "this", "you", "your",
+            "है", "के", "की", "का", "में", "और", "तो", "ये", "यह", "से", "को", "पर"}
+    wa = {w.strip(".,!?।\"'").lower() for w in words(a)} - stop
+    wb = {w.strip(".,!?।\"'").lower() for w in words(b)} - stop
+    return bool(wa & wb)
+
+
+def score_retention(script: dict[str, Any], channel: dict[str, Any]) -> tuple[float, list[str]]:
+    """Heuristic 0-10 retention score with notes the reviser can act on."""
+    if "segments" in script:
+        return _score_study(script, channel)
+    wps = float(channel["script"]["words_per_second"])
+    spec = channel["video"]
+    beats = script["beats"]
+    notes: list[str] = []
+    score = 0.0
+
+    hook = beats[0]
+    hook_s = len(words(hook["text"])) / wps
+    if hook["role"] != "hook":
+        notes.append("First beat must be the hook.")
+    elif hook_s <= 3.0:   # ~2 s once the voice runs at speed 1.05-1.1 with tight pauses
+        score += 2.0
+    elif hook_s <= 4.0:
+        score += 1.0
+        notes.append(f"Hook takes {hook_s:.1f}s; cut it to under 2 seconds (about {int(2 * wps)} words).")
+    else:
+        notes.append(f"Hook takes {hook_s:.1f}s; it must land in 0-2 seconds.")
+    low = hook["text"].lower()
+    if any(g in low for g in GREETINGS):
+        score -= 1.5
+        notes.append("No greeting or channel intro in the hook: open on the surprising image or claim.")
+    if CURIOSITY_MARKERS.search(hook["text"]):
+        score += 1.0
+    else:
+        notes.append("Hook needs a pattern interrupt: a surprising claim, number or contradiction.")
+
+    roles = [b["role"] for b in beats]
+    if "stakes" in roles[1:3]:
+        score += 1.0
+    else:
+        notes.append("Beat 2 should set the stakes (why it matters to the viewer).")
+
+    cur = [b for b in beats if b["role"] == "curiosity"]
+    if len(cur) >= 2:
+        score += 1.0
+        spans = [len(words(b["text"])) / wps for b in cur]
+        if all(3.5 <= s <= 8.0 for s in spans):
+            score += 1.0
+        else:
+            notes.append("Each curiosity beat should run 5-7 seconds "
+                         f"(now {', '.join(f'{s:.1f}s' for s in spans)}).")
+        if sum(1 for b in cur if CURIOSITY_MARKERS.search(b["text"])) >= len(cur) - 1:
+            score += 0.5
+        else:
+            notes.append("Escalate: each curiosity beat should open a new question or contradiction.")
+    else:
+        notes.append("Add at least two escalating curiosity beats.")
+
+    if any(r in roles for r in ("payoff", "twist")):
+        score += 1.5
+    else:
+        notes.append("Missing a crisp payoff/twist beat.")
+
+    last = beats[-1]
+    if last["role"] in ("loop", "cta"):
+        score += 0.5
+        if _shared_keywords(last["text"], hook["text"]) or last["text"].rstrip().endswith(("...", "…")):
+            score += 1.0
+        else:
+            notes.append("Make the last line flow back into the hook's words so the Short loops.")
+    else:
+        notes.append("End with a loop line (or a soft CTA for Hindi).")
+
+    total = estimate_seconds(script, wps)
+    if spec["min_seconds"] <= total <= spec["max_seconds"]:
+        score += 1.5
+    else:
+        notes.append(f"Spoken length is about {total:.0f}s; it must be {spec['min_seconds']}-{spec['max_seconds']}s "
+                     f"({int(spec['min_seconds'] * wps)}-{int(spec['max_seconds'] * wps)} words).")
+
+    if channel["language"] == "hi":
+        latin = sum(len(LATIN_WORD.findall(b["text"])) for b in beats)
+        if latin:
+            score -= 0.5
+            notes.append("Write every word in Devanagari, including English loanwords.")
+        if "चिंटू" not in " ".join(b["text"] for b in beats[:2]):
+            notes.append("Name चिंटू in the first two beats.")
+            score -= 0.5
+    return max(0.0, min(10.0, round(score, 2))), notes
+
+
+def _score_study(script: dict[str, Any], channel: dict[str, Any]) -> tuple[float, list[str]]:
+    from .config import video_spec
+    wps = float(channel["script"]["words_per_second"])
+    pause = float(channel["script"].get("pause_before_reveal", 0.6))
+    spec = video_spec(channel, script["kind"])
+    flow = channel["script"]["flow"]
+    beats = [s["beat"] for s in script["segments"]]
+    notes: list[str] = []
+    score = 0.0
+    order = [flow.index(b) for b in beats if b in flow]
+    if order == sorted(order):
+        score += 2.0
+    else:
+        notes.append(f"Segments must follow {' -> '.join(flow)}.")
+    needed = set(flow) if script["kind"] == "long" else {"problem", "intuition", "solution", "takeaway"}
+    missing = needed - set(beats)
+    if not missing:
+        score += 2.0
+    else:
+        notes.append(f"Missing beats: {', '.join(sorted(missing))}.")
+    total = estimate_seconds(script, wps, pause)
+    if spec["min_seconds"] <= total <= spec["max_seconds"]:
+        score += 2.0
+    else:
+        notes.append(f"Spoken length is about {total:.0f}s; target {spec['min_seconds']}-{spec['max_seconds']}s.")
+    kinds = {s["visual"]["type"] for s in script["segments"]}
+    if len(kinds) >= (4 if script["kind"] == "long" else 2):
+        score += 1.5
+    else:
+        notes.append("Use more varied visuals (diagram, bars, compare, code, array...).")
+    if any(s["visual"]["type"] == "diagram" for s in script["segments"]):
+        score += 1.0
+    else:
+        notes.append("At least one architecture/flow diagram is expected.")
+    first = script["segments"][0]["narration"]
+    if CURIOSITY_MARKERS.search(" ".join(words(first)[:25])):
+        score += 1.0
+    else:
+        notes.append("Open with a concrete problem or question in the first sentence.")
+    if script["segments"][-1]["beat"] == "takeaway":
+        score += 0.5
+    ref = schemas.check_study_references(script)
+    if ref:
+        score -= 2.0
+        notes.extend(ref)
+    return max(0.0, min(10.0, round(score, 2))), notes
+
+
+# ------------------------------------------------------------------ prompts
+
+SHORT_JSON_SHAPE = """{
+  "title": "...", "description": "2-3 sentences", "tags": ["...", "..."], "topic": "...",
+  "beats": [
+    {"role": "hook|stakes|curiosity|twist|payoff|loop|cta", "text": "spoken words",
+     "sfx": "whoosh|hit|rise|pop|none",
+     "visual": {"camera": "dolly_in|orbit|crane_up|whip_pan|push_low|static",
+                "hero": "<one of HEROES>", "label": "<=24 chars on-screen word (English only, optional)",
+                "mood": "calm|tense|wonder|warm|dramatic", "setting": "short scene description",
+                "props": ["up to 6 nouns"]}}
+  ],
+  "facts": [{"claim": "each factual claim you made", "confidence": 0.0}]
+}"""
+
+
+def short_prompts(channel: dict[str, Any], topic: str) -> tuple[str, str]:
+    wps = channel["script"]["words_per_second"]
+    spec = channel["video"]
+    lo, hi = int(spec["min_seconds"] * wps), int(spec["max_seconds"] * wps)
+    beat_rules = "\n".join(f"- {b['role']} ({b['start']}-{b['end']}s): {b['rule']}" for b in channel["script"]["beats"])
+    lang = ("English" if channel["language"] == "en"
+            else "natural conversational Hindi in Devanagari script (Hinglish words are fine but write them in Devanagari)")
+    system = (
+        f"You are the head writer of '{channel['display_name']}', a YouTube Shorts channel "
+        f"({channel['audience']} audience) that explains everyday science with stylised 3D animation. "
+        f"Write in {lang}. {channel['script']['style']} "
+        "Accuracy beats drama: never state a number or fact you are not sure of. "
+        "Never give medical, financial, legal or political advice. Return JSON only.")
+    prompt = (
+        f"Topic: {topic}\n\n"
+        f"Write a {spec['min_seconds']}-{spec['max_seconds']} second Short: {lo}-{hi} spoken words in total "
+        f"(about {wps} words per second).\n"
+        f"Beat plan (curiosity may be 3-4 beats of 12-18 words each, a new reveal every 5-7 seconds):\n{beat_rules}\n\n"
+        f"HEROES (pick the 3D prop that best shows each beat): {', '.join(schemas.BLENDER_HEROES)}\n"
+        "Vary the camera between beats; the final beat's camera should return to the opening framing.\n"
+        f"Title: under 60 characters, curiosity-driven, no clickbait lies, no emojis.\n\n"
+        f"JSON shape:\n{SHORT_JSON_SHAPE}")
+    return system, prompt
+
+
+STUDY_JSON_SHAPE = """{
+  "title": "...", "description": "3-5 sentences", "tags": ["..."],
+  "segments": [
+    {"beat": "problem|naive|breaks|intuition|solution|tradeoffs|takeaway",
+     "heading": "chapter title (2-5 words)",
+     "narration": "spoken words for this segment",
+     "visual": {"type": "title|diagram|token_bucket|bars|bullets|compare|code|array|plot", ...}}
+  ]
+}
+Visual fields by type:
+  title:        {"text", "subtitle"}
+  diagram:      {"title", "nodes": [{"id","label","kind": client|user|server|service|db|cache|queue|lb|gateway|box|cloud,
+                 "col": 0-4, "row": 0-2}], "edges": [{"from","to","label"}], "flows": [{"path": [node ids]}],
+                 "fail": [node ids that turn red], "highlight": [node ids]}
+  token_bucket: {"capacity": 1-20, "refill_per_sec": n, "requests": [arrival times in seconds]}
+  bars:         {"title", "items": [{"label","value"}], "unit"}
+  bullets:      {"title", "items": ["short line", ...]}  (max 5)
+  compare:      {"left": {"title","items": [...]}, "right": {"title","items": [...]}}
+  code:         {"title", "lines": ["python-like pseudocode", ...]}  (max 12 lines)
+  array:        {"values": [...], "pointers": [{"name","index"}], "highlight": [indices]}
+  plot:         {"title", "series": [{"label","points": [[x,y], ...]}], "x_label", "y_label"}"""
+
+
+def study_prompts(channel: dict[str, Any], topic: dict[str, Any], kind: str, focus: str | None = None) -> tuple[str, str]:
+    from .config import video_spec
+    wps = channel["script"]["words_per_second"]
+    spec = video_spec(channel, kind)
+    lo, hi = int(spec["min_seconds"] * wps * 0.92), int(spec["max_seconds"] * wps * 0.92)
+    flow = " -> ".join(channel["script"]["flow"])
+    system = (
+        f"You are the lead instructor of '{channel['display_name']}', a programming education channel in the style of "
+        "clear visual explainers (architecture diagrams, step-by-step animations). "
+        f"{channel['script']['style']} Technically precise; if a number is an estimate say so. Return JSON only.")
+    if kind == "long":
+        body = (f"Write an {spec['min_seconds'] // 60}-{spec['max_seconds'] // 60} minute long-form lesson: "
+                f"{lo}-{hi} spoken words across 14-22 segments (60-110 words each). Follow {flow}. "
+                "Use the problem framing of a real product. Each segment gets one visual; diagrams build up across "
+                "segments (repeat node ids so the picture stays consistent).")
+    else:
+        body = (f"Write a {spec['min_seconds']}-{spec['max_seconds']} second vertical Short focused on '{focus}': "
+                f"{lo}-{hi} spoken words in 4-5 segments (problem -> intuition -> solution -> takeaway, optional "
+                "breaks). Hook in the first sentence. The last line points to the full lesson on the channel. "
+                "Diagrams need at most 5 nodes so they read on a phone.")
+    prompt = (f"Topic: {topic['title']} (track: {topic.get('track', '')}, phase: {topic.get('phase', '')}).\n"
+              f"Viewers already know: {', '.join(topic.get('prerequisites', [])) or 'basics only'}.\n\n"
+              f"{body}\n\nJSON shape:\n{STUDY_JSON_SHAPE}")
+    return system, prompt
+
+
+FACT_SYSTEM = ("You are a meticulous fact-checker for an educational video channel. Check every factual claim in the "
+               "script. Flag anything false, misleading, oversimplified to the point of being wrong, or stated with "
+               "more certainty than the evidence supports. Also flag medical, financial, legal or political advice. "
+               "Return JSON only.")
+
+
+def fact_prompt(script: dict[str, Any]) -> str:
+    return ("Script JSON:\n" + json.dumps(script, ensure_ascii=False) +
+            '\n\nReturn {"verdict": "pass" or "fix", "issues": [{"quote": "...", "problem": "...", "fix": "..."}]}. '
+            "Use 'pass' only when every claim is accurate.")
+
+
+def revise_prompt(script: dict[str, Any], notes: list[str], shape: str) -> str:
+    return ("Improve this script. Keep what works, fix every note, keep the same JSON shape and language.\n\n"
+            "Notes:\n- " + "\n- ".join(notes) + "\n\nCurrent JSON:\n" + json.dumps(script, ensure_ascii=False) +
+            f"\n\nJSON shape:\n{shape}")
+
+
+# ------------------------------------------------------------------ pipeline
+
+def normalise(raw: dict[str, Any], channel: dict[str, Any], item_id: str, kind: str, **extra: Any) -> dict[str, Any]:
+    script = copy.deepcopy(raw)
+    script.update({"id": item_id, "channel": channel["name"], "kind": kind, "language": channel["language"], **extra})
+    script["title"] = re.sub(r"\s+#shorts\b", "", str(script.get("title", "")), flags=re.I).strip()[:90]
+    tags = script.get("tags") or []
+    if isinstance(tags, str):
+        tags = [t.strip() for t in tags.split(",")]
+    script["tags"] = [str(t).strip().lstrip("#") for t in tags if str(t).strip()][:20]
+    for beat in script.get("beats", []):
+        beat.setdefault("sfx", "none")
+        vis = beat.setdefault("visual", {})
+        vis.setdefault("camera", "dolly_in")
+        if vis.get("hero") not in schemas.BLENDER_HEROES:
+            vis["hero"] = "orb"
+        if vis.get("camera") not in schemas.BLENDER_CAMERAS:
+            vis["camera"] = "dolly_in"
+        if channel["language"] != "en":
+            vis.pop("label", None)  # Blender cannot shape Devanagari: captions carry the words
+        elif "label" in vis:
+            vis["label"] = str(vis["label"])[:24]
+    return script
+
+
+def validate_script(script: dict[str, Any]) -> list[str]:
+    schema = schemas.SHORT_SCRIPT if "beats" in script else schemas.STUDY_TOPIC
+    errors = schemas.validate(script, schema)
+    if "segments" in script:
+        errors += schemas.check_study_references(script)
+    return errors
+
+
+def generate(llm: Any, channel: dict[str, Any], factory: dict[str, Any], *, item_id: str, kind: str,
+             topic: Any, focus: str | None = None, log=print) -> dict[str, Any]:
+    """Draft, check and revise one script with the LLM waterfall. Raises ScriptRejected."""
+    quality = factory["quality"]
+    if channel["renderer"] == "manim":
+        system, prompt = study_prompts(channel, topic, kind, focus)
+        shape, extra = STUDY_JSON_SHAPE, {"track": topic.get("track", ""), "topic_id": topic["id"]}
+    else:
+        system, prompt = short_prompts(channel, topic)
+        shape, extra = SHORT_JSON_SHAPE, {"topic": topic}
+    raw = llm.json(system, prompt)
+    best, best_score = None, -1.0
+    for round_no in range(int(quality.get("revise_rounds", 2)) + 1):
+        script = normalise(raw, channel, item_id, kind, **extra)
+        notes = [f"Schema: {e}" for e in validate_script(script)[:8]]
+        banned = check_safety(script, quality["banned_topics"])
+        if banned:
+            raise ScriptRejected(f"{item_id}: touches banned topics {banned}")
+        if not notes:
+            facts = llm.json(FACT_SYSTEM, fact_prompt(script), temperature=0.2)
+            if isinstance(facts, dict) and facts.get("verdict") == "fix":
+                notes += [f"Fact-check: '{i.get('quote', '')}' - {i.get('problem', '')} -> {i.get('fix', '')}"
+                          for i in facts.get("issues", [])[:6]]
+            score, r_notes = score_retention(script, channel)
+            log(f"[script] {item_id} round {round_no}: retention {score}/10, {len(notes)} fact/schema notes")
+            if not notes and score > best_score:
+                best, best_score = script, score
+            if not notes and score >= quality["min_retention_score"]:
+                return script
+            notes += r_notes
+        if round_no < int(quality.get("revise_rounds", 2)):
+            raw = llm.json(system, revise_prompt(script, notes, shape))
+    if best is not None and best_score >= quality["min_retention_score"] - 1.5:
+        return best
+    raise ScriptRejected(f"{item_id}: no draft passed (best retention {best_score})")
+
+
+# ------------------------------------------------------------------ topics
+
+def pick_topics(channel: dict[str, Any], n: int, used: list[str], llm: Any = None, seed: str = "") -> list[str]:
+    """Fresh topics: LLM ideas when available, else unused seeds (deterministic per week)."""
+    used_low = {u.lower() for u in used}
+    topics: list[str] = []
+    if llm is not None:
+        system = (f"You plan topics for '{channel['display_name']}'. Return JSON only.")
+        prompt = (f"Series: {', '.join(channel['topics']['series'])}. Example topics: "
+                  f"{'; '.join(channel['topics']['seeds'][:6])}.\nAlready covered (do not repeat): "
+                  f"{'; '.join(used[-60:]) or 'none'}.\nAvoid: {', '.join(channel['topics']['avoid'])}.\n"
+                  f"Give {n + 3} new, specific, highly curious everyday-science topics in "
+                  f"{'English' if channel['language'] == 'en' else 'Hindi (Devanagari)'}. "
+                  'Return {"topics": ["..."]}.')
+        try:
+            data = llm.json(system, prompt)
+            topics = [t for t in data.get("topics", []) if isinstance(t, str) and t.lower() not in used_low]
+        except Exception as exc:
+            print(f"[topics] ideation failed, using seeds: {exc}")
+    seeds = [s for s in channel["topics"]["seeds"] if s.lower() not in used_low] or list(channel["topics"]["seeds"])
+    random.Random(seed or channel["name"]).shuffle(seeds)
+    for s in seeds:
+        if len(topics) >= n:
+            break
+        if s not in topics:
+            topics.append(s)
+    while len(topics) < n:
+        topics.append(seeds[len(topics) % len(seeds)])
+    return topics[:n]
+
+
+def plan_study_week(curriculum: dict[str, Any], week: str, done_topic_ids: list[str]) -> dict[str, Any]:
+    """This week's study topic: rotate tracks weekly, take the next unreleased topic in that track."""
+    from .manifest import week_monday
+    start = week_monday(curriculum["start_week"])
+    idx = max(0, (week_monday(week) - start).days // 7)
+    rotation = curriculum["rotation"]
+    for offset in range(len(rotation)):
+        track = rotation[(idx + offset) % len(rotation)]
+        for topic in curriculum["tracks"][track]:
+            if topic["id"] not in done_topic_ids:
+                return {**topic, "track": track}
+    track = rotation[idx % len(rotation)]  # everything released: start the track again
+    topics = curriculum["tracks"][track]
+    return {**topics[idx // len(rotation) % len(topics)], "track": track}

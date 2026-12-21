@@ -1,0 +1,75 @@
+# Content factory: global settings shared by the Kaggle batch and the daily publisher.
+# Channel-specific settings live in config/channels/<name>.yaml.
+
+channels: [english, hindi, study]
+
+drive:
+  # The OAuth token has the drive.file scope, so the app can only see folders it created
+  # itself. It creates this root folder on first run; don't make it by hand.
+  root_folder: ContentFactory
+  # Kaggle secret / GitHub secret holding {"client_id","client_secret","refresh_token"}
+  # (an authorized-user JSON from tools/factory_mint_token.py also works).
+  token_secret: GOOGLE_DRIVE_TOKEN
+  token_secret_fallbacks: [GDRIVE_TOKEN_JSON]
+
+kaggle:
+  kernel_slug: content-factory-weekly
+  kernel_title: Content Factory Weekly
+  enable_gpu: true
+  enable_internet: true
+  # Optional accelerator shape. Leave empty to let Kaggle pick its default GPU.
+  # Newer Kaggle CLIs accept values such as NvidiaTeslaT4 (2x T4) or NvidiaTeslaP100.
+  machine_shape: NvidiaTeslaT4
+  # Private Kaggle dataset that carries secrets when notebook secrets aren't attached
+  # (secrets attached in the Kaggle editor do not travel with `kaggle kernels push`).
+  secrets_dataset_slug: content-factory-secrets
+
+batch:
+  # Weekly batch makes content for the week that starts on the next Monday.
+  # Kaggle caps a GPU session (9-12 h depending on accelerator). Stop starting new
+  # items after this many hours, checkpoint to Drive, and let the Sunday run resume.
+  time_budget_hours: 8.0
+  # Items are produced in this priority order so the earliest publish slots finish first.
+  order: publish_at
+  keep_frames: false
+
+llm:
+  # Free-tier waterfall. Each provider is skipped when its key is missing or it fails.
+  # claude_cli is used only when CLAUDE_CODE_OAUTH_TOKEN is present and the CLI installs.
+  providers: [claude_cli, gemini, groq, openrouter, cerebras]
+  # Models are discovered from each provider's model list at run time (free lineups change
+  # monthly) and ranked by these substrings, best first.
+  gemini_prefer: [gemini-3-pro, gemini-2.5-pro, gemini-3-flash, gemini-2.5-flash]
+  groq_prefer: [minimax-m2, qwen3.8, kimi-k2, qwen3-235b, llama-4-maverick, qwen3-32b]
+  openrouter_prefer: [deepseek, qwen3-235b, gemma-4-31b, llama-4-maverick, kimi-k2]
+  cerebras_prefer: [qwen-3-235b, llama-3.3-70b, qwen-3-32b]
+  # Never used for scripts, whichever provider offers them.
+  blocked_model_substrings: [gpt-oss]
+  temperature: 0.85
+  max_attempts_per_item: 3
+
+quality:
+  # Retention score (0-10) from script_engine.score_retention; below this the script is revised.
+  min_retention_score: 7.0
+  revise_rounds: 2
+  # Monetisation safety: topics we never make.
+  banned_topics: [medical advice, diagnosis, dosage, investment, stock tip, crypto, trading,
+                  loan, tax advice, legal advice, lawsuit, election, political party, politician,
+                  religion vs, caste]
+
+audio:
+  target_lufs: -14.0
+  true_peak_db: -1.5
+  bgm_gain_db: -20.0
+  duck_threshold: 0.03
+  duck_ratio: 8
+
+publisher:
+  # How far ahead the daily publisher uploads. With publishAt on, YouTube holds the
+  # video private and releases it at the exact slot.
+  lookahead_hours: 36
+  max_uploads_per_run: 6
+  # YouTube Data API: 10,000 units/day per Google Cloud project; videos.insert = 1,600.
+  daily_quota_units: 10000
+  quota_reserve_units: 800
+  retries: 4

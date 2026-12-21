@@ -1,0 +1,127 @@
+{
+  "title": "ठंडे गिलास पर बूंदें कहाँ से आती हैं?",
+  "topic": "ठंडे गिलास पर पानी की बूंदें कहाँ से आती हैं",
+  "description": "ठंडे पानी वाले गिलास के बाहर बूंदें गिलास से नहीं, हवा से आती हैं। हवा की नमी ठंडी सतह को छूकर पानी बन जाती है, इसे संघनन कहते हैं।",
+  "tags": [
+    "विज्ञान",
+    "संघनन",
+    "रोचक तथ्य",
+    "hindi science",
+    "chintu ka gyaan"
+  ],
+  "beats": [
+    {
+      "role": "hook",
+      "text": "ठंडे गिलास को पसीना आ गया?",
+      "sfx": "hit",
+      "visual": {
+        "camera": "dolly_in",
+        "hero": "droplet",
+        "mood": "wonder",
+        "setting": "kitchen table, cold glass",
+        "props": [
+          "glass",
+          "table"
+        ]
+      }
+    },
+    {
+      "role": "stakes",
+      "text": "नहीं, ये कुछ और है। चिंटू ने ठंडा पानी गिलास में डाला, और दो मिनट में बाहर बूंदें ही बूंदें। उसे लगा गिलास लीक हो रहा है।",
+      "sfx": "whoosh",
+      "visual": {
+        "camera": "orbit",
+        "hero": "droplet",
+        "mood": "warm",
+        "setting": "chintu looks at the glass",
+        "props": [
+          "glass",
+          "towel"
+        ]
+      }
+    },
+    {
+      "role": "curiosity",
+      "text": "लेकिन गिलास में तो कोई छेद नहीं है। तो ये पानी आखिर आया कहाँ से?",
+      "sfx": "pop",
+      "visual": {
+        "camera": "push_low",
+        "hero": "cube",
+        "mood": "tense",
+        "setting": "close look at the glass wall",
+        "props": [
+          "glass"
+        ]
+      }
+    },
+    {
+      "role": "curiosity",
+      "text": "असल में ये पानी हवा से आया है। हवा में नमी छुपी रहती है, जो दिखती नहीं।",
+      "sfx": "whoosh",
+      "visual": {
+        "camera": "crane_up",
+        "hero": "cloud",
+        "mood": "wonder",
+        "setting": "invisible vapour in the room air",
+        "props": [
+          "air"
+        ]
+      }
+    },
+    {
+      "role": "curiosity",
+      "text": "जब ये नमी ठंडे गिलास को छूती है, तो ठंडी होकर छोटी-छोटी बूंदों में बदल जाती है।",
+      "sfx": "rise",
+      "visual": {
+        "camera": "orbit",
+        "hero": "droplet",
+        "mood": "wonder",
+        "setting": "vapour turning into droplets",
+        "props": [
+          "glass",
+          "droplets"
+        ]
+      }
+    },
+    {
+      "role": "payoff",
+      "text": "इसे कहते हैं संघनन, यानी कंडेंसेशन। सुबह घास पर ओस भी बिल्कुल ऐसे ही बनती है।",
+      "sfx": "hit",
+      "visual": {
+        "camera": "whip_pan",
+        "hero": "leaf",
+        "mood": "warm",
+        "setting": "morning dew on grass",
+        "props": [
+          "grass",
+          "sun"
+        ]
+      }
+    },
+    {
+      "role": "cta",
+      "text": "तो अगली बार गिलास पसीना बहाए, तो चिंटू की तरह मुस्कुराना, अब तुम्हें राज़ पता है।",
+      "sfx": "none",
+      "visual": {
+        "camera": "dolly_in",
+        "hero": "droplet",
+        "mood": "warm",
+        "setting": "kitchen table, cold glass",
+        "props": [
+          "glass",
+          "table"
+        ]
+      }
+    }
+  ],
+  "facts": [
+    {
+      "claim": "Droplets on a cold glass come from water vapour in the air condensing",
+      "confidence": 0.98
+    },
+    {
+      "claim": "Morning dew forms by the same condensation process",
+      "confidence": 0.95
+    }
+  ]
+}

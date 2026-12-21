@@ -1,0 +1,88 @@
+# Channel C: Study (System Design, DSA, ML). Programmatic Manim + vector diagrams.
+name: study
+display_name: Hidden Mind Study
+language: en
+audience: US
+renderer: manim
+kinds: [long, short]
+
+video:
+  long:  {width: 1920, height: 1080, fps: 30, min_seconds: 480, max_seconds: 720}
+  short: {width: 1080, height: 1920, fps: 30, min_seconds: 40, max_seconds: 55}
+
+schedule:
+  timezone: America/New_York
+  slots:
+    # Long-form on Saturday late morning, Shorts on weekday evenings (US peak).
+    - {days: [5], time: "11:00", kind: long}
+    - {days: [0, 1, 2, 3, 4], time: "18:00", kind: short}
+
+curriculum: config/curriculum/study.yaml
+shorts_per_week: 5
+
+script:
+  structure: study_flow
+  words_per_second: 2.25
+  # Every long-form and Short follows this order (Shorts compress it to 4-5 segments).
+  flow: [problem, naive, breaks, intuition, solution, tradeoffs, takeaway]
+  pause_before_reveal: 0.6
+  style: >-
+    Calm instructor. One idea per sentence. Name the problem with a concrete product example,
+    show the obvious approach, show exactly where it breaks with numbers, build intuition
+    visually, then the scalable design and its trade-offs. End with the one-line interview
+    takeaway. No hype words.
+
+voice:
+  engine: kokoro
+  voice: bm_george
+  speed: 0.95
+  lang_code: b
+
+manim:
+  theme: dark_blueprint
+  quality_long: high       # 1080p30
+  quality_short: high
+  background: "#0E1117"
+  accent: "#4CC9F0"
+  accent2: "#F72585"
+  ok: "#43AA8B"
+  warn: "#F9C74F"
+
+captions:
+  font: Inter
+  font_url: https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz,wght%5D.ttf
+  size_long: 44
+  size_short: 70
+  primary: "&H00FFFFFF"
+  highlight: "&H00F0C94C"
+  outline: 4
+  margin_v_long: 60
+  margin_v_short: 300
+  words_per_card: 4
+  uppercase: false
+
+music:
+  mood: calm_focus
+  bgm_gain_db: -26
+
+youtube:
+  token_secret: YOUTUBE_UPLOAD_TOKEN_JSON_STUDY
+  refresh_token_secret: YOUTUBE_REFRESH_TOKEN_STUDY
+  category_id: "27"
+  default_language: en
+  privacy: private
+  use_publish_at: false
+  made_for_kids: false
+  ai_disclosure: true
+  title_template_long: "{title} | System Design Explained"
+  title_template_short: "{title} #shorts"
+  description_template: |
+    {hook}
+
+    {description}
+
+    Chapters:
+    {chapters}
+
+    #systemdesign #programming #softwareengineering
+  base_tags: [system design, software engineering, coding interview, computer science]

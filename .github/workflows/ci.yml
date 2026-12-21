@@ -22,13 +22,13 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: pip install -r requirements.txt
       - name: Compile everything
-        run: python -m compileall -q pipeline simulation tests tools hiddenmind.py
+        run: python -m compileall -q pipeline simulation tests tools hiddenmind.py kaggle_pipeline publisher kaggle_kernel
       - name: Validate configuration and workflow YAML
         run: |
           python -c "import json; [json.load(open(p)) for p in ['channel.json','config/learning_config.json','config/policy_sources.json','data/pronunciation.json','data/replication_notes.json']]"
           python -c "import yaml,glob; [yaml.safe_load(open(p)) for p in glob.glob('.github/workflows/*.yml')]"
       - name: Unit tests + synthetic learning acceptance test
-        run: python -m unittest tests.test_self_learning tests.test_units -v
+        run: python -m unittest tests.test_self_learning tests.test_units tests.test_factory -v
       - name: Cache voice model
         uses: actions/cache@v4
         with:

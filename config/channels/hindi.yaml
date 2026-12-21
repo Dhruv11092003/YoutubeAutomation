@@ -1,0 +1,106 @@
+# Channel B: Hindi Shorts (ChintuKaGyaan), warm Blender Cycles scenes, India audience.
+name: hindi
+display_name: ChintuKaGyaan
+language: hi
+audience: IN
+renderer: blender
+kinds: [short]
+
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+  min_seconds: 35
+  max_seconds: 55
+
+schedule:
+  timezone: Asia/Kolkata
+  # IST evening peak.
+  slots:
+    - {days: [0, 1, 2, 3, 4, 5, 6], time: "20:00", kind: short}
+
+topics:
+  series: [rozana_vigyan, kyun_hota_hai, chintu_ka_sawaal]
+  seeds:
+    - ठंडे गिलास पर पानी की बूंदें कहाँ से आती हैं
+    - प्याज़ काटते समय आँसू क्यों आते हैं
+    - बारिश के बाद मिट्टी की खुशबू क्यों आती है
+    - दूध उबलकर बाहर क्यों गिर जाता है
+    - पंखे के ब्लेड पर धूल क्यों जमती है
+    - मच्छर कुछ लोगों को ज़्यादा क्यों काटते हैं
+    - रात में तारे टिमटिमाते क्यों हैं
+    - नमक पानी में कहाँ गायब हो जाता है
+    - गाड़ी में बैठकर किताब पढ़ने से चक्कर क्यों आता है
+    - पतंग हवा में कैसे टिकी रहती है
+  avoid: [medical advice, diagnosis, finance, politics, legal advice, religion]
+
+script:
+  structure: hindi_story_arc
+  words_per_second: 2.3
+  beats:
+    - {role: hook, start: 0, end: 2, rule: "रोज़मर्रा का relatable पल, 8 शब्दों से कम, सीधे बात पर।"}
+    - {role: stakes, start: 2, end: 9, rule: "चिंटू की उलझन या जिज्ञासा, दर्शक खुद को उसमें देखे।"}
+    - {role: curiosity, start: 9, end: 38, rule: "हर 5-7 सेकंड में नई परत: भावना और जिज्ञासा बढ़ती जाए।"}
+    - {role: payoff, start: 38, end: 50, rule: "साफ़, सटीक जवाब, एक 'अच्छा! ये बात है' वाला पल।"}
+    - {role: cta, start: 50, end: 55, rule: "हल्का सा loop या CTA, ज़बरदस्ती 'subscribe' नहीं।"}
+  style: >-
+    Natural spoken Hindi with everyday Hinglish words (जैसे "actually", "simple", "science"),
+    the way a friendly elder brother explains. Devanagari script for every word, including
+    English loanwords. Short sentences, no textbook tone. चिंटू appears by name in the first
+    two beats.
+
+voice:
+  engine: indic_parler
+  # Indic Parler-TTS (Apache-2.0). A fixed description + seed keeps the voice consistent.
+  speaker: Rohit
+  description: >-
+    Rohit speaks in a warm, friendly, storytelling tone at a moderate pace with clear
+    pronunciation and gentle expressiveness. The recording is very clear with no background
+    noise, close to the microphone.
+  seed: 1234
+  # Set true to also synthesise with IndicF5 (MIT) and log a side-by-side benchmark.
+  benchmark_indicf5: false
+  indicf5_ref_audio: ""
+  indicf5_ref_text: ""
+
+blender:
+  template: ""
+  palette: warm_sunset
+  samples: 16
+  render_scale: 0.6
+  frame_step: 2
+  denoise: true
+  cameras: [dolly_in, orbit, crane_up, push_low, whip_pan]
+
+captions:
+  font: Noto Sans Devanagari
+  font_url: https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSansDevanagari/hinted/ttf/NotoSansDevanagari-Bold.ttf
+  size: 84
+  primary: "&H00FFFFFF"
+  highlight: "&H0036D7FF"
+  outline: 6
+  margin_v: 520
+  words_per_card: 3
+  uppercase: false
+
+music:
+  mood: warm_playful
+  bgm_gain_db: -22
+
+youtube:
+  token_secret: YOUTUBE_UPLOAD_TOKEN_JSON_HI
+  refresh_token_secret: YOUTUBE_REFRESH_TOKEN_HI
+  category_id: "27"
+  default_language: hi
+  privacy: private
+  use_publish_at: false
+  made_for_kids: false
+  ai_disclosure: true
+  title_template: "{title} #shorts"
+  description_template: |
+    {hook}
+
+    {description}
+
+    #shorts #hindi #science #चिंटूकाज्ञान
+  base_tags: [shorts, hindi, science, gyaan, rochak tathya]

@@ -1,0 +1,520 @@
+{
+  "title": "Rate Limiter: Token Bucket, Windows and Redis",
+  "description": "How do APIs survive traffic spikes and abusive clients? We start with a real outage, try the obvious fixed-window counter, watch it break at the window boundary, then build the token bucket that API gateways use, run it across many servers with Redis, and finish with the trade-offs interviewers ask about.",
+  "tags": [
+    "rate limiter",
+    "token bucket",
+    "system design",
+    "redis",
+    "api gateway",
+    "sliding window",
+    "system design interview"
+  ],
+  "segments": [
+    {
+      "beat": "problem",
+      "heading": "The 3 a.m. outage",
+      "narration": "Why would an online store go down at 3 a.m. when nobody deployed anything? Here is what happened. One customer wrote a script with a bug, and it is calling your checkout endpoint thousands of times a second. Every one of those calls opens a database connection. The connection pool fills up, real shoppers start timing out, and the whole store goes dark because of a single client. Nobody attacked you. One loop without a sleep was enough, and this exact story has happened at companies of every size.",
+      "visual": {
+        "type": "diagram",
+        "title": "One client floods everyone",
+        "nodes": [
+          {
+            "id": "bot",
+            "label": "Buggy script",
+            "kind": "client",
+            "col": 0,
+            "row": 0
+          },
+          {
+            "id": "user",
+            "label": "Shoppers",
+            "kind": "user",
+            "col": 0,
+            "row": 2
+          },
+          {
+            "id": "api",
+            "label": "Checkout API",
+            "kind": "server",
+            "col": 2,
+            "row": 1
+          },
+          {
+            "id": "db",
+            "label": "Database",
+            "kind": "db",
+            "col": 4,
+            "row": 1
+          }
+        ],
+        "edges": [
+          {
+            "from": "bot",
+            "to": "api"
+          },
+          {
+            "from": "user",
+            "to": "api"
+          },
+          {
+            "from": "api",
+            "to": "db"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "bot",
+              "api",
+              "db"
+            ]
+          },
+          {
+            "path": [
+              "bot",
+              "api",
+              "db"
+            ]
+          },
+          {
+            "path": [
+              "user",
+              "api"
+            ]
+          }
+        ],
+        "fail": [
+          "db"
+        ]
+      }
+    },
+    {
+      "beat": "problem",
+      "heading": "What a rate limiter does",
+      "narration": "A rate limiter is a bouncer at the door of your service. It decides, for every request, whether this caller has asked for too much in a recent period of time. If the answer is yes, the request is rejected immediately and cheaply, before it touches anything expensive. That protects your database, keeps one customer from starving the others, and puts a ceiling on what abuse can cost you.",
+      "visual": {
+        "type": "bullets",
+        "title": "Why rate limit?",
+        "items": [
+          "Protect shared resources",
+          "Fairness between clients",
+          "Cap the cost of abuse",
+          "Reject early, reject cheaply"
+        ]
+      }
+    },
+    {
+      "beat": "naive",
+      "heading": "Just count requests",
+      "narration": "The obvious first design is a counter. Pick a window, say one minute. For each client, keep a number. When a request arrives, add one. If the number is above the limit, reject. When the minute ends, reset the counter to zero. It is a few lines of code, it needs one integer per client, and for a lot of internal tools it works perfectly well.",
+      "visual": {
+        "type": "code",
+        "title": "Fixed window counter",
+        "lines": [
+          "window = now // 60",
+          "key = (client_id, window)",
+          "count[key] += 1",
+          "if count[key] > LIMIT:",
+          "    return 429  # too many requests",
+          "return handle(request)"
+        ]
+      }
+    },
+    {
+      "beat": "naive",
+      "heading": "Watching the windows",
+      "narration": "Let us set the limit at one hundred requests per minute and watch a well-behaved client. Minute one, sixty requests. Minute two, eighty. Minute three, ninety-five. Every window stays under the line, every request is accepted, and the counter resets on the boundary. On a chart it looks like the system is doing exactly what we asked. So where is the problem?",
+      "visual": {
+        "type": "bars",
+        "title": "Requests per one-minute window (limit 100)",
+        "items": [
+          {
+            "label": "min 1",
+            "value": 60
+          },
+          {
+            "label": "min 2",
+            "value": 80
+          },
+          {
+            "label": "min 3",
+            "value": 95
+          },
+          {
+            "label": "min 4",
+            "value": 70
+          }
+        ],
+        "unit": "req"
+      }
+    },
+    {
+      "beat": "breaks",
+      "heading": "The boundary burst",
+      "narration": "The problem hides at the edge of the window. A client sends one hundred requests in the last second of minute one. The counter says one hundred, allowed. One second later a new window starts, the counter resets, and the client sends another hundred. That is two hundred requests in about two seconds, double the limit, and the fixed window allowed every single one of them.",
+      "visual": {
+        "type": "bars",
+        "title": "Two seconds around the boundary",
+        "items": [
+          {
+            "label": "0:59",
+            "value": 100
+          },
+          {
+            "label": "1:00",
+            "value": 100
+          },
+          {
+            "label": "limit",
+            "value": 100
+          }
+        ],
+        "unit": "req"
+      }
+    },
+    {
+      "beat": "breaks",
+      "heading": "Fixing it the expensive way",
+      "narration": "You could fix the boundary by remembering the timestamp of every request and counting the ones inside a sliding sixty-second window. That is accurate, but a client allowed ten thousand requests per minute now costs you ten thousand stored timestamps, for every client, on every server. Accuracy got bought with memory, and memory is exactly what melts when traffic spikes. There is a middle ground called the sliding window counter. It keeps the current and the previous fixed window and weights the old count by how much of it still overlaps the last minute. It is cheap and close, but it is still an approximation.",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Fixed window",
+          "items": [
+            "1 counter per client",
+            "Bursts at the boundary",
+            "Very cheap"
+          ]
+        },
+        "right": {
+          "title": "Sliding log",
+          "items": [
+            "Every timestamp stored",
+            "Exact limit",
+            "Memory grows with traffic"
+          ]
+        }
+      }
+    },
+    {
+      "beat": "intuition",
+      "heading": "A bucket of tokens",
+      "narration": "Here is a better picture. Give every client a bucket that holds, say, ten tokens. Tokens drip back in at a steady rate, two per second, and the bucket never holds more than ten. Each request must take one token. If a token is there, the request goes through. If the bucket is empty, the request is rejected. That is the whole idea.",
+      "visual": {
+        "type": "token_bucket",
+        "capacity": 10,
+        "refill_per_sec": 2,
+        "requests": [
+          0.5,
+          1.0,
+          1.5,
+          2.0,
+          2.5,
+          3.0
+        ]
+      }
+    },
+    {
+      "beat": "intuition",
+      "heading": "Bursts yes, floods no",
+      "narration": "Watch what this does to the buggy script. It fires twenty requests at once. The first ten find tokens and succeed, because short bursts are normal and we want to allow them. The next ten find an empty bucket and are rejected. After that the script only gets two requests per second, the refill rate, no matter how hard it hammers. Bursts are fine. Floods are not.",
+      "visual": {
+        "type": "token_bucket",
+        "capacity": 10,
+        "refill_per_sec": 2,
+        "requests": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ]
+      }
+    },
+    {
+      "beat": "solution",
+      "heading": "The algorithm",
+      "narration": "And the beautiful part is that we never run a timer to drip the tokens in. We store just two numbers per client: how many tokens were left, and when we last looked. When a request arrives, we compute how much time passed, add that many tokens, cap at the capacity, and then try to take one. Two numbers per client, no background jobs.",
+      "visual": {
+        "type": "code",
+        "title": "Token bucket, lazily refilled",
+        "lines": [
+          "elapsed = now - b.last",
+          "b.tokens = min(CAP, b.tokens + elapsed * RATE)",
+          "b.last = now",
+          "if b.tokens >= 1:",
+          "    b.tokens -= 1",
+          "    return handle(request)",
+          "return 429"
+        ]
+      }
+    },
+    {
+      "beat": "solution",
+      "heading": "Where it lives",
+      "narration": "Where should this code run? Not inside every service, where each team would rebuild it slightly differently. It belongs at the front door, in the API gateway that every request already passes through. Rejected requests then never reach your services at all. Managed gateways do exactly this. Amazon API Gateway, for example, documents its throttling as a token bucket.",
+      "visual": {
+        "type": "diagram",
+        "title": "Limit at the front door",
+        "nodes": [
+          {
+            "id": "client",
+            "label": "Clients",
+            "kind": "client",
+            "col": 0,
+            "row": 1
+          },
+          {
+            "id": "gw",
+            "label": "API gateway + limiter",
+            "kind": "gateway",
+            "col": 2,
+            "row": 1
+          },
+          {
+            "id": "orders",
+            "label": "Orders",
+            "kind": "service",
+            "col": 4,
+            "row": 0
+          },
+          {
+            "id": "pay",
+            "label": "Payments",
+            "kind": "service",
+            "col": 4,
+            "row": 2
+          }
+        ],
+        "edges": [
+          {
+            "from": "client",
+            "to": "gw"
+          },
+          {
+            "from": "gw",
+            "to": "orders"
+          },
+          {
+            "from": "gw",
+            "to": "pay"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "client",
+              "gw",
+              "orders"
+            ]
+          },
+          {
+            "path": [
+              "client",
+              "gw",
+              "pay"
+            ]
+          }
+        ],
+        "highlight": [
+          "gw"
+        ]
+      }
+    },
+    {
+      "beat": "solution",
+      "heading": "Many servers, one bucket",
+      "narration": "In production you run many gateway servers behind a load balancer. If each one keeps its own buckets in memory, a client spread across five servers gets five times the limit. So the bucket state moves to a shared store such as Redis. The refill-and-take step runs as one atomic Lua script, so two servers can never both spend the last token.",
+      "visual": {
+        "type": "diagram",
+        "title": "Shared state in Redis",
+        "nodes": [
+          {
+            "id": "lb",
+            "label": "Load balancer",
+            "kind": "lb",
+            "col": 0,
+            "row": 1
+          },
+          {
+            "id": "g1",
+            "label": "Gateway 1",
+            "kind": "gateway",
+            "col": 2,
+            "row": 0
+          },
+          {
+            "id": "g2",
+            "label": "Gateway 2",
+            "kind": "gateway",
+            "col": 2,
+            "row": 2
+          },
+          {
+            "id": "redis",
+            "label": "Redis buckets",
+            "kind": "cache",
+            "col": 4,
+            "row": 1
+          }
+        ],
+        "edges": [
+          {
+            "from": "lb",
+            "to": "g1"
+          },
+          {
+            "from": "lb",
+            "to": "g2"
+          },
+          {
+            "from": "g1",
+            "to": "redis",
+            "label": "atomic script"
+          },
+          {
+            "from": "g2",
+            "to": "redis",
+            "label": "atomic script"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "lb",
+              "g1",
+              "redis"
+            ]
+          },
+          {
+            "path": [
+              "lb",
+              "g2",
+              "redis"
+            ]
+          }
+        ],
+        "highlight": [
+          "redis"
+        ]
+      }
+    },
+    {
+      "beat": "solution",
+      "heading": "Telling the client",
+      "narration": "A good limiter also tells the client what happened. Reject with HTTP status four twenty-nine, Too Many Requests. Add a Retry-After header so well-written clients back off for the right amount of time instead of retrying instantly. Many APIs also return how many requests remain in the current budget, so clients can slow down before they ever hit the wall.",
+      "visual": {
+        "type": "bullets",
+        "title": "A helpful rejection",
+        "items": [
+          "HTTP 429 Too Many Requests",
+          "Retry-After: seconds to wait",
+          "Remaining budget in a header",
+          "Clients back off with jitter"
+        ]
+      }
+    },
+    {
+      "beat": "solution",
+      "heading": "What to limit by",
+      "narration": "Before writing any code, decide what a client actually is. For logged-in traffic, limit by user or API key, because that is who pays and who you can contact. For anonymous traffic, the IP address is the usual fallback, but many people can share one IP behind an office or mobile network, so keep those limits generous. Expensive endpoints, like search or login, deserve their own tighter buckets, and login limits double as protection against password guessing.",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Key the bucket by",
+          "items": [
+            "User or API key",
+            "IP for anonymous",
+            "Endpoint + user"
+          ]
+        },
+        "right": {
+          "title": "Watch out for",
+          "items": [
+            "Shared office IPs",
+            "Login brute force",
+            "One key, many apps"
+          ]
+        }
+      }
+    },
+    {
+      "beat": "tradeoffs",
+      "heading": "Choosing an algorithm",
+      "narration": "So which algorithm should you pick? The fixed window is the cheapest but leaks bursts at the boundary. The sliding log is exact but stores every timestamp. The sliding window counter blends two fixed windows and is a close, cheap approximation. The token bucket stores two numbers, allows controlled bursts, and is the usual default. Pick based on how much burst you can tolerate.",
+      "visual": {
+        "type": "bars",
+        "title": "Stored values per client (10k req/min limit)",
+        "items": [
+          {
+            "label": "fixed window",
+            "value": 1
+          },
+          {
+            "label": "token bucket",
+            "value": 2
+          },
+          {
+            "label": "sliding counter",
+            "value": 2
+          },
+          {
+            "label": "sliding log",
+            "value": 10000
+          }
+        ],
+        "unit": "values"
+      }
+    },
+    {
+      "beat": "tradeoffs",
+      "heading": "When Redis is down",
+      "narration": "One more decision matters in interviews. What happens when the rate limiter itself fails? If Redis is unreachable, you can fail open and let traffic through, keeping the product up but unprotected. Or you can fail closed and reject everything, staying safe but causing an outage. Most public APIs fail open with a local in-memory fallback limit, and they alert loudly.",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Fail open",
+          "items": [
+            "Traffic keeps flowing",
+            "No protection for a while",
+            "Local fallback limit"
+          ]
+        },
+        "right": {
+          "title": "Fail closed",
+          "items": [
+            "Everything rejected",
+            "Safe but an outage",
+            "Rarely the right default"
+          ]
+        }
+      }
+    },
+    {
+      "beat": "takeaway",
+      "heading": "Interview takeaway",
+      "narration": "Here is the one-line answer to remember. Put a token bucket in the API gateway, keep two numbers per client in Redis, update them with one atomic script, answer with four twenty-nine and Retry-After, and decide up front whether you fail open or closed. Explain the boundary burst of the fixed window, and you have covered what most interviewers are looking for.",
+      "visual": {
+        "type": "title",
+        "text": "Token bucket at the gateway",
+        "subtitle": "2 numbers per client - atomic in Redis - 429 + Retry-After"
+      }
+    }
+  ]
+}

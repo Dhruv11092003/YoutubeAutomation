@@ -1,0 +1,97 @@
+# Channel A: English Shorts, stylised 3D (Blender Cycles), US audience.
+name: english
+display_name: The Hidden Mind
+language: en
+audience: US
+renderer: blender
+kinds: [short]
+
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+  min_seconds: 30
+  max_seconds: 55
+
+schedule:
+  timezone: America/New_York
+  # One Short a day at the US evening peak. Weekday index: 0 = Monday.
+  slots:
+    - {days: [0, 1, 2, 3, 4, 5, 6], time: "16:00", kind: short}
+
+topics:
+  series: [what_if, inside_you, how_it_works, hidden_physics]
+  seeds:
+    - what if the Moon disappeared for one night
+    - why your stomach doesn't digest itself
+    - how a microwave actually heats food
+    - what happens inside a cloud before it rains
+    - why ice floats when almost every solid sinks
+    - how a bee finds its way home
+    - what if Earth stopped spinning for one second
+    - why bubbles are always round
+    - how noise-cancelling headphones erase sound
+    - why the sky turns red at sunset
+  avoid: [medical advice, diagnosis, finance, politics, legal advice]
+
+script:
+  structure: five_beat
+  words_per_second: 2.6
+  beats:
+    - {role: hook, start: 0, end: 2, rule: "Pattern interrupt in under 8 words: a surprising image or claim, no greeting."}
+    - {role: stakes, start: 2, end: 8, rule: "Why the viewer should care right now."}
+    - {role: curiosity, start: 8, end: 38, rule: "Escalating curiosity beats, a new reveal every 5-7 seconds."}
+    - {role: payoff, start: 38, end: 50, rule: "A crisp twist or payoff that answers the hook."}
+    - {role: loop, start: 50, end: 55, rule: "Last line flows back into the first line so the Short loops."}
+  style: >-
+    Confident, vivid, second person. Short spoken sentences. Concrete numbers only when
+    certain. No questions to the audience at the end, no "like and subscribe".
+
+voice:
+  engine: kokoro
+  voice: am_michael
+  speed: 1.05
+  lang_code: a
+
+blender:
+  # Leave template empty to build the procedural low-poly scene with blender_scene_builder.py.
+  template: ""
+  palette: cool_dusk
+  samples: 16
+  render_scale: 0.6
+  frame_step: 2
+  denoise: true
+  cameras: [dolly_in, orbit, crane_up, whip_pan, push_low]
+
+captions:
+  font: Anton
+  font_url: https://raw.githubusercontent.com/google/fonts/main/ofl/anton/Anton-Regular.ttf
+  size: 92
+  primary: "&H00FFFFFF"
+  highlight: "&H0000E5FF"
+  outline: 6
+  margin_v: 520
+  words_per_card: 3
+  uppercase: true
+
+music:
+  mood: ambient_tension
+  bgm_gain_db: -21
+
+youtube:
+  token_secret: YOUTUBE_UPLOAD_TOKEN_JSON_US
+  refresh_token_secret: YOUTUBE_REFRESH_TOKEN_EN
+  category_id: "28"
+  default_language: en
+  privacy: private
+  use_publish_at: false
+  made_for_kids: false
+  ai_disclosure: true
+  title_template: "{title} #shorts"
+  description_template: |
+    {hook}
+
+    {description}
+
+    #shorts #science #didyouknow
+  base_tags: [shorts, science, facts, explained, 3d animation]
