@@ -182,6 +182,7 @@ Tracks rotate weekly: system design → DSA → ML. Within a track, topics go fr
 * **A failed item:** it is retried on the next run (up to 3 failures). Fix and re-push with the trigger's `runner_args`, for example `--setup --channels hindi`.
 * **Replan a week:** use `--replan`. Topics are re-picked; finished uploads are kept.
 * **Publisher states:** `rendered → uploading → scheduled | uploaded`, or `failed` (retried up to 3 attempts). A run that dies mid-upload is recovered the next day by matching the title in the channel's uploads.
+* **A channel not connected yet** (for example Study before its YouTube token exists): the publisher skips that channel's videos and leaves them waiting on Drive. The other channels still upload, and no retry attempts are used up.
 * **Quota:** `videos.insert` costs 1,600 of 10,000 daily units, so at most 6 uploads a run, and the run stops early when the budget would be crossed.
 * **GitHub minutes:** about 3 min a day plus 2 a week, around 100 a month.
 

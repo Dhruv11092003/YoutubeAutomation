@@ -132,6 +132,7 @@ class Publisher:
         self.storage = (drive_sync.LocalDrive(Path(args.local_drive)) if args.local_drive
                         else drive_sync.DriveSync.from_secrets(self.factory))
         self.sessions: dict[str, oauth.GoogleSession] = {}
+        self.no_creds: dict[str, str] = {}
         self.units = 0
         self.lines: list[str] = []
 
@@ -146,6 +147,21 @@ class Publisher:
         if channel not in self.sessions:
             self.sessions[channel] = youtube_session(self.channels[channel])
         return self.sessions[channel]
+
+    def channel_ready(self, channel: str) -> bool:
+        """False when the channel has no usable YouTube credentials yet.
+
+        A channel that is not connected yet (e.g. Study before its token is
+        added) must not stop uploads for the others or burn its items' attempts."""
+        if channel in self.no_creds:
+            return False
+        try:
+            self.session(channel)
+            return True
+        except (oauth.AuthError, secret_store.MissingSecret) as exc:
+            self.no_creds[channel] = str(exc)
+            self.say(f"  [{channel}] skipped: no usable YouTube credentials ({str(exc)[:160]})")
+            return False
 
     def save(self, week: str, updates: dict[str, dict[str, Any]]) -> None:
         if self.args.dry_run or not updates:
@@ -172,6 +188,8 @@ class Publisher:
                 continue
             vid = None
             if not self.args.dry_run:
+                if not self.channel_ready(item["channel"]):
+                    continue
                 try:
                     vid = find_uploaded(self.session(item["channel"]), item["title"])
                     self.units += 3
@@ -214,6 +232,8 @@ class Publisher:
                 self.say(f"  {item['id']} [{item['channel']}] '{item['title'][:60]}' -> {body['status']['privacyStatus']}, "
                          f"release {when}")
                 if self.args.dry_run:
+                    continue
+                if not self.channel_ready(item["channel"]):
                     continue
                 attempts = int(item.get("attempts", 0)) + 1
                 self.save(week, {item["id"]: {"status": "uploading", "attempts": attempts,

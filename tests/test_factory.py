@@ -418,6 +418,46 @@ class TestDryRunBatch(unittest.TestCase):
             after = drive.read_json("weeks/2027-W02", "weekly_manifest.json")
             self.assertEqual([i["status"] for i in after["items"]], ["failed", "rendered"])
 
+    def test_publisher_skips_channel_without_token(self):
+        """A channel not connected yet (Study) must not block or fail the others."""
+        from publisher import youtube_publisher as yp
+        with tempfile.TemporaryDirectory() as tmp:
+            drive = drive_sync.LocalDrive(Path(tmp))
+            video = Path(tmp) / "v.mp4"
+            video.write_bytes(b"\x00" * 10)
+            ch = config.load_channels()
+            m = mf.new_manifest("2027-W02")
+            for channel, name in (("study", "study_rate_limiter_short"), ("english", "english_short")):
+                slot = next(s for s in mf.plan_slots(ch[channel], "2027-W02") if s["kind"] == "short")
+                mf.upsert(m, mf.make_item(ch[channel], slot, fixture(name, ch[channel]),
+                                          drive_file_id=drive.upload(video, "weeks/2027-W02/" + channel)))
+            drive.upload_json(m, "weeks/2027-W02", "weekly_manifest.json")
+            posts = []
+
+            class FakeYT:
+                def request(self, method, url, **kw):
+                    resp = mock.Mock(status_code=200)
+                    if method == "POST":
+                        posts.append(1)
+                        resp.headers = {"Location": "https://upload.example/s"}
+                    else:
+                        resp.json.return_value = {"id": "vidE"}
+                    return resp
+
+            def session_for(channel_cfg):
+                if channel_cfg["name"] == ch["study"]["name"]:
+                    raise yp.oauth.AuthError("no YouTube credential for study")
+                return FakeYT()
+
+            with mock.patch.object(yp, "youtube_session", side_effect=session_for):
+                code = yp.main(["--local-drive", tmp, "--now", "2027-01-11T23:30:00Z"])
+            self.assertEqual(code, 0)
+            self.assertEqual(len(posts), 1)
+            after = {i["channel"]: i for i in drive.read_json("weeks/2027-W02", "weekly_manifest.json")["items"]}
+            self.assertEqual(after["english"]["status"], "uploaded")
+            self.assertEqual(after["study"]["status"], "rendered")  # untouched, no attempt used
+            self.assertEqual(int(after["study"].get("attempts", 0)), 0)
+
 
 class TestSecretsKernelWorkflows(unittest.TestCase):
     def test_secret_store_reads_dataset_file_and_names_missing(self):
