@@ -86,7 +86,7 @@ jobs:
             echo "dataset status: $st"; [ "$st" = "ready" ] && break; sleep 10
           done
       - name: Build kernel
-        run: python kaggle_kernel/build_kernel.py --owner "$KAGGLE_USERNAME" --out build/kernel --args "$RUNNER_ARGS" $SECRETS_DATASET
+        run: python kaggle_kernel/build_kernel.py --owner "$KAGGLE_USERNAME" --out build/kernel --args="$RUNNER_ARGS" $SECRETS_DATASET
       - name: Push (starts the Kaggle GPU run)
         run: |
           set -o pipefail
