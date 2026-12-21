@@ -1,27 +1,138 @@
 {
-  "title": "Ice Breaks a Rule Almost Nothing Else Breaks",
+  "title": "Ice Floats Because Water Breaks a Rule",
   "topic": "why ice floats when almost every solid sinks",
-  "description": "Almost every solid is denser than its liquid, so it sinks. Water is the strange exception: hydrogen bonds lock ice into an open hexagonal lattice that is about nine percent less dense than liquid water.",
-  "tags": ["ice", "water", "hydrogen bonds", "density", "science facts", "physics"],
+  "keyword": "ice floats",
+  "on_screen_hook_text": "ICE SHOULD SINK",
+  "loop_bridge": "All because of one rule water breaks: ice should sink...",
+  "description": "Ice floats because hydrogen bonds lock frozen water into an open hexagonal lattice. Almost every other solid is denser than its liquid and sinks; ice is about nine percent less dense than water.",
+  "tags": [
+    "ice",
+    "water",
+    "hydrogen bonds",
+    "density",
+    "science facts",
+    "physics"
+  ],
   "beats": [
-    {"role": "hook", "text": "Ice should sink. Almost every solid does.", "sfx": "hit",
-     "visual": {"camera": "dolly_in", "hero": "ice", "label": "ICE SHOULD SINK", "mood": "tense", "setting": "frozen lake at dusk", "props": ["ice block", "lake"]}},
-    {"role": "stakes", "text": "If it did, lakes would freeze from the bottom up, and most fish would never survive a single winter.", "sfx": "whoosh",
-     "visual": {"camera": "crane_up", "hero": "wave", "mood": "dramatic", "setting": "lake freezing from below", "props": ["fish", "ice"]}},
-    {"role": "curiosity", "text": "Here's the weird part. When most liquids freeze, their molecules pack tighter, so the solid is heavier than the liquid.", "sfx": "whoosh",
-     "visual": {"camera": "orbit", "hero": "cube", "label": "PACKED TIGHT", "mood": "wonder", "setting": "molecules packing", "props": ["spheres"]}},
-    {"role": "curiosity", "text": "Water does the opposite. Each molecule grabs four neighbors with hydrogen bonds and locks into an open hexagon.", "sfx": "pop",
-     "visual": {"camera": "push_low", "hero": "crystal", "label": "HEXAGON", "mood": "wonder", "setting": "ice crystal lattice", "props": ["hexagon"]}},
-    {"role": "curiosity", "text": "That honeycomb holds empty space, so ice is about nine percent less dense than the water around it.", "sfx": "rise",
-     "visual": {"camera": "orbit", "hero": "droplet", "label": "9% LIGHTER", "mood": "wonder", "setting": "ice floating in water", "props": ["water"]}},
-    {"role": "payoff", "text": "So ice floats, and it becomes a lid that keeps the water underneath liquid all winter.", "sfx": "hit",
-     "visual": {"camera": "whip_pan", "hero": "ice", "mood": "warm", "setting": "fish under ice sheet", "props": ["fish", "ice sheet"]}},
-    {"role": "loop", "text": "And all of it comes down to one rule water breaks: ice should sink...", "sfx": "none",
-     "visual": {"camera": "dolly_in", "hero": "ice", "mood": "tense", "setting": "frozen lake at dusk", "props": ["ice block", "lake"]}}
+    {
+      "role": "hook",
+      "text": "Ice should sink. Almost every solid does.",
+      "sfx": "hit",
+      "visual": {
+        "camera": "dolly_in",
+        "hero": "ice",
+        "label": "ICE SHOULD SINK",
+        "mood": "tense",
+        "setting": "frozen lake at dusk",
+        "props": [
+          "ice block",
+          "lake"
+        ]
+      }
+    },
+    {
+      "role": "stakes",
+      "text": "If it sank, lakes would freeze from the bottom up and most fish would not survive winter.",
+      "sfx": "whoosh",
+      "visual": {
+        "camera": "crane_up",
+        "hero": "wave",
+        "mood": "dramatic",
+        "setting": "lake freezing from below",
+        "props": [
+          "fish",
+          "ice"
+        ]
+      }
+    },
+    {
+      "role": "curiosity",
+      "text": "When most liquids freeze, their molecules pack tighter, so the solid is heavier.",
+      "sfx": "whoosh",
+      "visual": {
+        "camera": "orbit",
+        "hero": "cube",
+        "label": "PACKED TIGHT",
+        "mood": "wonder",
+        "setting": "molecules packing",
+        "props": [
+          "spheres"
+        ]
+      }
+    },
+    {
+      "role": "curiosity",
+      "text": "Water does the opposite. Each molecule grabs four neighbors and locks into an open hexagon.",
+      "sfx": "pop",
+      "visual": {
+        "camera": "push_low",
+        "hero": "crystal",
+        "label": "HEXAGON",
+        "mood": "wonder",
+        "setting": "ice crystal lattice",
+        "props": [
+          "hexagon"
+        ]
+      }
+    },
+    {
+      "role": "curiosity",
+      "text": "That honeycomb holds empty space, so ice is about nine percent less dense than water.",
+      "sfx": "rise",
+      "visual": {
+        "camera": "orbit",
+        "hero": "droplet",
+        "label": "9% LIGHTER",
+        "mood": "wonder",
+        "setting": "ice floating in water",
+        "props": [
+          "water"
+        ]
+      }
+    },
+    {
+      "role": "twist",
+      "text": "So ice floats, and it becomes a lid that keeps the water below liquid.",
+      "sfx": "hit",
+      "visual": {
+        "camera": "whip_pan",
+        "hero": "ice",
+        "mood": "warm",
+        "setting": "fish under ice sheet",
+        "props": [
+          "fish",
+          "ice sheet"
+        ]
+      }
+    },
+    {
+      "role": "loop",
+      "text": "All because of one rule water breaks: ice should sink...",
+      "sfx": "none",
+      "visual": {
+        "camera": "dolly_in",
+        "hero": "ice",
+        "mood": "tense",
+        "setting": "frozen lake at dusk",
+        "props": [
+          "ice block",
+          "lake"
+        ]
+      }
+    }
   ],
   "facts": [
-    {"claim": "Most substances are denser as solids than as liquids", "confidence": 0.95},
-    {"claim": "Ice is about 9% less dense than liquid water", "confidence": 0.97},
-    {"claim": "Each water molecule in ice hydrogen-bonds to four neighbours in a hexagonal lattice", "confidence": 0.95}
+    {
+      "claim": "Most substances are denser as solids than as liquids",
+      "confidence": 0.95
+    },
+    {
+      "claim": "Ice is about 9% less dense than liquid water",
+      "confidence": 0.97
+    },
+    {
+      "claim": "Each water molecule in ice hydrogen-bonds to four neighbours in a hexagonal lattice",
+      "confidence": 0.95
+    }
   ]
 }

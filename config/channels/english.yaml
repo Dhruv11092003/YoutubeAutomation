@@ -1,6 +1,6 @@
-# Channel A: English Shorts, stylised 3D (Blender Cycles), US audience.
+# Channel A: English Shorts (MiloSketchTales), stylised 3D + 2.5D parallax, US audience.
 name: english
-display_name: The Hidden Mind
+display_name: MiloSketchTales
 language: en
 audience: US
 renderer: blender
@@ -10,8 +10,10 @@ video:
   width: 1080
   height: 1920
   fps: 30
-  min_seconds: 30
-  max_seconds: 55
+  min_seconds: 28
+  max_seconds: 40
+  # retention_guard rejects anything longer than this after auto-tightening
+  hard_max_seconds: 42
 
 schedule:
   timezone: America/New_York
@@ -38,20 +40,44 @@ script:
   structure: five_beat
   words_per_second: 2.6
   beats:
-    - {role: hook, start: 0, end: 2, rule: "Pattern interrupt in under 8 words: a surprising image or claim, no greeting."}
-    - {role: stakes, start: 2, end: 8, rule: "Why the viewer should care right now."}
-    - {role: curiosity, start: 8, end: 38, rule: "Escalating curiosity beats, a new reveal every 5-7 seconds."}
-    - {role: payoff, start: 38, end: 50, rule: "A crisp twist or payoff that answers the hook."}
-    - {role: loop, start: 50, end: 55, rule: "Last line flows back into the first line so the Short loops."}
+    - {role: hook, start: 0, end: 2, rule: "Pattern interrupt in under 6 words: a surprising image or claim. Never open with hello, welcome, today we'll or did you know."}
+    - {role: stakes, start: 2, end: 8, rule: "Why the viewer should care right now, in one concrete sentence."}
+    - {role: curiosity, start: 8, end: 28, rule: "2-3 escalating reveals; each sentence gives the animator a new picture every 2-3 seconds."}
+    - {role: twist, start: 28, end: 35, rule: "The twist or payoff that answers the hook."}
+    - {role: loop, start: 35, end: 40, rule: "Loop bridge: the last line runs straight back into the first line."}
   style: >-
     Confident, vivid, second person. Short spoken sentences. Concrete numbers only when
-    certain. No questions to the audience at the end, no "like and subscribe".
+    certain. No questions to the audience at the end, no "like and subscribe". Every sentence
+    must be easy to picture: name the object, the motion, the place.
 
 voice:
   engine: kokoro
   voice: am_michael
   speed: 1.05
   lang_code: a
+
+visuals:
+  # Per-shot visual mode (visual_router.py). A shot changes every 2-3 s.
+  #   parallax_25d  : Blender keyframe still -> Depth Anything V2 Small (fp16) -> depth-masked
+  #                   pan/zoom/parallax + looping particles. Cheap; the default.
+  #   blender_3d    : fully animated Cycles shot (hook and loop, where motion matters most).
+  #   ai_video_hook : LTX-Video / Wan 2.2 image-to-video for the 0-4 s hook only. Off by default
+  #                   (slow on a T4); any failure falls back to parallax_25d.
+  default_mode: parallax_25d
+  beat_modes: {hook: blender_3d, loop: blender_3d}
+  shot_seconds: [2.0, 3.0]
+  particles: [dust, embers, fog]
+  keyframe_source: blender_still
+  still_scale: 0.85
+  still_samples: 48
+  depth_model: depth-anything/Depth-Anything-V2-Small-hf   # Apache-2.0 (Base/Large are non-commercial)
+  ai_video_hook:
+    enabled: false
+    model: Lightricks/LTX-Video-0.9.8-dev   # or Wan-AI/Wan2.2-TI2V-5B-Diffusers
+    steps: 22
+    max_seconds: 4
+  # Optional TripoSR image -> mesh props (python -m kaggle_pipeline.prop_generator --generate-prop).
+  prop_meshes: {}
 
 blender:
   # Leave template empty to build the procedural low-poly scene with blender_scene_builder.py.
@@ -88,10 +114,10 @@ youtube:
   made_for_kids: false
   ai_disclosure: true
   title_template: "{title} #shorts"
+  # The description's first sentence must contain the script's exact topic keyword
+  # (retention_guard checks it), so the template starts with the description itself.
   description_template: |
-    {hook}
-
     {description}
 
-    #shorts #science #didyouknow
+    #shorts #science #explained
   base_tags: [shorts, science, facts, explained, 3d animation]

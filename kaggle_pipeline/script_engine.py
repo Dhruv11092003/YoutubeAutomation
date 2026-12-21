@@ -7,12 +7,13 @@ both the 16:9 long-form and re-flowed 9:16 Shorts.
 from __future__ import annotations
 
 import copy
+import inspect
 import json
 import random
 import re
 from typing import Any
 
-from . import schemas
+from . import retention_guard, schemas
 
 GREETINGS = ("hey guys", "hi guys", "hello everyone", "welcome back", "welcome to", "in this video",
              "नमस्ते", "नमस्कार", "दोस्तों आज", "स्वागत")
@@ -26,6 +27,17 @@ LATIN_WORD = re.compile(r"[A-Za-z]{3,}")
 
 class ScriptRejected(RuntimeError):
     pass
+
+
+def ask(llm: Any, system: str, prompt: str, *, task: str, temperature: float | None = None) -> Any:
+    """llm.json with the task name when the client routes by task (llm_router.Router does)."""
+    try:
+        takes_task = "task" in inspect.signature(llm.json).parameters
+    except (TypeError, ValueError):
+        takes_task = False
+    if takes_task:
+        return llm.json(system, prompt, temperature=temperature, task=task)
+    return llm.json(system, prompt, temperature=temperature)
 
 
 # ------------------------------------------------------------------ measuring
@@ -126,7 +138,7 @@ def score_retention(script: dict[str, Any], channel: dict[str, Any]) -> tuple[fl
     else:
         notes.append("End with a loop line (or a soft CTA for Hindi).")
 
-    total = estimate_seconds(script, wps)
+    total = retention_guard.estimate_seconds(script, channel)
     if spec["min_seconds"] <= total <= spec["max_seconds"]:
         score += 1.5
     else:
@@ -164,7 +176,7 @@ def _score_study(script: dict[str, Any], channel: dict[str, Any]) -> tuple[float
         score += 2.0
     else:
         notes.append(f"Missing beats: {', '.join(sorted(missing))}.")
-    total = estimate_seconds(script, wps, pause)
+    total = retention_guard.estimate_seconds(script, channel)
     if spec["min_seconds"] <= total <= spec["max_seconds"]:
         score += 2.0
     else:
@@ -195,7 +207,11 @@ def _score_study(script: dict[str, Any], channel: dict[str, Any]) -> tuple[float
 # ------------------------------------------------------------------ prompts
 
 SHORT_JSON_SHAPE = """{
-  "title": "...", "description": "2-3 sentences", "tags": ["...", "..."], "topic": "...",
+  "title": "<= 60 chars, starts with the keyword", "keyword": "the exact search phrase (2-4 words)",
+  "description": "2-3 sentences; the FIRST sentence contains the exact keyword", "tags": ["...", "..."],
+  "topic": "...",
+  "on_screen_hook_text": "max 6 words shown big on screen for the first 2 seconds",
+  "loop_bridge": "the final spoken line, which flows straight back into the first line",
   "beats": [
     {"role": "hook|stakes|curiosity|twist|payoff|loop|cta", "text": "spoken words",
      "sfx": "whoosh|hit|rise|pop|none",
@@ -228,13 +244,22 @@ def short_prompts(channel: dict[str, Any], topic: str) -> tuple[str, str]:
         f"Beat plan (curiosity may be 3-4 beats of 12-18 words each, a new reveal every 5-7 seconds):\n{beat_rules}\n\n"
         f"HEROES (pick the 3D prop that best shows each beat): {', '.join(schemas.BLENDER_HEROES)}\n"
         "Vary the camera between beats; the final beat's camera should return to the opening framing.\n"
-        f"Title: under 60 characters, curiosity-driven, no clickbait lies, no emojis.\n\n"
+        "Retention rules (checked by a machine, a failure means a rewrite):\n"
+        "- The first line is the hook: a pattern interrupt that lands in 0-2 seconds. Never open with hello, hi, "
+        "welcome, 'today we'll', 'in this video' or 'did you know'.\n"
+        "- on_screen_hook_text: at most 6 words, bold text on screen during the hook.\n"
+        "- Every sentence must be easy to picture, because the picture changes every 2-3 seconds.\n"
+        "- loop_bridge: the last beat's words; they must run straight back into the hook so the Short loops.\n"
+        "- keyword: the exact phrase people search for. The title is under 60 characters and starts with it "
+        "(specific, front-loaded, no vague 'This...' openers, no clickbait lies, no emojis); the description's "
+        "first sentence contains it word for word.\n\n"
         f"JSON shape:\n{SHORT_JSON_SHAPE}")
     return system, prompt
 
 
 STUDY_JSON_SHAPE = """{
-  "title": "...", "description": "3-5 sentences", "tags": ["..."],
+  "title": "...", "keyword": "exact search phrase", "description": "3-5 sentences; the first contains the keyword",
+  "tags": ["..."], "on_screen_hook_text": "max 6 words (Shorts only)",
   "segments": [
     {"beat": "problem|naive|breaks|intuition|solution|tradeoffs|takeaway",
      "heading": "chapter title (2-5 words)",
@@ -256,27 +281,46 @@ Visual fields by type:
   plot:         {"title", "series": [{"label","points": [[x,y], ...]}], "x_label", "y_label"}"""
 
 
-def study_prompts(channel: dict[str, Any], topic: dict[str, Any], kind: str, focus: str | None = None) -> tuple[str, str]:
+def study_prompts(channel: dict[str, Any], topic: dict[str, Any], kind: str,
+                  focus: dict[str, Any] | str | None = None) -> tuple[str, str]:
+    """Prompts from a study_planner week plan; `focus` is one of its 4 Short specs for kind='short'."""
     from .config import video_spec
+    from .study_planner import blueprint_text
     wps = channel["script"]["words_per_second"]
     spec = video_spec(channel, kind)
-    lo, hi = int(spec["min_seconds"] * wps * 0.92), int(spec["max_seconds"] * wps * 0.92)
+    pause = float(channel["script"].get("pause_before_reveal", 0.6))
     flow = " -> ".join(channel["script"]["flow"])
     system = (
         f"You are the lead instructor of '{channel['display_name']}', a programming education channel in the style of "
         "clear visual explainers (architecture diagrams, step-by-step animations). "
         f"{channel['script']['style']} Technically precise; if a number is an estimate say so. Return JSON only.")
+    blueprint = blueprint_text(topic) if topic.get("long_form") else ""
     if kind == "long":
+        lo, hi = int(spec["min_seconds"] * wps * 0.92), int(spec["max_seconds"] * wps * 0.92)
         body = (f"Write an {spec['min_seconds'] // 60}-{spec['max_seconds'] // 60} minute long-form lesson: "
-                f"{lo}-{hi} spoken words across 14-22 segments (60-110 words each). Follow {flow}. "
-                "Use the problem framing of a real product. Each segment gets one visual; diagrams build up across "
-                "segments (repeat node ids so the picture stays consistent).")
+                f"{lo}-{hi} spoken words across 14-22 segments (60-110 words each). Follow {flow}: the problem, the "
+                "naive approach, exactly why it breaks (with numbers), the visual intuition, the scalable solution, "
+                "then trade-offs and the one-line interview takeaway. Use this blueprint:\n" + blueprint + "\n"
+                "Each segment gets one visual; diagrams build up across segments (repeat node ids so the picture "
+                f"stays consistent). The keyword is '{topic.get('keyword', topic['title'])}'.")
     else:
-        body = (f"Write a {spec['min_seconds']}-{spec['max_seconds']} second vertical Short focused on '{focus}': "
-                f"{lo}-{hi} spoken words in 4-5 segments (problem -> intuition -> solution -> takeaway, optional "
-                "breaks). Hook in the first sentence. The last line points to the full lesson on the channel. "
-                "Diagrams need at most 5 nodes so they read on a phone.")
-    prompt = (f"Topic: {topic['title']} (track: {topic.get('track', '')}, phase: {topic.get('phase', '')}).\n"
+        short = focus if isinstance(focus, dict) else {"title": str(focus or topic["title"]), "hook": "", "angle": "",
+                                                       "cta": "Full lesson on the channel."}
+        cap = 0.4
+        lo = int((spec["min_seconds"] - cap * 5) * wps)
+        hi = int((spec["max_seconds"] - cap * 5) * wps * 0.95)
+        body = (f"Write a standalone {spec['min_seconds']}-{spec['max_seconds']} second vertical Short titled around "
+                f"'{short['title']}': {lo}-{hi} spoken words in 4-5 segments (problem -> intuition -> solution -> "
+                f"takeaway, optional breaks).\nOpening line (the hook, keep its meaning, 0-2 s): {short['hook']}\n"
+                f"Angle: {short['angle']}\nThe last segment ends with this call to action to the week's long-form "
+                f"lesson '{topic['title']}': {short['cta']}\n"
+                "It is composed natively for a phone held upright: diagrams have at most 4 nodes stacked top to "
+                "bottom (col 0-1, row 0-3), short labels, no wide tables. Give on_screen_hook_text (max 6 words). "
+                "Never open with hello, welcome or 'did you know'. Title under 60 characters, starting with the "
+                "keyword; the description's first sentence contains the keyword.\nWeek blueprint for context:\n"
+                + blueprint)
+    _ = pause
+    prompt = (f"Topic: {topic['title']} (track: {topic.get('track', '')}).\n"
               f"Viewers already know: {', '.join(topic.get('prerequisites', [])) or 'basics only'}.\n\n"
               f"{body}\n\nJSON shape:\n{STUDY_JSON_SHAPE}")
     return system, prompt
@@ -333,17 +377,45 @@ def validate_script(script: dict[str, Any]) -> list[str]:
     return errors
 
 
+def study_extra(topic: dict[str, Any], focus: Any) -> dict[str, Any]:
+    extra = {"track": topic.get("track", ""), "topic_id": topic["id"]}
+    if topic.get("week"):
+        extra.update(week=int(topic["week"]), cycle=int(topic.get("cycle", 1)))
+    if isinstance(focus, dict) and focus.get("cta"):
+        extra["cta"] = focus["cta"]
+    return extra
+
+
+def guarded(script: dict[str, Any], channel: dict[str, Any], factory: dict[str, Any], llm: Any, system: str,
+            shape: str, log=print) -> retention_guard.GuardResult:
+    """retention_guard.enforce with the writer as the tightener (one LLM call, then deterministic cuts)."""
+    def tighten_fn(s: dict[str, Any], target: float) -> dict[str, Any] | None:
+        if llm is None:
+            return None
+        wps = float(channel["script"]["words_per_second"])
+        note = (f"Too long. Tighten to at most {int((target - 1.5) * wps)} spoken words in total "
+                f"(about {target:.0f} seconds). Keep the hook, the payoff and the loop; cut the weakest middle line.")
+        try:
+            raw = ask(llm, system, revise_prompt(s, [note], shape), task="script")
+            keep = {k: s[k] for k in ("topic", "track", "topic_id", "week", "cycle", "cta") if k in s}
+            return normalise(raw, channel, s["id"], s["kind"], **keep)
+        except Exception as exc:
+            log(f"[retention] tighten call failed: {type(exc).__name__}")
+            return None
+    return retention_guard.enforce(script, channel, factory, tighten_fn=tighten_fn, log=log)
+
+
 def generate(llm: Any, channel: dict[str, Any], factory: dict[str, Any], *, item_id: str, kind: str,
-             topic: Any, focus: str | None = None, log=print) -> dict[str, Any]:
-    """Draft, check and revise one script with the LLM waterfall. Raises ScriptRejected."""
+             topic: Any, focus: Any = None, log=print) -> dict[str, Any]:
+    """Draft, check and revise one script with the LLM router. Raises ScriptRejected."""
     quality = factory["quality"]
     if channel["renderer"] == "manim":
         system, prompt = study_prompts(channel, topic, kind, focus)
-        shape, extra = STUDY_JSON_SHAPE, {"track": topic.get("track", ""), "topic_id": topic["id"]}
+        shape, extra, task = STUDY_JSON_SHAPE, study_extra(topic, focus), "manim"
     else:
         system, prompt = short_prompts(channel, topic)
-        shape, extra = SHORT_JSON_SHAPE, {"topic": topic}
-    raw = llm.json(system, prompt)
+        shape, extra, task = SHORT_JSON_SHAPE, {"topic": topic}, "script"
+    raw = ask(llm, system, prompt, task=task)
     best, best_score = None, -1.0
     for round_no in range(int(quality.get("revise_rounds", 2)) + 1):
         script = normalise(raw, channel, item_id, kind, **extra)
@@ -352,21 +424,26 @@ def generate(llm: Any, channel: dict[str, Any], factory: dict[str, Any], *, item
         if banned:
             raise ScriptRejected(f"{item_id}: touches banned topics {banned}")
         if not notes:
-            facts = llm.json(FACT_SYSTEM, fact_prompt(script), temperature=0.2)
+            facts = ask(llm, FACT_SYSTEM, fact_prompt(script), task="fact_check", temperature=0.2)
             if isinstance(facts, dict) and facts.get("verdict") == "fix":
                 notes += [f"Fact-check: '{i.get('quote', '')}' - {i.get('problem', '')} -> {i.get('fix', '')}"
                           for i in facts.get("issues", [])[:6]]
             score, r_notes = score_retention(script, channel)
-            log(f"[script] {item_id} round {round_no}: retention {score}/10, {len(notes)} fact/schema notes")
+            guard = retention_guard.check_script(script, channel, factory)
+            log(f"[script] {item_id} round {round_no}: retention {score}/10, {len(notes)} fact/schema notes, "
+                f"{len(guard.errors)} guard issues")
             if not notes and score > best_score:
                 best, best_score = script, score
-            if not notes and score >= quality["min_retention_score"]:
+            if not notes and not guard.errors and score >= quality["min_retention_score"]:
                 return script
-            notes += r_notes
+            notes += guard.errors + r_notes
         if round_no < int(quality.get("revise_rounds", 2)):
-            raw = llm.json(system, revise_prompt(script, notes, shape))
+            raw = ask(llm, system, revise_prompt(script, notes, shape), task=task)
     if best is not None and best_score >= quality["min_retention_score"] - 1.5:
-        return best
+        result = guarded(best, channel, factory, llm, system, shape, log)
+        if result.ok:
+            return result.script
+        raise ScriptRejected(f"{item_id}: retention guard: {'; '.join(result.errors[:4])}")
     raise ScriptRejected(f"{item_id}: no draft passed (best retention {best_score})")
 
 
@@ -399,19 +476,3 @@ def pick_topics(channel: dict[str, Any], n: int, used: list[str], llm: Any = Non
     while len(topics) < n:
         topics.append(seeds[len(topics) % len(seeds)])
     return topics[:n]
-
-
-def plan_study_week(curriculum: dict[str, Any], week: str, done_topic_ids: list[str]) -> dict[str, Any]:
-    """This week's study topic: rotate tracks weekly, take the next unreleased topic in that track."""
-    from .manifest import week_monday
-    start = week_monday(curriculum["start_week"])
-    idx = max(0, (week_monday(week) - start).days // 7)
-    rotation = curriculum["rotation"]
-    for offset in range(len(rotation)):
-        track = rotation[(idx + offset) % len(rotation)]
-        for topic in curriculum["tracks"][track]:
-            if topic["id"] not in done_topic_ids:
-                return {**topic, "track": track}
-    track = rotation[idx % len(rotation)]  # everything released: start the track again
-    topics = curriculum["tracks"][track]
-    return {**topics[idx // len(rotation) % len(topics)], "track": track}

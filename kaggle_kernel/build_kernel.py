@@ -26,7 +26,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-INCLUDE = ["kaggle_pipeline", "config/factory.yaml", "config/channels", "config/curriculum"]
+INCLUDE = ["kaggle_pipeline", "config/factory.yaml", "config/channels", "config/study_curriculum.yaml"]
 SKIP = ("__pycache__", ".pyc", ".DS_Store")
 sys.path.insert(0, str(ROOT))
 from kaggle_pipeline.pyenv import SECRET_NAMES  # noqa: E402  (one list for the dataset and the venv hand-off)

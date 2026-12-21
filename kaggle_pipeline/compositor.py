@@ -1,5 +1,7 @@
 """Final assembly with FFmpeg: visuals + voice + ducked music + SFX hits + karaoke captions.
 
+Shorts also get the bold on_screen_hook_text for 0-2 s (retention_guard requires it).
+
   video : scale/crop to the target frame, 30 fps, a white flash on frame 0 (Shorts pattern
           interrupt) or fade in/out (long-form), burned ASS captions (libass + HarfBuzz)
   audio : narration, procedural BGM side-chain ducked under the voice, SFX at beat cuts,
@@ -105,7 +107,7 @@ def compose(script: dict[str, Any], timing: dict[str, Any], channel: dict[str, A
     # captions are laid out at the channel's full resolution; libass scales them to the frame
     cw, chh = caption_res or (spec["width"], spec["height"])
     ass = captions.write_ass(work / "captions.ass", timing["words"], channel["captions"], cw, chh, kind,
-                             end_time=duration)
+                             end_time=duration, hook_text=script.get("on_screen_hook_text"))
     bgm = audio_fx.write_bgm(work / "bgm.wav", duration, channel["music"]["mood"])
     sfx = audio_fx.write_sfx_track(work / "sfx.wav", duration, sfx_cues(script, timing))
     cmd = build_command(visual, voice, bgm, sfx, ass, out, width=spec["width"], height=spec["height"],

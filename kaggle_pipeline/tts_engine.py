@@ -6,6 +6,9 @@ Output for every item:
   narration.wav            mono 24 kHz, normalised to -14 LUFS
   timing.json              {"duration", "segments": [{index,start,end,text}], "words": [{word,start,end,segment}]}
 
+Dead air (retention_guard): every Short part has its leading/trailing silence trimmed and any
+pause inside it longer than 0.25 s squeezed; gaps between beats stay at or under that cap.
+
 Each beat/segment is synthesised separately and joined with controlled gaps, so we know exactly
 where every beat starts (camera cuts, SFX hits, Manim segment lengths). Word timings come from
 faster-whisper and are mapped back onto the script's own words, which keeps captions spelled
@@ -24,7 +27,7 @@ from typing import Any
 
 import numpy as np
 
-from . import audio_utils, secret_store
+from . import audio_utils, gpu, retention_guard, secret_store
 
 SR = 24000
 FORBIDDEN_ENGINES = ("xtts", "mms")
@@ -38,12 +41,18 @@ def segment_texts(script: dict[str, Any]) -> list[dict[str, str]]:
     return [{"text": s["narration"], "role": s["beat"]} for s in script["segments"]]
 
 
-def gap_before(role: str, index: int, channel: dict[str, Any]) -> float:
-    if index == 0:
-        return 0.15
+def gap_before(role: str, index: int, channel: dict[str, Any], kind: str = "short",
+               retention: dict[str, Any] | None = None) -> float:
+    r = retention_guard.settings({"retention": retention or {}})
     if channel["renderer"] == "manim":
-        return float(channel["script"].get("pause_before_reveal", 0.6)) if role in REVEAL_BEATS else 0.35
-    return 0.18 if role in ("payoff", "twist", "loop", "cta") else 0.1
+        if index == 0:
+            return 0.15
+        gap = float(channel["script"].get("pause_before_reveal", 0.6)) if role in REVEAL_BEATS else 0.35
+        return min(gap, float(r["study_short_max_pause_seconds"])) if kind == "short" else gap
+    if index == 0:
+        return float(r["edge_silence_seconds"])
+    gap = 0.18 if role in ("payoff", "twist", "loop", "cta") else 0.1
+    return min(gap, float(r["max_pause_seconds"]))
 
 
 # ------------------------------------------------------------------ engines
@@ -125,18 +134,27 @@ def make_engine(channel: dict[str, Any], work: Path):
 # ------------------------------------------------------------------ assembly
 
 def assemble(parts: list[np.ndarray], roles: list[str], texts: list[str], channel: dict[str, Any],
-             target_lufs: float, peak_db: float) -> tuple[np.ndarray, list[dict[str, Any]]]:
+             target_lufs: float, peak_db: float, kind: str = "short",
+             retention: dict[str, Any] | None = None) -> tuple[np.ndarray, list[dict[str, Any]]]:
+    r = retention_guard.settings({"retention": retention or {}})
+    shorts_rules = kind == "short"
+    max_pause = float(r["max_pause_seconds"] if channel["renderer"] != "manim" else r["study_short_max_pause_seconds"])
     audio_chunks, segments, t = [], [], 0.0
     for i, (part, role, text) in enumerate(zip(parts, roles, texts)):
-        gap = gap_before(role, i, channel)
+        gap = gap_before(role, i, channel, kind, retention)
         audio_chunks.append(np.zeros(int(gap * SR), np.float32))
         t += gap
-        part = audio_utils.trim_silence(part, SR)
+        if shorts_rules:   # no dead air inside a line either
+            part, _ = retention_guard.compress_dead_air(part, SR, max_pause=max_pause, edge=0.02)
+        else:
+            part = audio_utils.trim_silence(part, SR)
         dur = len(part) / SR
         segments.append({"index": i, "role": role, "text": text, "start": round(t, 3), "end": round(t + dur, 3)})
         audio_chunks.append(part)
         t += dur
     tail = 0.6 if channel["renderer"] == "manim" else 0.35
+    if shorts_rules:
+        tail = min(tail, 0.12 if channel["renderer"] != "manim" else 0.3)
     audio_chunks.append(np.zeros(int(tail * SR), np.float32))
     audio = np.concatenate(audio_chunks)
     return audio_utils.normalise_lufs(audio, SR, target_lufs, peak_db), segments
@@ -158,18 +176,16 @@ def placeholder_parts(texts: list[str], wps: float, seed: int = 0) -> list[np.nd
 
 # ------------------------------------------------------------------ word timing
 
-_WHISPER = None
+def _load_whisper():
+    from faster_whisper import WhisperModel
+    try:
+        return WhisperModel("small", device="cuda", compute_type="float16")   # fp16: T4 has no bf16
+    except Exception:
+        return WhisperModel("small", device="cpu", compute_type="int8")
 
 
 def _whisper():
-    global _WHISPER
-    if _WHISPER is None:
-        from faster_whisper import WhisperModel
-        try:
-            _WHISPER = WhisperModel("small", device="cuda", compute_type="float16")
-        except Exception:
-            _WHISPER = WhisperModel("small", device="cpu", compute_type="int8")
-    return _WHISPER
+    return gpu.SLOT.get("whisper", _load_whisper, heavy=False)
 
 
 def transcribe_words(wav: Path, language: str) -> list[dict[str, Any]]:
@@ -223,7 +239,8 @@ def synthesize(script: dict[str, Any], channel: dict[str, Any], factory: dict[st
         engine = engine or make_engine(channel, out_dir)
         parts = engine.synth(texts)
     audio, segments = assemble(parts, roles, texts, channel, factory["audio"]["target_lufs"],
-                               factory["audio"]["true_peak_db"])
+                               factory["audio"]["true_peak_db"], kind=script.get("kind", "short"),
+                               retention=factory.get("retention"))
     wav = audio_utils.write_wav(out_dir / "narration.wav", audio, SR)
     spoken = [] if dry_run else transcribe_words(wav, channel["language"])
     words = []
@@ -234,6 +251,24 @@ def synthesize(script: dict[str, Any], channel: dict[str, Any], factory: dict[st
     (out_dir / "timing.json").write_text(json.dumps(timing, ensure_ascii=False, indent=1), encoding="utf-8")
     if not dry_run and channel["voice"].get("benchmark_indicf5") and isinstance(engine, SubprocessIndicEngine):
         benchmark_indicf5(engine, texts, segments, out_dir, wav)
+    return timing
+
+
+def speed_up(out_dir: Path, timing: dict[str, Any], factor: float) -> dict[str, Any]:
+    """Auto-tighten a slightly long Short: pitch-preserving tempo change (atempo), max 8% faster."""
+    factor = max(1.0, min(1.08, float(factor)))
+    wav = Path(out_dir) / "narration.wav"
+    tmp = wav.with_name("narration_fast.wav")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(wav), "-filter:a", f"atempo={factor:.4f}",
+                    "-ar", str(SR), "-ac", "1", str(tmp)], check=True)
+    tmp.replace(wav)
+
+    def scale(x: float) -> float:
+        return round(x / factor, 3)
+    timing = {**timing, "duration": round(audio_utils.duration(wav), 3), "tempo": round(factor, 4),
+              "segments": [{**s, "start": scale(s["start"]), "end": scale(s["end"])} for s in timing["segments"]],
+              "words": [{**w, "start": scale(w["start"]), "end": scale(w["end"])} for w in timing["words"]]}
+    (Path(out_dir) / "timing.json").write_text(json.dumps(timing, ensure_ascii=False, indent=1), encoding="utf-8")
     return timing
 
 

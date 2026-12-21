@@ -46,7 +46,9 @@ HEAD_Y = FH / 2 - (1.0 if PORTRAIT else 0.72)      # heading chip
 TITLE_Y = FH / 2 - (1.85 if PORTRAIT else 1.45)    # visual title, below the chip
 TOP = FH / 2 - (2.4 if PORTRAIT else 1.9)          # top of the content area
 BOTTOM = -FH / 2 + (3.6 if PORTRAIT else 1.3)
-S = 1.25 if PORTRAIT else 1.0  # type scale
+S = float(JOB.get("font_scale", 1.35)) if PORTRAIT else 1.0  # type scale (phone-readable in 9:16)
+# Shorts: a gentle emphasis pulse at least every PULSE seconds so the picture never sits still.
+PULSE = float(JOB.get("pulse_seconds", 0) or 0)
 
 
 def T(text, size=32, color=FG, weight=None, font=None):
@@ -96,8 +98,26 @@ class SegmentScene(Scene):
         return max(0.0, self.seg_len - self.now())
 
     def pause(self, t):
-        if t > 0.02:
+        if t <= 0.02:
+            return
+        if PULSE <= 0 or t < PULSE:
             self.wait(t)
+            return
+        end = self.now() + t
+        while end - self.now() >= PULSE:
+            self.wait(max(0.0, PULSE - 0.5))
+            self.pulse()
+        self.wait(max(0.0, end - self.now()))
+
+    def pulse(self):
+        """0.5 s emphasis on what is on screen (a visual change every ~2.5 s in Shorts)."""
+        content = [m for m in self.mobjects if m is not self.header]
+        if not content:
+            self.wait(0.5)
+            return
+        group = VGroup(*content)
+        self.play(group.animate.scale(1.035), run_time=0.25)
+        self.play(group.animate.scale(1 / 1.035), run_time=0.25)
 
     def wait_until(self, t):
         self.pause(t - self.now())

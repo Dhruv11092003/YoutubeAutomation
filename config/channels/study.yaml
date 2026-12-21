@@ -1,4 +1,4 @@
-# Channel C: Study (System Design, DSA, ML). Programmatic Manim + vector diagrams.
+# Channel C: Study (System Design, ML, DSA, AI Engineering). Programmatic Manim + vector diagrams.
 name: study
 display_name: Hidden Mind Study
 language: en
@@ -8,17 +8,18 @@ kinds: [long, short]
 
 video:
   long:  {width: 1920, height: 1080, fps: 30, min_seconds: 480, max_seconds: 720}
-  short: {width: 1080, height: 1920, fps: 30, min_seconds: 40, max_seconds: 55}
+  short: {width: 1080, height: 1920, fps: 30, min_seconds: 30, max_seconds: 38, hard_max_seconds: 40}
 
 schedule:
   timezone: America/New_York
   slots:
-    # Long-form on Saturday late morning, Shorts on weekday evenings (US peak).
-    - {days: [5], time: "11:00", kind: long}
-    - {days: [0, 1, 2, 3, 4], time: "18:00", kind: short}
+    # The long-form goes out first (Monday, US lunchtime) so every Short's CTA points at a
+    # lesson that already exists; the 4 Shorts follow Tuesday-Friday at the US evening peak.
+    - {days: [0], time: "12:00", kind: long}
+    - {days: [1, 2, 3, 4], time: "18:00", kind: short}
 
-curriculum: config/curriculum/study.yaml
-shorts_per_week: 5
+curriculum: config/study_curriculum.yaml
+shorts_per_week: 4
 
 script:
   structure: study_flow
@@ -30,7 +31,7 @@ script:
     Calm instructor. One idea per sentence. Name the problem with a concrete product example,
     show the obvious approach, show exactly where it breaks with numbers, build intuition
     visually, then the scalable design and its trade-offs. End with the one-line interview
-    takeaway. No hype words.
+    takeaway. No hype words. Pause briefly before each reveal.
 
 voice:
   engine: kokoro
@@ -40,6 +41,10 @@ voice:
 
 manim:
   theme: dark_blueprint
+  # 9:16 Shorts are composed separately (never cropped from 16:9): nodes stack vertically,
+  # fonts are scaled up for phones, and an emphasis pulse lands every ~2.5 s.
+  short_font_scale: 1.35
+  short_pulse_seconds: 2.5
   quality_long: high       # 1080p30
   quality_short: high
   background: "#0E1117"
@@ -76,10 +81,11 @@ youtube:
   ai_disclosure: true
   title_template_long: "{title} | System Design Explained"
   title_template_short: "{title} #shorts"
+  # {cta} is the Short's pointer to the week's long-form (empty for the long-form itself).
   description_template: |
-    {hook}
-
     {description}
+
+    {cta}
 
     Chapters:
     {chapters}

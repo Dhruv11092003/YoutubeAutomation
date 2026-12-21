@@ -18,8 +18,9 @@ import yaml
 
 os.environ["FACTORY_OFFLINE"] = "1"
 
-from kaggle_pipeline import (captions, checkpoint, config, drive_sync, llm, manifest as mf, oauth,  # noqa: E402
-                             runner, schemas, script_engine as se, secret_store, tts_engine)
+from kaggle_pipeline import (captions, checkpoint, config, drive_sync, llm_router as llm, manifest as mf,  # noqa: E402
+                             oauth, retention_guard as rg, runner, schemas, script_engine as se, secret_store,
+                             study_planner, tts_engine, visual_router as vr)
 
 ROOT = Path(__file__).resolve().parent.parent
 FIX = ROOT / "kaggle_pipeline" / "fixtures"
@@ -48,12 +49,12 @@ class TestConfigAndSchedule(unittest.TestCase):
         self.assertEqual(mf.iso(en[0]["publish_at"]), "2027-01-11T16:00:00-05:00")
         self.assertEqual(mf.iso(hi[0]["publish_at"]), "2027-01-11T20:00:00+05:30")
         self.assertEqual([s["kind"] for s in st].count("long"), 1)
-        self.assertEqual([s["kind"] for s in st].count("short"), 5)
+        self.assertEqual([s["kind"] for s in st].count("short"), 4)
         long_slot = next(s for s in st if s["kind"] == "long")
-        self.assertEqual(mf.iso(long_slot["publish_at"]), "2027-01-16T11:00:00-05:00")
+        self.assertEqual(mf.iso(long_slot["publish_at"]), "2027-01-11T12:00:00-05:00")  # before its 4 Shorts
         dst = mf.plan_slots(self.ch["english"], "2027-W11")  # US daylight time from 14 March 2027
         self.assertTrue(mf.iso(dst[0]["publish_at"]).endswith("-04:00"))
-        self.assertEqual(len({s["id"] for s in en + hi + st}), 20)
+        self.assertEqual(len({s["id"] for s in en + hi + st}), 19)
 
     def test_target_week_is_the_next_monday(self):
         sat = datetime(2026, 12, 26, 2, 17, tzinfo=timezone.utc)
@@ -63,13 +64,25 @@ class TestConfigAndSchedule(unittest.TestCase):
         self.assertEqual(mf.target_week(sun), "2026-W53")
         self.assertEqual(mf.target_week(mon), "2027-W01")
 
-    def test_study_curriculum_rotates_tracks_and_skips_done(self):
+    def test_study_curriculum_is_a_12_week_rotation(self):
         cur = config.load_curriculum()
-        tracks = [se.plan_study_week(cur, w, [])["track"] for w in ("2027-W01", "2027-W02", "2027-W03", "2027-W04")]
-        self.assertEqual(tracks, ["system_design", "dsa", "ml", "system_design"])
-        first = se.plan_study_week(cur, "2027-W01", [])
-        self.assertEqual(first["id"], "sd_rate_limiter")
-        self.assertEqual(se.plan_study_week(cur, "2027-W01", ["sd_rate_limiter"])["id"], "sd_load_balancer")
+        self.assertEqual(study_planner.validate(cur), [])
+        weeks = [f"2026-W53"] + [f"2027-W{n:02d}" for n in range(1, 12)]
+        plans = [study_planner.week_plan(cur, w) for w in weeks]
+        tracks = [p["track"] for p in plans]
+        self.assertEqual(tracks, ["system_design"] * 3 + ["ml_foundations"] * 3 + ["dsa"] * 3 + ["ai_engineering"] * 3)
+        self.assertEqual(plans[0]["id"], "sd_rate_limiter")
+        for p in plans:
+            self.assertEqual(len(p["shorts"]), 4)
+            self.assertTrue(all(s["cta"] for s in p["shorts"]))
+            self.assertEqual(set(p["long_form"]), set(study_planner.BLUEPRINT_FIELDS))
+        again = study_planner.week_plan(cur, "2027-W12")   # week 13 starts cycle 2, not a repeat id
+        self.assertEqual((again["week"], again["cycle"], again["id"]), (1, 2, "sd_rate_limiter_c2"))
+        broken = json.loads(json.dumps(cur))
+        broken["weeks"][3]["shorts"].pop()
+        broken["weeks"][5]["long_form"]["bottleneck"] = ""
+        errs = study_planner.validate(broken)
+        self.assertTrue(any("exactly 4" in e for e in errs) and any("bottleneck" in e for e in errs))
 
 
 class TestScripts(unittest.TestCase):
@@ -87,9 +100,9 @@ class TestScripts(unittest.TestCase):
                 score, notes = se.score_retention(s, ch)
                 self.assertGreaterEqual(score, 7.0, notes)
                 spec = config.video_spec(ch, kind)
-                est = se.estimate_seconds(s, ch["script"]["words_per_second"],
-                                          ch["script"].get("pause_before_reveal", 0) if kind == "long" or chan == "study" else 0)
+                est = rg.estimate_seconds(s, ch)
                 self.assertTrue(spec["min_seconds"] <= est <= spec["max_seconds"], (name, est))
+                self.assertEqual(rg.check_script(s, ch, config.load_factory()).errors, [], name)
 
     def test_schema_catches_bad_scripts_and_normalise_repairs_visuals(self):
         ch = self.ch["english"]
@@ -156,7 +169,8 @@ class TestScripts(unittest.TestCase):
         ranked = llm.rank_models(names, ["gpt-oss", "minimax-m2", "qwen3-32b"], ["gpt-oss"])
         self.assertEqual(ranked, ["minimax-m2.7", "qwen/qwen3-32b"])
         with mock.patch.dict(os.environ, {}, clear=False):
-            for k in ("GEMINI_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY", "CEREBRAS_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN"):
+            for k in ("GEMINI_API_KEY", "GROQ_API_KEY", "OPENROUTER_API_KEY", "CEREBRAS_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN",
+                      "NVIDIA_API_KEY"):
                 os.environ.pop(k, None)
             with self.assertRaises(llm.LLMUnavailable):
                 llm.Waterfall(config.load_factory()["llm"])
@@ -180,7 +194,7 @@ class TestAudioAndCaptions(unittest.TestCase):
             self.assertEqual(len(t["segments"]), len(s["beats"]))
             starts = [seg["start"] for seg in t["segments"]]
             self.assertEqual(starts, sorted(starts))
-            self.assertTrue(35 <= t["duration"] <= 56, t["duration"])
+            self.assertTrue(28 <= t["duration"] <= 42, t["duration"])
             self.assertEqual(len(t["words"]), len(se.words(se.script_text(s))))
             self.assertAlmostEqual(t["duration"], tts_engine.audio_utils.duration(Path(tmp) / "narration.wav"), places=2)
 
@@ -235,7 +249,12 @@ class TestRenderPlans(unittest.TestCase):
             s = fixture(name, ch)
             with tempfile.TemporaryDirectory() as tmp:
                 t = tts_engine.synthesize(s, ch, self.fac, Path(tmp), dry_run=True)
-                plan = br.shot_plan(s, t, ch, Path(tmp) / "frames")
+                routed = vr.plan_shots(s, t, ch)
+                plan = vr.blender_plan(routed, ch, Path(tmp) / "frames", 7)
+            self.assertEqual(rg.check_shots(routed, (2.0, 3.0), total=t["duration"]), [])   # a change every 2-3 s
+            self.assertEqual({sh["mode"] for sh in routed}, {"parallax_25d", "blender_3d"})
+            self.assertEqual([sh["mode"] for sh in routed if sh["role"] == "hook"], ["blender_3d"])
+            self.assertTrue(all(b["still"] == (r["mode"] != "blender_3d") for r, b in zip(routed, plan["shots"])))
             shots = plan["shots"]
             self.assertEqual(shots[0]["frame_start"], 0)
             for a, b in zip(shots, shots[1:]):
@@ -345,10 +364,10 @@ class TestDryRunBatch(unittest.TestCase):
             drive = drive_sync.LocalDrive(Path(tmp) / "drive")
             m = drive.read_json("weeks/2027-W02", "weekly_manifest.json")
             self.assertEqual(mf.validate(m), [])
-            self.assertEqual(len(m["items"]), 20)
+            self.assertEqual(len(m["items"]), 19)
             self.assertEqual({i["channel"] for i in m["items"]}, {"english", "hindi", "study"})
             hist = drive.read_json("state", "history.json")
-            self.assertIn("dsa_two_pointers", hist["study_done"])  # week 2 of the rotation is the DSA track
+            self.assertIn("sd_caching", hist["study_done"])  # 2027-W02 is week 3 of the 12-week rotation
             summary = drive.read_json("state/2027-W02", "summary.json")
             self.assertEqual(summary["failures"], 0)
             # a fresh machine (local progress lost) resumes from the Drive mirror and redoes nothing
@@ -545,7 +564,8 @@ class TestSecretsKernelWorkflows(unittest.TestCase):
             names = zipfile.ZipFile(io.BytesIO(base64.b64decode(blob))).namelist()
             for need in ("kaggle_pipeline/runner.py", "kaggle_pipeline/manim_scenes/topic_scene.py",
                          "kaggle_pipeline/blender_scene_builder.py", "config/channels/hindi.yaml",
-                         "config/curriculum/study.yaml"):
+                         "config/study_curriculum.yaml", "kaggle_pipeline/visual_router.py",
+                         "kaggle_pipeline/retention_guard.py", "kaggle_pipeline/llm_router.py"):
                 self.assertIn(need, names)
             self.assertFalse(any("token" in n.lower() and n.endswith(".json") for n in names))
             self.assertNotIn("SECRET-VALUE-XYZ", code)
@@ -609,6 +629,292 @@ class TestSecretsKernelWorkflows(unittest.TestCase):
             text = (ROOT / ".github" / "workflows" / name).read_text()
             self.assertNotIn("${{ inputs.", "\n".join(l for l in text.splitlines() if l.strip().startswith("run:")))
             self.assertNotIn("echo $", text)
+
+
+class TestFactoryV2(unittest.TestCase):
+    """Kimi K3 routing, retention guard, dead air, visual router, planner versioning."""
+
+    def setUp(self):
+        self.ch = config.load_channels()
+        self.fac = config.load_factory()
+
+    # ---------------------------------------------------------------- llm_router / Kimi K3
+    def _nim(self, responses):
+        calls, sleeps = [], []
+
+        class Resp:
+            def __init__(self, status, payload=None, headers=None):
+                self.status_code, self._p, self.headers = status, payload or {}, headers or {}
+                self.text = json.dumps(self._p)
+
+            def json(self):
+                return self._p
+
+        class Session:
+            def get(self, url, **kw):
+                return Resp(200, {"data": [{"id": "moonshotai/kimi-k3"}, {"id": "openai/gpt-oss-120b"}]})
+
+            def post(self, url, json=None, **kw):
+                calls.append(dict(json))
+                status, payload, headers = responses.pop(0)
+                return Resp(status, payload, headers)
+
+        cfg = dict(self.fac["llm"]["nvidia"])
+        with mock.patch.dict(os.environ, {"NVIDIA_API_KEY": "test-key"}):
+            nim = llm.NvidiaNIM(cfg, ["gpt-oss"], session=Session(), sleep=sleeps.append)
+        return nim, calls, sleeps
+
+    def test_kimi_k3_requests_never_carry_sampling_params(self):
+        ok = (200, {"choices": [{"message": {"content": '{"a": 1}'}, "finish_reason": "stop"}]}, {})
+        nim, calls, _ = self._nim([ok])
+        self.assertEqual(nim.models[0], "moonshotai/kimi-k3")
+        self.assertEqual(llm.extract_json(nim.complete("sys", "prompt", 0.9)), {"a": 1})
+        body = calls[0]
+        for banned in ("temperature", "top_p", "seed"):
+            self.assertNotIn(banned, body)
+        self.assertEqual(body["max_completion_tokens"], self.fac["llm"]["nvidia"]["max_completion_tokens"])
+        self.assertEqual(self.fac["llm"]["providers"][0], "nvidia")
+        self.assertEqual(self.fac["llm"]["routing"]["script"][0], "nvidia")
+
+    def test_kimi_k3_retries_rate_limits_with_retry_after(self):
+        ok = (200, {"choices": [{"message": {"content": '{"ok": true}'}, "finish_reason": "stop"}]}, {})
+        nim, calls, sleeps = self._nim([(429, {}, {"Retry-After": "7"}), (503, {}, {}), ok])
+        self.assertEqual(llm.extract_json(nim.complete("s", "p", 0.5)), {"ok": True})
+        self.assertEqual(len(calls), 3)
+        self.assertIn(7.0, sleeps)
+        long = (200, {"choices": [{"message": {"content": ""}, "finish_reason": "length"}]}, {})
+        nim2, calls2, _ = self._nim([long, ok])
+        nim2.complete("s", "p", 0.5)
+        self.assertGreater(calls2[1]["max_completion_tokens"], calls2[0]["max_completion_tokens"])
+        nim3, _, _ = self._nim([(401, {}, {})])
+        with self.assertRaises(llm.LLMUnavailable):
+            nim3.complete("s", "p", 0.5)
+        self.assertTrue(nim3.down)
+
+    def test_rate_limiter_keeps_40_per_minute(self):
+        now = [0.0]
+        waits = []
+
+        def sleep(s):
+            waits.append(s)
+            now[0] += s
+        lim = llm.RateLimiter(40, clock=lambda: now[0], sleep=sleep)
+        for _ in range(41):
+            lim.wait()
+        self.assertGreaterEqual(now[0], 40 * 1.5 - 1e-6)   # spaced 1.5 s apart, 41st call after a minute
+
+    def test_router_orders_providers_per_task(self):
+        class P:
+            def __init__(self, name):
+                self.name, self.down = name, ""
+        r = llm.Router.__new__(llm.Router)
+        r.cfg = {"providers": ["nvidia", "gemini", "groq"], "routing": {"fact_check": ["gemini", "nvidia"]}}
+        r.providers = [P("nvidia"), P("gemini"), P("groq")]
+        self.assertEqual([p.name for p in r.order("script")], ["nvidia", "gemini", "groq"])
+        self.assertEqual([p.name for p in r.order("fact_check")], ["gemini", "nvidia", "groq"])
+
+    # ---------------------------------------------------------------- retention guard
+    def test_guard_rewrites_filler_hooks_or_rejects_them(self):
+        f = rg.settings(self.fac)["filler_openers"]
+        self.assertEqual(rg.strip_filler("Did you know ice floats on water?", f), "Ice floats on water?")
+        self.assertEqual(rg.strip_filler("Hello everyone! Ice should sink.", f), "Ice should sink.")
+        self.assertIsNone(rg.strip_filler("Today we'll learn why ice floats.", f))
+        self.assertIsNone(rg.strip_filler("Welcome back to the channel", f))
+        self.assertEqual(rg.strip_filler("Ice should sink.", f), "Ice should sink.")
+        self.assertEqual(rg.filler_opener("क्या आप जानते हैं कि बर्फ तैरती है?", f), "क्या आप जानते हैं")
+
+    def test_guard_enforces_hook_text_loop_bridge_and_keywords(self):
+        ch = self.ch["english"]
+        s = fixture("english_short", ch)
+        self.assertTrue(rg.check_script(s, ch, self.fac).ok)
+        bad = json.loads(json.dumps(s))
+        bad["beats"][0]["text"] = "Did you know ice should sink?"
+        for k in ("on_screen_hook_text", "loop_bridge"):
+            bad.pop(k)
+        bad["on_screen_hook_text"] = "this is far too many words on screen"
+        bad["title"] = "This Is Why Water Is So Strange And Ice Floats Up"
+        bad["description"] = "Water is weird. Ice floats because of hydrogen bonds."
+        errs = rg.check_script(bad, ch, self.fac).errors
+        for needle in ("filler", "on_screen_hook_text", "loop_bridge", "Title opens vaguely", "front-load",
+                       "first sentence"):
+            self.assertTrue(any(needle in e for e in errs), (needle, errs))
+        fixed = rg.enforce(bad, ch, self.fac, log=lambda *_: None)
+        self.assertEqual(fixed.script["beats"][0]["text"], "Ice should sink?")
+        self.assertLessEqual(len(fixed.script["on_screen_hook_text"].split()), 6)
+        self.assertTrue(fixed.script["loop_bridge"])
+        self.assertTrue(fixed.script["description"].lower().startswith("ice floats"))
+        self.assertFalse(fixed.ok)   # the vague, keyword-less title still needs the writer
+        self.assertTrue(all("Title" in e for e in fixed.errors), fixed.errors)
+
+    def test_guard_tightens_long_scripts_and_rejects_over_42s(self):
+        ch = self.ch["english"]
+        s = fixture("english_short", ch)
+        long = json.loads(json.dumps(s))
+        extra = {"role": "curiosity", "text": " ".join(["more words about ice and water"] * 4),
+                 "visual": s["beats"][2]["visual"], "sfx": "none"}
+        long["beats"][2:2] = [extra, dict(extra)]
+        self.assertGreater(rg.estimate_seconds(long, ch), 42)
+        self.assertTrue(any("Too long" in e for e in rg.check_script(long, ch, self.fac).errors))
+        res = rg.enforce(long, ch, self.fac, log=lambda *_: None)
+        self.assertLessEqual(res.estimate, 40.0 + 1e-6)
+        self.assertTrue(res.ok, res.errors)
+        self.assertTrue(any("tighten" in f for f in res.fixes))
+        silly = json.loads(json.dumps(s))
+        silly["beats"][1]["text"] = " ".join(["stakes"] * 120)   # nothing safe to drop
+        self.assertFalse(rg.enforce(silly, ch, self.fac, log=lambda *_: None).ok)
+
+    def test_dead_air_is_compressed(self):
+        import numpy as np
+        sr = 24000
+        tone = (0.3 * np.sin(np.arange(int(0.5 * sr)) / sr * 2 * np.pi * 220)).astype(np.float32)
+        gap = np.zeros(int(0.9 * sr), np.float32)
+        audio = np.concatenate([np.zeros(int(0.6 * sr), np.float32), tone, gap, tone, np.zeros(int(0.7 * sr), np.float32)])
+        before = rg.pause_report(audio, sr)
+        self.assertGreater(before["longest_pause"], 0.8)
+        out, cuts = rg.compress_dead_air(audio, sr, max_pause=0.25, edge=0.05)
+        after = rg.pause_report(out, sr)
+        self.assertLessEqual(after["longest_pause"], 0.27)
+        self.assertLessEqual(after["leading"], 0.07)
+        self.assertLessEqual(after["trailing"], 0.07)
+        self.assertAlmostEqual(len(out) / sr, 0.05 + 0.5 + 0.25 + 0.5 + 0.05, delta=0.03)
+        self.assertAlmostEqual(rg.remap_time(1.2, cuts), 0.05 + 0.5 + 0.1, delta=0.03)
+        with tempfile.TemporaryDirectory() as tmp:   # whole-pipeline: narration has no pause over the cap
+            s = fixture("english_short", self.ch["english"])
+            t = tts_engine.synthesize(s, self.ch["english"], self.fac, Path(tmp), dry_run=True)
+            wav, sr2 = tts_engine.audio_utils.read_wav(Path(tmp) / "narration.wav")
+            res = rg.check_render(s, t, self.ch["english"], self.fac, audio=wav, sr=sr2,
+                                  shots=vr.plan_shots(s, t, self.ch["english"]))
+            self.assertTrue(res.ok, res.errors)
+
+    def test_render_check_rejects_slow_shots_and_missing_hook_text(self):
+        s = fixture("english_short", self.ch["english"])
+        timing = {"duration": 36.0, "segments": [], "words": []}
+        shots = [{"start": 0, "end": 2.0}, {"start": 2.0, "end": 6.5}, {"start": 6.5, "end": 36.0}]
+        s.pop("on_screen_hook_text")
+        errs = rg.check_render(s, timing, self.ch["english"], self.fac, shots=shots).errors
+        self.assertTrue(any("on_screen_hook_text" in e for e in errs))
+        self.assertTrue(any("must change every" in e for e in errs))
+        self.assertTrue(any("over the 42s" in e for e in rg.check_render(
+            s, {**timing, "duration": 44.0}, self.ch["english"], self.fac).errors))
+
+    # ---------------------------------------------------------------- visuals
+    def test_parallax_frames_move_with_depth_and_particles(self):
+        import numpy as np
+        h, w = 64, 36
+        img = (np.random.default_rng(1).uniform(0, 255, (h, w, 3))).astype(np.uint8)
+        depth = vr.heuristic_depth(h, w)
+        frames = list(vr.parallax_frames(img, depth, 6, "push_in", "embers", seed=3, fps=30))
+        self.assertEqual(len(frames), 6)
+        self.assertEqual(frames[0].shape, (h, w, 3))
+        self.assertGreater(float(np.abs(frames[-1].astype(int) - frames[0].astype(int)).mean()), 1.0)
+        for m in vr.MOTIONS:
+            z, dx, dy = vr.camera_at(m, 0.5)
+            self.assertTrue(0.9 < z < 1.2 and abs(dx) < 0.1 and abs(dy) < 0.1)
+        with self.assertRaises(ValueError):
+            vr.load_depth_model("depth-anything/Depth-Anything-V2-Large-hf")   # CC-BY-NC
+
+    @unittest.skipUnless(HAVE_FFMPEG, "ffmpeg not installed")
+    def test_parallax_clip_renders_without_a_gpu(self):
+        from PIL import Image
+        import numpy as np
+        with tempfile.TemporaryDirectory() as tmp:
+            key = Path(tmp) / "key.png"
+            Image.fromarray(np.full((96, 54, 3), 120, np.uint8)).save(key)
+            out = vr.render_parallax(key, Path(tmp) / "c.mp4", 1.0, 30, (54, 96), "pan_left", "dust", 1,
+                                     use_model=False, log=lambda *_: None, crf=35)
+            dur = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                  str(out)], capture_output=True, text=True, check=True).stdout
+            self.assertAlmostEqual(float(dur), 1.0, delta=0.1)
+
+    def test_scene_director_output_is_validated(self):
+        ch = self.ch["english"]
+        s = fixture("english_short", ch)
+
+        class FakeLLM:
+            def __init__(self, reply):
+                self.reply = reply
+
+            def json(self, system, prompt, temperature=None, task=None):
+                assert task == "scene"
+                return self.reply
+        good = {"palette": "cool_dusk", "beats": [{"shots": [{"camera": "orbit", "hero": "ice", "mode": "blender_3d",
+                                                              "motion": "rise", "particles": "snow"}]}
+                                                  for _ in s["beats"]]}
+        scene = vr.direct_scene(FakeLLM(good), s, ch, log=lambda *_: None)
+        self.assertIsNotNone(scene)
+        self.assertLessEqual(sum(sh["mode"] == "blender_3d" for b in scene["beats"] for sh in b["shots"]), 3)
+        self.assertIsNone(vr.direct_scene(FakeLLM({"beats": [{"shots": []}]}), s, ch, log=lambda *_: None))
+        with tempfile.TemporaryDirectory() as tmp:
+            t = tts_engine.synthesize(s, ch, self.fac, Path(tmp), dry_run=True)
+        shots = vr.plan_shots(s, t, ch, scene)
+        self.assertEqual(shots[1]["particles"], "snow")
+        self.assertEqual(rg.check_shots(shots, (2.0, 3.0), total=t["duration"]), [])
+
+    def test_gpu_slot_keeps_one_heavy_model(self):
+        from kaggle_pipeline import gpu
+        slot = gpu.ModelSlot(log=lambda *_: None)
+        slot.get("depth", lambda: object())
+        slot.get("whisper", lambda: object())
+        self.assertEqual(set(slot.models), {"depth", "whisper"})
+        slot.get("ltx", lambda: object(), heavy=True)
+        self.assertEqual(set(slot.models), {"ltx"})
+        slot.get("depth", lambda: object())
+        self.assertEqual(set(slot.models), {"depth"})
+        self.assertEqual(gpu.DTYPE_NAME, "float16")
+
+    def test_hook_text_overlay_is_burned_in(self):
+        ass = captions.build_ass([{"word": "ice", "start": 0.05, "end": 0.4, "segment": 0}],
+                                 self.ch["english"]["captions"], 1080, 1920, "short", 36.0, "Ice should sink")
+        hook = [ln for ln in ass.splitlines() if ln.startswith("Dialogue: 1")]
+        self.assertEqual(len(hook), 1)
+        self.assertIn("0:00:00.00,0:00:02.00,Hook", hook[0])
+        self.assertIn("ICE SHOULD SINK", hook[0])
+        long = captions.build_ass([], self.ch["study"]["captions"], 1920, 1080, "long", 600.0, "Rate limiter")
+        self.assertNotIn("Dialogue: 1", long)
+
+    # ---------------------------------------------------------------- runner plumbing
+    def test_changed_plan_version_replans_unstarted_items(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = argparse.Namespace(dry_run=True, llm=False, preview=False, week="2027-W02", channels=None,
+                                      limit=None, hours=None, out=tmp, replan=False, setup=False, verbose=False,
+                                      gpu_budget_minutes=90)
+            batch = runner.Batch(args)
+            self.assertAlmostEqual(batch.guard.budget, 90 * 60)
+            items = batch.plan()
+            old = [dict(i, focus="old focus") for i in items] + [{**items[-1], "id": "2027-w02-study-short-5"}]
+            batch.ckpt.data.update(plan=old, plan_version=1)
+            batch.ckpt.mark(old[0]["id"], "script")
+            batch.ckpt.data["items"].setdefault(old[1]["id"], {"stages": {}})
+            new = batch.plan()
+            self.assertEqual(len(new), 19)
+            self.assertEqual(new[0]["focus"], "old focus")     # started: kept as it was
+            self.assertNotEqual(new[1].get("focus"), "old focus")
+            self.assertEqual(batch.ckpt.data["plan_version"], self.fac["quality"]["plan_version"])
+            batch.ckpt.reset(old[0]["id"], "script")
+            self.assertFalse(batch.ckpt.done(old[0]["id"], "script"))
+
+    def test_validate_configs_guards_the_spec(self):
+        bad_ch = json.loads(json.dumps(self.ch))
+        bad_ch["english"]["visuals"]["depth_model"] = "depth-anything/Depth-Anything-V2-Large-hf"
+        bad_ch["hindi"]["video"]["max_seconds"] = 55
+        bad_fac = json.loads(json.dumps(self.fac))
+        bad_fac["llm"]["nvidia"]["temperature"] = 0.7
+        with mock.patch.object(config, "load_channels", return_value=bad_ch), \
+                mock.patch.object(config, "load_factory", return_value=bad_fac):
+            errs = runner.validate_configs()
+        self.assertTrue(any("CC-BY-NC" in e for e in errs))
+        self.assertTrue(any("hindi: Shorts must be 28-40" in e for e in errs))
+        self.assertTrue(any("must not receive temperature" in e for e in errs))
+
+    def test_study_short_description_leads_with_keyword_and_cta(self):
+        ch = self.ch["study"]
+        s = fixture("study_rate_limiter_short", ch, "short")
+        s["cta"] = "Full Rate Limiter lesson on the channel."
+        slot = next(x for x in mf.plan_slots(ch, "2027-W02") if x["kind"] == "short")
+        it = mf.make_item(ch, slot, s, drive_file_id="f", duration=34)
+        self.assertTrue(it["description"].lower().startswith("the token bucket"))
+        self.assertIn("Full Rate Limiter lesson", it["description"])
+        self.assertNotIn("Chapters:", it["description"])
 
 
 if __name__ == "__main__":
