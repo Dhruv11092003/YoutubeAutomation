@@ -1,29 +1,144 @@
 {
-  "title": "Token Bucket Rate Limiting in 50 Seconds",
-  "description": "The token bucket in under a minute: why fixed windows leak bursts, how a bucket of tokens allows short bursts but stops floods, and the two numbers per client you store in Redis.",
-  "tags": ["token bucket", "rate limiter", "system design", "coding interview", "api design"],
+  "title": "Token Bucket Rate Limiting in 35 Seconds",
+  "keyword": "token bucket",
+  "on_screen_hook_text": "One script took the API down",
+  "cta": "Full Rate Limiter lesson on the channel.",
+  "description": "The token bucket rate limiter in 35 seconds: how a bucket of tokens allows short bursts but stops floods, and the two numbers per client you store in Redis.",
+  "tags": [
+    "token bucket",
+    "rate limiter",
+    "system design",
+    "coding interview",
+    "api design"
+  ],
   "segments": [
-    {"beat": "problem", "heading": "The flood",
-     "narration": "Why can one buggy script take down your whole API? Because nothing stops it from calling you a thousand times a second.",
-     "visual": {"type": "diagram", "title": "One client, everyone suffers",
-                "nodes": [{"id": "bot", "label": "Buggy script", "kind": "client", "col": 0, "row": 0},
-                          {"id": "api", "label": "API", "kind": "server", "col": 2, "row": 1},
-                          {"id": "db", "label": "Database", "kind": "db", "col": 4, "row": 1}],
-                "edges": [{"from": "bot", "to": "api"}, {"from": "api", "to": "db"}],
-                "flows": [{"path": ["bot", "api", "db"]}, {"path": ["bot", "api", "db"]}],
-                "fail": ["db"]}},
-    {"beat": "intuition", "heading": "A bucket of tokens",
-     "narration": "Give every client a bucket of ten tokens that refills at two tokens per second. Each request spends one token. No token, no request.",
-     "visual": {"type": "token_bucket", "capacity": 10, "refill_per_sec": 2, "requests": [0.3, 0.6, 0.9, 1.2]}},
-    {"beat": "intuition", "heading": "Bursts, not floods",
-     "narration": "Fire twenty requests at once and the first ten pass. The rest are rejected, and after that the client gets exactly two per second.",
-     "visual": {"type": "token_bucket", "capacity": 10, "refill_per_sec": 2, "requests": [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2]}},
-    {"beat": "solution", "heading": "Two numbers",
-     "narration": "You only store two numbers per client: tokens left and the last time you looked. Refill lazily on each request, in one atomic Redis script.",
-     "visual": {"type": "code", "title": "Lazy refill",
-                "lines": ["tokens = min(CAP, tokens + elapsed * RATE)", "if tokens >= 1:", "    tokens -= 1; allow()", "else: reject(429)"]}},
-    {"beat": "takeaway", "heading": "Takeaway",
-     "narration": "Token bucket at the gateway, answer with four twenty-nine and Retry-After. The full Rate Limiter lesson is on the channel.",
-     "visual": {"type": "title", "text": "Token bucket", "subtitle": "bursts allowed - floods stopped"}}
+    {
+      "beat": "problem",
+      "heading": "The flood",
+      "narration": "Why can one buggy script take down your API? Nothing stops a thousand calls a second.",
+      "visual": {
+        "type": "diagram",
+        "title": "One client, everyone suffers",
+        "nodes": [
+          {
+            "id": "bot",
+            "label": "Buggy script",
+            "kind": "client",
+            "col": 0,
+            "row": 0
+          },
+          {
+            "id": "api",
+            "label": "API",
+            "kind": "server",
+            "col": 2,
+            "row": 1
+          },
+          {
+            "id": "db",
+            "label": "Database",
+            "kind": "db",
+            "col": 4,
+            "row": 1
+          }
+        ],
+        "edges": [
+          {
+            "from": "bot",
+            "to": "api"
+          },
+          {
+            "from": "api",
+            "to": "db"
+          }
+        ],
+        "flows": [
+          {
+            "path": [
+              "bot",
+              "api",
+              "db"
+            ]
+          },
+          {
+            "path": [
+              "bot",
+              "api",
+              "db"
+            ]
+          }
+        ],
+        "fail": [
+          "db"
+        ]
+      }
+    },
+    {
+      "beat": "intuition",
+      "heading": "A bucket of tokens",
+      "narration": "Give every client a bucket of ten tokens, refilled at two per second. Each request spends one token.",
+      "visual": {
+        "type": "token_bucket",
+        "capacity": 10,
+        "refill_per_sec": 2,
+        "requests": [
+          0.3,
+          0.6,
+          0.9,
+          1.2
+        ]
+      }
+    },
+    {
+      "beat": "intuition",
+      "heading": "Bursts, not floods",
+      "narration": "Fire twenty requests at once: ten pass, the rest get rejected.",
+      "visual": {
+        "type": "token_bucket",
+        "capacity": 10,
+        "refill_per_sec": 2,
+        "requests": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ]
+      }
+    },
+    {
+      "beat": "solution",
+      "heading": "Two numbers",
+      "narration": "Store two numbers per client, tokens left and last refill time, in one atomic Redis script.",
+      "visual": {
+        "type": "code",
+        "title": "Lazy refill",
+        "lines": [
+          "tokens = min(CAP, tokens + elapsed * RATE)",
+          "if tokens >= 1:",
+          "    tokens -= 1; allow()",
+          "else: reject(429)"
+        ]
+      }
+    },
+    {
+      "beat": "takeaway",
+      "heading": "Takeaway",
+      "narration": "Token bucket at the gateway, answer with four twenty-nine. Full Rate Limiter lesson on the channel.",
+      "visual": {
+        "type": "title",
+        "text": "Token bucket",
+        "subtitle": "bursts allowed - floods stopped"
+      }
+    }
   ]
 }

@@ -7,6 +7,7 @@ publish_at values are exact ISO-8601 times with the channel's UTC offset, e.g.
 from __future__ import annotations
 
 import copy
+import re
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -73,7 +74,9 @@ def make_item(channel: dict[str, Any], slot: dict[str, Any], script: dict[str, A
         title = title[:97].rstrip() + "..."
     hook = first_line(script)
     description = yt.get("description_template", "{description}").format(
-        hook=hook, description=script.get("description", ""), chapters=chapters_text(script)).strip()
+        hook=hook, description=script.get("description", ""), chapters=chapters_text(script),
+        cta=script.get("cta", "")).strip()
+    description = re.sub(r"\n{3,}", "\n\n", description).replace("Chapters:\n\n#", "#")
     tags = list(dict.fromkeys([*script.get("tags", []), *yt.get("base_tags", [])]))
     while tags and len(",".join(tags)) > 480:  # YouTube caps tags at 500 characters in total
         tags.pop()

@@ -12,6 +12,8 @@ import sys
 import time
 
 PIP = ["kokoro>=0.9.4", "misaki[en]", "transformers<5", "faster-whisper", "pyloudnorm", "soundfile", "manim", "PyYAML", "requests"]
+PARALLAX_PIP = ["opencv-python-headless", "pillow"]          # Depth Anything V2 Small runs via transformers
+AI_VIDEO_PIP = ["diffusers>=0.34", "accelerate", "sentencepiece", "imageio", "imageio-ffmpeg", "ftfy"]
 APT = ["espeak-ng", "libpango1.0-dev", "libcairo2-dev", "pkg-config", "ffmpeg", "fonts-dejavu-core"]
 
 
@@ -35,7 +37,8 @@ def run(cmd: list[str], timeout: int = 1800) -> None:
         raise RuntimeError(f"[setup] exit {proc.returncode}: {label}\n{(proc.stdout + proc.stderr)[-2000:]}")
 
 
-def setup(need_blender: bool, need_manim: bool, need_kokoro: bool) -> None:
+def setup(need_blender: bool, need_manim: bool, need_kokoro: bool, need_parallax: bool = False,
+          need_ai_video: bool = False) -> None:
     apt = [p for p in APT if (need_manim or "pango" not in p and "cairo" not in p)]
     if shutil.which("apt-get"):
         try:
@@ -44,5 +47,7 @@ def setup(need_blender: bool, need_manim: bool, need_kokoro: bool) -> None:
         except (subprocess.SubprocessError, RuntimeError) as exc:
             LOG(f"[setup] apt-get failed ({str(exc)[-600:]}); continuing with what is installed")
     pkgs = [p for p in PIP if (need_manim or p != "manim") and (need_kokoro or not p.startswith(("kokoro", "misaki")))]
+    pkgs += PARALLAX_PIP if need_parallax else []
+    pkgs += AI_VIDEO_PIP if need_ai_video else []
     from .pyenv import pip_install
     run(pip_install(pkgs), 2400)

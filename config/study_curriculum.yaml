@@ -1,0 +1,428 @@
+# Study channel: 12-week rotation, read by kaggle_pipeline/study_planner.py.
+#
+#   weeks 1-3   System Design
+#   weeks 4-6   ML Foundations
+#   weeks 7-9   DSA
+#   weeks 10-12 AI Engineering (RAG / LLMs)
+#
+# Week 1 is `start_week` (ISO week). After week 12 the rotation starts again as cycle 2; the
+# planner tells the writer to go one level deeper with new examples, so nothing is repeated
+# word for word.
+#
+# Each week:
+#   long_form  - the blueprint for the 8-12 min 16:9 lesson. Every field becomes part of the
+#                script flow: problem -> naive -> why it breaks -> visual intuition ->
+#                scalable solution -> trade-offs / interview takeaway.
+#   shorts     - exactly 4 standalone 30-38 s vertical Shorts, each re-rendered for 9:16 (never
+#                cropped) and each ending with a CTA to that week's long-form.
+start_week: "2026-W53"
+tracks: [system_design, ml_foundations, dsa, ai_engineering]
+
+weeks:
+  - week: 1
+    id: sd_rate_limiter
+    track: system_design
+    title: Rate Limiter
+    keyword: rate limiter
+    long_form:
+      problem: A public API gets 50,000 requests a second from one buggy client and every other customer times out.
+      naive_approach: Count requests per user in an in-memory dictionary on each server and reject above a fixed number per minute.
+      bottleneck: With 20 servers behind a load balancer each server sees a different slice, so a user gets 20x the limit; fixed windows also allow a 2x burst at the window edge.
+      visual_intuition: A bucket that fills with tokens at a steady rate; every request takes one token; an empty bucket means HTTP 429.
+      architecture_solution: Token bucket per key stored in Redis with an atomic Lua script, enforced at the API gateway, with headers telling clients when to retry.
+      tradeoffs: Redis round-trip adds latency and is a single point of failure; local token caches trade accuracy for speed; sliding-window logs are exact but memory hungry.
+    shorts:
+      - id: token_bucket
+        title: "Token Bucket in 35 Seconds"
+        hook: "Your API just got 50,000 requests in one second."
+        angle: "The token bucket refill-and-spend picture"
+        cta: "Full rate limiter design on the channel: Rate Limiter, the complete breakdown."
+      - id: fixed_vs_sliding
+        title: "Fixed Window Rate Limits Leak"
+        hook: "This rate limiter lets 2x the traffic through."
+        angle: "The window-edge burst and how a sliding window fixes it"
+        cta: "The full lesson walks through every rate limiting algorithm."
+      - id: distributed_counter
+        title: "Why 20 Servers Break Your Rate Limit"
+        hook: "Twenty servers, one limit, twenty times the traffic."
+        angle: "Per-server counters vs one shared Redis counter"
+        cta: "See the Redis design in the full Rate Limiter lesson."
+      - id: http_429
+        title: "What HTTP 429 Should Tell Clients"
+        hook: "A 429 without this header causes a retry storm."
+        angle: "Retry-After and rate limit headers"
+        cta: "The full Rate Limiter lesson covers the client side too."
+
+  - week: 2
+    id: sd_consistent_hashing
+    track: system_design
+    title: Consistent Hashing
+    keyword: consistent hashing
+    long_form:
+      problem: A cache cluster grows from 4 to 5 nodes and the database melts because almost every key now misses.
+      naive_approach: Pick the server with hash(key) mod N.
+      bottleneck: Changing N remaps about 80% of keys when going from 4 to 5 servers, so the cache empties at the worst moment.
+      visual_intuition: Servers and keys placed on a ring; each key walks clockwise to the next server; adding a server only steals keys from one neighbour.
+      architecture_solution: A hash ring with virtual nodes for even load, replication to the next k distinct nodes, used by Dynamo-style stores and CDNs.
+      tradeoffs: Virtual nodes cost memory and lookup time; ring changes still move 1/N of keys; rendezvous hashing is simpler but O(N) per lookup.
+    shorts:
+      - id: modulo_breaks
+        title: "Why hash mod N Breaks Your Cache"
+        hook: "Add one server and 80% of your cache vanishes."
+        angle: "Counting remapped keys from 4 to 5 servers"
+        cta: "Full Consistent Hashing lesson on the channel."
+      - id: hash_ring
+        title: "The Hash Ring in 35 Seconds"
+        hook: "Put your servers on a circle."
+        angle: "Keys walk clockwise to the next server"
+        cta: "The full lesson builds the ring step by step."
+      - id: virtual_nodes
+        title: "Virtual Nodes Fix Hot Servers"
+        hook: "One server is doing half the work. Here's why."
+        angle: "Uneven arcs and virtual nodes evening them out"
+        cta: "See virtual nodes in the full Consistent Hashing lesson."
+      - id: where_used
+        title: "Where Consistent Hashing Runs Today"
+        hook: "Your shopping cart lives on a ring."
+        angle: "Dynamo-style databases, CDNs and load balancers"
+        cta: "Full Consistent Hashing breakdown on the channel."
+
+  - week: 3
+    id: sd_caching
+    track: system_design
+    title: Caching Strategies
+    keyword: caching
+    long_form:
+      problem: A product page does 12 database queries and the database tops out at 5,000 page views a second.
+      naive_approach: Cache every response in each app server's memory for an hour.
+      bottleneck: Each server holds its own stale copy, prices go out of date, memory fills, and when a hot key expires thousands of requests hit the database at once (stampede).
+      visual_intuition: Requests flowing to a fast shelf before the slow warehouse; a hit returns at once, a miss goes to the warehouse and restocks the shelf.
+      architecture_solution: A shared Redis cache with cache-aside reads, TTL plus jitter, request coalescing for hot keys, and write-through or invalidation for data that must be fresh.
+      tradeoffs: Staleness vs load; write-through slows writes; invalidation bugs serve wrong data; caches add an extra system to run.
+    shorts:
+      - id: cache_aside
+        title: "Cache Aside vs Write Through"
+        hook: "Two ways to cache. One serves stale prices."
+        angle: "Read path and write path side by side"
+        cta: "Full Caching Strategies lesson on the channel."
+      - id: stampede
+        title: "The Cache Stampede"
+        hook: "One expired key took the database down."
+        angle: "Thousands of misses at once and request coalescing"
+        cta: "The full lesson shows how to prevent stampedes."
+      - id: ttl_vs_lru
+        title: "TTL vs LRU Eviction"
+        hook: "Your cache is full. What gets thrown out?"
+        angle: "Time-based expiry vs least-recently-used"
+        cta: "Full Caching Strategies lesson on the channel."
+      - id: cdn_edge
+        title: "CDN Edge Caching in 35 Seconds"
+        hook: "Your image loaded from a city you've never visited."
+        angle: "Edge servers close to users"
+        cta: "See where CDNs fit in the full Caching lesson."
+
+  - week: 4
+    id: ml_gradient_descent
+    track: ml_foundations
+    title: Gradient Descent
+    keyword: gradient descent
+    long_form:
+      problem: A model has 10 million weights and we need the values that make its predictions least wrong.
+      naive_approach: Try random weights, or a grid of values, and keep the best.
+      bottleneck: A grid with just 10 values per weight needs 10^10,000,000 tries; random search almost never improves.
+      visual_intuition: A ball rolling downhill on a loss landscape; the slope says which way is down; the step size says how far to roll.
+      architecture_solution: Gradient descent with backpropagated gradients, mini-batches (SGD), and momentum/Adam to move faster through flat valleys.
+      tradeoffs: Too large a learning rate diverges, too small crawls; mini-batches are noisy but cheap; local minima and saddle points; Adam can generalise worse than tuned SGD.
+    shorts:
+      - id: ball_downhill
+        title: "Gradient Descent in 35 Seconds"
+        hook: "Training an AI is rolling a ball downhill."
+        angle: "Slope and step size on a loss curve"
+        cta: "Full Gradient Descent lesson on the channel."
+      - id: learning_rate
+        title: "Learning Rate Too High"
+        hook: "This learning rate makes the model worse every step."
+        angle: "Overshooting vs crawling on the same curve"
+        cta: "The full lesson shows how to pick it."
+      - id: minibatch
+        title: "Why Mini-Batches Work"
+        hook: "Training on less data per step is faster. And fine."
+        angle: "Full-batch vs noisy mini-batch paths"
+        cta: "Full Gradient Descent lesson on the channel."
+      - id: momentum
+        title: "Momentum Explained Visually"
+        hook: "Plain gradient descent zigzags. Momentum doesn't."
+        angle: "Zigzag in a narrow valley vs a smoothed path"
+        cta: "See Adam and momentum in the full lesson."
+
+  - week: 5
+    id: ml_overfitting
+    track: ml_foundations
+    title: Overfitting and Regularization
+    keyword: overfitting
+    long_form:
+      problem: A model scores 99% on training data and 61% on new data.
+      naive_approach: Make the model bigger and train longer until training error is zero.
+      bottleneck: The model memorises noise; training loss keeps falling while validation loss turns upward.
+      visual_intuition: A wiggly curve threading every noisy point versus a smooth curve that follows the trend.
+      architecture_solution: Hold out validation data, stop early, add L2 weight decay or dropout, augment data, and choose capacity with cross-validation.
+      tradeoffs: Too much regularization underfits (bias) and too little overfits (variance); validation sets cost data; early stopping needs patience settings.
+    shorts:
+      - id: memorising
+        title: "Overfitting in 35 Seconds"
+        hook: "99% in training. 61% in real life."
+        angle: "The wiggly curve through every point"
+        cta: "Full Overfitting lesson on the channel."
+      - id: val_curve
+        title: "The Curve That Says Stop Training"
+        hook: "Training loss falls. This line goes up."
+        angle: "Train vs validation loss and early stopping"
+        cta: "The full lesson covers every fix."
+      - id: dropout
+        title: "Dropout Explained Visually"
+        hook: "Turning neurons off makes the network smarter."
+        angle: "Random neurons dropped each step"
+        cta: "Full Overfitting and Regularization lesson on the channel."
+      - id: bias_variance
+        title: "Bias vs Variance"
+        hook: "Your model is either too simple or too nervous."
+        angle: "Underfit, good fit and overfit side by side"
+        cta: "Full lesson on the channel."
+
+  - week: 6
+    id: ml_backprop
+    track: ml_foundations
+    title: Backpropagation
+    keyword: backpropagation
+    long_form:
+      problem: A network with millions of weights made a wrong prediction and we need to know how much each weight is to blame.
+      naive_approach: Nudge each weight a little, rerun the network, and measure how the loss changes (finite differences).
+      bottleneck: One forward pass per weight means millions of passes for one update, plus rounding errors.
+      visual_intuition: The error flowing backwards through the graph like water, splitting at each node by how much that node contributed (the chain rule).
+      architecture_solution: Reverse-mode automatic differentiation computes every gradient in one backward pass by caching forward values and applying the chain rule node by node.
+      tradeoffs: Stored activations cost memory (checkpointing trades compute for memory); vanishing and exploding gradients in deep stacks; needs differentiable operations.
+    shorts:
+      - id: blame
+        title: "Backpropagation in 35 Seconds"
+        hook: "Which of 10 million weights caused the mistake?"
+        angle: "Error flowing backwards through a tiny network"
+        cta: "Full Backpropagation lesson on the channel."
+      - id: chain_rule
+        title: "The Chain Rule Visually"
+        hook: "Backprop is just the chain rule. Many times."
+        angle: "Multiplying local slopes along a path"
+        cta: "The full lesson works an example end to end."
+      - id: one_pass
+        title: "Why One Backward Pass Is Enough"
+        hook: "Nudging every weight would take a million runs."
+        angle: "Finite differences vs reverse mode"
+        cta: "Full Backpropagation lesson on the channel."
+      - id: vanishing
+        title: "Vanishing Gradients"
+        hook: "Deep networks used to stop learning. Here's why."
+        angle: "Gradients shrinking layer by layer"
+        cta: "See the fixes in the full lesson."
+
+  - week: 7
+    id: dsa_sliding_window
+    track: dsa
+    title: Sliding Window
+    keyword: sliding window
+    long_form:
+      problem: Find the longest substring without repeating characters in a 1 million character string.
+      naive_approach: Check every substring and test it for repeats.
+      bottleneck: There are about n^2/2 substrings, each checked in O(n), so O(n^3) is roughly 10^17 steps.
+      visual_intuition: Two pointers framing a window that stretches right and shrinks from the left the moment a repeat appears.
+      architecture_solution: Expand the right pointer, track last-seen positions in a hash map, jump the left pointer past repeats; O(n) time.
+      tradeoffs: Works only when the window property is monotonic; extra memory for the map; variable vs fixed windows need different bookkeeping.
+    shorts:
+      - id: window_idea
+        title: "Sliding Window in 35 Seconds"
+        hook: "This turns 10^17 steps into one million."
+        angle: "The window stretching and shrinking"
+        cta: "Full Sliding Window lesson on the channel."
+      - id: longest_substring
+        title: "Longest Substring Without Repeats"
+        hook: "The classic interview question in one picture."
+        angle: "Left pointer jumping past the repeat"
+        cta: "The full lesson codes it line by line."
+      - id: fixed_window
+        title: "Fixed Size Windows"
+        hook: "Max sum of any 5 in a row. Without re-adding."
+        angle: "Add the new element, drop the old one"
+        cta: "Full Sliding Window lesson on the channel."
+      - id: when_it_fails
+        title: "When Sliding Window Fails"
+        hook: "Negative numbers break this trick."
+        angle: "Monotonic window property"
+        cta: "See the full pattern guide on the channel."
+
+  - week: 8
+    id: dsa_binary_search
+    track: dsa
+    title: Binary Search on the Answer
+    keyword: binary search
+    long_form:
+      problem: Ship packages within D days using the smallest possible truck capacity.
+      naive_approach: Try capacity 1, 2, 3 ... and simulate each until one works.
+      bottleneck: Capacities up to the total weight (say 10^9) times an O(n) simulation is far too slow.
+      visual_intuition: A row of capacities that flips from 'too small' to 'works' exactly once, so we can halve the range each step.
+      architecture_solution: Binary search over the answer space with a feasibility check; O(n log W).
+      tradeoffs: Needs a monotonic yes/no predicate; off-by-one boundaries; the check must be cheap.
+    shorts:
+      - id: halving
+        title: "Binary Search in 35 Seconds"
+        hook: "A billion options. Thirty guesses."
+        angle: "Halving the range each step"
+        cta: "Full Binary Search lesson on the channel."
+      - id: on_answer
+        title: "Binary Search on the Answer"
+        hook: "You can binary search things that aren't arrays."
+        angle: "Searching truck capacities with a yes/no check"
+        cta: "The full lesson solves the shipping problem."
+      - id: off_by_one
+        title: "The Off-by-One That Fails Interviews"
+        hook: "This one line makes binary search loop forever."
+        angle: "lo/hi updates and the stopping rule"
+        cta: "Full Binary Search lesson on the channel."
+      - id: monotonic
+        title: "When Binary Search Works"
+        hook: "Binary search needs exactly one flip."
+        angle: "Monotonic predicates"
+        cta: "See the full lesson on the channel."
+
+  - week: 9
+    id: dsa_heaps_top_k
+    track: dsa
+    title: Heaps and Top-K
+    keyword: top k
+    long_form:
+      problem: Show the 10 most played songs out of 100 million plays streaming in.
+      naive_approach: Store every count and sort the whole list on every update.
+      bottleneck: Sorting 100 million items is O(n log n) per refresh and the list never stops changing.
+      visual_intuition: A small bouncer heap of size 10 that only lets a song in if it beats the weakest member at the door.
+      architecture_solution: Hash map counts plus a size-k min-heap, O(n log k); for streams, Count-Min Sketch with a heap, sharded and merged.
+      tradeoffs: Approximate counts for sketches; heap updates for changing counts; merging top-k across shards needs some extra candidates.
+    shorts:
+      - id: min_heap
+        title: "Top-K With a Min-Heap"
+        hook: "You don't need to sort 100 million songs."
+        angle: "The size-10 bouncer heap"
+        cta: "Full Heaps and Top-K lesson on the channel."
+      - id: heap_shape
+        title: "What a Heap Actually Is"
+        hook: "A heap is a tree stored in an array."
+        angle: "Parent and child index math"
+        cta: "The full lesson builds a heap from scratch."
+      - id: streaming
+        title: "Top-K on a Live Stream"
+        hook: "Counting every play exactly costs too much memory."
+        angle: "Count-Min Sketch intuition"
+        cta: "Full Heaps and Top-K lesson on the channel."
+      - id: k_largest
+        title: "Why Min-Heap for the K Largest"
+        hook: "To keep the biggest, track the smallest."
+        angle: "Why the root is the weakest of the top k"
+        cta: "See the full lesson on the channel."
+
+  - week: 10
+    id: ai_embeddings
+    track: ai_engineering
+    title: Embeddings and Vector Search
+    keyword: vector search
+    long_form:
+      problem: Users search help articles with words that never appear in the articles ('money back' vs 'refund policy').
+      naive_approach: Keyword search with exact word matching.
+      bottleneck: Synonyms and paraphrases miss completely, and comparing a query to 10 million documents one by one is too slow.
+      visual_intuition: Every text becomes a point in space where similar meanings sit close together; search means finding the nearest points.
+      architecture_solution: Embedding model -> vectors in an approximate nearest-neighbour index (HNSW or IVF) -> top results, often combined with keyword search (hybrid).
+      tradeoffs: ANN trades a little recall for big speed; index memory; embeddings drift when the model changes; hybrid ranking needs tuning.
+    shorts:
+      - id: meaning_space
+        title: "Embeddings in 35 Seconds"
+        hook: "Refund and money back are neighbours in this map."
+        angle: "Meaning as distance"
+        cta: "Full Vector Search lesson on the channel."
+      - id: cosine
+        title: "Cosine Similarity Visually"
+        hook: "Two sentences, one angle between them."
+        angle: "Angle between vectors as similarity"
+        cta: "The full lesson shows the math."
+      - id: hnsw
+        title: "How HNSW Finds Neighbours Fast"
+        hook: "Searching 10 million vectors in milliseconds."
+        angle: "Layered graph hopping"
+        cta: "Full Vector Search lesson on the channel."
+      - id: hybrid
+        title: "Why Keyword Search Still Matters"
+        hook: "Vector search can't find error code E1042."
+        angle: "Hybrid keyword plus vector ranking"
+        cta: "See hybrid search in the full lesson."
+
+  - week: 11
+    id: ai_rag
+    track: ai_engineering
+    title: Retrieval-Augmented Generation (RAG)
+    keyword: rag
+    long_form:
+      problem: An LLM chatbot answers questions about company policy and confidently invents rules that don't exist.
+      naive_approach: Paste the whole 2,000-page policy handbook into every prompt.
+      bottleneck: It doesn't fit the context window, costs a fortune per question, and long contexts bury the relevant paragraph.
+      visual_intuition: An open-book exam; the model first fetches the 3 relevant pages, then answers using only those pages.
+      architecture_solution: Chunk documents, embed and index them, retrieve top-k chunks per question, rerank, and generate with citations; evaluate retrieval and answers separately.
+      tradeoffs: Chunk size vs context; retrieval misses lead to wrong answers; latency of the extra hops; stale indexes; citation checking.
+    shorts:
+      - id: open_book
+        title: "RAG in 35 Seconds"
+        hook: "Give the AI an open-book exam."
+        angle: "Retrieve then generate"
+        cta: "Full RAG lesson on the channel."
+      - id: chunking
+        title: "Chunk Size Matters"
+        hook: "Split your documents wrong and RAG goes blind."
+        angle: "Too-small vs too-large chunks"
+        cta: "The full lesson tunes a real pipeline."
+      - id: rerank
+        title: "Why RAG Needs a Reranker"
+        hook: "The best chunk was result number 9."
+        angle: "Fast retrieval then precise reranking"
+        cta: "Full RAG lesson on the channel."
+      - id: eval
+        title: "How to Test a RAG System"
+        hook: "Your RAG demo works. Your RAG product doesn't."
+        angle: "Retrieval recall vs answer faithfulness"
+        cta: "See RAG evaluation in the full lesson."
+
+  - week: 12
+    id: ai_llm_inference
+    track: ai_engineering
+    title: LLM Inference and the KV Cache
+    keyword: kv cache
+    long_form:
+      problem: A chat model takes 30 seconds to answer and the GPU bill doubles every month.
+      naive_approach: Recompute attention over the entire conversation for every new token, one request at a time.
+      bottleneck: Each new token repeats work for all previous tokens (quadratic), and one request at a time leaves the GPU mostly idle.
+      visual_intuition: Writing a sentence while keeping notes of everything already read, instead of rereading the whole book for each word.
+      architecture_solution: KV cache for past keys/values, continuous batching across users, paged attention for cache memory, and quantization to fit more on the GPU.
+      tradeoffs: KV cache eats GPU memory as context grows; batching raises throughput but can add latency; quantization can cost accuracy.
+    shorts:
+      - id: kv_cache
+        title: "The KV Cache in 35 Seconds"
+        hook: "Your chatbot was rereading the whole chat for every word."
+        angle: "Caching keys and values"
+        cta: "Full LLM Inference lesson on the channel."
+      - id: prefill_decode
+        title: "Prefill vs Decode"
+        hook: "Why the first word is slow and the rest are fast."
+        angle: "Two phases of generation"
+        cta: "The full lesson profiles both phases."
+      - id: batching
+        title: "Continuous Batching"
+        hook: "One GPU, hundreds of chats at once."
+        angle: "Slotting new requests into a running batch"
+        cta: "Full LLM Inference lesson on the channel."
+      - id: memory
+        title: "Why Long Context Costs Memory"
+        hook: "A million-token context needs gigabytes per user."
+        angle: "KV cache size growing with context"
+        cta: "See paged attention in the full lesson."

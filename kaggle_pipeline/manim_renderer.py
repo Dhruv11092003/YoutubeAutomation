@@ -29,10 +29,13 @@ def jobs(topic: dict[str, Any], timing: dict[str, Any], channel: dict[str, Any],
     out = []
     theme = {k: channel["manim"][k] for k in ("background", "accent", "accent2", "ok", "warn")}
     font = channel["captions"].get("font", "") if font_path else ""
+    portrait = orientation == "portrait"
+    extra = {"font_scale": float(channel["manim"].get("short_font_scale", 1.35)),
+             "pulse_seconds": float(channel["manim"].get("short_pulse_seconds", 2.5))} if portrait else {}
     for i, ((a, b), seg) in enumerate(zip(segment_bounds(timing), topic["segments"])):
         out.append({"index": i, "orientation": orientation, "duration": round(b - a, 3), "visual": seg["visual"],
                     "heading": seg.get("heading", ""), "theme": theme, "font": font, "font_path": font_path or "",
-                    "path": str(work / f"seg_{i:02d}.json")})
+                    "path": str(work / f"seg_{i:02d}.json"), **extra})
     return out
 
 

@@ -26,17 +26,38 @@ kaggle:
 
 batch:
   # Weekly batch makes content for the week that starts on the next Monday.
-  # Kaggle caps a GPU session (9-12 h depending on accelerator). Stop starting new
-  # items after this many hours, checkpoint to Drive, and let the Sunday run resume.
-  time_budget_hours: 8.0
+  # Kaggle caps a GPU session at 12 h and a week at 30 GPU hours. Stop starting new items
+  # after this many minutes (runner --gpu-budget-minutes overrides), checkpoint to Drive, and
+  # let the next push resume. 9 h keeps a safety margin inside one session.
+  time_budget_hours: 9.0
+  gpu_budget_minutes: 540
   # Items are produced in this priority order so the earliest publish slots finish first.
   order: publish_at
   keep_frames: false
 
 llm:
-  # Free-tier waterfall. Each provider is skipped when its key is missing or it fails.
-  # claude_cli is used only when CLAUDE_CODE_OAUTH_TOKEN is present and the CLI installs.
-  providers: [claude_cli, gemini, groq, openrouter, cerebras]
+  # llm_router.py: Kimi K3 on NVIDIA NIM first, then free-tier fallbacks. Each provider is
+  # skipped when its key is missing or it fails. claude_cli is used only when
+  # CLAUDE_CODE_OAUTH_TOKEN is present and the CLI installs.
+  providers: [nvidia, gemini, groq, openrouter, claude_cli, cerebras]
+  # Per-task order (tasks not listed use `providers`).
+  routing:
+    script: [nvidia, gemini, claude_cli, groq, openrouter, cerebras]
+    scene: [nvidia, gemini, groq, openrouter]
+    manim: [nvidia, gemini, claude_cli, groq, openrouter]
+    fact_check: [gemini, nvidia, groq, openrouter, claude_cli]
+    topics: [nvidia, gemini, groq, openrouter]
+  nvidia:
+    url: https://integrate.api.nvidia.com/v1/chat/completions
+    secret: NVIDIA_API_KEY
+    # Kimi K3 reasons on every call. Never send temperature/top_p/seed to it; always cap
+    # max_completion_tokens (reasoning tokens count against the cap).
+    model: moonshotai/kimi-k3
+    prefer: [moonshotai/kimi-k3, kimi-k3]
+    max_completion_tokens: 16384
+    requests_per_minute: 40
+    max_retries: 5
+    timeout_seconds: 300
   # Models are discovered from each provider's model list at run time (free lineups change
   # monthly) and ranked by these substrings, best first.
   gemini_prefer: [gemini-3-pro, gemini-2.5-pro, gemini-3-flash, gemini-2.5-flash]
@@ -49,6 +70,9 @@ llm:
   max_attempts_per_item: 3
 
 quality:
+  # Bump when the plan's shape changes: a saved plan with another version is re-planned
+  # for every item that hasn't started (finished items are kept).
+  plan_version: 2
   # Retention score (0-10) from script_engine.score_retention; below this the script is revised.
   min_retention_score: 7.0
   revise_rounds: 2
@@ -56,6 +80,23 @@ quality:
   banned_topics: [medical advice, diagnosis, dosage, investment, stock tip, crypto, trading,
                   loan, tax advice, legal advice, lawsuit, election, political party, politician,
                   religion vs, caste]
+
+retention:
+  # retention_guard.py runs after the script engine and again in the compositor.
+  hook_text_max_words: 6
+  # A first line starting with one of these is rewritten (or the script is rejected).
+  filler_openers: ["hello", "hi everyone", "hey guys", "hey everyone", "welcome", "today we'll", "today we will",
+                   "today i", "in this video", "did you know", "let's talk", "so today",
+                   "नमस्ते", "नमस्कार", "स्वागत", "आज हम", "क्या आप जानते हैं", "क्या आपको पता है", "दोस्तों आज"]
+  # Dead air: trim leading/trailing silence and squeeze any pause longer than this (Shorts).
+  max_pause_seconds: 0.25
+  edge_silence_seconds: 0.05
+  study_short_max_pause_seconds: 0.4
+  # A new shot (cut, new framing or keyframe) every this many seconds.
+  shot_seconds: [2.0, 3.0]
+  title_max_chars: 60
+  # The topic keyword must appear within this many characters of the title's start.
+  title_keyword_window: 40
 
 audio:
   target_lufs: -14.0

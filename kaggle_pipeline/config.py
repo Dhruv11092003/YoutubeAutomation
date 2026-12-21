@@ -46,8 +46,9 @@ def load_channels(root: Path | None = None) -> dict[str, dict[str, Any]]:
 
 
 def load_curriculum(root: Path | None = None) -> dict[str, Any]:
+    """The study channel's 12-week rotation (config/study_curriculum.yaml)."""
     root = root or repo_root()
-    return _load(root / "config" / "curriculum" / "study.yaml")
+    return _load(root / "config" / "study_curriculum.yaml")
 
 
 def video_spec(channel: dict[str, Any], kind: str) -> dict[str, Any]:

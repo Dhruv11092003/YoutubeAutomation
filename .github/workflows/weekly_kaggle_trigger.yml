@@ -1,14 +1,14 @@
 name: Weekly Kaggle trigger
 # Pushes the content-factory kernel to Kaggle, which starts a GPU run there (about 1 minute here).
-# Saturday: main batch for next Monday-Sunday. Sunday: resume run; it finishes items the Saturday
-# session could not (Kaggle caps one session) and exits at once when everything is done.
+# Once a week (Saturday): the batch for next Monday-Sunday. Every finished item is checkpointed to Drive,
+# so if Kaggle cuts a session short, the next push (a code change, a manual run, or next week's
+# trigger for that week via runner_args "--setup --week <W>") resumes where it stopped.
 # Also runs when factory code or config lands on main, so a change takes effect without waiting for Saturday.
 # On by default; set the repository variable FACTORY_ENABLED to 'false' to stop it. The older Daily Short
 # workflow reads data/factory_schedule.json and only makes the Shorts the factory has not scheduled.
 on:
   schedule:
     - cron: "17 2 * * 6"
-    - cron: "17 2 * * 0"
   push:
     branches: [main]
     paths:
@@ -16,7 +16,7 @@ on:
       - "kaggle_kernel/**"
       - "config/factory.yaml"
       - "config/channels/**"
-      - "config/curriculum/**"
+      - "config/study_curriculum.yaml"
       - ".github/workflows/weekly_kaggle_trigger.yml"
   workflow_dispatch:
     inputs:
@@ -29,6 +29,10 @@ on:
         description: "Arguments for kaggle_pipeline.runner inside the kernel"
         required: false
         default: "--setup"
+      force:
+        description: "Push a new version even if a run is queued or running (replaces a stuck queued run)"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -70,6 +74,7 @@ jobs:
         env:
           GOOGLE_DRIVE_TOKEN: ${{ secrets.GOOGLE_DRIVE_TOKEN }}
           GDRIVE_TOKEN_JSON: ${{ secrets.GDRIVE_TOKEN_JSON }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -97,7 +102,7 @@ jobs:
           set -o pipefail
           slug=$(python -c "import json; print(json.load(open('build/kernel/kernel-metadata.json'))['id'])")
           now=$(kaggle kernels status "$slug" 2>/dev/null || true)
-          if echo "$now" | grep -qiE '"?(running|queued)"?'; then
+          if [ "${{ inputs.force }}" != "true" ] && echo "$now" | grep -qiE '"?(running|queued)"?'; then
             echo "A run is already in progress ($now); not starting another." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
           fi
           if ! kaggle kernels push -p build/kernel 2>&1 | tee push.log; then

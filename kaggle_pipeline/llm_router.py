@@ -1,8 +1,15 @@
-"""Free-tier LLM waterfall for the Kaggle batch.
+"""LLM router for the Kaggle batch: Kimi K3 on NVIDIA NIM first, free-tier fallbacks after.
 
-Order comes from config/factory.yaml (llm.providers). Each provider is skipped when its key
-is missing, and on quota/timeouts the next one is tried. Keys come from secret_store
+Order comes from config/factory.yaml: llm.providers, or llm.routing.<task> for a task
+(script, scene, manim, fact_check, topics). Each provider is skipped when its key is
+missing, and on quota/timeouts the next one is tried. Keys come from secret_store
 (Kaggle Secrets, env, or the private secrets dataset) and are never logged.
+
+Kimi K3 rules (NVIDIA NIM, https://integrate.api.nvidia.com/v1/chat/completions):
+  * it always reasons, so the request never carries temperature, top_p or seed;
+  * every request sets max_completion_tokens (reasoning counts against it);
+  * the free tier allows 40 requests a minute: a client-side limiter spaces calls, and
+    429/5xx answers are retried with Retry-After or exponential backoff.
 """
 from __future__ import annotations
 
@@ -11,8 +18,10 @@ import re
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
-from typing import Any
+from collections import deque
+from typing import Any, Callable
 
 import requests
 
@@ -152,6 +161,129 @@ class Cerebras(OpenAICompat):
     name, url, secret = "cerebras", "https://api.cerebras.ai/v1/chat/completions", "CEREBRAS_API_KEY"
 
 
+class RateLimiter:
+    """Sliding one-minute window: at most `rpm` calls, spaced at least 60/rpm seconds apart."""
+
+    def __init__(self, rpm: int, clock: Callable[[], float] = time.monotonic,
+                 sleep: Callable[[float], None] = time.sleep):
+        self.rpm = max(1, int(rpm))
+        self.clock, self.sleep = clock, sleep
+        self.calls: deque[float] = deque()
+        self.lock = threading.Lock()
+
+    def wait(self) -> float:
+        """Block until a call is allowed; returns the seconds waited."""
+        waited = 0.0
+        with self.lock:
+            while True:
+                now = self.clock()
+                while self.calls and now - self.calls[0] >= 60.0:
+                    self.calls.popleft()
+                gap = 60.0 / self.rpm
+                delay = 0.0
+                if len(self.calls) >= self.rpm:
+                    delay = 60.0 - (now - self.calls[0])
+                elif self.calls:
+                    delay = gap - (now - self.calls[-1])
+                if delay <= 0:
+                    self.calls.append(now)
+                    return waited
+                self.sleep(delay)
+                waited += delay
+
+
+def retry_after_seconds(headers: Any, attempt: int, cap: float = 60.0) -> float:
+    """Seconds to wait before retrying: the Retry-After header when present, else 2^attempt."""
+    value = (headers or {}).get("Retry-After") or (headers or {}).get("retry-after")
+    try:
+        if value is not None:
+            return max(0.5, min(cap, float(value)))
+    except (TypeError, ValueError):
+        pass
+    return min(cap, 2.0 ** (attempt + 1))
+
+
+class NvidiaNIM(Provider):
+    """Kimi K3 on NVIDIA NIM. Never sends temperature/top_p/seed; always caps max_completion_tokens."""
+    name = "nvidia"
+    FORBIDDEN_FIELDS = ("temperature", "top_p", "seed")
+
+    def __init__(self, cfg: dict[str, Any], blocked: list[str], *, session: Any = None,
+                 sleep: Callable[[float], None] = time.sleep):
+        prefer = cfg.get("prefer") or [cfg.get("model", "moonshotai/kimi-k3")]
+        super().__init__(prefer, blocked)
+        self.url = cfg.get("url", "https://integrate.api.nvidia.com/v1/chat/completions")
+        self.key = secret_store.get(cfg.get("secret", "NVIDIA_API_KEY"))
+        if not self.key:
+            raise LLMUnavailable(f"nvidia: {cfg.get('secret', 'NVIDIA_API_KEY')} not set")
+        self.http = session or requests
+        self.sleep = sleep
+        self.max_tokens = int(cfg.get("max_completion_tokens", 16384))
+        self.retries = int(cfg.get("max_retries", 5))
+        self.timeout = int(cfg.get("timeout_seconds", 300))
+        self.limiter = RateLimiter(int(cfg.get("requests_per_minute", 40)), sleep=sleep)
+        wanted = cfg.get("model", "moonshotai/kimi-k3")
+        try:
+            r = self.http.get(self.url.replace("/chat/completions", "/models"), timeout=30,
+                              headers={"Authorization": f"Bearer {self.key}"})
+            ids = [m["id"] for m in r.json().get("data", [])] if r.status_code == 200 else []
+        except (requests.RequestException, ValueError, KeyError, AttributeError):
+            ids = []
+        # The model list can lag behind new launches: keep the configured id even if unlisted.
+        self.models = rank_models(ids, self.prefer, self.blocked) or [wanted]
+
+    def body(self, model: str, system: str, prompt: str) -> dict[str, Any]:
+        body = {"model": model, "max_completion_tokens": self.max_tokens, "stream": False,
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}
+        for field in self.FORBIDDEN_FIELDS:  # belt and braces: Kimi K3 rejects or ignores them
+            body.pop(field, None)
+        return body
+
+    def complete(self, system: str, prompt: str, temperature: float) -> str:  # temperature ignored on purpose
+        if self.down:
+            raise LLMUnavailable(f"nvidia: {self.down}")
+        last = ""
+        for model in self.models[:2]:
+            body = self.body(model, system + "\nReply with one valid JSON object only.", prompt)
+            for attempt in range(self.retries + 1):
+                self.limiter.wait()
+                try:
+                    r = self.http.post(self.url, json=body, timeout=self.timeout,
+                                       headers={"Authorization": f"Bearer {self.key}",
+                                                "Content-Type": "application/json", "Accept": "application/json"})
+                except requests.RequestException as exc:
+                    last = f"{model}: {type(exc).__name__}"
+                    self.sleep(retry_after_seconds({}, attempt))
+                    continue
+                if r.status_code in (429, 500, 502, 503, 504):
+                    last = f"{model}: HTTP {r.status_code}"
+                    self.sleep(retry_after_seconds(getattr(r, "headers", {}), attempt))
+                    continue
+                if r.status_code in (401, 403):
+                    self.down = f"HTTP {r.status_code} (check NVIDIA_API_KEY)"
+                    raise LLMUnavailable(f"nvidia: {self.down}")
+                if r.status_code != 200:
+                    last = f"{model}: HTTP {r.status_code}"
+                    break
+                try:
+                    choice = r.json()["choices"][0]
+                    text = choice["message"].get("content") or ""
+                except (KeyError, IndexError, ValueError, AttributeError):
+                    last = f"{model}: bad response"
+                    break
+                text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+                if text:
+                    print(f"[llm] ok provider=nvidia model={model}")
+                    return text
+                # Reasoning used the whole budget: retry once with more room.
+                last = f"{model}: empty answer ({choice.get('finish_reason', '?')})"
+                if choice.get("finish_reason") == "length" and body["max_completion_tokens"] < 32768:
+                    body["max_completion_tokens"] = min(32768, body["max_completion_tokens"] * 2)
+                    continue
+                break
+        raise LLMUnavailable(f"nvidia: {last}")
+
+
 class Gemini(Provider):
     name = "gemini"
 
@@ -252,6 +384,7 @@ class ClaudeCLI(Provider):
 
 
 _FACTORY = {
+    "nvidia": lambda cfg, blocked: NvidiaNIM(cfg.get("nvidia", {}), blocked),
     "claude_cli": lambda cfg, blocked: ClaudeCLI(["sonnet"], blocked),
     "gemini": lambda cfg, blocked: Gemini(cfg.get("gemini_prefer", []), blocked),
     "groq": lambda cfg, blocked: Groq(cfg.get("groq_prefer", []), blocked),
@@ -260,7 +393,9 @@ _FACTORY = {
 }
 
 
-class Waterfall:
+class Router:
+    """Provider waterfall with per-task order (llm.routing.<task>)."""
+
     def __init__(self, llm_cfg: dict[str, Any]):
         self.cfg = llm_cfg
         self.temperature = float(llm_cfg.get("temperature", 0.8))
@@ -269,7 +404,9 @@ class Waterfall:
             blocked.append("gpt-oss")
         self.providers: list[Provider] = []
         self.skipped: list[str] = []
-        for name in llm_cfg.get("providers", []):
+        names = list(dict.fromkeys([*llm_cfg.get("providers", []),
+                                    *[n for order in (llm_cfg.get("routing") or {}).values() for n in order]]))
+        for name in names:
             try:
                 self.providers.append(_FACTORY[name](llm_cfg, blocked))
             except LLMUnavailable as exc:
@@ -279,10 +416,18 @@ class Waterfall:
         if not self.providers:
             raise LLMUnavailable("no LLM provider available: " + "; ".join(self.skipped))
         print(f"[llm] providers: {[p.name for p in self.providers]}")
+        for why in self.skipped:
+            print(f"[llm] skipped {why}")
 
-    def json(self, system: str, prompt: str, temperature: float | None = None) -> Any:
+    def order(self, task: str | None) -> list[Provider]:
+        by_name = {p.name: p for p in self.providers}
+        wanted = (self.cfg.get("routing") or {}).get(task or "") or self.cfg.get("providers", [])
+        ordered = [by_name[n] for n in wanted if n in by_name]
+        return ordered + [p for p in self.providers if p not in ordered and p.name in self.cfg.get("providers", [])]
+
+    def json(self, system: str, prompt: str, temperature: float | None = None, task: str | None = None) -> Any:
         errors = []
-        for p in self.providers:
+        for p in self.order(task):
             if p.down:
                 continue
             for attempt in range(2):
@@ -295,3 +440,6 @@ class Waterfall:
                     errors.append(f"{p.name}: reply was not JSON")
                     time.sleep(1 + attempt)
         raise LLMUnavailable("all providers failed: " + " | ".join(errors[-6:]))
+
+
+Waterfall = Router  # older name, kept for callers and tests

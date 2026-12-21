@@ -56,8 +56,19 @@ def caption_style(cfg: dict[str, Any], kind: str) -> dict[str, Any]:
             "upper": bool(cfg.get("uppercase", False)), "spacing": float(cfg.get("letter_spacing", 0))}
 
 
+def hook_event(text: str, st: dict[str, Any], width: int, end: float = 2.0) -> str:
+    """Bold on-screen hook text for the first 2 s (top of the frame, pops in, fades out)."""
+    txt = _clean(" ".join(text.split()), st["upper"]).replace("{", "(").replace("}", ")")
+    words_ = txt.split()
+    if len(words_) > 3:  # two balanced lines read faster on a phone
+        cut = (len(words_) + 1) // 2
+        txt = " ".join(words_[:cut]) + r"\N" + " ".join(words_[cut:])
+    pop = r"{\fad(60,180)\fscx70\fscy70\t(0,140,\fscx104\fscy104)\t(140,240,\fscx100\fscy100)}"
+    return f"Dialogue: 1,{_ts(0.0)},{_ts(end)},Hook,,0,0,0,,{pop}{txt}"
+
+
 def build_ass(words: list[dict[str, Any]], cfg: dict[str, Any], width: int, height: int, kind: str = "short",
-              end_time: float | None = None) -> str:
+              end_time: float | None = None, hook_text: str | None = None, hook_seconds: float = 2.0) -> str:
     st = caption_style(cfg, kind)
     if any(DEVANAGARI_RANGE[0] <= ch <= DEVANAGARI_RANGE[1] for w in words for ch in w["word"]):
         st["spacing"] = 0  # libass shapes letter-spaced text glyph by glyph: matras would detach
@@ -69,7 +80,9 @@ def build_ass(words: list[dict[str, Any]], cfg: dict[str, Any], width: int, heig
         "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
         "MarginR, MarginV, Encoding\n"
         f"Style: Cap,{st['font']},{st['size']},{st['primary']},&H000000FF,&H00000000,&H96000000,-1,0,0,0,100,100,{st['spacing']:g},0,"
-        f"1,{st['outline']},3,2,{int(width * 0.08)},{int(width * 0.08)},{st['margin_v']},1\n\n"
+        f"1,{st['outline']},3,2,{int(width * 0.08)},{int(width * 0.08)},{st['margin_v']},1\n"
+        f"Style: Hook,{st['font']},{int(st['size'] * 1.45)},{st['highlight']},&H000000FF,&H00000000,&HB4000000,-1,0,0,0,"
+        f"100,100,0,0,1,{int(st['outline']) + 3},4,8,{int(width * 0.07)},{int(width * 0.07)},{int(height * 0.16)},1\n\n"
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
     events = []
     groups = cards(words, st["per_card"])
@@ -91,11 +104,14 @@ def build_ass(words: list[dict[str, Any]], cfg: dict[str, Any], width: int, heig
                     parts.append(txt)
             intro = r"{\fad(40,0)\fscx88\fscy88\t(0,90,\fscx100\fscy100)}" if wi == 0 else ""
             events.append(f"Dialogue: 0,{_ts(start)},{_ts(end)},Cap,,0,0,0,,{intro}{' '.join(parts)}")
+    if hook_text and hook_text.strip() and kind == "short":
+        end = min(hook_seconds, end_time or hook_seconds)
+        events.insert(0, hook_event(hook_text, st, width, end))
     return header + "\n".join(events) + "\n"
 
 
 def write_ass(path: Path, words: list[dict[str, Any]], cfg: dict[str, Any], width: int, height: int,
-              kind: str = "short", end_time: float | None = None) -> Path:
+              kind: str = "short", end_time: float | None = None, hook_text: str | None = None) -> Path:
     path = Path(path)
-    path.write_text(build_ass(words, cfg, width, height, kind, end_time), encoding="utf-8")
+    path.write_text(build_ass(words, cfg, width, height, kind, end_time, hook_text), encoding="utf-8")
     return path

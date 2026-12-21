@@ -10,8 +10,9 @@ video:
   width: 1080
   height: 1920
   fps: 30
-  min_seconds: 35
-  max_seconds: 55
+  min_seconds: 28
+  max_seconds: 40
+  hard_max_seconds: 42
 
 schedule:
   timezone: Asia/Kolkata
@@ -38,11 +39,11 @@ script:
   structure: hindi_story_arc
   words_per_second: 2.3
   beats:
-    - {role: hook, start: 0, end: 2, rule: "रोज़मर्रा का relatable पल, 8 शब्दों से कम, सीधे बात पर।"}
-    - {role: stakes, start: 2, end: 9, rule: "चिंटू की उलझन या जिज्ञासा, दर्शक खुद को उसमें देखे।"}
-    - {role: curiosity, start: 9, end: 38, rule: "हर 5-7 सेकंड में नई परत: भावना और जिज्ञासा बढ़ती जाए।"}
-    - {role: payoff, start: 38, end: 50, rule: "साफ़, सटीक जवाब, एक 'अच्छा! ये बात है' वाला पल।"}
-    - {role: cta, start: 50, end: 55, rule: "हल्का सा loop या CTA, ज़बरदस्ती 'subscribe' नहीं।"}
+    - {role: hook, start: 0, end: 2, rule: "रोज़मर्रा का relatable पल, 6 शब्दों से कम, सीधे बात पर। नमस्ते/स्वागत/क्या आप जानते हैं से शुरू नहीं।"}
+    - {role: stakes, start: 2, end: 8, rule: "चिंटू की उलझन या जिज्ञासा, दर्शक खुद को उसमें देखे।"}
+    - {role: curiosity, start: 8, end: 28, rule: "2-3 परतें: भावना और जिज्ञासा बढ़ती जाए, हर वाक्य एक नई तस्वीर।"}
+    - {role: payoff, start: 28, end: 35, rule: "साफ़, सटीक जवाब, एक 'अच्छा! ये बात है' वाला पल।"}
+    - {role: loop, start: 35, end: 40, rule: "Loop bridge: आखिरी लाइन सीधे पहली लाइन से जुड़ जाए।"}
   style: >-
     Natural spoken Hindi with everyday Hinglish words (जैसे "actually", "simple", "science"),
     the way a friendly elder brother explains. Devanagari script for every word, including
@@ -62,6 +63,22 @@ voice:
   benchmark_indicf5: false
   indicf5_ref_audio: ""
   indicf5_ref_text: ""
+
+visuals:
+  default_mode: parallax_25d
+  beat_modes: {hook: blender_3d, loop: blender_3d}
+  shot_seconds: [2.0, 3.0]
+  particles: [dust, embers]
+  keyframe_source: blender_still
+  still_scale: 0.85
+  still_samples: 48
+  depth_model: depth-anything/Depth-Anything-V2-Small-hf
+  ai_video_hook:
+    enabled: false
+    model: Lightricks/LTX-Video-0.9.8-dev
+    steps: 22
+    max_seconds: 4
+  prop_meshes: {}
 
 blender:
   template: ""
@@ -98,8 +115,6 @@ youtube:
   ai_disclosure: true
   title_template: "{title} #shorts"
   description_template: |
-    {hook}
-
     {description}
 
     #shorts #hindi #science #चिंटूकाज्ञान

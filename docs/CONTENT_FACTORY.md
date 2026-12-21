@@ -1,26 +1,26 @@
 # Content factory (Kaggle → Google Drive → YouTube)
 
-A zero-cost weekly batch for three channels:
+A zero-cost weekly batch for three channels. Kaggle (free T4 GPUs) does all generation, voice and rendering once a week; Google Drive stores the videos and manifests; GitHub Actions only (1) pushes the Kaggle run once a week and (2) uploads each day's videos to YouTube.
 
 | Channel | Output per week | Look | Voice |
 |---|---|---|---|
-| A, English Shorts | 7 × 1080×1920, 30–55 s | Blender Cycles stylised low-poly 3D, motion captions | Kokoro-82M (`am_michael`) |
-| B, Hindi Shorts (ChintuKaGyaan) | 7 × 1080×1920, 35–55 s | Blender Cycles warm palette, Devanagari captions | Indic Parler-TTS (`Rohit`, fixed description and seed) |
-| C, Study | 1 × 1920×1080 long-form (8–12 min) + 5 × 1080×1920 Shorts | Manim + vector architecture diagrams | Kokoro-82M (`bm_george`, calm pacing) |
+| A, English Shorts (MiloSketchTales) | 7 × 1080×1920, **28–40 s**, 30 fps | 2.5D parallax over Blender Cycles keyframes, animated Blender hook/loop shots, motion captions | Kokoro-82M (`am_michael`) |
+| B, Hindi Shorts (ChintuKaGyaan) | 7 × 1080×1920, **28–40 s** | same pipeline, warm palette, Devanagari captions (Noto Sans Devanagari, HarfBuzz) | Indic Parler-TTS (`Rohit`, fixed description and seed); IndicF5 benchmark toggle |
+| C, Study | 1 × 1920×1080 long-form (8–12 min) + **4** × 1080×1920 Shorts (**30–38 s**) | Manim + vector architecture diagrams; Shorts composed natively in 9:16 | Kokoro-82M (`bm_george`, calm, pauses before reveals) |
 
 ```
- Saturday 02:17 UTC              Kaggle GPU session (≤ 8 h budget)               Google Drive
- GitHub Actions  ──push──►  plan → script → TTS → Blender/Manim → FFmpeg ──►  ContentFactory/weeks/<W>/...
- (≈1 min)                   checkpoint after every stage ───────────────────►  ContentFactory/state/<W>/progress.json
- Sunday 02:17 UTC: same push = resume run (skips finished items, exits at once if none are left)
+ Saturday 02:17 UTC               Kaggle GPU session (T4 x2, <= 9 h budget)                  Google Drive
+ GitHub Actions ──push──►  plan → Kimi K3 script → retention_guard → scene director →  ContentFactory/weeks/<W>/...
+ (≈1 min, once a week)     TTS (dead air removed) → visual_router / Manim →           ContentFactory/state/<W>/progress.json
+                           retention_guard (render) → FFmpeg → Drive + manifest
 
- Every day 05:47 UTC        GitHub Actions (≈2–3 min): read weekly_manifest.json → download due MP4s
-                            → YouTube Data API v3 upload (scheduled public release at publish_at) → write status back
+ Every day 05:47 UTC       GitHub Actions (≈2–3 min): weekly_manifest.json → download due MP4s
+                           → YouTube Data API v3 (private + publishAt, or private/unlisted) → status written back
 ```
 
-**Fully automatic, on by default.** Both workflows run unless the repository variable `FACTORY_ENABLED` is `false`. The weekly trigger also starts when factory code or config is merged to `main`. The publisher writes `data/factory_schedule.json`; the older *Daily Short* pipeline reads it, counts the factory's Shorts as that day's Shorts and never takes their times. When the factory has a video for a day, Daily Short makes one Hindi Short at 17:00 IST and no English Short. When the factory has nothing (a failed render or an empty week), Daily Short makes its usual Shorts, so the channels never go quiet.
+**Fully automatic, on by default.** Both workflows run unless the repository variable `FACTORY_ENABLED` is `false`. The weekly trigger also starts when factory code or config is merged to `main`. The publisher writes `data/factory_schedule.json`; the older *Daily Short* pipeline reads it and never takes the factory's slots, and fills in only when the factory has nothing for a day.
 
-Every video passes an automatic gate before it reaches Drive: the script needs a retention score ≥ 7, a fact-check pass and a safety check; the render must have the exact size, fps, codecs and length, and must not be black, frozen or silent. A video that fails is never uploaded.
+Every video passes automatic gates before it reaches Drive: schema, safety and fact-check, a retention score ≥ 7, the **retention guard** (below), and output checks (exact size, fps, codecs, length; not black, frozen or silent). A video that fails is never uploaded.
 
 ---
 
@@ -28,168 +28,208 @@ Every video passes an automatic gate before it reaches Drive: the script needs a
 
 ```
 config/
-  factory.yaml                  global: Drive root, Kaggle kernel, time budget, LLM waterfall, quality bar, audio, publisher quota
-  channels/english.yaml         schedule (America/New_York), topic seeds, 5-beat rules, Kokoro voice, Blender template/palette, captions, YouTube metadata + AI disclosure
-  channels/hindi.yaml           schedule (Asia/Kolkata), Hindi beat rules, Indic Parler voice prompt (+ IndicF5 benchmark toggle), captions (Noto Sans Devanagari)
-  channels/study.yaml           long + short specs, study flow, Kokoro instructor voice, Manim theme
-  curriculum/study.yaml         ordered topics per track (system design, DSA, ML) with prerequisites and 4–5 Shorts each
-kaggle_pipeline/                everything that runs on Kaggle (heavy imports are lazy, so it imports on a CPU runner)
-  runner.py                     orchestrator, --dry-run, checkpoints, time guard
-  script_engine.py              prompts, JSON schema check, safety, fact-check pass, retention scoring, revise loop, topic + curriculum planning
-  llm.py                        free waterfall: Claude CLI (optional) → Gemini → Groq → OpenRouter :free → Cerebras; gpt-oss blocked
-  tts_engine.py                 Kokoro / Indic Parler-TTS / IndicF5, -14 LUFS, faster-whisper word timing mapped onto script words
-  hindi_tts_worker.py           Indic TTS in its own venv (/tmp/venv_indic) so transformers pins don't clash
-  blender_renderer.py           official Blender tarball → /tmp, shot plan from narration timing, render, encode
-  blender_scene_builder.py      runs inside Blender: procedural low-poly scene or your .blend template, camera moves, Cycles GPU
-  manim_renderer.py             one clip per segment, sized to the narration, parallel CPU renders
-  manim_scenes/topic_scene.py   SegmentScene: title, diagram, token_bucket, bars, bullets, compare, code, array, plot; landscape + re-flowed portrait
-  compositor.py                 FFmpeg: captions (ASS/libass/HarfBuzz), side-chain ducked BGM, SFX hits, loudnorm, output checks, thumbnails
-  captions.py  audio_fx.py      karaoke ASS builder; licence-free procedural music and SFX
-  drive_sync.py  oauth.py       Drive REST (resumable uploads) + Google OAuth over requests; LocalDrive for dry runs
-  manifest.py  checkpoint.py    schedule → exact publish_at, manifest merge/validate/due; per-stage progress + time guard
-  schemas.py  secret_store.py   JSON schemas + validator; secrets from Kaggle Secrets → env → private dataset file
-  setup_env.py                  Kaggle-only installs (pip + espeak-ng/pango via apt; never Blender)
-  fixtures/                     offline scripts used by --dry-run and tests (incl. the Rate Limiter sample lesson)
-kaggle_kernel/
-  build_kernel.py               bundles kaggle_pipeline + config into one script kernel (base64 zip); stages the opt-in secrets dataset
-  kernel-metadata.json          reference metadata (the build writes the real one with your username)
-publisher/youtube_publisher.py  daily uploader (GitHub Actions)
-tools/factory_mint_token.py     run on your computer: mint Drive / YouTube refresh tokens
-.github/workflows/weekly_kaggle_trigger.yml     Sat + Sun push of the kernel (≈1 min)
+  factory.yaml                   Drive root, Kaggle kernel, GPU budget, LLM router (Kimi K3 first) + per-task routing,
+                                 quality bar, plan_version, retention rules, audio, publisher quota
+  channels/english.yaml          schedule (US 16:00 ET), seeds, 5-beat rules (28-40 s), visuals (visual_mode per beat),
+                                 Kokoro voice, Blender template/palette, captions, YouTube metadata + AI disclosure
+  channels/hindi.yaml            schedule (IST 20:00), Hindi beat rules, Indic Parler voice prompt, visuals, Devanagari captions
+  channels/study.yaml            long (8-12 min) + short (30-38 s) specs, study flow, instructor voice, Manim theme,
+                                 9:16 font scale + pacing pulse
+  study_curriculum.yaml          12-week rotation: System Design → ML Foundations → DSA → AI Engineering; each week has a
+                                 long_form blueprint and exactly 4 Short specs (hook, angle, CTA to the long-form)
+kaggle_pipeline/                 everything that runs on Kaggle (heavy imports are lazy, so it imports on a CPU runner)
+  runner.py                      orchestrator: --dry-run, --gpu-budget-minutes, checkpoints, plan versioning, heartbeat
+  llm_router.py                  Kimi K3 on NVIDIA NIM → Gemini → Groq → OpenRouter :free (→ Claude CLI, Cerebras);
+                                 per-task order; 40 RPM limiter; Retry-After backoff; gpt-oss blocked
+  script_engine.py               prompts, JSON schema, safety, fact-check, retention score, revise loop, topic ideas
+  retention_guard.py             hard Shorts rules (length, hook, hook text, loop bridge, title/description keyword,
+                                 dead air, 2-3 s pacing); runs after the script and again before compositing
+  study_planner.py               week → topic, long-form blueprint, 4 Shorts with CTAs; validates the curriculum
+  tts_engine.py                  Kokoro / Indic Parler-TTS / IndicF5, dead-air compression, -14 LUFS, faster-whisper words
+  hindi_tts_worker.py            Indic TTS in its own venv (/tmp/venv_indic) so transformers pins don't clash
+  visual_router.py               per-shot visual_mode: parallax_25d (Depth Anything V2 Small fp16 + OpenCV + particles),
+                                 blender_3d, ai_video_hook (LTX-Video / Wan 2.2, off by default); scene director (Kimi)
+  gpu.py                         one heavy model in VRAM at a time; del + empty_cache + gc between stages; fp16 only
+  blender_renderer.py            official Blender tarball → /tmp (never apt), render, per-shot encode
+  blender_scene_builder.py       runs inside Blender: low-poly world or your .blend; animated shots or keyframe stills;
+                                 imports TripoSR props
+  prop_generator.py              optional: TripoSR image → .obj prop (--generate-prop)
+  manim_renderer.py              one clip per segment, sized to the narration, parallel CPU renders
+  manim_scenes/topic_scene.py    SegmentScene: title, diagram, token_bucket, bars, bullets, compare, code, array, plot;
+                                 16:9 layout and an independent 9:16 layout (vertical node stacking, larger type)
+  compositor.py                  FFmpeg: hook text 0-2 s, captions (ASS/libass/HarfBuzz), ducked BGM, SFX, loudnorm, checks
+  captions.py  audio_fx.py       karaoke ASS + hook overlay; licence-free procedural music and SFX
+  drive_sync.py  oauth.py        Drive REST (resumable uploads) + OAuth; LocalDrive for dry runs
+  manifest.py  checkpoint.py     exact publish_at, manifest merge/validate; per-stage progress + time guard
+  schemas.py  secret_store.py    JSON schemas (scripts, scene plans, manifest); secrets from Kaggle → env → private dataset
+  setup_env.py  pyenv.py         Kaggle-only installs; Python 3.12 venv (Kaggle's image is 3.13, Kokoro needs < 3.13)
+  fixtures/                      offline scripts for --dry-run and tests (Rate Limiter lesson in 16:9 and 9:16)
+kaggle_kernel/build_kernel.py    bundles kaggle_pipeline + config into one script kernel; stages the private secrets dataset
+publisher/youtube_publisher.py   daily uploader (GitHub Actions)
+tools/factory_mint_token.py      run on your computer: mint Drive / YouTube refresh tokens
+.github/workflows/weekly_kaggle_trigger.yml     once a week (Sat 02:17 UTC) + on factory changes: push the kernel (≈1 min)
 .github/workflows/daily_youtube_publisher.yml   daily upload (≈2–3 min)
-tests/test_factory.py           30 offline tests (schedule, schemas, captions, plans, manifest, resume, publisher, kernel)
+tests/test_factory.py            offline tests (router, guard, dead air, parallax, planner, manifest, resume, publisher, kernel)
 ```
 
 ## 2. Dependency matrix
 
-| Component | Runs on | Packages | Licence | Installed by |
+| Component | Runs on | Packages / models | Licence | Installed by |
 |---|---|---|---|---|
-| Orchestrator, schemas, manifest, Drive, OAuth | Kaggle + GitHub | `requests`, `PyYAML` (+ `numpy`) | Apache-2.0 / MIT / BSD | pre-installed on Kaggle; `pip` in workflows |
-| Scripts | Kaggle | HTTP to Gemini / Groq / OpenRouter / Cerebras free tiers; optional `@anthropic-ai/claude-code` CLI | provider terms | none (HTTP); npm only if `CLAUDE_CODE_OAUTH_TOKEN` is set |
-| English + Study voice | Kaggle GPU | `kokoro>=0.9.4`, `misaki[en]`, `espeak-ng` | Apache-2.0 | `setup_env.py` (pip, apt) |
-| Hindi voice | Kaggle GPU | `parler-tts` (git), `ai4bharat/indic-parler-tts` weights | Apache-2.0 (check the model card; access may be gated → `HF_TOKEN`) | separate venv `/tmp/venv_indic` |
-| Hindi benchmark (optional) | Kaggle GPU | `ai4bharat/IndicF5` (`trust_remote_code`) | MIT (commercial use not confirmed on HF; benchmark only) | same venv |
-| Word timing | Kaggle GPU (CPU int8 fallback) | `faster-whisper` (`small`) | MIT | pip |
-| Loudness | Kaggle | `pyloudnorm` (+ FFmpeg `loudnorm`) | MIT | pip |
-| 3D | Kaggle GPU (OptiX/CUDA) | Blender 4.2.3 LTS official tarball | GPL (your renders are yours) | download to `/tmp`, **no apt** |
+| Orchestrator, schemas, manifest, Drive, OAuth | Kaggle + GitHub | `requests`, `PyYAML`, `numpy` | Apache-2.0 / MIT / BSD | pre-installed on Kaggle; pip in workflows |
+| Scripts, Blender scene params, Manim topic JSON | Kaggle | **Kimi K3** (`moonshotai/kimi-k3`) via NVIDIA NIM over HTTP; fallbacks Gemini, Groq, OpenRouter `:free` (optional Claude CLI, Cerebras) | provider terms | none (HTTP) |
+| English + Study voice | Kaggle GPU | `kokoro>=0.9.4`, `misaki[en]`, `espeak-ng` | Apache-2.0 | `setup_env.py` (Python 3.12 venv) |
+| Hindi voice | Kaggle GPU | `parler-tts` (git), `ai4bharat/indic-parler-tts` (0.9B) | Apache-2.0 (gated → `HF_TOKEN`) | separate venv `/tmp/venv_indic` |
+| Hindi benchmark (optional) | Kaggle GPU | `ai4bharat/IndicF5` | MIT | same venv |
+| Word timing | Kaggle GPU (fp16; CPU int8 fallback) | `faster-whisper` (`small`) | MIT | pip |
+| Depth for 2.5D | Kaggle GPU (fp16) | `depth-anything/Depth-Anything-V2-Small-hf` via `transformers` | **Apache-2.0** (Base/Large are CC-BY-NC: refused by the config check) | pip (`transformers<5`) |
+| 2.5D warp | Kaggle | `opencv-python-headless` (numpy fallback), Pillow | Apache-2.0 / HPND | pip |
+| AI video hook (off) | Kaggle GPU (fp16 + CPU offload) | `diffusers`, `accelerate`; LTX-Video 0.9.8 **or** Wan 2.2 TI2V-5B | Wan 2.2: Apache-2.0; LTX-Video: Lightricks open-weights licence, read its terms before enabling | pip only when enabled |
+| Props (optional) | Kaggle GPU | TripoSR (git clone) | MIT | `prop_generator.py` on demand |
+| 3D | Kaggle GPU (OptiX/CUDA, both T4s) | Blender 4.2.3 LTS official tarball | GPL (renders are yours) | download to `/tmp`, **no apt** |
 | 2D / diagrams | Kaggle CPU | `manim` 0.19+ (Cairo, Pango), no LaTeX | MIT | pip + `libpango1.0-dev` via apt |
-| Compositing | Kaggle | FFmpeg with libass/HarfBuzz, Pillow | LGPL/GPL, HPND | pre-installed |
-| Fonts | Kaggle | Anton, Noto Sans Devanagari, Inter | OFL | downloaded from raw.githubusercontent.com |
+| Compositing | Kaggle | FFmpeg with libass/HarfBuzz | LGPL/GPL | pre-installed |
+| Fonts | Kaggle | Anton, Noto Sans Devanagari, Inter | OFL | downloaded at run time |
 | Music / SFX | Kaggle | numpy synthesis | none (generated) | none |
 | Publisher | GitHub Actions | `requests`, `PyYAML` | — | pip (seconds) |
 
-Explicitly **not** used: XTTS-v2 and Meta MMS-TTS (non-commercial licences; `tts_engine` refuses them) and gpt-oss for scripts.
+**T4 rules.** Turing has no bf16 or FP8: every model loads in float16. Only one heavy model sits in VRAM at a time (`gpu.SLOT`); Blender runs as its own process after models are released; heavy models are released right after use (`del model; torch.cuda.empty_cache(); gc.collect()`).
 
-Nothing heavy is installed on your computer. Locally you only need Python, `PyYAML`, `numpy`, `Pillow` and FFmpeg for `--dry-run`, plus `google-auth-oauthlib` once, to mint tokens.
+**Explicitly not used:** XTTS-v2 and Meta MMS-TTS (non-commercial; `tts_engine` refuses them), SDXL-Turbo (non-commercial), Depth Anything V2 Base/Large (CC-BY-NC), gpt-oss for scripts.
 
-## 3. Setup checklist
+Nothing heavy is installed on your computer. `--dry-run` needs only Python, `PyYAML`, `numpy`, `Pillow` and FFmpeg.
 
-### 3.1 Google Cloud (one project, free)
-1. Enable **Google Drive API** and **YouTube Data API v3**.
-2. Set the OAuth consent screen to **External**, add yourself as a test user, then click **Publish app → In production**. Refresh tokens from an app left in *Testing* expire after 7 days. An unverified app shows a warning screen, which is fine for your own channels.
-3. Create credentials: **OAuth client ID → Desktop app**. Download the JSON outside the repo (for example `~/Downloads/client_secret.json`).
+## 3. Kimi K3 rules (llm_router.py)
 
-### 3.2 Mint tokens (on your computer)
-```bash
-pip install google-auth-oauthlib
-```
-```bash
-python tools/factory_mint_token.py --client-secret ~/Downloads/client_secret.json --kind drive --out ~/drive_token.json
-```
-```bash
-python tools/factory_mint_token.py --client-secret ~/Downloads/client_secret.json --kind youtube --out ~/yt_study_token.json
-```
-Run the YouTube command once per channel and pick that channel in the browser. You can keep the existing `YOUTUBE_UPLOAD_TOKEN_JSON_US` / `_HI` secrets for the English and Hindi channels, since the publisher reads the same authorized-user JSON.
+* Endpoint `https://integrate.api.nvidia.com/v1/chat/completions`, key `NVIDIA_API_KEY`.
+* Kimi K3 always reasons, so requests **never** include `temperature`, `top_p` or `seed` (a config check fails if anyone adds them).
+* Every request sets `max_completion_tokens` (16,384; doubled once to 32,768 if reasoning used up the budget).
+* Free tier: 40 requests per minute. A client-side limiter spaces calls 1.5 s apart; 429/5xx answers are retried with `Retry-After` or exponential backoff (5 retries), then the next provider takes over.
+* Task routing (`llm.routing`): `script`, `scene` (Blender shot ideas), `manim` (study topic JSON) start with Kimi; `fact_check` starts with Gemini so a different model checks Kimi's claims.
 
-### 3.3 Kaggle
-1. Verify your phone number: Kaggle requires it for GPU and internet in notebooks.
-2. Go to **Settings → API → Create New Token**. The downloaded `kaggle.json` holds `username` and `key`.
-3. **Kaggle Secrets.** First run the *Weekly Kaggle trigger* once by hand (Actions → Run workflow), so the kernel exists. Then open `kaggle.com/code/<you>/content-factory-weekly` → **Edit → Add-ons → Secrets**, add each secret and tick it for this notebook:
+## 4. Retention guard
 
-| Kaggle secret | Needed | Value |
+| Rule | Where | What happens |
 |---|---|---|
-| `GOOGLE_DRIVE_TOKEN` | **required** | contents of `drive_token.json` |
-| `GEMINI_API_KEY` | recommended | Google AI Studio key |
-| `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `CEREBRAS_API_KEY` | optional fallbacks | free-tier keys |
-| `HF_TOKEN` | if Indic Parler-TTS is gated | Hugging Face read token, after accepting the model terms |
-| `CLAUDE_CODE_OAUTH_TOKEN` | optional | first script writer when present |
+| EN/HI Shorts 28–40 s (study Shorts 30–38 s) | after script, after TTS, before compositing | over 40 s: the writer tightens, then the longest middle beats are dropped; a narration up to 8 % long is sped up (pitch-preserving); over 42 s is rejected and the item re-scripted |
+| No filler first line (`hello`, `welcome`, `today we'll`, `did you know`, Hindi equivalents) | after script | stripped when what is left is a real hook, else rewritten by the writer or rejected |
+| `on_screen_hook_text` (≤ 6 words) | script + render | bold text burned in for 0–2 s; derived from the hook line if missing |
+| `loop_bridge` | script + render | the last line must run back into the first |
+| Title front-loads the keyword (≤ 60 chars, no vague "This…"); the description's first sentence contains the exact keyword | after script | description fixed automatically; title goes back to the writer |
+| Dead air | TTS + render | leading/trailing silence trimmed, every pause > 0.25 s squeezed (0.4 s cap in study Shorts) |
+| A visual change every 2.0–3.0 s | shot plan + render | Blender channels cut to a new shot every ≤ 3 s; Manim Shorts pulse every ~2.5 s |
 
-> Secrets attached in the Kaggle editor are reported **not** to carry over to versions pushed with `kaggle kernels push` ([kaggle-cli #582](https://github.com/Kaggle/kaggle-cli/issues/582)). This is now the default: the trigger uploads them each run as a **private** Kaggle dataset (`content-factory-secrets`, old versions deleted) attached only to this private kernel. Trade-off: the values then also live in your private Kaggle storage. Never make that dataset public.
+## 5. Visual modes (visual_router.py)
 
-### 3.4 GitHub (Settings → Secrets and variables → Actions)
+Set per channel in `visuals:` (`default_mode`, `beat_modes`) and per shot by the scene director (Kimi) or a beat's `visual.mode`.
+
+* **parallax_25d** (default): Blender renders one Cycles keyframe still per shot (`still_scale`, `still_samples`), Depth Anything V2 Small estimates depth in fp16, and an OpenCV depth-masked push/pull/pan/rise/drift animates it (near pixels move more), with looping alpha particles (dust, embers, fog, sparks, snow). About 15 s of GPU per still plus a few seconds of CPU per shot.
+* **blender_3d**: a fully animated Cycles shot. Used for the hook and the loop by default (at most 3 per Short from the director).
+* **ai_video_hook**: image-to-video from the shot's keyframe for the first ~4 s (LTX-Video 0.9.8 or Wan 2.2 5B, fp16, Euler, 22 steps, CPU offload). Off by default. Any failure (download, licence gate, OOM) falls back to parallax_25d for that shot.
+* **Props**: `python -m kaggle_pipeline.prop_generator --generate-prop kettle.png --name bulb` makes `/tmp/factory_props/bulb/mesh.obj` with TripoSR; list it under `visuals.prop_meshes.bulb` and the builder uses it instead of the procedural bulb.
+
+## 6. Setup checklist
+
+### 6.1 Google Cloud (one project, free)
+1. Enable **Google Drive API** and **YouTube Data API v3**.
+2. OAuth consent screen: **External**, add yourself as a test user, then **Publish app → In production** (tokens from an app in *Testing* expire after 7 days).
+3. Credentials: **OAuth client ID → Desktop app**. Keep the JSON outside the repo.
+
+### 6.2 NVIDIA NIM key (free, no card)
+1. Sign in at build.nvidia.com, open any model page and choose **Get API Key**.
+2. Save it as the GitHub secret `NVIDIA_API_KEY` (and, if you use notebook secrets instead of the private dataset, as a Kaggle secret with the same name). Without it the router simply starts at Gemini.
+
+### 6.3 Kaggle
+1. Verify your phone number (needed for GPU and internet).
+2. **Settings → API → Create New Token** → `username` and `key` (or a `KGAT_` token) for GitHub.
+3. Secrets reach Kaggle through a **private** dataset (`content-factory-secrets`) that the trigger refreshes each run, because notebook secrets do not carry over to pushed versions ([kaggle-cli #582](https://github.com/Kaggle/kaggle-cli/issues/582)). Never make that dataset public.
+
+| Kaggle-side secret | Needed | Comes from GitHub secret |
+|---|---|---|
+| `NVIDIA_API_KEY` | recommended (primary writer) | `NVIDIA_API_KEY` |
+| `GOOGLE_DRIVE_TOKEN` | **required** | `GOOGLE_DRIVE_TOKEN` or the existing `GDRIVE_TOKEN_JSON` |
+| `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` | fallbacks | same names |
+| `CEREBRAS_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN` | optional | same names |
+| `HF_TOKEN` | if a model is gated | same name |
+
+### 6.4 GitHub (Settings → Secrets and variables → Actions)
 
 | Secret | Used by | Notes |
 |---|---|---|
-| `KAGGLE_USERNAME`, `KAGGLE_KEY` | weekly trigger | from `kaggle.json` |
-| `GDRIVE_TOKEN_JSON` (or `GOOGLE_DRIVE_TOKEN`) | publisher + Kaggle (via the secrets dataset) | the existing Drive token is reused; both sides use the same token, so both see the factory's files |
-| `YOUTUBE_UPLOAD_TOKEN_JSON_US` / `_HI` / `_STUDY` | publisher | authorized-user JSON per channel (`_US` and `_HI` already exist) |
-| `YOUTUBE_CLIENT_SECRET` + `YOUTUBE_REFRESH_TOKEN_EN` / `_HI` / `_STUDY` | publisher | alternative: the client JSON plus bare refresh tokens |
-| `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `CEREBRAS_API_KEY`, `HF_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN` | Kaggle, via the secrets dataset | mirrored into the private Kaggle dataset each run |
+| `KAGGLE_USERNAME`, `KAGGLE_KEY` | weekly trigger | from Kaggle |
+| `NVIDIA_API_KEY` | Kaggle (via the secrets dataset) | **new**: Kimi K3 |
+| `GDRIVE_TOKEN_JSON` (or `GOOGLE_DRIVE_TOKEN`) | publisher + Kaggle | the existing Drive token is reused |
+| `YOUTUBE_UPLOAD_TOKEN_JSON_US` / `_HI` / `_STUDY` | publisher | authorized-user JSON per channel (`_US`, `_HI` exist; `_STUDY` once the channel exists) |
+| `YOUTUBE_CLIENT_SECRET` + `YOUTUBE_REFRESH_TOKEN_EN` / `_HI` / `_STUDY` | publisher | alternative to the JSON tokens above |
+| `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `CEREBRAS_API_KEY`, `HF_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN` | Kaggle, via the secrets dataset | optional fallbacks |
 
 | Variable | Value |
 |---|---|
-| `FACTORY_ENABLED` | optional: `false` stops both factory workflows (on when unset) |
-| `FACTORY_SECRETS_DATASET` | optional: `false` uses Kaggle notebook secrets instead of the private dataset (dataset when unset) |
+| `FACTORY_ENABLED` | optional: `false` stops both factory workflows |
+| `FACTORY_SECRETS_DATASET` | optional: `false` uses Kaggle notebook secrets instead of the private dataset |
 
-### 3.5 Go-live sequence
-Nothing to do by hand once `KAGGLE_USERNAME` and `KAGGLE_KEY` exist (and the Kaggle account is phone-verified):
-1. Merging factory changes to `main` starts a Kaggle batch for next Monday–Sunday. Saturday and Sunday runs finish anything left.
-2. Each day at 05:47 UTC the publisher schedules the next 48 h of Shorts on YouTube (English and Hindi have `use_publish_at: true`). A slot that has already passed is published straight away instead of being left private.
-3. The Study channel's videos wait on Drive until `YOUTUBE_UPLOAD_TOKEN_JSON_STUDY` exists; nothing else is affected.
-4. To review videos before they go out, set `use_publish_at: false` in a channel YAML: uploads then stay private.
+### 6.5 Go-live
+1. Merging factory changes to `main` (or Saturday's trigger) starts the batch for next Monday–Sunday. A run already queued or running on Kaggle is left alone unless you run the trigger by hand with **force** ticked.
+2. Each day at 05:47 UTC the publisher schedules the next 48 h on YouTube (`use_publish_at: true`: private until the exact `publish_at`; English and Study at the US peak, Hindi at the IST peak). Set `use_publish_at: false` to keep uploads private for review.
+3. The Study channel's videos wait on Drive until `YOUTUBE_UPLOAD_TOKEN_JSON_STUDY` exists.
 
-## 4. Dry run (no GPU, no LLM, no uploads)
+## 7. Dry run (no GPU, no LLM, no uploads)
 
 ```bash
 python -m kaggle_pipeline.runner --dry-run
 ```
-This checks the configs, the curriculum and licence rules, writes all 20 scripts from fixtures, validates every script against the JSON schema, scores retention, synthesises placeholder narration of the right length and checks each item's duration bounds. It also builds every Blender shot plan and Manim job, then writes `factory_out/drive/weeks/<W>/weekly_manifest.json` with exact `publish_at` times and validates it. It prints the estimated GPU hours for the week.
+Checks configs, licences, the 12-week curriculum (exactly 4 Shorts each) and the Kimi request rules; writes all 19 scripts from fixtures; validates each against its JSON schema; runs the retention guard; synthesises placeholder narration with dead air removed and checks its length; builds every 2–3 s shot plan (with visual modes) and Manim job; runs the render-time guard; writes and validates `factory_out/drive/weeks/<W>/weekly_manifest.json` with exact `publish_at` times; prints the GPU-hour estimate.
 
 ```bash
 python -m kaggle_pipeline.runner --dry-run --preview --limit 3
 ```
-This also runs the real FFmpeg graph (captions, ducking, SFX, loudness) on tiny placeholder visuals.
+Also runs the real FFmpeg graph (hook text, captions, ducking, SFX, loudness) on tiny placeholder visuals.
 
 ```bash
 python -m kaggle_pipeline.runner --dry-run --llm --channels english --limit 1
 ```
-This writes the script with your real LLM keys.
+Writes one script with your real keys (Kimi K3 first).
+
+```bash
+python -m kaggle_pipeline.study_planner --week 2027-W02
+```
+Prints that week's topic, blueprint and 4 Short specs.
 
 ```bash
 python -m publisher.youtube_publisher --dry-run --local-drive factory_out/drive --now 2027-01-11T23:30:00Z
 ```
-This shows what the publisher would upload at that moment.
+Shows what the publisher would upload at that moment.
 
-## 5. Sample templates
-* **Blender:** `blender_scene_builder.py` builds a stylised low-poly world when `blender.template` is empty: faceted terrain and plinth, low-poly trees and rocks, a gradient sky, sun and rim light, and floating motes. It adds 20 hero props (orb, crystal, planet, droplet, gear, bulb, rocket, heart, magnet, bee, house…), an English-only 3D label, and a camera move per beat (`dolly_in`, `orbit`, `crane_up`, `whip_pan`, `push_low`). The last shot returns to the first shot's pose so the Short loops. To use your own art, save a `.blend` with objects named `Camera`, `Target`, `Sun`, `Rim` and `Hero_<kind>`, and point `blender.template` at it.
-* **Manim:** `fixtures/study_rate_limiter_long.json` is a full 16-segment Rate Limiter lesson (outage → fixed window → boundary burst → token bucket → gateway → Redis → 429 → trade-offs). The same JSON renders the 16:9 lesson. `study_rate_limiter_short.json` renders the 9:16 Short: diagrams re-flow top-to-bottom with larger type, nothing is cropped.
+## 8. Sample templates
+* **Blender:** with `blender.template` empty, `blender_scene_builder.py` builds a low-poly world (faceted terrain, trees, rocks, gradient sky, sun and rim light, motes) with 20 hero props and camera moves (`dolly_in`, `orbit`, `crane_up`, `whip_pan`, `push_low`). Shots marked as stills render one keyframe for the 2.5D stage. The last shot returns to the first shot's pose so the Short loops. For your own art, save a `.blend` with `Camera`, `Target`, `Sun`, `Rim` and `Hero_<kind>` objects and point `blender.template` at it.
+* **Manim (System Design, both orientations):** `fixtures/study_rate_limiter_long.json` is a 16-segment Rate Limiter lesson rendered in 16:9. `fixtures/study_rate_limiter_short.json` is its 9:16 Short, composed for the phone (vertical node stacking, 1.35× type, a pulse every ~2.5 s), never cropped from the 16:9 video.
 
-## 6. GPU budget (estimate, refined from run logs)
+## 9. GPU budget (estimate, refined from run logs)
 
 | Item | Estimate on a T4 |
 |---|---|
-| English/Hindi Short: ≈675 frames at 0.6 scale, 16 samples, frame_step 2 + interpolation | ≈ 10–12 min each → 14 × ≈ 2.7 h |
+| English/Hindi Short: ~13 keyframe stills + ~5 s of animated Cycles + 2.5D frames | ≈ 6–9 min each → 14 × ≈ 1.8 h |
 | Hindi TTS (Indic Parler, per sentence) | ≈ 2 min per Short |
 | Study long-form (Manim CPU, 3 workers) | ≈ 10 min |
 | Study Shorts | ≈ 1.5 min each |
-| **Week total** | **≈ 4 h** of a ≈ 30 h weekly GPU quota |
+| **Week total** | **≈ 3 h** of the 30 h weekly GPU quota (one 12 h session) |
 
-The runner logs real seconds per frame. Lower `render_scale`, `samples`, or raise `frame_step` in the channel YAML to go faster. Set `frame_step: 1` for smoother motion when budget allows. If a session hits the 8 h budget, the Sunday run finishes the rest.
+`--gpu-budget-minutes` (default `batch.gpu_budget_minutes: 540`) stops starting new items once the budget is used; finished items are checkpointed to Drive and the next push resumes.
 
-## 7. Study channel progression
-Tracks rotate weekly: system design → DSA → ML. Within a track, topics go from foundations to building blocks to case studies, and prerequisites are always released earlier. Each long-form is the week's anchor; its 4–5 Shorts cut sub-concepts that point back to it. Released topics are recorded in `ContentFactory/state/history.json`, so edits to the curriculum never repeat a topic. 30 topics cover about 30 weeks before a track repeats.
+## 10. Study channel
+`config/study_curriculum.yaml` runs 12 weeks: Rate Limiter, Consistent Hashing, Caching → Gradient Descent, Overfitting, Backpropagation → Sliding Window, Binary Search on the Answer, Heaps/Top-K → Embeddings & Vector Search, RAG, LLM Inference & KV cache. The long-form goes out Monday 12:00 ET following the blueprint (problem → naive → why it breaks → visual intuition → scalable solution → trade-offs/interview takeaway); its 4 Shorts follow Tuesday–Friday 18:00 ET, each ending with a CTA to it. Week 13 starts cycle 2, which goes a level deeper with new examples.
 
-## 8. Operations
-* **Logs:** the Kaggle kernel log, plus `ContentFactory/state/<W>/run_*.log` and `summary.json` on Drive.
-* **A failed item:** it is retried on the next run (up to 3 failures). Fix and re-push with the trigger's `runner_args`, for example `--setup --channels hindi`.
-* **Replan a week:** use `--replan`. Topics are re-picked; finished uploads are kept.
-* **Publisher states:** `rendered → uploading → scheduled | uploaded`, or `failed` (retried up to 3 attempts). A run that dies mid-upload is recovered the next day by matching the title in the channel's uploads.
-* **A channel not connected yet** (for example Study before its YouTube token exists): the publisher skips that channel's videos and leaves them waiting on Drive. The other channels still upload, and no retry attempts are used up.
-* **Quota:** `videos.insert` costs 1,600 of 10,000 daily units, so at most 6 uploads a run, and the run stops early when the budget would be crossed.
-* **GitHub minutes:** about 3 min a day plus 2 a week, around 100 a month.
+## 11. Operations
+* **Logs:** the Kaggle log, `ContentFactory/state/<W>/run_live.log` (every 5 min), `run_*.log` and `summary.json` on Drive.
+* **A failed item** is retried on the next run (up to 3 failures). A length failure after TTS sends the item back to the script stage.
+* **Plan changes:** bump `quality.plan_version` when the plan's shape changes; items that have not started are re-planned, started ones are kept. `--replan` re-plans everything not yet published.
+* **Stuck queue:** run the weekly trigger by hand with **force** to push a new version over a queued one; `action: status` prints the run state, quota and log tail.
+* **Publisher states:** `rendered → uploading → scheduled | uploaded`, or `failed` (3 attempts). A channel without a token is skipped without using attempts.
+* **Quota:** `videos.insert` costs 1,600 of 10,000 daily units: at most 6 uploads a run.
+* **GitHub minutes:** about 3 min a day plus 1 a week.
 
-## 9. Safety and monetisation
-* AI disclosure: every upload sets `status.containsSyntheticMedia: true` (per-channel `ai_disclosure`).
-* No medical, financial, legal or political advice. `quality.banned_topics` rejects scripts, and the fact-check pass flags shaky claims before any render.
-* Music and SFX are synthesised, fonts are OFL and voices are Apache-2.0, so there is no Content ID exposure.
+## 12. Safety and monetisation
+* AI disclosure on every upload (`status.containsSyntheticMedia: true`).
+* No medical, financial, legal or political advice: `quality.banned_topics` rejects scripts and the fact-check flags shaky claims before rendering.
+* Music and SFX are synthesised, fonts are OFL, voices Apache-2.0/MIT, depth model Apache-2.0: no Content ID exposure.
 * `made_for_kids: false` is declared explicitly.

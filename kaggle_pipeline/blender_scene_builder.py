@@ -9,6 +9,11 @@ Builds (or loads) a stylised low-poly environment and renders one PNG sequence p
 
 Camera moves per shot: dolly_in, orbit, crane_up, whip_pan, push_low, static. The final shot
 re-uses the first shot's starting pose so the Short loops seamlessly.
+
+Shots marked "still" (parallax_25d / ai_video_hook in visual_router.py) render ONE keyframe
+(key.png) at still_scale/still_samples instead of an animation; the 2.5D move is added later.
+plan["prop_meshes"] maps a hero name to an .obj/.glb (e.g. from TripoSR) that replaces the
+procedural hero.
 """
 import json
 import math
@@ -384,6 +389,29 @@ def build_hero(kind, pal, label=None):
     return obj
 
 
+def import_prop(path, name):
+    """Import an .obj/.glb mesh (TripoSR output) as a hero, scaled to the procedural heroes' size."""
+    before = set(bpy.data.objects)
+    try:
+        if path.lower().endswith(".obj"):
+            bpy.ops.wm.obj_import(filepath=path)
+        else:
+            bpy.ops.import_scene.gltf(filepath=path)
+    except Exception as exc:  # a bad mesh must not stop the render
+        print(f"[blender] prop import failed for {path}: {exc}", flush=True)
+        return None
+    new = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
+    if not new:
+        return None
+    obj = join(new, name) if len(new) > 1 else new[0]
+    obj.name = name
+    size = max(obj.dimensions) or 1.0
+    s = 2.2 / size
+    obj.scale = (s, s, s)
+    obj.location = HERO_POS
+    return obj
+
+
 def add_label(text, pal, cam):
     bpy.ops.object.text_add(location=(HERO_POS[0], HERO_POS[1], HERO_POS[2] + 2.1))
     t = active()
@@ -576,12 +604,19 @@ def main():
     tc.track_axis, tc.up_axis = "TRACK_NEGATIVE_Z", "UP_Y"
 
     heroes = {}
+    props = plan.get("prop_meshes") or {}
     for shot in shots:
         kind = shot["hero"]
         if kind not in heroes:
             existing = bpy.data.objects.get(f"Hero_{kind}")
+            if not existing and props.get(kind) and os.path.exists(props[kind]):
+                existing = import_prop(props[kind], f"Hero_{kind}")
             heroes[kind] = {"obj": existing or build_hero(kind, pal), "ranges": []}
-        heroes[kind]["ranges"].append((shot["frame_start"], shot["frame_end"]))
+        ranges = heroes[kind]["ranges"]
+        if ranges and ranges[-1][1] + 1 >= shot["frame_start"]:   # back-to-back sub-shots: one appearance
+            ranges[-1] = (ranges[-1][0], shot["frame_end"])
+        else:
+            ranges.append((shot["frame_start"], shot["frame_end"]))
     for kind, h in heroes.items():
         key_visibility(h["obj"], h["ranges"], total)
         animate_hero(h["obj"], h["ranges"], total, fps)
@@ -601,9 +636,19 @@ def main():
             continue
         out = os.path.join(plan["out_dir"], f"shot_{i:02d}")
         os.makedirs(out, exist_ok=True)
-        scene.frame_start, scene.frame_end = shot["frame_start"], shot["frame_end"]
-        scene.render.filepath = os.path.join(out, "f_")
-        bpy.ops.render.render(animation=True)
+        if shot.get("still"):
+            a, b = shot["frame_start"], shot["frame_end"]
+            scene.frame_set(int(round(a + float(shot.get("still_t", 0.3)) * (b - a))))
+            pct, samples = scene.render.resolution_percentage, scene.cycles.samples
+            scene.render.resolution_percentage = int(round(100 * float(plan.get("still_scale", 0.85))))
+            scene.cycles.samples = int(plan.get("still_samples", 48))
+            scene.render.filepath = os.path.join(out, "key.png")
+            bpy.ops.render.render(write_still=True)
+            scene.render.resolution_percentage, scene.cycles.samples = pct, samples
+        else:
+            scene.frame_start, scene.frame_end = shot["frame_start"], shot["frame_end"]
+            scene.render.filepath = os.path.join(out, "f_")
+            bpy.ops.render.render(animation=True)
         with open(os.path.join(out, "done"), "w") as fh:
             fh.write("ok")
         print(f"[blender] shot {i + 1}/{len(shots)} done", flush=True)

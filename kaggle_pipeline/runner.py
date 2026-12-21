@@ -4,6 +4,11 @@
     python -m kaggle_pipeline.runner --dry-run       # validate everything; no GPU, no LLM, no uploads
     python -m kaggle_pipeline.runner --dry-run --preview --limit 2   # + tiny FFmpeg previews
     python -m kaggle_pipeline.runner --dry-run --llm # dry run with real LLM scripts (needs keys)
+    python -m kaggle_pipeline.runner --gpu-budget-minutes 300   # stop starting new items after 5 h
+
+Per item: script (Kimi K3 via llm_router) -> retention_guard -> scene director -> narration
+(dead air removed) -> visuals (visual_router: parallax_25d / blender_3d / ai_video_hook, or
+Manim) -> retention_guard render check -> composite -> Drive + manifest.
 
 Every stage is checkpointed (progress.json, mirrored to Drive), so a run cut off by Kaggle's
 session limit resumes on the next session and skips finished items.
@@ -23,14 +28,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from . import (checkpoint, compositor, config, drive_sync, manifest as mf, schemas, script_engine,
-               tts_engine)
+from . import (checkpoint, compositor, config, drive_sync, gpu, manifest as mf, retention_guard, schemas,
+               script_engine, study_planner, tts_engine, visual_router)
 
 FIXTURES = Path(__file__).with_name("fixtures")
 OFFLINE = os.environ.get("FACTORY_OFFLINE") == "1"   # no font downloads (tests, air-gapped dry runs)
 EST = {  # seconds, refined by the logs of real runs (Kaggle T4)
     "script": 60, "tts_kokoro": 25, "tts_indic": 120, "compose_short": 45, "compose_long": 300,
-    "blender_seconds_per_frame": 0.8, "upload": 30,
+    "blender_seconds_per_frame": 0.8, "blender_seconds_per_still": 14, "parallax_seconds_per_frame": 0.12,
+    "upload": 30,
 }
 
 
@@ -46,7 +52,11 @@ class Batch:
         self.work = self.out / "work" / self.week
         self.work.mkdir(parents=True, exist_ok=True)
         self.storage = drive_sync.LocalDrive(self.out / "drive") if self.dry else drive_sync.DriveSync.from_secrets(self.factory)
-        self.guard = checkpoint.TimeGuard(float(args.hours or self.factory["batch"]["time_budget_hours"]))
+        hours = float(args.hours or self.factory["batch"]["time_budget_hours"])
+        gpu_minutes = getattr(args, "gpu_budget_minutes", None) or self.factory["batch"].get("gpu_budget_minutes")
+        if gpu_minutes:
+            hours = min(hours, float(gpu_minutes) / 60.0)
+        self.guard = checkpoint.TimeGuard(hours)
         remote = self.storage.read_json(drive_sync.state_folder(self.week), "progress.json")
         self.ckpt = checkpoint.Checkpoint(
             self.work / "progress.json",
@@ -57,8 +67,8 @@ class Batch:
                          or mf.new_manifest(self.week, dry_run=self.dry))
         self.llm = None
         if not self.dry or args.llm:
-            from .llm import Waterfall
-            self.llm = Waterfall(self.factory["llm"])
+            from .llm_router import Router
+            self.llm = Router(self.factory["llm"])
         self.report: list[dict[str, Any]] = []
         self.blender_bin = None
 
@@ -93,8 +103,23 @@ class Batch:
     # ------------------------------------------------------------------ planning
     def plan(self) -> list[dict[str, Any]]:
         saved = self.ckpt.data.get("plan")
-        if saved and not self.args.replan:
+        version = int(self.factory["quality"].get("plan_version", 1))
+        if saved and not self.args.replan and int(self.ckpt.data.get("plan_version", 1)) == version:
             return saved
+        items = self.fresh_plan()
+        if saved and not self.args.replan:
+            # Plan shape changed (new durations, 4 study Shorts...): keep items that already
+            # started, re-plan the rest.
+            started = {i["id"]: i for i in saved if self.ckpt.data["items"].get(i["id"], {}).get("stages")}
+            items = [started.get(it["id"], it) for it in items]
+            self.log(f"plan v{self.ckpt.data.get('plan_version', 1)} -> v{version}: re-planned "
+                     f"{len(items) - len(started)} item(s), kept {len(started)} started")
+        self.ckpt.data["plan"] = items
+        self.ckpt.data["plan_version"] = version
+        self.ckpt.save()
+        return items
+
+    def fresh_plan(self) -> list[dict[str, Any]]:
         items = []
         only = set(self.args.channels.split(",")) if self.args.channels else None
         for name, ch in self.channels.items():
@@ -102,10 +127,9 @@ class Batch:
                 continue
             slots = mf.plan_slots(ch, self.week)
             if ch["renderer"] == "manim":
-                topic = script_engine.plan_study_week(self.curriculum, self.week, self.history.get("study_done", []))
-                shorts = list(topic.get("shorts", []))
+                topic = study_planner.week_plan(self.curriculum, self.week)
                 for s in slots:
-                    focus = None if s["kind"] == "long" else shorts[(s["index"] - 1) % max(1, len(shorts))]
+                    focus = None if s["kind"] == "long" else study_planner.short_spec(topic, s["index"])
                     items.append({"id": s["id"], "channel": name, "kind": s["kind"],
                                   "publish_at": mf.iso(s["publish_at"]), "topic": topic, "focus": focus})
             else:
@@ -115,8 +139,6 @@ class Batch:
                     items.append({"id": s["id"], "channel": name, "kind": s["kind"],
                                   "publish_at": mf.iso(s["publish_at"]), "topic": t, "focus": None})
         items.sort(key=lambda it: mf.parse_iso(it["publish_at"]))
-        self.ckpt.data["plan"] = items
-        self.ckpt.save()
         return items
 
     # ------------------------------------------------------------------ stages
@@ -142,8 +164,17 @@ class Batch:
         errors = script_engine.validate_script(script)
         if errors:
             raise ValueError(f"script schema errors: {errors[:5]}")
+        guard = retention_guard.enforce(script, ch, self.factory, log=self.log)
+        if not guard.ok:
+            raise ValueError(f"retention guard rejected the script: {guard.errors[:4]}")
+        script = guard.script
+        if ch["renderer"] == "blender" and self.llm is not None:
+            scene = visual_router.direct_scene(self.llm, script, ch, log=self.log)
+            if scene:
+                script["scene"] = scene
         score, notes = script_engine.score_retention(script, ch)
         script["retention_score"] = score
+        script["estimated_seconds"] = guard.estimate
         path.write_text(json.dumps(script, ensure_ascii=False, indent=1), encoding="utf-8")
         self.storage.upload_json(script, drive_sync.week_folder(self.week, item["channel"]), f"{item['id']}.json", d)
         self.ckpt.mark(item["id"], "script", retention=score)
@@ -166,22 +197,24 @@ class Batch:
         timing = tts_engine.synthesize(script, ch, self.factory, tdir, dry_run=self.dry,
                                        engine=self.engine_for(ch, tdir))
         spec = config.video_spec(ch, item["kind"])
+        lo, hi, hard = retention_guard.limits(ch, item["kind"])
         dur = timing["duration"]
-        if not spec["min_seconds"] - 2 <= dur <= spec["max_seconds"] + 1:
+        if item["kind"] == "short" and hi < dur <= hard * 1.08:
+            timing = tts_engine.speed_up(tdir, timing, dur / (hi - 0.2))   # auto-tighten: <= 8% faster
+            self.log(f"{item['id']}: narration {dur:.1f}s sped up to {timing['duration']:.1f}s")
+            dur = timing["duration"]
+        if not spec["min_seconds"] - 2 <= dur <= (hard if item["kind"] == "short" else spec["max_seconds"] + 1):
+            self.ckpt.reset(item["id"], "script")   # the next attempt writes a new script
             raise ValueError(f"narration is {dur:.1f}s; {item['kind']} must be {spec['min_seconds']}-{spec['max_seconds']}s")
         self.ckpt.mark(item["id"], "audio", duration=dur)
         self.log(f"{item['id']}: narration {dur:.1f}s ({timing['engine']}, {len(timing['words'])} timed words)")
         return timing
 
-    _engines: dict[str, Any] = {}
-
     def engine_for(self, ch: dict[str, Any], tdir: Path):
         if self.dry:
             return None
         key = ch["voice"]["engine"] + ch["voice"].get("voice", "") + ch["voice"].get("speaker", "")
-        if key not in self._engines:
-            self._engines[key] = tts_engine.make_engine(ch, tdir)
-        eng = self._engines[key]
+        eng = gpu.SLOT.get(f"tts:{key}", lambda: tts_engine.make_engine(ch, tdir), heavy=False)
         if isinstance(eng, tts_engine.SubprocessIndicEngine):
             eng.work = tdir
         return eng
@@ -194,15 +227,17 @@ class Batch:
             return vis_path
         if ch["renderer"] == "blender":
             from . import blender_renderer as br
-            plan = br.shot_plan(script, timing, ch, br.FRAME_CACHE / item["id"])
-            plan["seed"] = zlib.crc32(item["id"].encode()) % 10_000
+            shots = self.shots_for(item, ch, script, timing, d)
+            seed = zlib.crc32(item["id"].encode()) % 10_000
+            plan = visual_router.blender_plan(shots, ch, br.FRAME_CACHE / item["id"], seed)
             (d / "shot_plan.json").write_text(json.dumps(plan, indent=1), encoding="utf-8")
             if self.dry:
                 return self.preview_visual(spec, timing, d) if self.args.preview else None
             if self.blender_bin is None:
                 self.blender_bin = br.ensure_blender(ch["blender"].get("version", br.DEFAULT_VERSION))
+            gpu.SLOT.release_all()   # Blender (a separate process) gets both T4s to itself
             dirs = br.render(plan, self.blender_bin, log=self.log)
-            br.encode_shots(plan, dirs, vis_path, ch["blender"].get("interpolate", "blend"))
+            visual_router.render_shots(shots, plan, dirs, ch, vis_path, script=script, log=self.log)
             if not self.factory["batch"].get("keep_frames"):
                 br.cleanup(Path(plan["out_dir"]))
         else:
@@ -219,6 +254,19 @@ class Batch:
         self.ckpt.mark(item["id"], "visuals")
         return vis_path
 
+    def shots_for(self, item: dict[str, Any], ch: dict[str, Any], script: dict[str, Any], timing: dict[str, Any],
+                  d: Path) -> list[dict[str, Any]]:
+        """The 2-3 s shot plan (saved next to the item so the compositor check can read it)."""
+        shots = visual_router.plan_shots(script, timing, ch, script.get("scene"))
+        cfg = retention_guard.settings(self.factory)
+        problems = retention_guard.check_shots(shots, cfg["shot_seconds"], total=timing["duration"])
+        if problems:
+            raise ValueError(f"shot plan breaks the pacing rule: {problems[:3]}")
+        (d / "shots.json").write_text(json.dumps(shots, indent=1, ensure_ascii=False), encoding="utf-8")
+        modes = {m: sum(1 for s in shots if s["mode"] == m) for m in visual_router.MODES}
+        self.log(f"{item['id']}: {len(shots)} shots ({', '.join(f'{k} {v}' for k, v in modes.items() if v)})")
+        return shots
+
     def preview_visual(self, spec: dict[str, Any], timing: dict[str, Any], d: Path) -> Path:
         small = {**spec, "width": spec["width"] // 4, "height": spec["height"] // 4}
         return compositor.placeholder_visual(d / "visual_preview.mp4", small, timing["duration"])
@@ -230,6 +278,14 @@ class Batch:
         thumb = d / f"{item['id']}_thumb.jpg" if item["kind"] == "long" else None
         if self.ckpt.done(item["id"], "composite") and final.exists():
             return final, thumb if thumb and thumb.exists() else None
+        shots_path = d / "shots.json"
+        shots = json.loads(shots_path.read_text(encoding="utf-8")) if shots_path.exists() else None
+        from . import audio_utils
+        wav = d / "tts" / "narration.wav"
+        audio, sr = audio_utils.read_wav(wav) if wav.exists() else (None, 24000)
+        check = retention_guard.check_render(script, timing, ch, self.factory, audio=audio, sr=sr, shots=shots)
+        if not check.ok:
+            raise ValueError(f"retention guard (render): {check.errors[:4]}")
         if visual is None:
             return None, None  # dry run without --preview: nothing to compose
         full = (spec["width"], spec["height"])
@@ -295,7 +351,15 @@ class Batch:
         dur = (spec["min_seconds"] + spec["max_seconds"]) / 2
         tts = EST["tts_indic"] if ch["voice"]["engine"] != "kokoro" else EST["tts_kokoro"] * (6 if item["kind"] == "long" else 1)
         if ch["renderer"] == "blender":
-            vis = 90 + dur * spec["fps"] / max(1, ch["blender"].get("frame_step", 1)) * EST["blender_seconds_per_frame"]
+            vcfg = ch.get("visuals") or {}
+            shots = dur / 2.5
+            anim_share = 0.15 if (vcfg.get("beat_modes") or {}) else 0.0
+            if vcfg.get("default_mode", "parallax_25d") == "blender_3d":
+                anim_share = 1.0
+            anim_frames = dur * anim_share * spec["fps"] / max(1, ch["blender"].get("frame_step", 1))
+            vis = (90 + anim_frames * EST["blender_seconds_per_frame"]
+                   + shots * (1 - anim_share) * EST["blender_seconds_per_still"]
+                   + dur * (1 - anim_share) * spec["fps"] * EST["parallax_seconds_per_frame"])
         else:
             from .manim_renderer import estimate_seconds
             vis = estimate_seconds({"duration": dur}, item["kind"])
@@ -388,27 +452,42 @@ def validate_configs() -> list[str]:
         slots = mf.plan_slots(ch, week)
         if not slots:
             errors.append(f"{name}: no publish slots")
+        if ch["renderer"] == "blender":
+            vis = ch.get("visuals") or {}
+            for mode in [vis.get("default_mode", "parallax_25d"), *(vis.get("beat_modes") or {}).values()]:
+                if mode not in schemas.VISUAL_MODES:
+                    errors.append(f"{name}: unknown visual mode {mode!r}")
+            depth = str(vis.get("depth_model", visual_router.DEPTH_MODEL)).lower()
+            if any(bad in depth for bad in visual_router.NONCOMMERCIAL_DEPTH):
+                errors.append(f"{name}: {depth} is CC-BY-NC; use Depth-Anything-V2-Small (Apache-2.0)")
+            if "sdxl-turbo" in json.dumps(vis).lower():
+                errors.append(f"{name}: SDXL-Turbo is non-commercial")
+            lo, hi = (vis.get("shot_seconds") or [2.0, 3.0])[:2]
+            if not (1.5 <= float(lo) <= float(hi) <= 3.0):
+                errors.append(f"{name}: visuals.shot_seconds must sit inside 2-3 s")
+        if ch["renderer"] != "manim":
+            lo, hi, hard = retention_guard.limits(ch, "short")
+            if (lo, hi) != (28.0, 40.0) or hard > 42:
+                errors.append(f"{name}: Shorts must be 28-40 s with a hard cap of at most 42 s (have {lo}-{hi}/{hard})")
     per_week = {n: len(mf.plan_slots(c, mf.target_week())) for n, c in channels.items()}
     if per_week.get("english") != 7 or per_week.get("hindi") != 7:
         errors.append(f"English and Hindi need 7 Shorts a week, plan has {per_week}")
     study = [s["kind"] for s in mf.plan_slots(channels["study"], mf.target_week())]
-    if study.count("long") != 1 or not 4 <= study.count("short") <= 5:
-        errors.append(f"Study needs 1 long + 4-5 Shorts a week, plan has {study}")
-    cur = config.load_curriculum()
-    ids = set()
-    for track in cur["rotation"]:
-        for t in cur["tracks"][track]:
-            if t["id"] in ids:
-                errors.append(f"curriculum: duplicate topic id {t['id']}")
-            ids.add(t["id"])
-            if not 4 <= len(t.get("shorts", [])) <= 5:
-                errors.append(f"curriculum: {t['id']} needs 4-5 Shorts sub-concepts")
-    for track in cur["rotation"]:
-        for t in cur["tracks"][track]:
-            for p in t.get("prerequisites", []):
-                if p not in ids:
-                    errors.append(f"curriculum: {t['id']} needs unknown prerequisite {p}")
-    _ = schemas
+    if study.count("long") != 1 or study.count("short") != 4:
+        errors.append(f"Study needs 1 long + exactly 4 Shorts a week, plan has {study}")
+    s_lo, s_hi, _ = retention_guard.limits(channels["study"], "short")
+    if (s_lo, s_hi) != (30.0, 38.0):
+        errors.append(f"study: Shorts must be 30-38 s (have {s_lo}-{s_hi})")
+    long_spec = config.video_spec(channels["study"], "long")
+    if (long_spec["min_seconds"], long_spec["max_seconds"]) != (480, 720):
+        errors.append("study: long-form must be 8-12 min")
+    errors += study_planner.validate(config.load_curriculum())
+    nim = factory["llm"].get("nvidia") or {}
+    for bad in ("temperature", "top_p", "seed"):
+        if bad in nim:
+            errors.append(f"factory.yaml llm.nvidia: Kimi K3 must not receive {bad}")
+    if not int(nim.get("max_completion_tokens", 0) or 0):
+        errors.append("factory.yaml llm.nvidia: max_completion_tokens must be set")
     return errors
 
 
@@ -422,6 +501,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--channels", help="comma list, e.g. english,study")
     ap.add_argument("--limit", type=int, help="only the first N items (by publish time)")
     ap.add_argument("--hours", type=float, help="override the session time budget")
+    ap.add_argument("--gpu-budget-minutes", type=float, dest="gpu_budget_minutes",
+                    help="stop starting new items after this many minutes of the GPU session "
+                         "(default: batch.gpu_budget_minutes); finished items are checkpointed for the next run")
     ap.add_argument("--out", help="working directory (default factory_out/ for dry runs, /tmp/factory_work otherwise)")
     ap.add_argument("--replan", action="store_true", help="ignore the saved plan for this week")
     ap.add_argument("--setup", action="store_true", help="install GPU-session dependencies first (Kaggle)")
@@ -443,12 +525,16 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             renderers = {batch.channels[it["channel"]]["renderer"] for it in pending}
             engines = {batch.channels[it["channel"]]["voice"]["engine"] for it in pending}
+            vis_cfgs = [batch.channels[it["channel"]].get("visuals") or {} for it in pending]
+            need_parallax = any(v.get("default_mode", "parallax_25d") == "parallax_25d" or
+                                "parallax_25d" in (v.get("beat_modes") or {}).values() for v in vis_cfgs if v)
+            need_ai_video = any((v.get("ai_video_hook") or {}).get("enabled") for v in vis_cfgs)
             from . import setup_env
             setup_env.LOG = batch.log
             batch.log(f"setup for {len(pending)} pending item(s): renderers {sorted(renderers)}, voices {sorted(engines)}")
             batch.upload_log()
             setup_env.setup(need_blender="blender" in renderers, need_manim="manim" in renderers,
-                            need_kokoro="kokoro" in engines)
+                            need_kokoro="kokoro" in engines, need_parallax=need_parallax, need_ai_video=need_ai_video)
             batch.log("setup finished")
             batch.upload_log()
         return batch.run()

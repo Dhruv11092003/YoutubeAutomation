@@ -45,6 +45,16 @@ class Checkpoint:
         rec["stages"][stage] = {"done": True, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **data}
         self.save()
 
+    def reset(self, item_id: str, *stages: str) -> None:
+        """Forget stages (and every later stage) so the next attempt redoes them."""
+        rec = self.data["items"].get(item_id)
+        if not rec:
+            return
+        first = min((STAGES.index(s) for s in stages if s in STAGES), default=len(STAGES))
+        for s in STAGES[first:]:
+            rec.get("stages", {}).pop(s, None)
+        self.save()
+
     def fail(self, item_id: str, stage: str, error: str) -> None:
         rec = self.data["items"].setdefault(item_id, {"stages": {}})
         errs = rec.setdefault("errors", [])

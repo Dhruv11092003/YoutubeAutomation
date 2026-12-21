@@ -17,6 +17,8 @@ STUDY_BEATS = ["problem", "naive", "breaks", "intuition", "solution", "tradeoffs
 NODE_KINDS = ["client", "user", "server", "service", "db", "cache", "queue", "lb", "gateway", "box", "cloud"]
 VISUAL_TYPES = ["title", "diagram", "token_bucket", "bars", "bullets", "compare", "code", "array", "plot"]
 STATUSES = ["rendered", "uploading", "scheduled", "published", "uploaded", "failed", "skipped"]
+VISUAL_MODES = ["parallax_25d", "blender_3d", "ai_video_hook"]
+PARTICLES = ["dust", "embers", "fog", "sparks", "snow", "none"]
 
 _STR = {"type": "string", "minLength": 1}
 
@@ -30,6 +32,35 @@ BLENDER_VISUAL = {
         "mood": {"type": "string"},
         "setting": {"type": "string"},
         "props": {"type": "array", "items": {"type": "string"}, "maxItems": 6},
+        "mode": {"enum": VISUAL_MODES},
+        "particles": {"enum": PARTICLES},
+    },
+}
+
+# One 2-3 s sub-shot idea from the scene director (Kimi K3): what the camera sees next.
+SCENE_SHOT = {
+    "type": "object",
+    "required": ["camera", "hero"],
+    "properties": {
+        "camera": {"enum": BLENDER_CAMERAS},
+        "hero": {"enum": BLENDER_HEROES},
+        "mood": {"enum": ["calm", "tense", "wonder", "warm", "dramatic"]},
+        "mode": {"enum": VISUAL_MODES},
+        "particles": {"enum": PARTICLES},
+        "motion": {"enum": ["push_in", "pull_out", "pan_left", "pan_right", "rise", "drift"]},
+        "focus": {"type": "string", "maxLength": 80},
+    },
+}
+
+SCENE_PLAN = {
+    "type": "object",
+    "required": ["beats"],
+    "properties": {
+        "palette": {"enum": ["cool_dusk", "warm_sunset"]},
+        "beats": {"type": "array", "minItems": 1, "maxItems": 12,
+                  "items": {"type": "object", "required": ["shots"],
+                            "properties": {"shots": {"type": "array", "minItems": 1, "maxItems": 6,
+                                                     "items": SCENE_SHOT}}}},
     },
 }
 
@@ -42,6 +73,9 @@ SHORT_SCRIPT = {
         "kind": {"enum": ["short"]},
         "language": {"enum": ["en", "hi"]},
         "topic": {"type": "string"},
+        "keyword": {"type": "string", "minLength": 2, "maxLength": 60},
+        "on_screen_hook_text": {"type": "string", "minLength": 2, "maxLength": 60},
+        "loop_bridge": {"type": "string", "minLength": 2, "maxLength": 300},
         "title": {"type": "string", "minLength": 5, "maxLength": 90},
         "description": {"type": "string", "minLength": 20, "maxLength": 4500},
         "tags": {"type": "array", "items": _STR, "minItems": 3, "maxItems": 20},
@@ -105,6 +139,11 @@ STUDY_TOPIC = {
         "language": {"enum": ["en"]},
         "track": {"type": "string"},
         "topic_id": {"type": "string"},
+        "keyword": {"type": "string", "minLength": 2, "maxLength": 60},
+        "on_screen_hook_text": {"type": "string", "minLength": 2, "maxLength": 60},
+        "cta": {"type": "string", "maxLength": 200},
+        "week": {"type": "integer", "minimum": 1, "maximum": 12},
+        "cycle": {"type": "integer", "minimum": 1},
         "title": {"type": "string", "minLength": 5, "maxLength": 90},
         "description": {"type": "string", "minLength": 20, "maxLength": 4500},
         "tags": {"type": "array", "items": _STR, "minItems": 3, "maxItems": 25},

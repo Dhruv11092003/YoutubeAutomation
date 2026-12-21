@@ -96,27 +96,34 @@ def render(plan: dict[str, Any], blender: Path, log=print) -> list[Path]:
         if proc.returncode != 0:
             raise RuntimeError(f"Blender failed ({proc.returncode}):\n{tail}\n{(proc.stderr or '')[-1500:]}")
         n = sum(len(list((out_dir / f"shot_{i:02d}").glob("f_*.png"))) for i in pending)
-        log(f"[blender] {n} frames in {time.time() - t0:.0f}s ({(time.time() - t0) / max(1, n):.2f}s/frame)")
+        stills = sum(1 for i in pending if (out_dir / f"shot_{i:02d}" / "key.png").exists())
+        log(f"[blender] {n} frames + {stills} keyframe stills in {time.time() - t0:.0f}s")
     return [out_dir / f"shot_{i:02d}" for i in range(len(plan["shots"]))]
+
+
+def encode_dir(d: Path, clip: Path, *, fps: int, step: int, size: tuple[int, int], duration: float,
+               interpolate: str = "blend") -> Path:
+    """One shot's PNG frames -> clip (Lanczos upscale; frames interpolated when frame_step > 1)."""
+    w, h = size
+    vf = [f"scale={w}:{h}:flags=lanczos"]
+    if step > 1:
+        vf.append(f"minterpolate=fps={fps}:mi_mode={interpolate}" if interpolate in ("blend", "mci") else f"fps={fps}")
+    vf += [f"fps={fps}", f"tpad=stop_mode=clone:stop_duration={duration:.3f}", "format=yuv420p"]
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", f"{fps / max(1, step)}", "-pattern_type", "glob",
+                    "-i", str(d / "f_*.png"), "-vf", ",".join(vf), "-t", f"{duration:.3f}",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", str(clip)], check=True)
+    return clip
 
 
 def encode_shots(plan: dict[str, Any], shot_dirs: list[Path], out: Path, interpolate: str = "blend") -> Path:
     """Frames -> one silent 1080x1920@fps clip (upscaled with Lanczos, interpolated when frame_step > 1)."""
     fps, step = plan["fps"], max(1, int(plan["frame_step"]))
-    w, h = plan["width"], plan["height"]
     parts = []
     for i, d in enumerate(shot_dirs):
         shot = plan["shots"][i]
         dur = (shot["frame_end"] - shot["frame_start"] + 1) / fps
-        clip = d / "clip.mp4"
-        vf = [f"scale={w}:{h}:flags=lanczos"]
-        if step > 1:
-            vf.append(f"minterpolate=fps={fps}:mi_mode={interpolate}" if interpolate in ("blend", "mci") else f"fps={fps}")
-        vf += [f"fps={fps}", "format=yuv420p"]
-        subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", f"{fps / step}", "-pattern_type", "glob",
-                        "-i", str(d / "f_*.png"), "-vf", ",".join(vf), "-t", f"{dur:.3f}",
-                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", str(clip)], check=True)
-        parts.append(clip)
+        parts.append(encode_dir(d, d / "clip.mp4", fps=fps, step=step, size=(plan["width"], plan["height"]),
+                                duration=dur, interpolate=interpolate))
     concat = out.with_suffix(".txt")
     concat.write_text("".join(f"file '{p}'\n" for p in parts), encoding="utf-8")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(concat),
