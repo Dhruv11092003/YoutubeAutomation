@@ -167,16 +167,21 @@ jobs:
               echo "::warning::Could not read the Kaggle status for ${QUEUE_WAIT_SECONDS}s; leaving the run as it is: https://www.kaggle.com/code/$slug"
               exit 0
             fi
-            if [ "$st" != "QUEUED" ]; then
-              echo "Kaggle run started on try $i (${st:-unknown}): https://www.kaggle.com/code/$slug" | tee -a "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            if [ "$i" -lt "$QUEUE_TRIES" ]; then
-              echo "Still queued after ${QUEUE_WAIT_SECONDS}s; cancelling and pushing again ($((i + 1))/$QUEUE_TRIES)."
-              drop_queued
-            fi
+            case "$st" in
+              RUNNING|COMPLETE)
+                echo "Kaggle run started on try $i ($st): https://www.kaggle.com/code/$slug" | tee -a "$GITHUB_STEP_SUMMARY"
+                exit 0;;
+              QUEUED)
+                if [ "$i" -lt "$QUEUE_TRIES" ]; then
+                  echo "Still queued after ${QUEUE_WAIT_SECONDS}s; cancelling and pushing again ($((i + 1))/$QUEUE_TRIES)."
+                  drop_queued
+                fi;;
+              *)
+                # cancelled or failed before it ran (CANCEL_REQUESTED, CANCEL_ACKNOWLEDGED, ERROR): just push again
+                echo "::warning::Kaggle ended the run as $st before it started (try $i/$QUEUE_TRIES).";;
+            esac
           done
-          echo "Kaggle kept the run queued after $QUEUE_TRIES tries; it stays queued and the daily watchdog replaces it tomorrow: https://www.kaggle.com/code/$slug" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Kaggle did not start the run in $QUEUE_TRIES tries (last state: ${st:-unknown}); the daily watchdog tries again tomorrow: https://www.kaggle.com/code/$slug" | tee -a "$GITHUB_STEP_SUMMARY"
   status:
     # Read-only: the Kaggle run's state and the end of its log (about 1 minute).
     if: github.event_name == 'workflow_dispatch' && inputs.action == 'status'

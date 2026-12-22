@@ -690,6 +690,7 @@ class TestSecretsKernelWorkflows(unittest.TestCase):
         self.assertIn('QUEUE_TRIES: "5"', text)
         self.assertIn('if [ "$(state)" = "QUEUED" ]; then', push)
         self.assertEqual(push.count("kaggle kernels delete"), 1)
+        self.assertIn("RUNNING|COMPLETE)", push)            # only a run that really started ends the retries
 
     def test_factory_workflows_are_gated_and_light(self):
         for name in ("weekly_kaggle_trigger.yml", "daily_youtube_publisher.yml"):
