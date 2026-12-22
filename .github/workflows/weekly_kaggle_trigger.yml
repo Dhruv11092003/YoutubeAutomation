@@ -123,6 +123,9 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
           umask 077
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::warning::HF_TOKEN is not set: the Hindi voice (ai4bharat/indic-parler-tts, a gated Hugging Face model) cannot download, so every Hindi Short fails at audio. Add a Hugging Face read token as the HF_TOKEN secret after accepting the model's terms on its page."
+          fi
           python kaggle_kernel/build_kernel.py --owner "$KAGGLE_USERNAME" --out build/kernel --write-secrets-dataset build/secrets_dataset
           slug=$(python -c "import yaml; print(yaml.safe_load(open('config/factory.yaml'))['kaggle']['secrets_dataset_slug'])")
           if kaggle datasets status "$KAGGLE_USERNAME/$slug" >/dev/null 2>&1; then
