@@ -57,8 +57,8 @@ jobs:
       KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
       RUNNER_ARGS: ${{ inputs.runner_args || '--setup' }}
       ACTION: ${{ inputs.action }}
-      # cpu_test: 3 real Shorts (2 Hindi, 1 English) for a far-off week, in their own notebook; nothing is scheduled
-      CPU_TEST_SLUG: content-factory-cpu-test
+      # cpu_test: 3 real Shorts (2 Hindi, 1 English) for a far-off week, in their own notebook per test week
+      # (a notebook runs one session at a time); nothing is scheduled
       CPU_TEST_ARGS: ${{ inputs.runner_args != '--setup' && inputs.runner_args || '--setup --cpu --timing-test --week 2030-W01 --channels english,hindi --limit 3 --hours 6' }}
       # Kaggle notebook secrets do not reach runs pushed from here (kaggle-cli #582), so by default the keys go in a
       # private dataset attached only to this private kernel. FACTORY_SECRETS_DATASET='false' turns that off.
@@ -135,7 +135,8 @@ jobs:
         if: steps.watch.outputs.go == 'true'
         run: |
           if [ "$ACTION" = "cpu_test" ]; then
-            python kaggle_kernel/build_kernel.py --owner "$KAGGLE_USERNAME" --out build/kernel --cpu --slug "$CPU_TEST_SLUG" --args="$CPU_TEST_ARGS" $SECRETS_DATASET
+            wk=$(echo "$CPU_TEST_ARGS" | grep -oE '[0-9]{4}-W[0-9]{2}' | head -1 | tr 'W' 'w')
+            python kaggle_kernel/build_kernel.py --owner "$KAGGLE_USERNAME" --out build/kernel --cpu --slug "content-factory-cpu-test-${wk:-x}" --args="$CPU_TEST_ARGS" $SECRETS_DATASET
             exit 0
           fi
           python kaggle_kernel/build_kernel.py --owner "$KAGGLE_USERNAME" --out build/kernel --args="$RUNNER_ARGS" $SECRETS_DATASET
@@ -239,11 +240,9 @@ jobs:
       - name: Status and log tail
         run: |
           case "$KAGGLE_KEY" in KGAT_*) export KAGGLE_API_TOKEN="$KAGGLE_KEY";; esac
-          for k in content-factory-cpu content-factory-cpu-test; do
-            echo "--- $k: $(kaggle kernels status "$KAGGLE_USERNAME/$k" 2>&1 | tail -1)"
-            if kaggle kernels status "$KAGGLE_USERNAME/$k" 2>/dev/null | grep -q RUNNING; then
-              timeout 25 kaggle kernels logs "$KAGGLE_USERNAME/$k" 2>&1 | tail -40 || true
-            fi
+          # the CPU fallback notebook and any CPU timing-test notebooks
+          for ref in $(kaggle kernels list --mine --page-size 50 --csv 2>/dev/null | cut -d, -f1 | grep "/content-factory-cpu" || true); do
+            echo "--- $ref: $(kaggle kernels status "$ref" 2>&1 | tail -1)"
           done
           slug="$KAGGLE_USERNAME/content-factory-weekly"
           echo "--- content-factory-weekly (GPU)"
