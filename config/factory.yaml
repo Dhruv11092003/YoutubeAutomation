@@ -72,6 +72,7 @@ llm:
     # all retries of one call together; then Gemini etc. take over and NVIDIA rests for cooldown_seconds
     call_budget_seconds: 600
     cooldown_seconds: 900
+    max_slow_calls: 2            # two slow calls in a row: NVIDIA is off for the rest of the session
   # Models are discovered from each provider's model list at run time (free lineups change
   # monthly) and ranked by these substrings, best first.
   gemini_prefer: [gemini-3-pro, gemini-2.5-pro, gemini-3-flash, gemini-2.5-flash]

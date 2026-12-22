@@ -808,6 +808,16 @@ class TestFactoryV2(unittest.TestCase):
             "status_code": 200, "headers": {}, "json": lambda self: ok[1]})()})()
         self.assertEqual(llm.extract_json(nim.complete("s", "p", 0.5)), {"ok": 1})   # back after the rest
         self.assertEqual(len(calls), n)
+        self.assertEqual(nim.slow_calls, 0)                    # an answer resets the count
+        # two slow calls in a row: off for the rest of the session
+        nim.http = type("S", (), {"post": lambda self, url, json=None, **kw: type("R", (), {
+            "status_code": 504, "headers": {}, "json": lambda self: {}})()})()
+        nim.limiter.wait = lambda: now.__setitem__(0, now[0] + 280)
+        for _ in range(2):
+            now[0] = max(now[0], nim.rest_until) + 1
+            with self.assertRaises(llm.LLMUnavailable):
+                nim.complete("s", "p", 0.5)
+        self.assertIn("2 calls in a row", nim.down)
 
     def test_rate_limiter_keeps_40_per_minute(self):
         now = [0.0]

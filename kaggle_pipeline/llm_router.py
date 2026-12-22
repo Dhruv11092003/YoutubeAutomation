@@ -225,6 +225,8 @@ class NvidiaNIM(Provider):
         # both model ids), then the router moves on; after such a failure the provider rests cooldown_seconds.
         self.call_budget = float(cfg.get("call_budget_seconds", 600))
         self.cooldown = float(cfg.get("cooldown_seconds", 900))
+        self.max_slow = int(cfg.get("max_slow_calls", 2))   # this many slow calls in a row: off for the session
+        self.slow_calls = 0
         self.clock: Callable[[], float] = time.monotonic
         self.rest_until = 0.0
         self.limiter = RateLimiter(int(cfg.get("requests_per_minute", 40)), sleep=sleep)
@@ -256,7 +258,10 @@ class NvidiaNIM(Provider):
             body = self.body(model, system + "\nReply with one valid JSON object only.", prompt)
             for attempt in range(self.retries + 1):
                 if self.clock() - start > self.call_budget:
+                    self.slow_calls += 1
                     self.rest_until = self.clock() + self.cooldown
+                    if self.slow_calls >= self.max_slow:
+                        self.down = f"{self.slow_calls} calls in a row got no answer within {self.call_budget:.0f}s"
                     raise LLMUnavailable(f"nvidia: no answer within {self.call_budget:.0f}s ({last})")
                 self.limiter.wait()
                 try:
@@ -286,6 +291,7 @@ class NvidiaNIM(Provider):
                 text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
                 if text:
                     print(f"[llm] ok provider=nvidia model={model}")
+                    self.slow_calls = 0
                     return text
                 # Reasoning used the whole budget: retry once with more room.
                 last = f"{model}: empty answer ({choice.get('finish_reason', '?')})"
