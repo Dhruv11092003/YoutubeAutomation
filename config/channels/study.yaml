@@ -71,8 +71,12 @@ music:
   bgm_gain_db: -26
 
 youtube:
+  # https://www.youtube.com/channel/UCxZKABETk0hY3-2LGvrtkpA : the publisher refuses a token for any other channel
+  channel_id: UCxZKABETk0hY3-2LGvrtkpA
   token_secret: YOUTUBE_UPLOAD_TOKEN_JSON_STUDY
   refresh_token_secret: YOUTUBE_REFRESH_TOKEN_STUDY
+  # never borrow the older pipeline's YOUTUBE_REFRESH_TOKEN (it belongs to another channel)
+  shared_token_fallback: false
   category_id: "27"
   default_language: en
   privacy: private

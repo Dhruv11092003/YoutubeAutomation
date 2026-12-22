@@ -497,6 +497,36 @@ class TestDryRunBatch(unittest.TestCase):
             self.assertEqual(int(after["study"].get("attempts", 0)), 0)
 
 
+    def test_study_token_must_be_its_own_channel(self):
+        """Study never borrows YOUTUBE_REFRESH_TOKEN, and a token for another channel is refused."""
+        from publisher import youtube_publisher as yp
+        ch = config.load_channels()
+        self.assertEqual(ch["study"]["youtube"]["channel_id"], "UCxZKABETk0hY3-2LGvrtkpA")
+        env = {"YOUTUBE_REFRESH_TOKEN": "shared-token", "YOUTUBE_CLIENT_SECRET": "{}"}
+        with mock.patch.dict(os.environ, env, clear=False):
+            for k in ("YOUTUBE_UPLOAD_TOKEN_JSON_STUDY", "YOUTUBE_REFRESH_TOKEN_STUDY"):
+                os.environ.pop(k, None)
+            with self.assertRaises((yp.oauth.AuthError, yp.secret_store.MissingSecret)):
+                yp.youtube_session(ch["study"])
+
+        def fake(ids=None, error=False):
+            class S:
+                def request(self, method, url, **kw):
+                    if error:
+                        raise yp.requests.HTTPError("403 insufficientPermissions")
+                    resp = mock.Mock(status_code=200)
+                    resp.json.return_value = {"items": [{"id": i} for i in ids]}
+                    return resp
+            return S()
+
+        yp.verify_channel(fake(["UCxZKABETk0hY3-2LGvrtkpA"]), ch["study"])       # the right channel
+        with self.assertRaises(yp.oauth.AuthError):
+            yp.verify_channel(fake(["UCsomeOtherChannel"]), ch["study"])        # wrong channel picked
+        with self.assertRaises(yp.oauth.AuthError):
+            yp.verify_channel(fake(error=True), ch["study"])                    # can't tell: don't upload
+        yp.verify_channel(fake(error=True), ch["english"])                      # no channel_id: no check
+
+
 class TestHandOverToDailyShort(unittest.TestCase):
     """The older Daily Short pipeline makes only what the factory has not scheduled, and never the same time."""
 

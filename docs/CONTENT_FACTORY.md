@@ -171,7 +171,7 @@ Set per channel in `visuals:` (`default_mode`, `beat_modes`) and per shot by the
 ### 6.5 Go-live
 1. Merging factory changes to `main` (or Saturday's trigger) starts the batch for next Monday–Sunday. A run already queued or running on Kaggle is left alone unless you run the trigger by hand with **force** ticked.
 2. Each day at 05:47 UTC the publisher schedules the next 48 h on YouTube (`use_publish_at: true`: private until the exact `publish_at`; English and Study at the US peak, Hindi at the IST peak). Set `use_publish_at: false` to keep uploads private for review.
-3. The Study channel's videos wait on Drive until `YOUTUBE_UPLOAD_TOKEN_JSON_STUDY` exists.
+3. The Study channel's videos wait on Drive until `YOUTUBE_UPLOAD_TOKEN_JSON_STUDY` exists. The Study channel is `UCxZKABETk0hY3-2LGvrtkpA` (`youtube.channel_id` in `config/channels/study.yaml`): the publisher checks that the token signs in to exactly that channel and otherwise skips Study for the run, and Study never falls back to the older `YOUTUBE_REFRESH_TOKEN`.
 
 ## 7. Dry run (no GPU, no LLM, no uploads)
 

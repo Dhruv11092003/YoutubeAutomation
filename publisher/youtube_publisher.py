@@ -53,13 +53,33 @@ def youtube_session(channel: dict[str, Any]) -> oauth.GoogleSession:
     token = secret_store.get(yt.get("token_secret", "")) if yt.get("token_secret") else None
     if not token and yt.get("refresh_token_secret"):
         token = secret_store.get(yt["refresh_token_secret"])
-    if not token:
+    if not token and yt.get("shared_token_fallback", True):
+        # the older pipeline's single token; never for a channel that must not borrow another channel's token
         token = secret_store.get("YOUTUBE_REFRESH_TOKEN")
     if not token:
         raise oauth.AuthError(f"no YouTube credential for {channel['name']}: set {yt.get('token_secret')} "
                               f"or {yt.get('refresh_token_secret')} (+ YOUTUBE_CLIENT_SECRET)")
     creds = oauth.parse_credentials(token, secret_store.get("YOUTUBE_CLIENT_SECRET"))
     return oauth.GoogleSession(creds, SCOPES)
+
+
+def verify_channel(s: Any, channel: dict[str, Any]) -> None:
+    """When youtube.channel_id is set, refuse a token that signs in to any other channel.
+
+    Picking the wrong channel on the Google sign-in screen would otherwise put this channel's
+    videos on another one. Costs 1 quota unit per run."""
+    want = (channel.get("youtube") or {}).get("channel_id")
+    if not want:
+        return
+    try:
+        r = s.request("GET", f"{YT_API}/channels", params={"part": "id", "mine": "true"})
+        ids = [c.get("id") for c in (r.json() or {}).get("items", [])]
+    except requests.HTTPError as exc:
+        raise oauth.AuthError(f"could not confirm which channel the {channel['name']} token uploads to: "
+                              f"{str(exc)[:160]}") from exc
+    if want not in ids:
+        raise oauth.AuthError(f"the {channel['name']} token signs in to {', '.join(ids) or 'no channel'}, not {want}; "
+                              f"mint it again and pick the right channel")
 
 
 def video_body(item: dict[str, Any], channel: dict[str, Any], now: datetime) -> dict[str, Any]:
@@ -151,7 +171,9 @@ class Publisher:
 
     def session(self, channel: str) -> oauth.GoogleSession:
         if channel not in self.sessions:
-            self.sessions[channel] = youtube_session(self.channels[channel])
+            s = youtube_session(self.channels[channel])
+            verify_channel(s, self.channels[channel])
+            self.sessions[channel] = s
         return self.sessions[channel]
 
     def channel_ready(self, channel: str) -> bool:
