@@ -27,7 +27,7 @@ on:
       action:
         description: "push = start a Kaggle run; watchdog = push only if the coming week is unfinished and nothing is queued; status = print status and log tail"
         type: choice
-        options: [push, watchdog, status]
+        options: [push, watchdog, status, probe]
         default: push
       runner_args:
         description: "Arguments for kaggle_pipeline.runner inside the kernel"
@@ -44,7 +44,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   push-kernel:
-    if: vars.FACTORY_ENABLED != 'false' && inputs.action != 'status'
+    if: vars.FACTORY_ENABLED != 'false' && inputs.action != 'status' && inputs.action != 'probe'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
@@ -171,3 +171,29 @@ jobs:
             [ -f "$f" ] || continue
             python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(''.join(x.get('data','') for x in d)[-20000:])" "$f" || tail -c 20000 "$f"
           done
+  probe:
+    # temporary: delete the notebook while its run is only QUEUED (drops the queued session)
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'probe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q kaggle six
+      - name: Delete only if queued
+        run: |
+          case "$KAGGLE_KEY" in KGAT_*) export KAGGLE_API_TOKEN="$KAGGLE_KEY";; esac
+          slug="$KAGGLE_USERNAME/content-factory-weekly"
+          st=$(kaggle kernels status "$slug" 2>&1 || true); echo "before: $st"
+          if echo "$st" | grep -q "KernelWorkerStatus.QUEUED"; then
+            kaggle kernels delete "$slug" -y 2>&1 || true
+            sleep 15
+            echo "after: $(kaggle kernels status "$slug" 2>&1 || true)"
+            echo "quota:"; kaggle quota || true
+          else
+            echo "not queued; nothing deleted"
+          fi
