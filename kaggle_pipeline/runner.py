@@ -46,6 +46,10 @@ class Batch:
         self.dry = args.dry_run
         self.factory = config.load_factory()
         self.channels = config.load_channels()
+        self.cpu = bool(getattr(args, "cpu", False))
+        self.timing_test = bool(getattr(args, "timing_test", False))
+        if self.cpu:   # no GPU in this session: lighter visuals (factory.yaml kaggle.cpu_fallback)
+            self.channels = config.cpu_channels(self.channels, self.factory)
         self.curriculum = config.load_curriculum()
         self.week = args.week or mf.target_week()
         self.out = Path(args.out or ("factory_out" if self.dry else "/tmp/factory_work")).resolve()
@@ -54,7 +58,9 @@ class Batch:
         self.storage = drive_sync.LocalDrive(self.out / "drive") if self.dry else drive_sync.DriveSync.from_secrets(self.factory)
         hours = float(args.hours or self.factory["batch"]["time_budget_hours"])
         gpu_minutes = getattr(args, "gpu_budget_minutes", None) or self.factory["batch"].get("gpu_budget_minutes")
-        if gpu_minutes:
+        if self.cpu:   # CPU sessions have no GPU quota, only Kaggle's 12 h session limit
+            hours = float(args.hours or config.cpu_profile(self.factory).get("time_budget_hours", 11))
+        elif gpu_minutes:
             hours = min(hours, float(gpu_minutes) / 60.0)
         self.guard = checkpoint.TimeGuard(hours)
         remote = self.storage.read_json(drive_sync.state_folder(self.week), "progress.json")
@@ -315,6 +321,14 @@ class Batch:
 
     def stage_upload(self, item: dict[str, Any], ch: dict[str, Any], script: dict[str, Any], timing: dict[str, Any],
                      final: Path | None, thumb: Path | None) -> dict[str, Any]:
+        if self.timing_test:
+            # a measurement run: keep the video for review, but schedule nothing (no manifest, no topic history)
+            folder = f"tests/{self.week}/{item['channel']}"
+            file_id = self.storage.upload(final, folder) if final else None
+            if thumb:
+                self.storage.upload(thumb, folder)
+            self.ckpt.mark(item["id"], "upload", drive_file_id=file_id)
+            return {"publish_at": "(timing test: not scheduled)", "title": str(script.get("title", ""))}
         folder = drive_sync.week_folder(self.week, item["channel"])
         file_id = self.storage.upload(final, folder) if final else None
         thumb_id = self.storage.upload(thumb, folder) if thumb else None
@@ -371,15 +385,18 @@ class Batch:
             from .manim_renderer import estimate_seconds
             vis = estimate_seconds({"duration": dur}, item["kind"])
         comp = EST["compose_long"] if item["kind"] == "long" else EST["compose_short"]
-        return EST["script"] + tts + vis + comp + EST["upload"]
+        scale = float(config.cpu_profile(self.factory).get("estimate_scale", 3.0)) if self.cpu else 1.0
+        return EST["script"] + (tts + vis + comp) * scale + EST["upload"]
 
     def run(self) -> int:
         items = self.plan()
         if self.args.limit:
             items = items[: self.args.limit]
         total_est = sum(self.estimate(it, self.channels[it["channel"]]) for it in items)
-        self.log(f"week {self.week}: {len(items)} items, estimated {total_est / 3600:.1f} GPU-session hours "
-                 f"(budget {self.guard.budget / 3600:.1f} h){' [DRY RUN]' if self.dry else ''}")
+        device = "CPU" if self.cpu else "GPU"
+        self.log(f"week {self.week}: {len(items)} items, estimated {total_est / 3600:.1f} {device}-session hours "
+                 f"(budget {self.guard.budget / 3600:.1f} h){' [DRY RUN]' if self.dry else ''}"
+                 f"{' [TIMING TEST: nothing is scheduled]' if self.timing_test else ''}")
         failures = 0
         for item in items:
             ch = self.channels[item["channel"]]
@@ -397,18 +414,33 @@ class Batch:
             d = self.item_dir(item)
             self.log(f"{item['id']}: start ({item['channel']} {item['kind']}, est {est / 60:.0f} min)")
             stage = "script"
+            secs: dict[str, float] = {}
+            t_item = t_stage = time.time()
+
+            def lap(name: str) -> None:
+                nonlocal t_stage
+                now = time.time()
+                secs[name] = round(now - t_stage, 1)
+                t_stage = now
             try:
                 script = self.stage_script(item, ch, d)
+                lap("script")
                 stage = "audio"
                 timing = self.stage_audio(item, ch, script, d)
+                lap("audio")
                 stage = "visuals"
                 visual = self.stage_visuals(item, ch, script, timing, d)
+                lap("visuals")
                 stage = "composite"
                 final, thumb = self.stage_composite(item, ch, script, timing, visual, d)
+                lap("composite")
                 stage = "upload"
                 entry = self.stage_upload(item, ch, script, timing, final, thumb)
+                lap("upload")
+                self.log(f"{item['id']}: done in {(time.time() - t_item) / 60:.1f} min on {device} ("
+                         + ", ".join(f"{k} {v:.0f}s" for k, v in secs.items()) + ")")
                 self.report.append({"id": item["id"], "status": "ok", "publish_at": entry["publish_at"],
-                                    "duration": timing["duration"], "title": entry["title"]})
+                                    "duration": timing["duration"], "title": entry["title"], "seconds": secs})
                 if not self.dry and not self.factory["batch"].get("keep_frames"):
                     shutil.rmtree(d, ignore_errors=True)
             except Exception as exc:
@@ -434,6 +466,7 @@ class Batch:
                    "elapsed_minutes": round(self.guard.elapsed() / 60, 1), "failures": failures,
                    "complete": not pending, "pending": len(pending),
                    "plan_version": int(self.factory["quality"].get("plan_version", 1)),
+                   "device": "cpu" if self.cpu else "gpu", "timing_test": self.timing_test,
                    "manifest_errors": errors, "items": self.report}
         (self.work / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
         self.storage.upload_json(summary, drive_sync.state_folder(self.week), "summary.json", self.work)
@@ -521,6 +554,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", help="working directory (default factory_out/ for dry runs, /tmp/factory_work otherwise)")
     ap.add_argument("--replan", action="store_true", help="ignore the saved plan for this week")
     ap.add_argument("--setup", action="store_true", help="install GPU-session dependencies first (Kaggle)")
+    ap.add_argument("--cpu", action="store_true", help="no GPU in this session: lighter visuals from "
+                                                        "factory.yaml kaggle.cpu_fallback, CPU time budget")
+    ap.add_argument("--timing-test", action="store_true", dest="timing_test",
+                    help="make real videos to measure stage times, but schedule nothing: no manifest or topic "
+                         "history; videos go to Drive tests/<week>/<channel>")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args(argv)
     errors = validate_configs()

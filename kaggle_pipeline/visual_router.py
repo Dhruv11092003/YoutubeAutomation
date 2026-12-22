@@ -60,6 +60,9 @@ def mode_for(role: str, idea: dict[str, Any], beat_visual: dict[str, Any], vis_c
         or vis_cfg.get("default_mode", "parallax_25d")
     if mode not in MODES:
         mode = "parallax_25d"
+    allowed = vis_cfg.get("allowed_modes")
+    if allowed and mode not in allowed:          # e.g. a CPU session allows only parallax_25d
+        mode = "parallax_25d" if "parallax_25d" in allowed else allowed[0]
     if mode == "ai_video_hook":
         hook = vis_cfg.get("ai_video_hook") or {}
         if not hook.get("enabled") or start >= float(hook.get("max_seconds", 4)):

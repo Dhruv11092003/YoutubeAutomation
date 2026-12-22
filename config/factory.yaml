@@ -23,6 +23,17 @@ kaggle:
   # Private Kaggle dataset that carries secrets when notebook secrets aren't attached
   # (secrets attached in the Kaggle editor do not travel with `kaggle kernels push`).
   secrets_dataset_slug: content-factory-secrets
+  # When Kaggle gives no T4 after the trigger's 5 tries, the week runs in a separate CPU-only notebook
+  # (no GPU queue). Scripts still come from the APIs; voices, captions and Blender run on the CPU with
+  # lighter visuals: 2.5D parallax only (no animated Cycles shots) and fewer samples for the still frames.
+  cpu_fallback:
+    enabled: true
+    kernel_slug: content-factory-cpu
+    kernel_title: Content Factory CPU
+    time_budget_hours: 11        # Kaggle CPU sessions stop at 12 h; unfinished items resume next run
+    estimate_scale: 3.0          # CPU time / T4 time per item (refined by the CPU timing test)
+    blender: {samples: 8}
+    visuals: {allowed_modes: [parallax_25d], still_samples: 16, still_scale: 0.6}
 
 batch:
   # Weekly batch makes content for the week that starts on the next Monday.

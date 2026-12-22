@@ -51,6 +51,27 @@ def load_curriculum(root: Path | None = None) -> dict[str, Any]:
     return _load(root / "config" / "study_curriculum.yaml")
 
 
+def cpu_profile(factory: dict[str, Any]) -> dict[str, Any]:
+    """factory.yaml kaggle.cpu_fallback: what a run without a GPU changes."""
+    return dict((factory.get("kaggle") or {}).get("cpu_fallback") or {})
+
+
+def cpu_channels(channels: dict[str, dict[str, Any]], factory: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Channel configs for a CPU-only session: the cpu_fallback blender/visuals keys replace the channel's own
+    (e.g. no animated Cycles shots, fewer samples) and the AI video hook is off. Manim channels are unchanged."""
+    prof = cpu_profile(factory)
+    out = copy.deepcopy(channels)
+    for ch in out.values():
+        if ch.get("renderer") != "blender":
+            continue
+        for section in ("blender", "visuals"):
+            ch.setdefault(section, {}).update(copy.deepcopy(prof.get(section) or {}))
+        hook = ch["visuals"].get("ai_video_hook")
+        if isinstance(hook, dict):
+            hook["enabled"] = False
+    return out
+
+
 def video_spec(channel: dict[str, Any], kind: str) -> dict[str, Any]:
     """Width/height/fps/duration bounds for one kind (study has per-kind specs)."""
     video = channel["video"]

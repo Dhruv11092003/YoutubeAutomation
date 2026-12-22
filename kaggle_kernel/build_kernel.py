@@ -71,34 +71,43 @@ def bundle() -> bytes:
     return buf.getvalue()
 
 
-def metadata(owner: str, factory: dict, secrets_dataset: bool) -> dict:
+def metadata(owner: str, factory: dict, secrets_dataset: bool, cpu: bool = False, slug: str | None = None) -> dict:
+    """The GPU notebook, or with cpu=True the separate CPU-only notebook of kaggle.cpu_fallback."""
     k = factory["kaggle"]
+    cpu_k = k.get("cpu_fallback") or {}
+    slug = slug or (cpu_k.get("kernel_slug", "content-factory-cpu") if cpu else k["kernel_slug"])
+    title = (cpu_k.get("kernel_title", "Content Factory CPU") if cpu else k["kernel_title"])
+    if slug not in (k["kernel_slug"], cpu_k.get("kernel_slug")):
+        title = slug.replace("-", " ").title()   # Kaggle derives the slug from the title
     meta = {
-        "id": f"{owner}/{k['kernel_slug']}",
-        "title": k["kernel_title"],
+        "id": f"{owner}/{slug}",
+        "title": title,
         "code_file": "factory_kernel.py",
         "language": "python",
         "kernel_type": "script",
         "is_private": True,
-        "enable_gpu": bool(k.get("enable_gpu", True)),
+        "enable_gpu": False if cpu else bool(k.get("enable_gpu", True)),
         "enable_internet": bool(k.get("enable_internet", True)),
         "dataset_sources": [f"{owner}/{k['secrets_dataset_slug']}"] if secrets_dataset else [],
         "competition_sources": [],
         "kernel_sources": [],
         "model_sources": [],
     }
-    if k.get("machine_shape"):
+    if k.get("machine_shape") and not cpu:
         meta["machine_shape"] = k["machine_shape"]
     return meta
 
 
-def build(owner: str, out: Path, args: list[str], secrets_dataset: bool) -> Path:
+def build(owner: str, out: Path, args: list[str], secrets_dataset: bool, cpu: bool = False,
+          slug: str | None = None) -> Path:
     from kaggle_pipeline import __version__
     factory = yaml.safe_load((ROOT / "config" / "factory.yaml").read_text(encoding="utf-8"))
     out.mkdir(parents=True, exist_ok=True)
+    if cpu and "--cpu" not in args:
+        args = [*args, "--cpu"]
     code = KERNEL_TEMPLATE.format(version=__version__, bundle=base64.b64encode(bundle()).decode(), args=args)
     (out / "factory_kernel.py").write_text(code, encoding="utf-8")
-    (out / "kernel-metadata.json").write_text(json.dumps(metadata(owner, factory, secrets_dataset), indent=2),
+    (out / "kernel-metadata.json").write_text(json.dumps(metadata(owner, factory, secrets_dataset, cpu, slug), indent=2),
                                               encoding="utf-8")
     return out
 
@@ -128,12 +137,14 @@ def main() -> int:
     ap.add_argument("--out", default=str(ROOT / "build" / "kernel"))
     ap.add_argument("--args", default="--setup", help="arguments for kaggle_pipeline.runner inside the kernel")
     ap.add_argument("--secrets-dataset", action="store_true", help="attach the private secrets dataset")
+    ap.add_argument("--cpu", action="store_true", help="the CPU-only notebook (kaggle.cpu_fallback); adds --cpu to the runner")
+    ap.add_argument("--slug", help="override the notebook slug (e.g. a separate timing-test notebook)")
     ap.add_argument("--write-secrets-dataset", help="also stage the private secrets dataset into this folder")
     a = ap.parse_args()
     if not a.owner:
         raise SystemExit("--owner or KAGGLE_USERNAME is required")
     sys.path.insert(0, str(ROOT))
-    out = build(a.owner, Path(a.out), a.args.split(), a.secrets_dataset)
+    out = build(a.owner, Path(a.out), a.args.split(), a.secrets_dataset, a.cpu, a.slug)
     size = (out / "factory_kernel.py").stat().st_size
     print(f"kernel written to {out} ({size / 1024:.0f} KiB)")
     if a.write_secrets_dataset:
