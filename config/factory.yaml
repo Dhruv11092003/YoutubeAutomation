@@ -72,7 +72,7 @@ llm:
 quality:
   # Bump when the plan's shape changes: a saved plan with another version is re-planned
   # for every item that hasn't started (finished items are kept).
-  plan_version: 2
+  plan_version: 3
   # Retention score (0-10) from script_engine.score_retention; below this the script is revised.
   min_retention_score: 7.0
   revise_rounds: 2
