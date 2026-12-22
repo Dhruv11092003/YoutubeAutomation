@@ -108,10 +108,17 @@ class Batch:
             return saved
         items = self.fresh_plan()
         if saved and not self.args.replan:
-            # Plan shape changed (new durations, 4 study Shorts...): keep items that already
-            # started, re-plan the rest.
-            started = {i["id"]: i for i in saved if self.ckpt.data["items"].get(i["id"], {}).get("stages")}
-            items = [started.get(it["id"], it) for it in items]
+            # Plan shape changed (new durations, 2 Shorts a day...): keep items that already
+            # started, re-plan the rest. Match by slot, not id: adding a slot renumbers the ids.
+            def slot(i: dict[str, Any]) -> tuple:
+                return i["channel"], i["kind"], mf.parse_iso(i["publish_at"])
+            started = {slot(i): i for i in saved if self.ckpt.data["items"].get(i["id"], {}).get("stages")}
+            items = [started.get(slot(it), it) for it in items]
+            kept = {id(i) for i in started.values()}
+            taken = {i["id"] for i in items if id(i) in kept}
+            for it in items:
+                while id(it) not in kept and it["id"] in taken:   # a kept item still holds this id
+                    it["id"] += "-r"
             self.log(f"plan v{self.ckpt.data.get('plan_version', 1)} -> v{version}: re-planned "
                      f"{len(items) - len(started)} item(s), kept {len(started)} started")
         self.ckpt.data["plan"] = items
@@ -470,8 +477,8 @@ def validate_configs() -> list[str]:
             if (lo, hi) != (28.0, 40.0) or hard > 42:
                 errors.append(f"{name}: Shorts must be 28-40 s with a hard cap of at most 42 s (have {lo}-{hi}/{hard})")
     per_week = {n: len(mf.plan_slots(c, mf.target_week())) for n, c in channels.items()}
-    if per_week.get("english") != 7 or per_week.get("hindi") != 7:
-        errors.append(f"English and Hindi need 7 Shorts a week, plan has {per_week}")
+    if per_week.get("english") != 14 or per_week.get("hindi") != 14:
+        errors.append(f"English and Hindi need 14 Shorts a week (2 a day), plan has {per_week}")
     study = [s["kind"] for s in mf.plan_slots(channels["study"], mf.target_week())]
     if study.count("long") != 1 or study.count("short") != 4:
         errors.append(f"Study needs 1 long + exactly 4 Shorts a week, plan has {study}")

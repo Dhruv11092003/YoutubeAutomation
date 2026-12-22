@@ -44,17 +44,19 @@ class TestConfigAndSchedule(unittest.TestCase):
         en = mf.plan_slots(self.ch["english"], "2027-W02")
         hi = mf.plan_slots(self.ch["hindi"], "2027-W02")
         st = mf.plan_slots(self.ch["study"], "2027-W02")
-        self.assertEqual(len(en), 7)
-        self.assertEqual(len(hi), 7)
-        self.assertEqual(mf.iso(en[0]["publish_at"]), "2027-01-11T16:00:00-05:00")
-        self.assertEqual(mf.iso(hi[0]["publish_at"]), "2027-01-11T20:00:00+05:30")
+        self.assertEqual(len(en), 14)   # 2 a day
+        self.assertEqual(len(hi), 14)
+        self.assertEqual([mf.iso(s["publish_at"]) for s in en[:2]],
+                         ["2027-01-11T16:00:00-05:00", "2027-01-11T20:00:00-05:00"])
+        self.assertEqual([mf.iso(s["publish_at"]) for s in hi[:2]],
+                         ["2027-01-11T13:00:00+05:30", "2027-01-11T20:00:00+05:30"])
         self.assertEqual([s["kind"] for s in st].count("long"), 1)
         self.assertEqual([s["kind"] for s in st].count("short"), 4)
         long_slot = next(s for s in st if s["kind"] == "long")
         self.assertEqual(mf.iso(long_slot["publish_at"]), "2027-01-11T12:00:00-05:00")  # before its 4 Shorts
         dst = mf.plan_slots(self.ch["english"], "2027-W11")  # US daylight time from 14 March 2027
         self.assertTrue(mf.iso(dst[0]["publish_at"]).endswith("-04:00"))
-        self.assertEqual(len({s["id"] for s in en + hi + st}), 19)
+        self.assertEqual(len({s["id"] for s in en + hi + st}), 33)
 
     def test_target_week_is_the_next_monday(self):
         sat = datetime(2026, 12, 26, 2, 17, tzinfo=timezone.utc)
@@ -364,7 +366,7 @@ class TestDryRunBatch(unittest.TestCase):
             drive = drive_sync.LocalDrive(Path(tmp) / "drive")
             m = drive.read_json("weeks/2027-W02", "weekly_manifest.json")
             self.assertEqual(mf.validate(m), [])
-            self.assertEqual(len(m["items"]), 19)
+            self.assertEqual(len(m["items"]), 33)  # 14 English + 14 Hindi Shorts, 1 long + 4 Shorts study
             self.assertEqual({i["channel"] for i in m["items"]}, {"english", "hindi", "study"})
             hist = drive.read_json("state", "history.json")
             self.assertIn("sd_caching", hist["study_done"])  # 2027-W02 is week 3 of the 12-week rotation
@@ -886,12 +888,37 @@ class TestFactoryV2(unittest.TestCase):
             batch.ckpt.mark(old[0]["id"], "script")
             batch.ckpt.data["items"].setdefault(old[1]["id"], {"stages": {}})
             new = batch.plan()
-            self.assertEqual(len(new), 19)
+            self.assertEqual(len(new), 33)
             self.assertEqual(new[0]["focus"], "old focus")     # started: kept as it was
             self.assertNotEqual(new[1].get("focus"), "old focus")
             self.assertEqual(batch.ckpt.data["plan_version"], self.fac["quality"]["plan_version"])
             batch.ckpt.reset(old[0]["id"], "script")
             self.assertFalse(batch.ckpt.done(old[0]["id"], "script"))
+
+    def test_second_daily_slot_keeps_started_item_by_slot(self):
+        """Going from 1 to 2 Shorts a day renumbers ids; a started item keeps its slot and id, nothing collides."""
+        with tempfile.TemporaryDirectory() as tmp:
+            args = argparse.Namespace(dry_run=True, llm=False, preview=False, week="2027-W02", channels=None,
+                                      limit=None, hours=None, out=tmp, replan=False, setup=False, verbose=False,
+                                      gpu_budget_minutes=None)
+            batch = runner.Batch(args)
+            items = batch.plan()
+            en = [i for i in items if i["channel"] == "english"]
+            self.assertEqual(len(en), 14)
+            self.assertEqual(len([i for i in items if i["channel"] == "hindi"]), 14)
+            tue_1600 = en[2]                                   # Mon 16:00, Mon 20:00, Tue 16:00
+            # the old one-a-day plan called Tuesday's Short "short-2", and it had started
+            old_item = dict(tue_1600, id="2027-w02-english-short-2", topic="old topic")
+            batch.ckpt.data.update(plan=[old_item], plan_version=2)
+            batch.ckpt.mark(old_item["id"], "script")
+            new = batch.plan()
+            ids = [i["id"] for i in new]
+            self.assertEqual(len(ids), len(set(ids)))
+            kept = next(i for i in new if i["id"] == "2027-w02-english-short-2")
+            self.assertEqual((kept["publish_at"], kept["topic"]), (tue_1600["publish_at"], "old topic"))
+            self.assertIn("2027-w02-english-short-2-r", ids)    # Monday 20:00 got a fresh id
+            self.assertNotIn("2027-w02-english-short-3", [i["id"] for i in new if i["publish_at"] == tue_1600["publish_at"]
+                                                           and i["channel"] == "english"])
 
     def test_validate_configs_guards_the_spec(self):
         bad_ch = json.loads(json.dumps(self.ch))

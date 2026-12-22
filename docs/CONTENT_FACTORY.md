@@ -30,9 +30,9 @@ Every video passes automatic gates before it reaches Drive: schema, safety and f
 config/
   factory.yaml                   Drive root, Kaggle kernel, GPU budget, LLM router (Kimi K3 first) + per-task routing,
                                  quality bar, plan_version, retention rules, audio, publisher quota
-  channels/english.yaml          schedule (US 16:00 ET), seeds, 5-beat rules (28-40 s), visuals (visual_mode per beat),
+  channels/english.yaml          schedule (2 a day: 16:00 and 20:00 ET), seeds, 5-beat rules (28-40 s), visuals (visual_mode per beat),
                                  Kokoro voice, Blender template/palette, captions, YouTube metadata + AI disclosure
-  channels/hindi.yaml            schedule (IST 20:00), Hindi beat rules, Indic Parler voice prompt, visuals, Devanagari captions
+  channels/hindi.yaml            schedule (2 a day: 13:00 and 20:00 IST), Hindi beat rules, Indic Parler voice prompt, visuals, Devanagari captions
   channels/study.yaml            long (8-12 min) + short (30-38 s) specs, study flow, instructor voice, Manim theme,
                                  9:16 font scale + pacing pulse
   study_curriculum.yaml          12-week rotation: System Design → ML Foundations → DSA → AI Engineering; each week has a
@@ -225,7 +225,7 @@ Shows what the publisher would upload at that moment.
 * **Plan changes:** bump `quality.plan_version` when the plan's shape changes; items that have not started are re-planned, started ones are kept. `--replan` re-plans everything not yet published.
 * **Stuck queue:** run the weekly trigger by hand with **force** to push a new version over a queued one; `action: status` prints the run state, quota and log tail.
 * **Publisher states:** `rendered → uploading → scheduled | uploaded`, or `failed` (3 attempts). A channel without a token is skipped without using attempts.
-* **Quota:** `videos.insert` costs 1,600 of 10,000 daily units: at most 6 uploads a run.
+* **Quota:** `videos.insert` costs 1,600 of 10,000 daily units: at most 6 uploads a run. A normal day needs 4–5 (2 English, 2 Hindi, 0–1 Study); the 48 h look-ahead absorbs Monday's extra long-form.
 * **GitHub minutes:** about 3 min a day plus 1 a week.
 
 ## 12. Safety and monetisation
