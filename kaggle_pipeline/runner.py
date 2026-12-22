@@ -418,15 +418,22 @@ class Batch:
                 if self.args.verbose:
                     traceback.print_exc()
                 self.report.append({"id": item["id"], "status": f"failed at {stage}", "error": str(exc)[:300]})
-        self.finish(failures)
+        max_attempts = int(self.factory["llm"].get("max_attempts_per_item", 3))
+        pending = [it["id"] for it in items
+                   if not self.ckpt.item_done(it["id"]) and self.ckpt.failures(it["id"]) < max_attempts]
+        self.finish(failures, pending)
         if self.dry:
             return 1 if failures else 0
         return 0
 
-    def finish(self, failures: int) -> None:
+    def finish(self, failures: int, pending: list[str] | None = None) -> None:
         errors = mf.validate(self.manifest)
+        pending = list(pending or [])
+        # complete: every item is made or has used all its attempts, so the daily watchdog stops pushing
         summary = {"week": self.week, "dry_run": self.dry, "finished_at": mf.iso(datetime.now(timezone.utc)),
                    "elapsed_minutes": round(self.guard.elapsed() / 60, 1), "failures": failures,
+                   "complete": not pending, "pending": len(pending),
+                   "plan_version": int(self.factory["quality"].get("plan_version", 1)),
                    "manifest_errors": errors, "items": self.report}
         (self.work / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
         self.storage.upload_json(summary, drive_sync.state_folder(self.week), "summary.json", self.work)

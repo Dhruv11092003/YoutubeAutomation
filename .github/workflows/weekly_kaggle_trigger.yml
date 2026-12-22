@@ -4,11 +4,15 @@ name: Weekly Kaggle trigger
 # so if Kaggle cuts a session short, the next push (a code change, a manual run, or next week's
 # trigger for that week via runner_args "--setup --week <W>") resumes where it stopped.
 # Also runs when factory code or config lands on main, so a change takes effect without waiting for Saturday.
+# Daily watchdog (03:41 UTC): if nothing is queued or running on Kaggle and the coming week is not complete
+# (state/<W>/summary.json), it pushes again so the run resumes from its checkpoints; at most 4 times a week.
+# Kaggle's API cannot cancel a queued session, so the watchdog never stacks a second one.
 # On by default; set the repository variable FACTORY_ENABLED to 'false' to stop it. The older Daily Short
 # workflow reads data/factory_schedule.json and only makes the Shorts the factory has not scheduled.
 on:
   schedule:
     - cron: "17 2 * * 6"
+    - cron: "41 3 * * *"   # daily watchdog
   push:
     branches: [main]
     paths:
@@ -21,9 +25,9 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: "push = start a Kaggle run; status = only print the current run's status and log tail"
+        description: "push = start a Kaggle run; watchdog = push only if the coming week is unfinished and nothing is queued; status = print status and log tail"
         type: choice
-        options: [push, status]
+        options: [push, watchdog, status]
         default: push
       runner_args:
         description: "Arguments for kaggle_pipeline.runner inside the kernel"
@@ -65,12 +69,27 @@ jobs:
           # newer Kaggle API tokens (KGAT_...) are read from KAGGLE_API_TOKEN; legacy keys from KAGGLE_KEY
           case "$KAGGLE_KEY" in KGAT_*) export KAGGLE_API_TOKEN="$KAGGLE_KEY"; echo "KAGGLE_API_TOKEN=$KAGGLE_KEY" >> "$GITHUB_ENV";; esac
           kaggle kernels list --mine --page-size 1 >/dev/null || { echo "::error::Kaggle rejected KAGGLE_USERNAME/KAGGLE_KEY"; exit 1; }
+      - name: Watchdog
+        id: watch
+        env:
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+          ACTION: ${{ inputs.action }}
+          GOOGLE_DRIVE_TOKEN: ${{ secrets.GOOGLE_DRIVE_TOKEN }}
+          GDRIVE_TOKEN_JSON: ${{ secrets.GDRIVE_TOKEN_JSON }}
+        run: |
+          if [ "$EVENT_SCHEDULE" = "41 3 * * *" ] || [ "$ACTION" = "watchdog" ]; then
+            st=$(kaggle kernels status "$KAGGLE_USERNAME/content-factory-weekly" 2>/dev/null || true)
+            KERNEL_STATUS="$st" python -m kaggle_pipeline.watchdog | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Validate configs
+        if: steps.watch.outputs.go == 'true'
         env:
           FACTORY_OFFLINE: "1"
         run: python -c "from kaggle_pipeline.runner import validate_configs as v; e = v(); print(e or 'configs ok'); raise SystemExit(1 if e else 0)"
       - name: Refresh the private secrets dataset
-        if: vars.FACTORY_SECRETS_DATASET != 'false'
+        if: steps.watch.outputs.go == 'true' && vars.FACTORY_SECRETS_DATASET != 'false'
         env:
           GOOGLE_DRIVE_TOKEN: ${{ secrets.GOOGLE_DRIVE_TOKEN }}
           GDRIVE_TOKEN_JSON: ${{ secrets.GDRIVE_TOKEN_JSON }}
@@ -96,8 +115,10 @@ jobs:
             echo "dataset status: $st"; [ "$st" = "ready" ] && break; sleep 10
           done
       - name: Build kernel
+        if: steps.watch.outputs.go == 'true'
         run: python kaggle_kernel/build_kernel.py --owner "$KAGGLE_USERNAME" --out build/kernel --args="$RUNNER_ARGS" $SECRETS_DATASET
       - name: Push (starts the Kaggle GPU run)
+        if: steps.watch.outputs.go == 'true'
         run: |
           set -o pipefail
           slug=$(python -c "import json; print(json.load(open('build/kernel/kernel-metadata.json'))['id'])")
@@ -105,7 +126,13 @@ jobs:
           if [ "${{ inputs.force }}" != "true" ] && echo "$now" | grep -qiE '"?(running|queued)"?'; then
             echo "A run is already in progress ($now); not starting another." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
           fi
-          if ! kaggle kernels push -p build/kernel 2>&1 | tee push.log; then
+          kaggle kernels push -p build/kernel 2>&1 | tee push.log || true
+          if grep -qi "maximum batch gpu session count" push.log; then
+            # Kaggle already holds the maximum number of queued/running sessions; one of them will run.
+            echo "Kaggle already has its maximum of queued sessions; nothing new was started." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if ! grep -qi "successfully pushed" push.log; then
             grep -qi "phone" push.log && echo "::error::Kaggle needs a verified phone number for GPU/internet: kaggle.com > Settings > Phone verification"
             exit 1
           fi

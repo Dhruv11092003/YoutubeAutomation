@@ -223,7 +223,8 @@ Shows what the publisher would upload at that moment.
 * **Logs:** the Kaggle log, `ContentFactory/state/<W>/run_live.log` (every 5 min), `run_*.log` and `summary.json` on Drive.
 * **A failed item** is retried on the next run (up to 3 failures). A length failure after TTS sends the item back to the script stage.
 * **Plan changes:** bump `quality.plan_version` when the plan's shape changes; items that have not started are re-planned, started ones are kept. `--replan` re-plans everything not yet published.
-* **Stuck queue:** run the weekly trigger by hand with **force** to push a new version over a queued one; `action: status` prints the run state, quota and log tail.
+* **Self-healing:** a daily watchdog (03:41 UTC, about 30 s) pushes the kernel again when nothing is queued or running on Kaggle and the coming week's `state/<W>/summary.json` is not `complete` (a session cut short, a crash, a cancelled queue entry). The run resumes from its Drive checkpoints. It stops after 4 pushes in a week and leaves a warning. `action: watchdog` runs it by hand.
+* **Stuck queue:** Kaggle's API cannot cancel a queued session (it never returns the session id), and an account holds at most 2 queued/running GPU sessions; another push is refused, which the trigger reports without failing. To replace a stuck entry, cancel it in the notebook's version list on kaggle.com; the next watchdog run (or the trigger with **force**) pushes a fresh one. `action: status` prints the run state, quota and log tail.
 * **Publisher states:** `rendered → uploading → scheduled | uploaded`, or `failed` (3 attempts). A channel without a token is skipped without using attempts.
 * **Quota:** `videos.insert` costs 1,600 of 10,000 daily units: at most 6 uploads a run. A normal day needs 4–5 (2 English, 2 Hindi, 0–1 Study); the 48 h look-ahead absorbs Monday's extra long-form.
 * **GitHub minutes:** about 3 min a day plus 1 a week.

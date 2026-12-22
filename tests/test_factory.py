@@ -372,6 +372,8 @@ class TestDryRunBatch(unittest.TestCase):
             self.assertIn("sd_caching", hist["study_done"])  # 2027-W02 is week 3 of the 12-week rotation
             summary = drive.read_json("state/2027-W02", "summary.json")
             self.assertEqual(summary["failures"], 0)
+            self.assertEqual((summary["complete"], summary["pending"]), (True, 0))   # the watchdog stops here
+            self.assertEqual(summary["plan_version"], config.load_factory()["quality"]["plan_version"])
             # a fresh machine (local progress lost) resumes from the Drive mirror and redoes nothing
             shutil.rmtree(Path(tmp) / "work")
             batch = runner.Batch(argparse.Namespace(
@@ -651,6 +653,36 @@ class TestSecretsKernelWorkflows(unittest.TestCase):
                                  capture_output=True, text=True)
             self.assertEqual(out.returncode, 0, out.stderr)
             self.assertIn("ARGS = ['--setup', '--limit', '3']", (Path(tmp) / "factory_kernel.py").read_text())
+
+    def test_watchdog_pushes_only_an_unfinished_idle_week(self):
+        from kaggle_pipeline import watchdog as wd
+        q = '***/content-factory-weekly has status "KernelWorkerStatus.QUEUED"'
+        err = 'x has status "KernelWorkerStatus.ERROR"'
+        done = {"week": "2027-W02", "complete": True, "pending": 0, "plan_version": 3, "dry_run": False}
+        self.assertEqual(wd.kernel_state(q), "queued")
+        self.assertFalse(wd.decide(None, q, 0, 3)[0])                                    # never stack a session
+        self.assertFalse(wd.decide(None, 'has status "KernelWorkerStatus.RUNNING"', 0, 3)[0])
+        self.assertFalse(wd.decide(done, err, 0, 3)[0])                                  # week finished
+        self.assertTrue(wd.decide(dict(done, plan_version=2), err, 0, 3)[0])             # config changed since
+        self.assertTrue(wd.decide(dict(done, complete=False, pending=5), err, 1, 3)[0])  # cut short: resume
+        self.assertTrue(wd.decide({"week": "2027-W02", "failures": 0}, err, 0, 3)[0])    # old runner, no marker
+        self.assertTrue(wd.decide(None, "", 0, 3)[0])                                    # nothing ran yet
+        go, why = wd.decide(None, err, 4, 3)
+        self.assertFalse(go)
+        self.assertIn("already pushed 4", why)                                           # cap per week
+        self.assertTrue(wd.decide(dict(done, dry_run=True), err, 0, 3)[0])               # a dry run doesn't count
+
+    def test_trigger_has_daily_watchdog(self):
+        text = (ROOT / ".github" / "workflows" / "weekly_kaggle_trigger.yml").read_text()
+        wf = yaml.safe_load(text)
+        crons = [c["cron"] for c in wf[True]["schedule"]]
+        self.assertIn("41 3 * * *", crons)
+        steps = wf["jobs"]["push-kernel"]["steps"]
+        watch = next(i for i, st in enumerate(steps) if st.get("id") == "watch")
+        for st in steps[watch + 1:]:
+            self.assertIn("steps.watch.outputs.go == 'true'", st.get("if", ""), st.get("name"))
+        push = next(st for st in steps if st.get("name", "").startswith("Push"))["run"]
+        self.assertIn("maximum batch gpu session count", push)
 
     def test_factory_workflows_are_gated_and_light(self):
         for name in ("weekly_kaggle_trigger.yml", "daily_youtube_publisher.yml"):
