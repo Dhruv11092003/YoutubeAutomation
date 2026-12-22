@@ -93,7 +93,12 @@ class SubprocessIndicEngine:
         if token:
             env["HF_TOKEN"] = token
         worker = Path(__file__).with_name("hindi_tts_worker.py")
-        subprocess.run([str(self.python), str(worker), str(job_path)], check=True, env=env, timeout=3 * 3600)
+        proc = subprocess.run([str(self.python), str(worker), str(job_path)], env=env, timeout=3 * 3600,
+                              capture_output=True, text=True)
+        if proc.returncode:
+            # the worker's own error, so the Drive log says why (not just "exit status 1")
+            tail = (proc.stderr or proc.stdout or "").strip().splitlines()[-12:]
+            raise RuntimeError(f"Hindi voice worker exit {proc.returncode}: " + " | ".join(tail)[-1500:])
         result = json.loads((Path(job["out_dir"]) / f"result_{job['engine']}.json").read_text(encoding="utf-8"))
         parts = []
         for path in result["files"]:

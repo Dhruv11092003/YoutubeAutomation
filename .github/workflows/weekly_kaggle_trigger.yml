@@ -37,6 +37,10 @@ on:
         description: "Arguments for kaggle_pipeline.runner inside the kernel"
         required: false
         default: "--setup"
+      kernel:
+        description: "status only: which notebook to read (default content-factory-weekly)"
+        required: false
+        default: ""
       force:
         description: "Push a new version even if a run is queued or running (replaces a stuck queued run)"
         type: boolean
@@ -230,6 +234,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     env:
+      KERNEL: ${{ inputs.kernel }}
       KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
       KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
     steps:
@@ -244,8 +249,8 @@ jobs:
           for ref in $(kaggle kernels list --mine --page-size 50 --csv 2>/dev/null | cut -d, -f1 | grep "/content-factory-cpu" || true); do
             echo "--- $ref: $(kaggle kernels status "$ref" 2>&1 | tail -1)"
           done
-          slug="$KAGGLE_USERNAME/content-factory-weekly"
-          echo "--- content-factory-weekly (GPU)"
+          slug="$KAGGLE_USERNAME/${KERNEL:-content-factory-weekly}"
+          echo "--- ${KERNEL:-content-factory-weekly}"
           kaggle kernels status "$slug" || true
           echo "--- GPU quota"; kaggle quota || true
           echo "--- recent versions"; kaggle kernels list --mine --page-size 5 || true
