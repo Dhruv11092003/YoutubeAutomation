@@ -80,7 +80,8 @@ youtube:
   category_id: "27"
   default_language: en
   privacy: private
-  use_publish_at: false
+  # private until publish_at, then YouTube makes it public on schedule (like English and Hindi)
+  use_publish_at: true
   made_for_kids: false
   ai_disclosure: true
   title_template_long: "{title} | System Design Explained"
