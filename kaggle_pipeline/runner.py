@@ -75,6 +75,7 @@ class Batch:
         if not self.dry or args.llm:
             from .llm_router import Router
             self.llm = Router(self.factory["llm"])
+            self.llm.log = self.log
         self.report: list[dict[str, Any]] = []
         self.blender_bin = None
 
@@ -112,7 +113,10 @@ class Batch:
         version = int(self.factory["quality"].get("plan_version", 1))
         if saved and not self.args.replan and int(self.ckpt.data.get("plan_version", 1)) == version:
             return saved
+        t0 = time.time()
+        self.log(f"planning week {self.week} (topic ideas from the LLM)")
         items = self.fresh_plan()
+        self.log(f"planned {len(items)} item(s) in {time.time() - t0:.0f}s")
         if saved and not self.args.replan:
             # Plan shape changed (new durations, 2 Shorts a day...): keep items that already
             # started, re-plan the rest. Match by slot, not id: adding a slot renumbers the ids.

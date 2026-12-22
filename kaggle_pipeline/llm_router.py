@@ -221,6 +221,12 @@ class NvidiaNIM(Provider):
         self.max_tokens = int(cfg.get("max_completion_tokens", 16384))
         self.retries = int(cfg.get("max_retries", 5))
         self.timeout = int(cfg.get("timeout_seconds", 300))
+        # A slow endpoint must not stall the batch: one call gets call_budget_seconds in all (every retry and
+        # both model ids), then the router moves on; after such a failure the provider rests cooldown_seconds.
+        self.call_budget = float(cfg.get("call_budget_seconds", 600))
+        self.cooldown = float(cfg.get("cooldown_seconds", 900))
+        self.clock: Callable[[], float] = time.monotonic
+        self.rest_until = 0.0
         self.limiter = RateLimiter(int(cfg.get("requests_per_minute", 40)), sleep=sleep)
         wanted = cfg.get("model", "moonshotai/kimi-k3")
         try:
@@ -242,10 +248,16 @@ class NvidiaNIM(Provider):
     def complete(self, system: str, prompt: str, temperature: float) -> str:  # temperature ignored on purpose
         if self.down:
             raise LLMUnavailable(f"nvidia: {self.down}")
+        if self.clock() < self.rest_until:
+            raise LLMUnavailable(f"nvidia: resting after a slow call ({self.rest_until - self.clock():.0f}s left)")
         last = ""
+        start = self.clock()
         for model in self.models[:2]:
             body = self.body(model, system + "\nReply with one valid JSON object only.", prompt)
             for attempt in range(self.retries + 1):
+                if self.clock() - start > self.call_budget:
+                    self.rest_until = self.clock() + self.cooldown
+                    raise LLMUnavailable(f"nvidia: no answer within {self.call_budget:.0f}s ({last})")
                 self.limiter.wait()
                 try:
                     r = self.http.post(self.url, json=body, timeout=self.timeout,
@@ -404,6 +416,7 @@ class Router:
             blocked.append("gpt-oss")
         self.providers: list[Provider] = []
         self.skipped: list[str] = []
+        self.log: Callable[[str], None] = print   # the runner points this at its Drive-mirrored run.log
         names = list(dict.fromkeys([*llm_cfg.get("providers", []),
                                     *[n for order in (llm_cfg.get("routing") or {}).values() for n in order]]))
         for name in names:
@@ -431,10 +444,14 @@ class Router:
             if p.down:
                 continue
             for attempt in range(2):
+                t0 = time.monotonic()
                 try:
-                    return extract_json(p.complete(system, prompt, temperature or self.temperature))
+                    out = extract_json(p.complete(system, prompt, temperature or self.temperature))
+                    self.log(f"[llm] {task or 'call'}: {p.name} ok in {time.monotonic() - t0:.0f}s")
+                    return out
                 except LLMUnavailable as exc:
                     errors.append(str(exc))
+                    self.log(f"[llm] {task or 'call'}: {p.name} failed after {time.monotonic() - t0:.0f}s: {str(exc)[:160]}")
                     break
                 except ValueError:
                     errors.append(f"{p.name}: reply was not JSON")

@@ -59,7 +59,7 @@ jobs:
       ACTION: ${{ inputs.action }}
       # cpu_test: 3 real Shorts (2 Hindi, 1 English) for a far-off week, in their own notebook; nothing is scheduled
       CPU_TEST_SLUG: content-factory-cpu-test
-      CPU_TEST_ARGS: "--setup --cpu --timing-test --week 2030-W01 --channels english,hindi --limit 3 --hours 6"
+      CPU_TEST_ARGS: ${{ inputs.runner_args != '--setup' && inputs.runner_args || '--setup --cpu --timing-test --week 2030-W01 --channels english,hindi --limit 3 --hours 6' }}
       # Kaggle notebook secrets do not reach runs pushed from here (kaggle-cli #582), so by default the keys go in a
       # private dataset attached only to this private kernel. FACTORY_SECRETS_DATASET='false' turns that off.
       SECRETS_DATASET: ${{ vars.FACTORY_SECRETS_DATASET != 'false' && '--secrets-dataset' || '' }}
@@ -181,7 +181,7 @@ jobs:
           if [ "$ACTION" = "cpu_test" ]; then
             push_kernel
             wait_start "cpu test"
-            echo "CPU timing test: ${st:-unknown} at https://www.kaggle.com/code/$slug (results: Drive state/2030-W01/run_live.log; videos: Drive tests/2030-W01/)" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "CPU timing test ($CPU_TEST_ARGS): ${st:-unknown} at https://www.kaggle.com/code/$slug (results: Drive state/<week>/run_live.log; videos: Drive tests/<week>/)" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           now=$(state)

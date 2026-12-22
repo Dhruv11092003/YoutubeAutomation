@@ -69,6 +69,9 @@ llm:
     requests_per_minute: 40
     max_retries: 5
     timeout_seconds: 300
+    # all retries of one call together; then Gemini etc. take over and NVIDIA rests for cooldown_seconds
+    call_budget_seconds: 600
+    cooldown_seconds: 900
   # Models are discovered from each provider's model list at run time (free lineups change
   # monthly) and ranked by these substrings, best first.
   gemini_prefer: [gemini-3-pro, gemini-2.5-pro, gemini-3-flash, gemini-2.5-flash]

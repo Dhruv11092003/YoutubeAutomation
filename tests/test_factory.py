@@ -785,6 +785,30 @@ class TestFactoryV2(unittest.TestCase):
             nim3.complete("s", "p", 0.5)
         self.assertTrue(nim3.down)
 
+    def test_slow_nvidia_gives_up_within_its_call_budget(self):
+        """A slow Kimi endpoint must not stall the batch: one call gets call_budget_seconds, then NVIDIA rests."""
+        timeout = (504, {}, {})
+        nim, calls, _ = self._nim([timeout] * 20)
+        now = [0.0]
+        nim.clock = lambda: now[0]
+        nim.limiter.wait = lambda: now.__setitem__(0, now[0] + 280)   # every attempt costs ~a 300 s timeout
+        self.assertEqual((nim.call_budget, nim.cooldown), (600, 900))
+        with self.assertRaises(llm.LLMUnavailable) as ctx:
+            nim.complete("s", "p", 0.5)
+        self.assertIn("no answer within 600s", str(ctx.exception))
+        self.assertLessEqual(len(calls), 3)                    # not 2 models x 6 attempts
+        with self.assertRaises(llm.LLMUnavailable) as ctx:       # resting: the router goes straight to Gemini
+            nim.complete("s", "p", 0.5)
+        self.assertIn("resting", str(ctx.exception))
+        n = len(calls)
+        now[0] += 901
+        ok = (200, {"choices": [{"message": {"content": '{"ok": 1}'}, "finish_reason": "stop"}]}, {})
+        nim.limiter.wait = lambda: None
+        nim.http = type("S", (), {"post": lambda self, url, json=None, **kw: type("R", (), {
+            "status_code": 200, "headers": {}, "json": lambda self: ok[1]})()})()
+        self.assertEqual(llm.extract_json(nim.complete("s", "p", 0.5)), {"ok": 1})   # back after the rest
+        self.assertEqual(len(calls), n)
+
     def test_rate_limiter_keeps_40_per_minute(self):
         now = [0.0]
         waits = []
