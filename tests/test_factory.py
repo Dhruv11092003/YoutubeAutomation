@@ -504,6 +504,8 @@ class TestDryRunBatch(unittest.TestCase):
         from publisher import youtube_publisher as yp
         ch = config.load_channels()
         self.assertEqual(ch["study"]["youtube"]["channel_id"], "UCxZKABETk0hY3-2LGvrtkpA")
+        for name in ("english", "hindi", "study"):          # every channel goes public on its schedule
+            self.assertTrue(ch[name]["youtube"]["use_publish_at"], name)
         env = {"YOUTUBE_REFRESH_TOKEN": "shared-token", "YOUTUBE_CLIENT_SECRET": "{}"}
         with mock.patch.dict(os.environ, env, clear=False):
             for k in ("YOUTUBE_UPLOAD_TOKEN_JSON_STUDY", "YOUTUBE_REFRESH_TOKEN_STUDY"):
