@@ -381,6 +381,8 @@ class Batch:
             anim_share = 0.15 if (vcfg.get("beat_modes") or {}) else 0.0
             if vcfg.get("default_mode", "parallax_25d") == "blender_3d":
                 anim_share = 1.0
+            if vcfg.get("allowed_modes") and "blender_3d" not in vcfg["allowed_modes"]:
+                anim_share = 0.0   # e.g. a CPU session: stills + 2.5D only
             anim_frames = dur * anim_share * spec["fps"] / max(1, ch["blender"].get("frame_step", 1))
             vis = (90 + anim_frames * EST["blender_seconds_per_frame"]
                    + shots * (1 - anim_share) * EST["blender_seconds_per_still"]

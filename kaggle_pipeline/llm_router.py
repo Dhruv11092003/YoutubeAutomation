@@ -322,8 +322,11 @@ class Gemini(Provider):
         self.set_models(ids)
 
     def complete(self, system: str, prompt: str, temperature: float) -> str:
-        last = ""
-        for model in self.models[:3]:
+        errors, tried = [], 0
+        for model in list(self.models):
+            if tried >= 3:
+                break
+            tried += 1
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
             body = {"systemInstruction": {"parts": [{"text": system}]},
                     "contents": [{"role": "user", "parts": [{"text": prompt}]}],
@@ -331,21 +334,24 @@ class Gemini(Provider):
             try:
                 r = requests.post(url, json=body, timeout=240, headers={"x-goog-api-key": self.key})
             except requests.RequestException as exc:
-                last = f"{model}: {type(exc).__name__}"
+                errors.append(f"{model}: {type(exc).__name__}")
                 continue
             if r.status_code != 200:
-                last = f"{model}: HTTP {r.status_code}"
+                errors.append(f"{model}: HTTP {r.status_code}")
+                if r.status_code == 404:   # listed but not served to this key: stop trying it, try the next one
+                    self.models.remove(model)
+                    tried -= 1
                 continue
             try:
                 parts = r.json()["candidates"][0]["content"]["parts"]
                 text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
             except (KeyError, IndexError, ValueError):
-                last = f"{model}: bad response"
+                errors.append(f"{model}: bad response")
                 continue
             if text.strip():
                 print(f"[llm] ok provider=gemini model={model}")
                 return text
-        raise LLMUnavailable(f"gemini: {last}")
+        raise LLMUnavailable("gemini: " + ("; ".join(errors) or "no model left"))
 
 
 class ClaudeCLI(Provider):

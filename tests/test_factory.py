@@ -162,6 +162,38 @@ class TestScripts(unittest.TestCase):
         self.assertEqual(out["id"], "w-en-1")
         self.assertGreaterEqual(len(fake.calls), 3)  # draft, revise, fact-check
 
+    def test_fact_check_needs_a_clear_pass(self):
+        """An empty/malformed fact-check reply, or issues without the word 'fix', must not wave a script through."""
+        ch = self.ch["english"]
+        good = json.loads((FIX / "english_short.json").read_text(encoding="utf-8"))
+        for reply in ({}, {"verdict": "ok"}, {"issues": [{"quote": "q", "problem": "wrong", "fix": "f"}]}):
+            class FakeLLM:
+                def json(self, system, prompt, temperature=None):
+                    return reply if "fact-checker" in system else good
+            with self.assertRaises(se.ScriptRejected, msg=reply):
+                se.generate(FakeLLM(), ch, config.load_factory(), item_id="w-en-1", kind="short", topic="ice",
+                            log=lambda *_: None)
+
+    def test_gemini_skips_models_it_is_not_served_and_reports_every_error(self):
+        g = llm.Gemini.__new__(llm.Gemini)
+        g.key, g.models, g.down = "k", ["m-gone", "m-busy", "m-ok"], ""
+
+        class R:
+            def __init__(self, code, body=None):
+                self.status_code, self._b = code, body or {}
+
+            def json(self):
+                return self._b
+        ok = R(200, {"candidates": [{"content": {"parts": [{"text": '{"a": 1}'}]}}]})
+        replies = {"m-gone": R(404), "m-busy": R(429), "m-ok": ok}
+        with mock.patch.object(llm.requests, "post", side_effect=lambda url, **kw: replies[url.split("/")[-1].split(":")[0]]):
+            self.assertEqual(g.complete("s", "p", 0.5), '{"a": 1}')
+            self.assertEqual(g.models, ["m-busy", "m-ok"])
+            replies["m-ok"] = R(429)
+            with self.assertRaises(llm.LLMUnavailable) as e:
+                g.complete("s", "p", 0.5)
+        self.assertIn("m-busy: HTTP 429", str(e.exception))
+
     def test_extract_json_tolerates_fences_and_prose(self):
         self.assertEqual(llm.extract_json('```json\n{"a": 1}\n```'), {"a": 1})
         self.assertEqual(llm.extract_json('Sure! Here it is: {"a": {"b": "}"}} hope it helps'), {"a": {"b": "}"}})

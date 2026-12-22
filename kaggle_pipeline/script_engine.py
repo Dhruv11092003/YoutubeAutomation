@@ -425,9 +425,16 @@ def generate(llm: Any, channel: dict[str, Any], factory: dict[str, Any], *, item
             raise ScriptRejected(f"{item_id}: touches banned topics {banned}")
         if not notes:
             facts = ask(llm, FACT_SYSTEM, fact_prompt(script), task="fact_check", temperature=0.2)
-            if isinstance(facts, dict) and facts.get("verdict") == "fix":
-                notes += [f"Fact-check: '{i.get('quote', '')}' - {i.get('problem', '')} -> {i.get('fix', '')}"
-                          for i in facts.get("issues", [])[:6]]
+            facts = facts if isinstance(facts, dict) else {}
+            verdict = str(facts.get("verdict", "")).strip().lower()
+            issues = [i for i in (facts.get("issues") or []) if isinstance(i, dict)]
+            # Listed issues always count; an empty or malformed reply is not a pass (a weak or broken provider
+            # must not wave a script through unchecked).
+            notes += [f"Fact-check: '{i.get('quote', '')}' - {i.get('problem', '')} -> {i.get('fix', '')}"
+                      for i in issues[:6]]
+            if verdict != "pass" and not issues:
+                notes.append("Fact-check: the checker gave no clear verdict; make every claim plainly accurate "
+                             "and verifiable so it can be checked again.")
             score, r_notes = score_retention(script, channel)
             guard = retention_guard.check_script(script, channel, factory)
             log(f"[script] {item_id} round {round_no}: retention {score}/10, {len(notes)} fact/schema notes, "
@@ -444,6 +451,9 @@ def generate(llm: Any, channel: dict[str, Any], factory: dict[str, Any], *, item
         if result.ok:
             return result.script
         raise ScriptRejected(f"{item_id}: retention guard: {'; '.join(result.errors[:4])}")
+    if best is None:
+        raise ScriptRejected(f"{item_id}: every draft still had fact-check or schema notes "
+                             f"(last round: {'; '.join(notes[:2])[:300]})")
     raise ScriptRejected(f"{item_id}: no draft passed (best retention {best_score})")
 
 
