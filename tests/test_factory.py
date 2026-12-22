@@ -662,16 +662,16 @@ class TestSecretsKernelWorkflows(unittest.TestCase):
         err = 'x has status "KernelWorkerStatus.ERROR"'
         done = {"week": "2027-W02", "complete": True, "pending": 0, "plan_version": 3, "dry_run": False}
         self.assertEqual(wd.kernel_state(q), "queued")
-        self.assertFalse(wd.decide(None, q, 0, 3)[0])                                    # never stack a session
+        self.assertTrue(wd.decide(None, q, 0, 3)[0])                                     # stuck queue: replace it
         self.assertFalse(wd.decide(None, 'has status "KernelWorkerStatus.RUNNING"', 0, 3)[0])
         self.assertFalse(wd.decide(done, err, 0, 3)[0])                                  # week finished
         self.assertTrue(wd.decide(dict(done, plan_version=2), err, 0, 3)[0])             # config changed since
         self.assertTrue(wd.decide(dict(done, complete=False, pending=5), err, 1, 3)[0])  # cut short: resume
         self.assertTrue(wd.decide({"week": "2027-W02", "failures": 0}, err, 0, 3)[0])    # old runner, no marker
         self.assertTrue(wd.decide(None, "", 0, 3)[0])                                    # nothing ran yet
-        go, why = wd.decide(None, err, 4, 3)
+        go, why = wd.decide(None, err, wd.MAX_PUSHES, 3)
         self.assertFalse(go)
-        self.assertIn("already pushed 4", why)                                           # cap per week
+        self.assertIn(f"already pushed {wd.MAX_PUSHES}", why)                            # cap per week
         self.assertTrue(wd.decide(dict(done, dry_run=True), err, 0, 3)[0])               # a dry run doesn't count
 
     def test_trigger_has_daily_watchdog(self):
@@ -685,13 +685,19 @@ class TestSecretsKernelWorkflows(unittest.TestCase):
             self.assertIn("steps.watch.outputs.go == 'true'", st.get("if", ""), st.get("name"))
         push = next(st for st in steps if st.get("name", "").startswith("Push"))["run"]
         self.assertIn("maximum batch gpu session count", push)
+        # a run Kaggle keeps queued for 5 minutes is dropped (delete while QUEUED only) and pushed again, 5 tries
+        self.assertIn('QUEUE_WAIT_SECONDS: "300"', text)
+        self.assertIn('QUEUE_TRIES: "5"', text)
+        self.assertIn('if [ "$(state)" = "QUEUED" ]; then', push)
+        self.assertEqual(push.count("kaggle kernels delete"), 1)
 
     def test_factory_workflows_are_gated_and_light(self):
         for name in ("weekly_kaggle_trigger.yml", "daily_youtube_publisher.yml"):
             wf = yaml.safe_load((ROOT / ".github" / "workflows" / name).read_text())
             job = next(iter(wf["jobs"].values()))
             self.assertTrue(job["if"].startswith("vars.FACTORY_ENABLED != 'false'"))  # on unless switched off
-            self.assertLessEqual(job["timeout-minutes"], 20)
+            # the trigger may wait up to 5 x 5 minutes for Kaggle to start a queued run
+            self.assertLessEqual(job["timeout-minutes"], 35 if name.startswith("weekly") else 20)
             text = (ROOT / ".github" / "workflows" / name).read_text()
             self.assertNotIn("${{ inputs.", "\n".join(l for l in text.splitlines() if l.strip().startswith("run:")))
             self.assertNotIn("echo $", text)

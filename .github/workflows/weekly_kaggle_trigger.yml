@@ -6,7 +6,8 @@ name: Weekly Kaggle trigger
 # Also runs when factory code or config lands on main, so a change takes effect without waiting for Saturday.
 # Daily watchdog (03:41 UTC): if nothing is queued or running on Kaggle and the coming week is not complete
 # (state/<W>/summary.json), it pushes again so the run resumes from its checkpoints; at most 4 times a week.
-# Kaggle's API cannot cancel a queued session, so the watchdog never stacks a second one.
+# A run Kaggle keeps queued for 5 minutes is dropped (by deleting the queued notebook) and pushed again,
+# up to 5 times per workflow run; a running session is never touched.
 # On by default; set the repository variable FACTORY_ENABLED to 'false' to stop it. The older Daily Short
 # workflow reads data/factory_schedule.json and only makes the Shorts the factory has not scheduled.
 on:
@@ -46,7 +47,8 @@ jobs:
   push-kernel:
     if: vars.FACTORY_ENABLED != 'false' && inputs.action != 'status'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    # up to 5 tries x 5 minutes when Kaggle keeps the run queued
+    timeout-minutes: 35
     env:
       KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
       KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
@@ -119,30 +121,62 @@ jobs:
         run: python kaggle_kernel/build_kernel.py --owner "$KAGGLE_USERNAME" --out build/kernel --args="$RUNNER_ARGS" $SECRETS_DATASET
       - name: Push (starts the Kaggle GPU run)
         if: steps.watch.outputs.go == 'true'
+        env:
+          FORCE: ${{ inputs.force }}
+          QUEUE_TRIES: "5"            # pushes per workflow run while Kaggle keeps the run queued
+          QUEUE_WAIT_SECONDS: "300"   # never leave a run queued longer than this
         run: |
           set -o pipefail
           slug=$(python -c "import json; print(json.load(open('build/kernel/kernel-metadata.json'))['id'])")
-          now=$(kaggle kernels status "$slug" 2>/dev/null || true)
-          if [ "${{ inputs.force }}" != "true" ] && echo "$now" | grep -qiE '"?(running|queued)"?'; then
-            echo "A run is already in progress ($now); not starting another." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          state() { { kaggle kernels status "$slug" 2>&1 | grep -o 'KernelWorkerStatus\.[A-Z_]*' | head -1 | cut -d. -f2; } || true; }
+          drop_queued() {
+            # Kaggle's API cannot cancel a queued session, but deleting the notebook drops it; the next push
+            # recreates it under the same slug. Only ever done while the run is QUEUED, never once it runs.
+            if [ "$(state)" = "QUEUED" ]; then
+              echo "Deleting the queued notebook so its session is dropped."
+              kaggle kernels delete "$slug" -y || true
+              sleep 15
+            fi
+          }
+          push_kernel() {
+            kaggle kernels push -p build/kernel 2>&1 | tee push.log || true
+            if grep -qi "maximum batch gpu session count" push.log; then
+              echo "Kaggle already has its maximum of queued sessions; nothing new was started." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if ! grep -qi "successfully pushed" push.log || grep -qiE "error|invalid|not verified" push.log; then
+              grep -qi "phone" push.log && echo "::error::Kaggle needs a verified phone number for GPU/internet: kaggle.com > Settings > Phone verification"
+              exit 1
+            fi
+          }
+          now=$(state)
+          if [ "$FORCE" != "true" ] && [ "$now" = "RUNNING" ]; then
+            echo "A run is already running on Kaggle; not starting another." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
           fi
-          kaggle kernels push -p build/kernel 2>&1 | tee push.log || true
-          if grep -qi "maximum batch gpu session count" push.log; then
-            # Kaggle already holds the maximum number of queued/running sessions; one of them will run.
-            echo "Kaggle already has its maximum of queued sessions; nothing new was started." | tee -a "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          if ! grep -qi "successfully pushed" push.log; then
-            grep -qi "phone" push.log && echo "::error::Kaggle needs a verified phone number for GPU/internet: kaggle.com > Settings > Phone verification"
-            exit 1
-          fi
-          if grep -qiE "error|invalid|not verified" push.log; then
-            grep -qi "phone" push.log && echo "::error::Kaggle needs a verified phone number: kaggle.com > Settings > Phone verification"
-            exit 1
-          fi
-          sleep 20
-          kaggle kernels status "$slug" || true
-          echo "Kaggle run started: https://www.kaggle.com/code/$slug" >> "$GITHUB_STEP_SUMMARY"
+          # A run still queued when this workflow starts has waited longer than QUEUE_WAIT_SECONDS
+          # (runs of this workflow never overlap), so replace it.
+          drop_queued
+          case "$QUEUE_TRIES" in ''|*[!0-9]*) QUEUE_TRIES=5;; esac
+          for i in $(seq 1 "$QUEUE_TRIES"); do
+            push_kernel
+            waited=0; st=QUEUED
+            while [ "$waited" -lt "$QUEUE_WAIT_SECONDS" ] && { [ "$st" = "QUEUED" ] || [ -z "$st" ]; }; do
+              sleep 30; waited=$((waited + 30)); st=$(state); echo "try $i, ${waited}s: ${st:-unknown}"
+            done
+            if [ -z "$st" ]; then
+              echo "::warning::Could not read the Kaggle status for ${QUEUE_WAIT_SECONDS}s; leaving the run as it is: https://www.kaggle.com/code/$slug"
+              exit 0
+            fi
+            if [ "$st" != "QUEUED" ]; then
+              echo "Kaggle run started on try $i (${st:-unknown}): https://www.kaggle.com/code/$slug" | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [ "$i" -lt "$QUEUE_TRIES" ]; then
+              echo "Still queued after ${QUEUE_WAIT_SECONDS}s; cancelling and pushing again ($((i + 1))/$QUEUE_TRIES)."
+              drop_queued
+            fi
+          done
+          echo "Kaggle kept the run queued after $QUEUE_TRIES tries; it stays queued and the daily watchdog replaces it tomorrow: https://www.kaggle.com/code/$slug" | tee -a "$GITHUB_STEP_SUMMARY"
   status:
     # Read-only: the Kaggle run's state and the end of its log (about 1 minute).
     if: github.event_name == 'workflow_dispatch' && inputs.action == 'status'
