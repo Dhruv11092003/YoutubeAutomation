@@ -3,7 +3,8 @@
 Kaggle can end a session early (12 h cap, a crash, a cancelled queue entry). Each day the
 trigger workflow asks this module whether to push the kernel again:
 
-* a run is queued or running on Kaggle      -> no (never stack a second session; Kaggle allows 2)
+* a run is running on Kaggle                -> no
+* a run is still queued                     -> yes: the trigger drops the queued run and pushes again
 * the coming week's summary says complete   -> no
 * already pushed MAX_PUSHES times this week -> no, and warn (something keeps failing)
 * otherwise                                 -> yes; the runner resumes from the Drive checkpoints
@@ -22,7 +23,7 @@ from typing import Any
 
 from . import config, drive_sync, manifest as mf
 
-MAX_PUSHES = 4
+MAX_PUSHES = 7   # one watchdog run a day; each run tries up to 5 pushes, 5 minutes apart
 
 
 def kernel_state(status_text: str) -> str:
@@ -40,8 +41,8 @@ def kernel_state(status_text: str) -> str:
 def decide(summary: dict[str, Any] | None, status_text: str, pushes: int, plan_version: int,
            max_pushes: int = MAX_PUSHES) -> tuple[bool, str]:
     state = kernel_state(status_text)
-    if state in ("queued", "running"):
-        return False, f"a Kaggle run is {state}; not stacking another"
+    if state == "running":
+        return False, "a Kaggle run is running"
     if summary and not summary.get("dry_run") and summary.get("complete") \
             and int(summary.get("plan_version", 0) or 0) == plan_version:
         return False, f"week {summary.get('week')} is complete"
