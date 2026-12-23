@@ -14,7 +14,7 @@ import time
 PIP = ["kokoro>=0.9.4", "misaki[en]", "transformers<5", "faster-whisper", "pyloudnorm", "soundfile", "manim", "PyYAML", "requests"]
 PARALLAX_PIP = ["opencv-python-headless", "pillow"]          # Depth Anything V2 Small runs via transformers
 AI_VIDEO_PIP = ["diffusers>=0.34", "accelerate", "sentencepiece", "imageio", "imageio-ffmpeg", "ftfy"]
-APT = ["espeak-ng", "libpango1.0-dev", "libcairo2-dev", "pkg-config", "ffmpeg", "fonts-dejavu-core"]
+APT = ["espeak-ng", "libfribidi0", "libpango1.0-dev", "libcairo2-dev", "pkg-config", "ffmpeg", "fonts-dejavu-core"]
 
 
 LOG = print   # replaced by the runner's logger, so install steps reach run.log (and Drive)

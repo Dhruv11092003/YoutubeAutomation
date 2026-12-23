@@ -107,7 +107,9 @@ def compose(script: dict[str, Any], timing: dict[str, Any], channel: dict[str, A
     # captions are laid out at the channel's full resolution; libass scales them to the frame
     cw, chh = caption_res or (spec["width"], spec["height"])
     ass = captions.write_ass(work / "captions.ass", timing["words"], channel["captions"], cw, chh, kind,
-                             end_time=duration, hook_text=script.get("on_screen_hook_text"))
+                             end_time=duration,
+                             # the stick-figure scene 1 already punches in with the hook text (stickman_renderer)
+                             hook_text=None if channel.get("renderer") == "stickman" else script.get("on_screen_hook_text"))
     bgm = audio_fx.write_bgm(work / "bgm.wav", duration, channel["music"]["mood"])
     sfx = audio_fx.write_sfx_track(work / "sfx.wav", duration, sfx_cues(script, timing))
     cmd = build_command(visual, voice, bgm, sfx, ass, out, width=spec["width"], height=spec["height"],

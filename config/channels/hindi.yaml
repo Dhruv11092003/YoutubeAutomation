@@ -1,9 +1,10 @@
-# Channel B: Hindi Shorts (ChintuKaGyaan), warm Blender Cycles scenes, India audience.
+# Channel B: Hindi Shorts (ChintuKaGyaan): the original Chintu stick-figure animation (pipeline/stickman.py,
+# rendered on Kaggle by kaggle_pipeline/stickman_renderer.py), India audience.
 name: hindi
 display_name: ChintuKaGyaan
 language: hi
 audience: IN
-renderer: blender
+renderer: stickman
 kinds: [short]
 
 video:
@@ -65,33 +66,11 @@ voice:
   indicf5_ref_audio: ""
   indicf5_ref_text: ""
 
-visuals:
-  default_mode: parallax_25d
-  beat_modes: {hook: blender_3d, loop: blender_3d}
-  shot_seconds: [2.0, 3.0]
-  particles: [dust, embers]
-  # ai_image: each shot is an AI picture of exactly what the sentence says (image_gen.py), moved
-  # with the 2.5D depth parallax. blender_still: the older 3D-prop template.
-  keyframe_source: ai_image
-  image_style: "vivid stylised 3D animated film still, Indian setting and Indian characters where people appear, cinematic lighting, rich colour, clear single focal subject, vertical 9:16 composition"
-  still_scale: 0.85
-  still_samples: 48
-  depth_model: depth-anything/Depth-Anything-V2-Small-hf
-  ai_video_hook:
-    enabled: false
-    model: Lightricks/LTX-Video-0.9.8-dev
-    steps: 22
-    max_seconds: 4
-  prop_meshes: {}
-
-blender:
-  template: ""
-  palette: warm_sunset
-  samples: 16
-  render_scale: 0.6
-  frame_step: 2
-  denoise: true
-  cameras: [dolly_in, orbit, crane_up, push_low, whip_pan]
+stickman:
+  # each scene's place gets a painted background (an empty low-poly diorama, no people) from the free
+  # picture providers of factory.yaml images; a place without a picture keeps the flat cartoon set
+  plates: true
+  workers: 4
 
 captions:
   font: Noto Sans Devanagari

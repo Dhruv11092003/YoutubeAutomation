@@ -224,7 +224,45 @@ SHORT_JSON_SHAPE = """{
 }"""
 
 
+STICKMAN_JSON_SHAPE = """{
+  "title": "<= 60 chars, starts with the keyword", "keyword": "the exact search phrase (2-4 words)",
+  "description": "2-3 sentences; the FIRST sentence contains the exact keyword", "tags": ["...", "..."],
+  "topic": "...",
+  "on_screen_hook_text": "max 6 words shown big on screen for the first 2 seconds",
+  "loop_bridge": "the final spoken line, which flows straight back into the first line",
+  "beats": [
+    {"role": "hook|stakes|curiosity|twist|payoff|loop|cta", "text": "spoken words",
+     "sfx": "whoosh|hit|rise|pop|none",
+     "visual": {"action": "", "expression": "", "props": [], "set": "", "with": null, "with_action": "",
+                "with_expression": "", "camera": "", "reaction": "", "speaker": "narrator",
+                "objects": [], "hero_does": "", "zoom": null, "place": ""}}
+  ],
+  "facts": [{"claim": "each factual claim you made", "confidence": 0.0}]
+}"""
+
+
+def stickman_rules() -> str:
+    """The stick-figure scene vocabulary (the same lists and rules the channel's script prompt always had)."""
+    from . import stickman_renderer as sr
+    o = sr.prompt_lists()
+    return (
+        f"Every beat is ONE scene of an original stick-figure cartoon. Hero: {sr.HERO} ({sr.HERO_LOOK}).\n"
+        "Each scene picks its animation from these lists ONLY:\n"
+        f"  action: {o['actions']}\n  expression: {o['expressions']}\n  props (0-2): {o['props']}\n"
+        f"  set: {o['sets']}\n  with (optional second character): {o['friends']}\n  camera: {o['cameras']}\n"
+        f"  speaker: narrator (tells the story) | hero ({sr.HERO} speaks) | friend (the second character speaks)\n"
+        "  reaction: optional big text on screen at a reveal, max 3 Hindi words (e.g. \"सच में?!\", \"भाई क्या?!\") "
+        "- 2-4 scenes\n"
+        f"{o['objects_guide']}\n"
+        "  place: where the scene happens, in ENGLISH, 4-10 words, concrete and visual (e.g. \"small Indian kitchen at "
+        "night with a steel stove\", \"sunny school playground with a mango tree\"). It is painted as the background. "
+        "Use 2-4 different places in the whole video and repeat the EXACT same words while the story stays in one place.\n"
+        "The scene must SHOW what its line says: the objects are the actual things in the line, and the hero acts it out.")
+
+
 def short_prompts(channel: dict[str, Any], topic: str) -> tuple[str, str]:
+    if channel.get("renderer") == "stickman":
+        return stickman_prompts(channel, topic)
     wps = channel["script"]["words_per_second"]
     spec = channel["video"]
     lo, hi = int(spec["min_seconds"] * wps), int(spec["max_seconds"] * wps)
@@ -254,6 +292,36 @@ def short_prompts(channel: dict[str, Any], topic: str) -> tuple[str, str]:
         "(specific, front-loaded, no vague 'This...' openers, no clickbait lies, no emojis); the description's "
         "first sentence contains it word for word.\n\n"
         f"JSON shape:\n{SHORT_JSON_SHAPE}")
+    return system, prompt
+
+
+def stickman_prompts(channel: dict[str, Any], topic: str) -> tuple[str, str]:
+    wps = channel["script"]["words_per_second"]
+    spec = channel["video"]
+    lo, hi = int(spec["min_seconds"] * wps), int(spec["max_seconds"] * wps)
+    beat_rules = "\n".join(f"- {b['role']} ({b['start']}-{b['end']}s): {b['rule']}" for b in channel["script"]["beats"])
+    system = (
+        f"You are the head writer of '{channel['display_name']}', an original stick-figure YouTube Shorts channel "
+        f"({channel['audience']} audience) that answers everyday science questions through a short story about its "
+        "hero. Write natural conversational Hindi in Devanagari script (Hinglish words are fine but write them in "
+        f"Devanagari). {channel['script']['style']} "
+        "Accuracy beats drama: never state a number or fact you are not sure of. "
+        "Never give medical, financial, legal or political advice. Kind and safe: no insults to any religion, caste, "
+        "region, gender or body. Return JSON only.")
+    prompt = (
+        f"Topic: {topic}\n\n"
+        f"Write a {spec['min_seconds']}-{spec['max_seconds']} second Short: {lo}-{hi} spoken words in total "
+        f"(about {wps} words per second), as 7-10 beats of 4-14 spoken words each (one picture per beat).\n"
+        f"Beat plan (curiosity may be 3-5 beats, a new reveal every 5-7 seconds):\n{beat_rules}\n\n"
+        f"{stickman_rules()}\n\n"
+        "Retention rules (checked by a machine, a failure means a rewrite):\n"
+        "- The first line is the hook: a pattern interrupt that lands in 0-2 seconds. Never open with hello, "
+        "welcome, 'today we'll', 'in this video' or 'क्या आप जानते हैं'.\n"
+        "- on_screen_hook_text: at most 6 words, bold text on screen during the hook.\n"
+        "- loop_bridge: the last beat's words; they must run straight back into the hook so the Short loops.\n"
+        "- keyword: the exact phrase people search for. The title is under 60 characters and starts with it "
+        "(specific, no clickbait lies, no emojis); the description's first sentence contains it word for word.\n\n"
+        f"JSON shape:\n{STICKMAN_JSON_SHAPE}")
     return system, prompt
 
 
@@ -354,6 +422,13 @@ def normalise(raw: dict[str, Any], channel: dict[str, Any], item_id: str, kind: 
     if isinstance(tags, str):
         tags = [t.strip() for t in tags.split(",")]
     script["tags"] = [str(t).strip().lstrip("#") for t in tags if str(t).strip()][:20]
+    if channel.get("renderer") == "stickman":
+        from . import stickman_renderer as sr
+        for i, beat in enumerate(script.get("beats", [])):
+            beat.setdefault("sfx", "none")
+            vis = beat.get("visual") if isinstance(beat.get("visual"), dict) else {}
+            beat["visual"] = sr.clean_visual(vis, i)
+        return script
     for beat in script.get("beats", []):
         beat.setdefault("sfx", "none")
         vis = beat.setdefault("visual", {})
@@ -370,7 +445,9 @@ def normalise(raw: dict[str, Any], channel: dict[str, Any], item_id: str, kind: 
 
 
 def validate_script(script: dict[str, Any]) -> list[str]:
-    schema = schemas.SHORT_SCRIPT if "beats" in script else schemas.STUDY_TOPIC
+    beats = script.get("beats") or []
+    stick = bool(beats) and isinstance(beats[0].get("visual"), dict) and "action" in beats[0]["visual"]
+    schema = (schemas.STICKMAN_SCRIPT if stick else schemas.SHORT_SCRIPT) if "beats" in script else schemas.STUDY_TOPIC
     errors = schemas.validate(script, schema)
     if "segments" in script:
         errors += schemas.check_study_references(script)
@@ -414,7 +491,8 @@ def generate(llm: Any, channel: dict[str, Any], factory: dict[str, Any], *, item
         shape, extra, task = STUDY_JSON_SHAPE, study_extra(topic, focus), "manim"
     else:
         system, prompt = short_prompts(channel, topic)
-        shape, extra, task = SHORT_JSON_SHAPE, {"topic": topic}, "script"
+        shape = STICKMAN_JSON_SHAPE if channel.get("renderer") == "stickman" else SHORT_JSON_SHAPE
+        extra, task = {"topic": topic}, "script"
     raw = ask(llm, system, prompt, task=task)
     best, best_score = None, -1.0
     for round_no in range(int(quality.get("revise_rounds", 2)) + 1):

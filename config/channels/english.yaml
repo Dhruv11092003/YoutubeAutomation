@@ -71,7 +71,8 @@ visuals:
   # ai_image: each shot is an AI picture of exactly what the sentence says (image_gen.py), moved
   # with the 2.5D depth parallax. blender_still: the older 3D-prop template.
   keyframe_source: ai_image
-  image_style: "vivid stylised 3D animated film still, expressive characters, cinematic lighting, rich colour, clear single focal subject, vertical 9:16 composition"
+  # the same art direction as the channel's original 3D explainers (pipeline/explainer3d.py STYLE_3D)
+  image_style: "high-quality stylized 3D render, Pixar-like realism, soft global illumination, cinematic rim light, glossy detailed materials, shallow depth of field, vertical composition with the main subject large in the centre, clean uncluttered background, one single scene, not a collage, no split screen"
   still_scale: 0.85
   still_samples: 48
   depth_model: depth-anything/Depth-Anything-V2-Small-hf   # Apache-2.0 (Base/Large are non-commercial)

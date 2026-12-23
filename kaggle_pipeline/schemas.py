@@ -119,6 +119,25 @@ SHORT_SCRIPT = {
     },
 }
 
+# The Hindi channel's stick-figure scene (pipeline/stickman.py clean_scene + a painted-background place).
+STICKMAN_VISUAL = {
+    "type": "object",
+    "required": ["action", "expression", "set", "camera", "speaker"],
+    "properties": {
+        "action": _STR, "expression": _STR, "set": _STR, "camera": _STR,
+        "speaker": {"enum": ["narrator", "hero", "friend"]},
+        "props": {"type": "array", "items": {"type": "string"}, "maxItems": 2},
+        "reaction": {"type": "string", "maxLength": 28},
+        "objects": {"type": "array", "maxItems": 3},
+        "place": {"type": "string", "maxLength": 120},
+    },
+}
+
+STICKMAN_SCRIPT = {**SHORT_SCRIPT, "properties": {**SHORT_SCRIPT["properties"], "beats": {
+    **SHORT_SCRIPT["properties"]["beats"],
+    "items": {**SHORT_SCRIPT["properties"]["beats"]["items"],
+              "properties": {**SHORT_SCRIPT["properties"]["beats"]["items"]["properties"], "visual": STICKMAN_VISUAL}}}}}
+
 _NODE = {"type": "object", "required": ["id", "label"],
          "properties": {"id": _STR, "label": _STR, "kind": {"enum": NODE_KINDS},
                         "col": {"type": "number"}, "row": {"type": "number"}}}

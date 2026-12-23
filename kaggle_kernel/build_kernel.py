@@ -26,7 +26,12 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-INCLUDE = ["kaggle_pipeline", "config/factory.yaml", "config/channels", "config/study_curriculum.yaml"]
+INCLUDE = ["kaggle_pipeline", "config/factory.yaml", "config/channels", "config/study_curriculum.yaml",
+           # the Hindi channel's stick-figure engine and the fonts it draws with (kaggle_pipeline/stickman_renderer.py)
+           "pipeline/__init__.py", "pipeline/settings.py", "pipeline/brand_system.py", "pipeline/lang.py",
+           "pipeline/stickman.py", "pipeline/story_objects.py",
+           "assets/fonts/NotoSansDevanagari-Black.ttf", "assets/fonts/NotoSansDevanagari-Bold.ttf",
+           "assets/fonts/OFL-NotoSansDevanagari.txt", "assets/fonts/Inter-Black.ttf", "assets/fonts/OFL-Inter.txt"]
 SKIP = ("__pycache__", ".pyc", ".DS_Store")
 sys.path.insert(0, str(ROOT))
 from kaggle_pipeline.pyenv import SECRET_NAMES  # noqa: E402  (one list for the dataset and the venv hand-off)
