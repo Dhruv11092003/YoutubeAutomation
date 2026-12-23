@@ -391,6 +391,8 @@ class Batch:
                                          zip(script.get("segments", []), timing["segments"])]} if "segments" in script else script
         entry = mf.make_item(ch, slot, script, drive_file_id=file_id, thumbnail_file_id=thumb_id,
                              duration=timing["duration"])
+        if item["id"] in (self.ckpt.data.get("redone") or {}):
+            entry["remade"] = True
         mf.upsert(self.manifest, entry)
         self.save_manifest(entry)
         topics = self.history.setdefault("topics", {}).setdefault(item["channel"], [])
@@ -417,6 +419,33 @@ class Batch:
             raise ValueError(f"manifest invalid: {errors[:5]}")
         self.manifest = merged
         self.storage.upload_json(merged, drive_sync.week_folder(self.week), "weekly_manifest.json", self.work)
+
+    def apply_redo(self) -> int:
+        """--redo english,hindi: make every video of these channels in this week again, once (a later session of
+        the same week does not redo them again). English keeps its script and voice and gets new pictures;
+        the Hindi stick-figure channel needs a new script, because its scenes are written by the script writer.
+        The re-made video replaces the old one in the manifest, even one the publisher already uploaded."""
+        chans = {c.strip() for c in (getattr(self.args, "redo", None) or "").split(",") if c.strip()}
+        chans |= set(((self.factory.get("batch") or {}).get("redo") or {}).get(self.week) or [])   # factory.yaml
+        if not chans:
+            return 0
+        done = self.ckpt.data.setdefault("redone", {})
+        n = 0
+        for it in self.plan():
+            if it["channel"] not in chans or it["id"] in done:
+                continue
+            ch = self.channels[it["channel"]]
+            first = "visuals" if ch["renderer"] == "blender" else "script"
+            self.ckpt.reset(it["id"], first)
+            self.ckpt.data["items"].get(it["id"], {}).pop("errors", None)   # earlier failures do not count
+            for name in ("visual.mp4", f"{it['id']}.mp4") + (("script.json",) if first == "script" else ()):
+                (self.work / it["id"] / name).unlink(missing_ok=True)
+            done[it["id"]] = first
+            n += 1
+        self.ckpt.save()
+        if n:
+            self.log(f"redo: {n} video(s) of {', '.join(sorted(chans))} will be made again")
+        return n
 
     def pending(self) -> list[dict[str, Any]]:
         items = self.plan()[: self.args.limit] if self.args.limit else self.plan()
@@ -616,6 +645,8 @@ def main(argv: list[str] | None = None) -> int:
                          "(default: batch.gpu_budget_minutes); finished items are checkpointed for the next run")
     ap.add_argument("--out", help="working directory (default factory_out/ for dry runs, /tmp/factory_work otherwise)")
     ap.add_argument("--replan", action="store_true", help="ignore the saved plan for this week")
+    ap.add_argument("--redo", help="comma list of channels whose videos this week are made again (once), e.g. "
+                                   "english,hindi; the new videos replace the old ones")
     ap.add_argument("--setup", action="store_true", help="install GPU-session dependencies first (Kaggle)")
     ap.add_argument("--cpu", action="store_true", help="no GPU in this session: lighter visuals from "
                                                         "factory.yaml kaggle.cpu_fallback, CPU time budget")
@@ -632,6 +663,7 @@ def main(argv: list[str] | None = None) -> int:
     batch.log(f"session start: week {batch.week}, args {argv if argv is not None else sys.argv[1:]}")
     batch.start_heartbeat()
     try:
+        batch.apply_redo()
         if args.setup and not args.dry_run:
             pending = batch.pending()
             if not pending:
