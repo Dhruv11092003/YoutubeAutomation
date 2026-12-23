@@ -28,7 +28,7 @@ Every video passes automatic gates before it reaches Drive: schema, safety and f
 
 ```
 config/
-  factory.yaml                   Drive root, Kaggle kernel, GPU budget, LLM router (Kimi K3 first) + per-task routing,
+  factory.yaml                   Drive root, Kaggle kernel, GPU budget, LLM router (Claude first for scripts, then Kimi K3) + per-task routing,
                                  quality bar, plan_version, retention rules, audio, publisher quota
   channels/english.yaml          schedule (2 a day: 16:00 and 20:00 ET), seeds, 5-beat rules (28-40 s), visuals (visual_mode per beat),
                                  Kokoro voice, Blender template/palette, captions, YouTube metadata + AI disclosure
@@ -77,7 +77,7 @@ tests/test_factory.py            offline tests (router, guard, dead air, paralla
 | Component | Runs on | Packages / models | Licence | Installed by |
 |---|---|---|---|---|
 | Orchestrator, schemas, manifest, Drive, OAuth | Kaggle + GitHub | `requests`, `PyYAML`, `numpy` | Apache-2.0 / MIT / BSD | pre-installed on Kaggle; pip in workflows |
-| Scripts, Blender scene params, Manim topic JSON | Kaggle | **Kimi K3** (`moonshotai/kimi-k3`) via NVIDIA NIM over HTTP; fallbacks Gemini, Groq, OpenRouter `:free` (optional Claude CLI, Cerebras) | provider terms | none (HTTP) |
+| Scripts, Blender scene params, Manim topic JSON | Kaggle | **Claude** (your subscription, through the Claude Code CLI signed in with `CLAUDE_CODE_OAUTH_TOKEN`; `llm.claude_cli` sets the model and a 200-call cap per session) writes scripts, Manim topics and topic ideas. Fallbacks: **Kimi K3** (`moonshotai/kimi-k3`) via NVIDIA NIM, Gemini, Groq, OpenRouter `:free`, Cerebras. When Claude reaches its subscription limit it is skipped for the rest of the session. The fact-check runs on a different model (Gemini first) so it checks Claude independently. | provider terms | Claude Code CLI (npm, installed on first use) |
 | English + Study voice | Kaggle GPU | `kokoro>=0.9.4`, `misaki[en]`, `espeak-ng` | Apache-2.0 | `setup_env.py` (Python 3.12 venv) |
 | Hindi voice | Kaggle GPU | `parler-tts` (git), `ai4bharat/indic-parler-tts` (0.9B) | Apache-2.0 (gated → `HF_TOKEN`) | separate venv `/tmp/venv_indic` |
 | Hindi benchmark (optional) | Kaggle GPU | `ai4bharat/IndicF5` | MIT | same venv |
@@ -149,7 +149,8 @@ Set per channel in `visuals:` (`default_mode`, `beat_modes`) and per shot by the
 | `NVIDIA_API_KEY` | recommended (primary writer) | `NVIDIA_API_KEY` |
 | `GOOGLE_DRIVE_TOKEN` | **required** | `GOOGLE_DRIVE_TOKEN` or the existing `GDRIVE_TOKEN_JSON` |
 | `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` | fallbacks | same names |
-| `CEREBRAS_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN` | optional | same names |
+| `CLAUDE_CODE_OAUTH_TOKEN` | **main script writer** (run `claude setup-token` on your computer, signed in to your Claude subscription) | same name |
+| `CEREBRAS_API_KEY` | optional | same name |
 | `HF_TOKEN` | **needed for Hindi**: the Hindi voice `ai4bharat/indic-parler-tts` is gated. On huggingface.co, sign in, open the model page and accept its terms, then make a read token (Settings → Access Tokens) and save it as this secret. Without it every Hindi Short fails at audio, and the trigger prints a warning. | same name |
 
 ### 6.4 GitHub (Settings → Secrets and variables → Actions)
@@ -188,7 +189,7 @@ Also runs the real FFmpeg graph (hook text, captions, ducking, SFX, loudness) on
 ```bash
 python -m kaggle_pipeline.runner --dry-run --llm --channels english --limit 1
 ```
-Writes one script with your real keys (Kimi K3 first).
+Writes one script with your real keys (Claude first, then Kimi K3).
 
 ```bash
 python -m kaggle_pipeline.study_planner --week 2027-W02

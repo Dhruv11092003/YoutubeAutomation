@@ -359,9 +359,12 @@ class ClaudeCLI(Provider):
     name = "claude_cli"
     max_calls = 60
 
-    def __init__(self, prefer: list[str] | None = None, blocked: list[str] | None = None):
+    def __init__(self, prefer: list[str] | None = None, blocked: list[str] | None = None,
+                 max_calls: int | None = None, timeout: int = 300):
         super().__init__(prefer or ["sonnet"], blocked or [])
         self.models = list(self.prefer)
+        self.max_calls = int(max_calls or ClaudeCLI.max_calls)
+        self.timeout = int(timeout)
         if not secret_store.get("CLAUDE_CODE_OAUTH_TOKEN"):
             raise LLMUnavailable("claude_cli: CLAUDE_CODE_OAUTH_TOKEN not set")
         secret_store.export_to_env("CLAUDE_CODE_OAUTH_TOKEN")
@@ -393,7 +396,7 @@ class ClaudeCLI(Provider):
                "--append-system-prompt", sys_txt]
         try:
             with tempfile.TemporaryDirectory() as empty:
-                r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=300, cwd=empty)
+                r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, timeout=self.timeout, cwd=empty)
             out = json.loads(r.stdout or "{}")
         except (subprocess.TimeoutExpired, ValueError, OSError) as exc:
             raise LLMUnavailable(f"claude_cli: {type(exc).__name__}")
@@ -409,7 +412,9 @@ class ClaudeCLI(Provider):
 
 _FACTORY = {
     "nvidia": lambda cfg, blocked: NvidiaNIM(cfg.get("nvidia", {}), blocked),
-    "claude_cli": lambda cfg, blocked: ClaudeCLI(["sonnet"], blocked),
+    "claude_cli": lambda cfg, blocked: ClaudeCLI([(cfg.get("claude_cli") or {}).get("model", "sonnet")], blocked,
+                                                 (cfg.get("claude_cli") or {}).get("max_calls"),
+                                                 (cfg.get("claude_cli") or {}).get("timeout_seconds", 300)),
     "gemini": lambda cfg, blocked: Gemini(cfg.get("gemini_prefer", []), blocked),
     "groq": lambda cfg, blocked: Groq(cfg.get("groq_prefer", []), blocked),
     "openrouter": lambda cfg, blocked: OpenRouter(cfg.get("openrouter_prefer", []), blocked),
