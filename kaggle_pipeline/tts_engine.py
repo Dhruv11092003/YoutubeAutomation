@@ -97,8 +97,10 @@ class SubprocessIndicEngine:
                               capture_output=True, text=True)
         if proc.returncode:
             # the worker's own error, so the Drive log says why (not just "exit status 1")
-            tail = (proc.stderr or proc.stdout or "").strip().splitlines()[-12:]
-            raise RuntimeError(f"Hindi voice worker exit {proc.returncode}: " + " | ".join(tail)[-1500:])
+            lines = [ln for ln in (proc.stderr or proc.stdout or "").strip().splitlines() if ln.strip()]
+            last = lines[-1].strip() if lines else "no output"   # the exception itself, first: logs cut long lines
+            where = " | ".join(ln.strip() for ln in lines[-8:-1] if ln.strip().startswith("File "))
+            raise RuntimeError(f"Hindi voice worker exit {proc.returncode}: {last[:300]} (at: {where[-600:]})")
         result = json.loads((Path(job["out_dir"]) / f"result_{job['engine']}.json").read_text(encoding="utf-8"))
         parts = []
         for path in result["files"]:
@@ -162,6 +164,15 @@ def assemble(parts: list[np.ndarray], roles: list[str], texts: list[str], channe
         tail = min(tail, 0.12 if channel["renderer"] != "manim" else 0.3)
     audio_chunks.append(np.zeros(int(tail * SR), np.float32))
     audio = np.concatenate(audio_chunks)
+    if shorts_rules:
+        # Each line was squeezed against its own loudness; the render check measures pauses against
+        # the whole narration, where a quiet line's soft tail counts as silence. Squeeze once more
+        # on the whole thing (same measure as the check) and move the line timings with it.
+        audio, cuts = retention_guard.compress_dead_air(audio, SR, max_pause=max_pause, edge=0.02)
+        if cuts:
+            segments = [{**sg, "start": round(retention_guard.remap_time(sg["start"], cuts), 3),
+                         "end": round(retention_guard.remap_time(sg["end"], cuts), 3)} for sg in segments]
+        audio = np.concatenate([audio, np.zeros(int(tail * SR), np.float32)])   # keep the short tail
     return audio_utils.normalise_lufs(audio, SR, target_lufs, peak_db), segments
 
 
@@ -260,8 +271,9 @@ def synthesize(script: dict[str, Any], channel: dict[str, Any], factory: dict[st
 
 
 def speed_up(out_dir: Path, timing: dict[str, Any], factor: float) -> dict[str, Any]:
-    """Auto-tighten a slightly long Short: pitch-preserving tempo change (atempo), max 8% faster."""
-    factor = max(1.0, min(1.08, float(factor)))
+    """Fit a Short that is slightly long or short: pitch-preserving tempo change (atempo), at most 8%
+    faster (factor > 1) or 8% slower (factor < 1)."""
+    factor = max(0.92, min(1.08, float(factor)))
     wav = Path(out_dir) / "narration.wav"
     tmp = wav.with_name("narration_fast.wav")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(wav), "-filter:a", f"atempo={factor:.4f}",

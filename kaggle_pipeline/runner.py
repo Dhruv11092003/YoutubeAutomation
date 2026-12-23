@@ -220,7 +220,15 @@ class Batch:
             timing = tts_engine.speed_up(tdir, timing, dur / (hi - 0.2))   # auto-tighten: <= 8% faster
             self.log(f"{item['id']}: narration {dur:.1f}s sped up to {timing['duration']:.1f}s")
             dur = timing["duration"]
-        if not spec["min_seconds"] - 2 <= dur <= (hard if item["kind"] == "short" else spec["max_seconds"] + 1):
+        elif item["kind"] == "short" and (lo - 1) * 0.92 <= dur < lo - 1:
+            # slightly short: slow it a little (<= 8%) rather than throw away the voice and the script
+            timing = tts_engine.speed_up(tdir, timing, dur / lo)
+            self.log(f"{item['id']}: narration {dur:.1f}s slowed to {timing['duration']:.1f}s")
+            dur = timing["duration"]
+        # Shorts: the same floor as the render check (lo - 1), so no visuals are drawn for a narration
+        # the compositor would reject anyway
+        floor = lo - 1 if item["kind"] == "short" else spec["min_seconds"] - 2
+        if not floor <= dur <= (hard if item["kind"] == "short" else spec["max_seconds"] + 1):
             self.ckpt.reset(item["id"], "script")   # the next attempt writes a new script
             raise ValueError(f"narration is {dur:.1f}s; {item['kind']} must be {spec['min_seconds']}-{spec['max_seconds']}s")
         self.ckpt.mark(item["id"], "audio", duration=dur)

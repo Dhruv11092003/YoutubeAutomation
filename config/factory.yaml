@@ -56,9 +56,10 @@ llm:
   # model from the writer, so it is an independent check.
   routing:
     script: [claude_cli, nvidia, gemini, groq, openrouter, cerebras]
-    scene: [nvidia, gemini, groq, openrouter, claude_cli]
+    # NVIDIA last here: its slow calls (up to call_budget_seconds) should not hold up these quick steps
+    scene: [gemini, groq, openrouter, claude_cli, nvidia]
     manim: [claude_cli, nvidia, gemini, groq, openrouter]
-    fact_check: [gemini, nvidia, groq, openrouter, claude_cli]
+    fact_check: [gemini, groq, openrouter, claude_cli, nvidia]
     topics: [claude_cli, nvidia, gemini, groq, openrouter]
   claude_cli:
     model: sonnet                # a Claude Code model alias the subscription includes
