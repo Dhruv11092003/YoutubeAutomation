@@ -117,13 +117,12 @@ def ensure_indic_venv() -> Path:
     if os.environ.get("FACTORY_UV"):
         # own pinned 3.12 venv: parler-tts pins an older transformers than kokoro needs
         from .pyenv import make_venv
-        # protobuf: the Indic Parler prompt tokenizer (Llama, non-legacy) cannot load without it
         return make_venv(INDIC_VENV, ["git+https://github.com/huggingface/parler-tts.git", "soundfile",
-                                      "sentencepiece", "protobuf", "numpy<2.4"])
+                                      "sentencepiece", "numpy<2.4"])
     subprocess.run([sys.executable, "-m", "venv", "--system-site-packages", str(INDIC_VENV)], check=True)
     pip = [str(py), "-m", "pip", "install", "-q"]
     subprocess.run(pip + ["git+https://github.com/huggingface/parler-tts.git"], check=True, timeout=1800)
-    subprocess.run(pip + ["soundfile", "sentencepiece", "protobuf"], check=True, timeout=600)
+    subprocess.run(pip + ["soundfile", "sentencepiece"], check=True, timeout=600)
     marker.write_text("ok")
     return py
 

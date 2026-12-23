@@ -35,6 +35,21 @@ def write(path: Path, audio: np.ndarray, sr: int) -> None:
     sf.write(str(path), np.clip(audio, -1, 1).astype(np.float32), sr, subtype="PCM_16")
 
 
+def prompt_tokenizer(auto, name: str):
+    """The Indic Parler prompt tokenizer.
+
+    Its default load goes through transformers' protobuf schema, which needs protobuf >= 5.26,
+    while parler-tts pins protobuf < 5 (ImportError: cannot import name 'runtime_version').
+    The legacy sentencepiece load needs no protobuf and gives the same tokens for plain
+    sentences (legacy only changes text that follows a special token; prompts have none).
+    """
+    try:
+        return auto.from_pretrained(name)
+    except ImportError as exc:
+        print(f"[indic_parler] default tokenizer load failed ({exc}); using the sentencepiece load", flush=True)
+        return auto.from_pretrained(name, use_fast=False, legacy=True)
+
+
 def run_parler(job: dict, out: Path) -> tuple[list[str], int]:
     import torch
     from parler_tts import ParlerTTSForConditionalGeneration
@@ -42,7 +57,7 @@ def run_parler(job: dict, out: Path) -> tuple[list[str], int]:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     name = "ai4bharat/indic-parler-tts"
     model = ParlerTTSForConditionalGeneration.from_pretrained(name).to(device)
-    tok = AutoTokenizer.from_pretrained(name)
+    tok = prompt_tokenizer(AutoTokenizer, name)
     desc_tok = AutoTokenizer.from_pretrained(model.config.text_encoder._name_or_path)
     sr = model.config.sampling_rate
     desc = desc_tok(job["description"], return_tensors="pt").to(device)

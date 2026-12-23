@@ -806,6 +806,20 @@ class TestFactoryV2(unittest.TestCase):
         for quick in ("scene", "fact_check"):   # a hanging NVIDIA call must not hold these up
             self.assertEqual(self.fac["llm"]["routing"][quick][-1], "nvidia")
 
+    def test_hindi_prompt_tokenizer_falls_back_to_sentencepiece_load(self):
+        from kaggle_pipeline import hindi_tts_worker as w
+        calls = []
+
+        class Auto:
+            @staticmethod
+            def from_pretrained(name, **kw):
+                calls.append(kw)
+                if not kw:
+                    raise ImportError("cannot import name 'runtime_version' from 'google.protobuf'")
+                return "tok"
+        self.assertEqual(w.prompt_tokenizer(Auto, "ai4bharat/indic-parler-tts"), "tok")
+        self.assertEqual(calls, [{}, {"use_fast": False, "legacy": True}])
+
     def test_topic_ideas_are_routed_as_topics(self):
         seen = []
 
