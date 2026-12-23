@@ -12,7 +12,7 @@ import math
 import os
 
 from manim import (BOLD, DOWN, LEFT, ORIGIN, RIGHT, UP, AnimationGroup, Arrow, Circle, Circumscribe, Create, Dot,
-                   FadeIn, FadeOut, GrowFromEdge, Indicate, LaggedStart, Line, MoveAlongPath, Rectangle,
+                   FadeIn, FadeOut, Group, GrowFromEdge, Indicate, LaggedStart, Line, MoveAlongPath, Rectangle,
                    RoundedRectangle, Scene, Text, VGroup, VMobject, Wiggle, Write, config)
 
 JOB = json.load(open(os.environ["FACTORY_MANIM_JOB"], encoding="utf-8"))
@@ -115,7 +115,7 @@ class SegmentScene(Scene):
         if not content:
             self.wait(0.5)
             return
-        group = VGroup(*content)
+        group = Group(*content)   # not VGroup: the screen can hold non-vector mobjects too
         self.play(group.animate.scale(1.035), run_time=0.25)
         self.play(group.animate.scale(1 / 1.035), run_time=0.25)
 
