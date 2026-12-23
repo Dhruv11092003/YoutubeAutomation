@@ -1,5 +1,6 @@
 """Offline tests for the Kaggle content factory and the daily publisher (no GPU, no network)."""
 import argparse
+from contextlib import redirect_stdout
 import base64
 import io
 import json
@@ -503,6 +504,53 @@ class TestDryRunBatch(unittest.TestCase):
             self.assertEqual(sorted(i["status"] for i in after["items"]), ["scheduled"] * 4)
             self.assertEqual(next(i for i in after["items"] if i["youtube_video_id"] == "old")["publish_at"],
                              held["publish_at"])
+
+    def test_publisher_never_uploads_held_videos(self):
+        from publisher import youtube_publisher as yp
+        with tempfile.TemporaryDirectory() as tmp:
+            drive = drive_sync.LocalDrive(Path(tmp))
+            video = Path(tmp) / "v.mp4"
+            video.write_bytes(b"\x00" * 10)
+            ch = config.load_channels()
+            ch["english"]["youtube"]["use_publish_at"] = True
+            ch["hindi"]["youtube"]["use_publish_at"] = True
+            m = mf.new_manifest("2027-W02")
+            for channel in ("english", "hindi"):
+                for idx in (0, 1):
+                    slot = mf.plan_slots(ch[channel], "2027-W02")[idx]
+                    mf.upsert(m, mf.make_item(ch[channel], slot, fixture(f"{channel}_short", ch[channel]),
+                                              drive_file_id=drive.upload(video, "weeks/2027-W02/" + channel)))
+            scheduled = next(i for i in m["items"] if i["channel"] == "english")
+            scheduled.update(status="scheduled", youtube_video_id="already")
+            drive.upload_json(m, "weeks/2027-W02", "weekly_manifest.json")
+            bodies = []
+
+            class FakeYT:
+                def request(self, method, url, **kw):
+                    resp = mock.Mock()
+                    if method == "POST":
+                        bodies.append(kw["json"])
+                        resp.status_code, resp.headers = 200, {"Location": "https://upload.example/session"}
+                    else:
+                        resp.status_code = 200
+                        resp.json.return_value = {"id": f"vid{len(bodies)}"}
+                    return resp
+
+            factory = config.load_factory()
+            factory["publisher"]["hold"] = ["2027-W02/english"]
+            out = io.StringIO()
+            with mock.patch.object(yp, "youtube_session", return_value=FakeYT()), \
+                    mock.patch.object(yp.config, "load_channels", return_value=ch), \
+                    mock.patch.object(yp.config, "load_factory", return_value=factory), redirect_stdout(out):
+                code = yp.main(["--local-drive", tmp, "--now", "2027-01-11T06:00:00Z", "--bring-forward", "english,hindi"])
+            self.assertEqual(code, 0)
+            self.assertTrue(bodies)
+            self.assertEqual({b["snippet"]["defaultLanguage"] for b in bodies}, {"hi"})   # Hindi only
+            after = drive.read_json("weeks/2027-W02", "weekly_manifest.json")
+            en = [i for i in after["items"] if i["channel"] == "english"]
+            self.assertEqual(sorted(i["status"] for i in en), ["rendered", "scheduled"])
+            self.assertEqual({i["publish_at"] for i in en}, {i["publish_at"] for i in m["items"] if i["channel"] == "english"})
+            self.assertIn("https://studio.youtube.com/video/already/edit", out.getvalue())
 
     def test_batch_save_does_not_undo_a_moved_slot(self):
         """The batch writes only its new item, so a slot the publisher moved stays moved."""

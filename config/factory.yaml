@@ -131,6 +131,10 @@ publisher:
   # How far ahead the daily publisher uploads. With publishAt on, YouTube holds the
   # video private and releases it at the exact slot.
   lookahead_hours: 48
+  # Videos the publisher must not upload: "WEEK/CHANNEL" entries. Already scheduled ones are listed
+  # with a warning: the upload-only token cannot unschedule them, so set those to Private in YouTube Studio.
+  # 2026-W53: CPU-fallback Shorts whose 3D props did not match the narration.
+  hold: ["2026-W53/english", "2026-W53/hindi"]
   max_uploads_per_run: 6
   # YouTube Data API: 10,000 units/day per Google Cloud project; videos.insert = 1,600.
   daily_quota_units: 10000

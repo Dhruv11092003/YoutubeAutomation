@@ -251,7 +251,8 @@ class Publisher:
                 self.say(f"bring forward: {name} does not schedule ahead (use_publish_at off); skipped")
                 continue
             entries = [(w, it) for w, m in manifests.items() for it in m["items"] if it["channel"] == name]
-            movable = sorted([(w, it) for w, it in entries if it.get("status") == "rendered" and it.get("drive_file_id")],
+            movable = sorted([(w, it) for w, it in entries if it.get("status") == "rendered" and it.get("drive_file_id")
+                              and not self.held(w, it)],
                              key=lambda e: mf.parse_iso(e[1]["publish_at"]))
             held = {mf.parse_iso(it["publish_at"]) for w, it in entries if (w, it) not in movable}
             weeks = sorted({mf.week_id((self.now + timedelta(days=d)).date()) for d in (0, 7, 14)})
@@ -272,6 +273,21 @@ class Publisher:
                 self.save(week, upd)
         return moved
 
+    def held(self, week: str, item: dict[str, Any]) -> bool:
+        return f"{week}/{item['channel']}" in set(self.cfg.get("hold") or [])
+
+    def report_held(self, week: str, manifest: dict[str, Any]) -> list[dict[str, Any]]:
+        """Held items stay off YouTube. Ones already scheduled cannot be pulled with the upload-only
+        token: list them so a person sets them to Private in YouTube Studio."""
+        held = [it for it in manifest["items"] if self.held(week, it)]
+        if held:
+            self.say(f"{week}: {len(held)} held item(s) not uploaded (publisher.hold)")
+        for it in held:
+            if it.get("status") == "scheduled" and it.get("youtube_video_id") and mf.parse_iso(it["publish_at"]) > self.now:
+                self.say(f"  WARNING held but still scheduled on YouTube for {it['publish_at']}: "
+                         f"https://studio.youtube.com/video/{it['youtube_video_id']}/edit (set Visibility to Private)")
+        return held
+
     def run(self) -> int:
         if self.args.bring_forward:
             n = self.bring_forward([c.strip() for c in self.args.bring_forward.split(",") if c.strip()])
@@ -289,7 +305,9 @@ class Publisher:
                 self.say(f"{week}: manifest is from a dry run; skipped")
                 continue
             self.recover_stale(week, manifest)
-            due = mf.due_items(manifest, self.now, float(self.cfg["lookahead_hours"]), ahead)
+            held = {it["id"] for it in self.report_held(week, manifest)}
+            due = [it for it in mf.due_items(manifest, self.now, float(self.cfg["lookahead_hours"]), ahead)
+                   if it["id"] not in held]
             self.say(f"{week}: {len(manifest['items'])} items, {len(due)} due")
             for item in due:
                 if uploaded >= max_uploads:
