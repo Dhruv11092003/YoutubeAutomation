@@ -7,6 +7,7 @@ which leaves the GPU free for Blender), then join into one silent video.
 from __future__ import annotations
 
 import json
+import re
 import os
 import subprocess
 import sys
@@ -39,6 +40,16 @@ def jobs(topic: dict[str, Any], timing: dict[str, Any], channel: dict[str, Any],
     return out
 
 
+def error_line(text: str) -> str:
+    """The exception line of a (rich-boxed) traceback, so it is the first thing a log shows."""
+    lines = [re.sub(r"[│╭╮╰╯─┃━]+", " ", ln).strip() for ln in (text or "").splitlines()]
+    lines = [ln for ln in lines if ln]
+    for ln in reversed(lines):
+        if re.match(r"^[A-Za-z_][\w.]*(Error|Exception|Exit|Interrupt)\b", ln):
+            return ln[:400]
+    return (lines[-1] if lines else "no output")[:400]
+
+
 def render_segment(job: dict[str, Any], width: int, height: int, fps: int, media: Path) -> Path:
     out = media / f"seg_{job['index']:02d}.mp4"
     if out.exists() and out.stat().st_size > 0:
@@ -51,7 +62,9 @@ def render_segment(job: dict[str, Any], width: int, height: int, fps: int, media
     proc = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=3600)
     found = sorted((media / "m").rglob(f"seg_{job['index']:02d}.mp4"))
     if proc.returncode != 0 or not found:
-        raise RuntimeError(f"manim segment {job['index']} failed: {(proc.stderr or proc.stdout)[-1500:]}")
+        text = proc.stderr or proc.stdout or ""
+        print(f"[manim] segment {job['index']} output tail:\n{text[-3000:]}", flush=True)   # full detail: Kaggle log
+        raise RuntimeError(f"manim segment {job['index']} failed: {error_line(text)}")
     found[-1].replace(out)
     return out
 
