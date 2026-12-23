@@ -334,6 +334,9 @@ class TestStickman(unittest.TestCase):
         self.assertTrue(hi["stickman"]["plates"])
         self.assertEqual(runner.validate_configs(), [])
         self.assertEqual(sr.PLATE_STYLE, plates.STYLE)          # the same painted backgrounds as before
+        from kaggle_pipeline import setup_env
+        self.assertIn("pillow", setup_env.PIP)          # the Kaggle venv draws the figures (W12 test: no PIL)
+        self.assertIn("libfribidi0", setup_env.APT)     # Devanagari shaping for reaction words and labels
         names = zipfile.ZipFile(io.BytesIO(build_kernel.bundle())).namelist()
         for f in ("pipeline/stickman.py", "pipeline/story_objects.py", "pipeline/brand_system.py",
                   "pipeline/settings.py", "pipeline/lang.py", "pipeline/__init__.py",
