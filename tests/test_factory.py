@@ -962,6 +962,26 @@ class TestFactoryV2(unittest.TestCase):
         silly["beats"][1]["text"] = " ".join(["stakes"] * 120)   # nothing safe to drop
         self.assertFalse(rg.enforce(silly, ch, self.fac, log=lambda *_: None).ok)
 
+    def test_tighten_never_drops_a_short_below_its_minimum(self):
+        ch = self.ch["english"]
+        s = fixture("english_short", ch)
+        lo = rg.limits(ch, "short")[0]
+        out, _ = rg.tighten(s, ch, target=1.0, factory=self.fac)   # an impossible target
+        self.assertGreaterEqual(rg.estimate_seconds(out, ch, self.fac), lo)
+
+    def test_slightly_short_narration_is_slowed_not_thrown_away(self):
+        import numpy as np
+        from kaggle_pipeline import audio_utils, tts_engine
+        with tempfile.TemporaryDirectory() as tmp:
+            sr = tts_engine.SR
+            wav = Path(tmp) / "narration.wav"
+            audio_utils.write_wav(wav, (0.2 * np.sin(np.arange(25 * sr) / sr * 2 * np.pi * 200)).astype(np.float32), sr)
+            timing = {"duration": 25.0, "segments": [{"start": 0.0, "end": 25.0}], "words": [{"start": 24.0, "end": 25.0}]}
+            out = tts_engine.speed_up(Path(tmp), timing, 25.0 / 28)       # asks 10.7% slower: capped at 8%
+            self.assertEqual(out["tempo"], 0.92)
+            self.assertAlmostEqual(out["duration"], 25.0 / 0.92, delta=0.1)
+            self.assertAlmostEqual(out["words"][0]["end"], 25.0 / 0.92, delta=0.01)
+
     def test_dead_air_is_compressed(self):
         import numpy as np
         sr = 24000

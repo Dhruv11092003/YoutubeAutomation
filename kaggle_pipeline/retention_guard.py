@@ -203,6 +203,7 @@ def tighten(script: dict[str, Any], channel: dict[str, Any], target: float,
     fixes = []
     key, role_key = ("beats", "role") if "beats" in s else ("segments", "beat")
     keep_roles = {"hook", "stakes", "payoff", "twist", "loop", "cta", "problem", "solution", "takeaway"}
+    floor = limits(channel, s.get("kind", "short"))[0]
     while estimate_seconds(s, channel, factory) > target:
         items = s[key]
         middle = [i for i, b in enumerate(items) if b[role_key] not in keep_roles]
@@ -212,6 +213,10 @@ def tighten(script: dict[str, Any], channel: dict[str, Any], target: float,
         if not middle or len(items) <= (5 if key == "beats" else 4):
             break
         drop = max(middle, key=lambda i: len(words(items[i]["text" if key == "beats" else "narration"])))
+        trial = copy.deepcopy(s)
+        del trial[key][drop]
+        if estimate_seconds(trial, channel, factory) < floor:
+            break   # dropping it would make the Short too short (the narration is then rejected)
         fixes.append(f"dropped {items[drop][role_key]} beat {drop} to tighten")
         del items[drop]
     return s, fixes

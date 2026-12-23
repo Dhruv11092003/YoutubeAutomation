@@ -262,8 +262,9 @@ def synthesize(script: dict[str, Any], channel: dict[str, Any], factory: dict[st
 
 
 def speed_up(out_dir: Path, timing: dict[str, Any], factor: float) -> dict[str, Any]:
-    """Auto-tighten a slightly long Short: pitch-preserving tempo change (atempo), max 8% faster."""
-    factor = max(1.0, min(1.08, float(factor)))
+    """Fit a Short that is slightly long or short: pitch-preserving tempo change (atempo), at most 8%
+    faster (factor > 1) or 8% slower (factor < 1)."""
+    factor = max(0.92, min(1.08, float(factor)))
     wav = Path(out_dir) / "narration.wav"
     tmp = wav.with_name("narration_fast.wav")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(wav), "-filter:a", f"atempo={factor:.4f}",
