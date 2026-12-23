@@ -1,6 +1,6 @@
 # The Hidden Mind — monthly strategy report
 
-Generated 2026-11-16 · strategy **v3** · phase **developing** · data: SYNTHETIC SIMULATION — not real channel data
+Generated 2026-12-23 · strategy **v3** · phase **developing** · data: SYNTHETIC SIMULATION — not real channel data
 
 > **SYNTHETIC DATA — SIMULATION ONLY.** Every number below comes from a generated dataset used to demonstrate the learning engine. None of it describes The Hidden Mind's real channel.
 
@@ -113,9 +113,9 @@ Generated 2026-11-16 · strategy **v3** · phase **developing** · data: SYNTHET
 
 ## Strategy version history
 
-- v1 · 2026-11-16T12:01:51+00:00 · initial default strategy
-- v2 · 2026-11-16T12:01:52+00:00 · learning cycle: 30 videos, phase developing [SYNTHETIC]
-- v3 · 2026-11-16T12:01:52+00:00 · learning cycle: 42 videos, phase developing [SYNTHETIC]
+- v1 · 2026-12-23T10:32:39+00:00 · initial default strategy
+- v2 · 2026-12-23T10:32:40+00:00 · learning cycle: 30 videos, phase developing [SYNTHETIC]
+- v3 · 2026-12-23T10:32:40+00:00 · learning cycle: 42 videos, phase developing [SYNTHETIC]
 
 ## Changes logged (most recent first)
 

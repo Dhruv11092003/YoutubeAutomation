@@ -97,8 +97,10 @@ class SubprocessIndicEngine:
                               capture_output=True, text=True)
         if proc.returncode:
             # the worker's own error, so the Drive log says why (not just "exit status 1")
-            tail = (proc.stderr or proc.stdout or "").strip().splitlines()[-12:]
-            raise RuntimeError(f"Hindi voice worker exit {proc.returncode}: " + " | ".join(tail)[-1500:])
+            lines = [ln for ln in (proc.stderr or proc.stdout or "").strip().splitlines() if ln.strip()]
+            last = lines[-1].strip() if lines else "no output"   # the exception itself, first: logs cut long lines
+            where = " | ".join(ln.strip() for ln in lines[-8:-1] if ln.strip().startswith("File "))
+            raise RuntimeError(f"Hindi voice worker exit {proc.returncode}: {last[:300]} (at: {where[-600:]})")
         result = json.loads((Path(job["out_dir"]) / f"result_{job['engine']}.json").read_text(encoding="utf-8"))
         parts = []
         for path in result["files"]:
@@ -115,12 +117,13 @@ def ensure_indic_venv() -> Path:
     if os.environ.get("FACTORY_UV"):
         # own pinned 3.12 venv: parler-tts pins an older transformers than kokoro needs
         from .pyenv import make_venv
+        # protobuf: the Indic Parler prompt tokenizer (Llama, non-legacy) cannot load without it
         return make_venv(INDIC_VENV, ["git+https://github.com/huggingface/parler-tts.git", "soundfile",
-                                      "sentencepiece", "numpy<2.4"])
+                                      "sentencepiece", "protobuf", "numpy<2.4"])
     subprocess.run([sys.executable, "-m", "venv", "--system-site-packages", str(INDIC_VENV)], check=True)
     pip = [str(py), "-m", "pip", "install", "-q"]
     subprocess.run(pip + ["git+https://github.com/huggingface/parler-tts.git"], check=True, timeout=1800)
-    subprocess.run(pip + ["soundfile", "sentencepiece"], check=True, timeout=600)
+    subprocess.run(pip + ["soundfile", "sentencepiece", "protobuf"], check=True, timeout=600)
     marker.write_text("ok")
     return py
 

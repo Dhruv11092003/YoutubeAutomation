@@ -472,7 +472,7 @@ def pick_topics(channel: dict[str, Any], n: int, used: list[str], llm: Any = Non
                   f"{'English' if channel['language'] == 'en' else 'Hindi (Devanagari)'}. "
                   'Return {"topics": ["..."]}.')
         try:
-            data = llm.json(system, prompt)
+            data = ask(llm, system, prompt, task="topics")
             topics = [t for t in data.get("topics", []) if isinstance(t, str) and t.lower() not in used_low]
         except Exception as exc:
             print(f"[topics] ideation failed, using seeds: {exc}")

@@ -803,6 +803,19 @@ class TestFactoryV2(unittest.TestCase):
         # the owner's Claude subscription writes scripts; Kimi K3 is the first fallback
         self.assertEqual(self.fac["llm"]["routing"]["script"][:2], ["claude_cli", "nvidia"])
         self.assertEqual(self.fac["llm"]["routing"]["topics"][0], "claude_cli")
+        for quick in ("scene", "fact_check"):   # a hanging NVIDIA call must not hold these up
+            self.assertEqual(self.fac["llm"]["routing"][quick][-1], "nvidia")
+
+    def test_topic_ideas_are_routed_as_topics(self):
+        seen = []
+
+        class Routed:
+            def json(self, system, prompt, temperature=None, task=None):
+                seen.append(task)
+                return {"topics": ["Why do onions make you cry"]}
+        out = se.pick_topics(self.ch["english"], 1, [], llm=Routed(), seed="w")
+        self.assertEqual(seen, ["topics"])
+        self.assertIn("Why do onions make you cry", out)
         self.assertNotEqual(self.fac["llm"]["routing"]["fact_check"][0], "claude_cli")  # independent checker
 
     def test_claude_cli_takes_its_settings_from_factory_yaml(self):
