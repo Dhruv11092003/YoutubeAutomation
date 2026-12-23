@@ -352,7 +352,7 @@ class Batch:
         entry = mf.make_item(ch, slot, script, drive_file_id=file_id, thumbnail_file_id=thumb_id,
                              duration=timing["duration"])
         mf.upsert(self.manifest, entry)
-        self.save_manifest()
+        self.save_manifest(entry)
         topics = self.history.setdefault("topics", {}).setdefault(item["channel"], [])
         topic_name = item["topic"]["id"] if isinstance(item["topic"], dict) else item["topic"]
         if topic_name not in topics:
@@ -365,9 +365,13 @@ class Batch:
         self.ckpt.mark(item["id"], "upload", drive_file_id=file_id, thumbnail_file_id=thumb_id)
         return entry
 
-    def save_manifest(self) -> None:
+    def save_manifest(self, entry: dict[str, Any] | None = None) -> None:
+        """Write this batch's new item into the Drive manifest. Only that item: the other items on
+        Drive may have been changed since (uploaded, or moved to an earlier slot by the publisher's
+        --bring-forward), and the batch's older copies of them must not undo that."""
         remote = self.storage.read_json(drive_sync.week_folder(self.week), "weekly_manifest.json")
-        merged = mf.merge(remote, self.manifest)
+        local = self.manifest if entry is None or not remote else {**self.manifest, "items": [entry]}
+        merged = mf.merge(remote, local)
         errors = mf.validate(merged)
         if errors:
             raise ValueError(f"manifest invalid: {errors[:5]}")

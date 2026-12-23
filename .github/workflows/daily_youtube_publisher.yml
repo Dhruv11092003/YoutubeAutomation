@@ -13,6 +13,10 @@ on:
         description: "List what would be uploaded, upload nothing"
         type: boolean
         default: false
+      bring_forward:
+        description: "Channels (e.g. english,hindi): move finished videos to the nearest free slots first"
+        required: false
+        default: ""
 permissions:
   contents: write   # commits data/factory_schedule.json
 concurrency:
@@ -35,6 +39,7 @@ jobs:
       YOUTUBE_UPLOAD_TOKEN_JSON_HI: ${{ secrets.YOUTUBE_UPLOAD_TOKEN_JSON_HI }}
       YOUTUBE_UPLOAD_TOKEN_JSON_STUDY: ${{ secrets.YOUTUBE_UPLOAD_TOKEN_JSON_STUDY }}
       DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+      BRING_FORWARD: ${{ inputs.bring_forward }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -43,9 +48,10 @@ jobs:
       - name: Install (light)
         run: pip install -q requests==2.34.2 PyYAML==6.0.3 numpy==2.4.6
       - name: Upload due videos
-        run: python -m publisher.youtube_publisher $DRY_RUN
+        run: python -m publisher.youtube_publisher $DRY_RUN --bring-forward "$BRING_FORWARD"
       - name: Record the factory schedule for the Daily Short
-        if: ${{ !inputs.dry_run }}
+        # only from main: on another branch this push would also put that branch's commits on main
+        if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
