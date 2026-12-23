@@ -820,6 +820,14 @@ class TestFactoryV2(unittest.TestCase):
         self.assertEqual(w.prompt_tokenizer(Auto, "ai4bharat/indic-parler-tts"), "tok")
         self.assertEqual(calls, [{}, {"use_fast": False, "legacy": True}])
 
+    def test_manim_failure_reports_the_exception_line(self):
+        from kaggle_pipeline.manim_renderer import error_line
+        boxed = ("╭──── Traceback ────╮\n│ 205 │   return tree      │\n╰───────────────────╯\n"
+                 "KeyError: 'nodes'\n")
+        self.assertEqual(error_line(boxed), "KeyError: 'nodes'")
+        self.assertEqual(error_line("just some text\nlast words"), "last words")
+        self.assertEqual(error_line(""), "no output")
+
     def test_topic_ideas_are_routed_as_topics(self):
         seen = []
 
