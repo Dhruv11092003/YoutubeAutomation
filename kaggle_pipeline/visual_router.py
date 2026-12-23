@@ -32,6 +32,9 @@ from . import gpu, schemas
 
 MODES = schemas.VISUAL_MODES
 MOTIONS = ["push_in", "pan_left", "rise", "pull_out", "pan_right", "drift"]
+# A beat with fewer picture ideas than shots: the extra shots re-frame the same idea, so the picture still changes.
+REFRAME = ["close-up on the key detail", "wide shot showing the whole scene", "seen from a low angle",
+           "seen from above"]
 DEPTH_MODEL = "depth-anything/Depth-Anything-V2-Small-hf"   # Apache-2.0; Base/Large are CC-BY-NC
 NONCOMMERCIAL_DEPTH = ("depth-anything-v2-base", "depth-anything-v2-large")
 
@@ -54,6 +57,15 @@ def split_window(a: float, b: float, hi: float) -> list[tuple[float, float]]:
     return [(round(a + k * step, 3), round(a + (k + 1) * step, 3)) for k in range(n)]
 
 
+def reframe(image: str, repeat: int) -> str:
+    return image if repeat <= 0 or not image else f"{image.rstrip('.')}, {REFRAME[(repeat - 1) % len(REFRAME)]}"
+
+
+def uses_images(channel: dict[str, Any]) -> bool:
+    """True when each shot's keyframe is an AI picture (image_gen.py) instead of a Blender still."""
+    return (channel.get("visuals") or {}).get("keyframe_source") == "ai_image"
+
+
 def mode_for(role: str, idea: dict[str, Any], beat_visual: dict[str, Any], vis_cfg: dict[str, Any],
              start: float) -> str:
     mode = idea.get("mode") or beat_visual.get("mode") or (vis_cfg.get("beat_modes") or {}).get(role) \
@@ -63,6 +75,8 @@ def mode_for(role: str, idea: dict[str, Any], beat_visual: dict[str, Any], vis_c
     allowed = vis_cfg.get("allowed_modes")
     if allowed and mode not in allowed:          # e.g. a CPU session allows only parallax_25d
         mode = "parallax_25d" if "parallax_25d" in allowed else allowed[0]
+    if mode == "blender_3d" and vis_cfg.get("keyframe_source") == "ai_image":
+        mode = "parallax_25d"   # pictures, not the 3D-prop template
     if mode == "ai_video_hook":
         hook = vis_cfg.get("ai_video_hook") or {}
         if not hook.get("enabled") or start >= float(hook.get("max_seconds", 4)):
@@ -101,10 +115,13 @@ def plan_shots(script: dict[str, Any], timing: dict[str, Any], channel: dict[str
                 "motion": idea.get("motion") or MOTIONS[(bi + k) % len(MOTIONS)],
                 "particles": idea.get("particles") or bv.get("particles") or particles[(bi + k) % len(particles)],
                 "focus": idea.get("focus", ""),
+                "image": reframe((idea.get("image") or bv.get("setting") or beat.get("text", "")).strip(),
+                                 k // max(1, len(ideas))),
             })
     if len(shots) > 1:  # seamless loop: the last shot returns to the first shot's framing
         first, last = shots[0], shots[-1]
-        last.update({"camera": first["camera"], "angle0": first["angle0"], "hero": first["hero"]})
+        last.update({"camera": first["camera"], "angle0": first["angle0"], "hero": first["hero"],
+                     "image": first["image"]})
     _ = lo
     return shots
 
@@ -151,11 +168,66 @@ def scene_prompt(script: dict[str, Any], channel: dict[str, Any]) -> str:
             '"motion", "particles", "focus": "what is in frame, <= 12 words"}]}]} with one entry per beat.')
 
 
+IMAGE_SYSTEM = ("You are the art director of an animated explainer studio making vertical YouTube Shorts. For every "
+                "line of narration you describe the exact picture an illustrator must paint so a viewer instantly sees "
+                "what is being said. Return JSON only.")
+
+
+def image_prompt(script: dict[str, Any], channel: dict[str, Any]) -> str:
+    beats = [{"beat": i, "role": b["role"], "text": b["text"]} for i, b in enumerate(script["beats"])]
+    lang = "Hindi" if channel.get("language") == "hi" else "English"
+    return ("The picture changes every 2-3 seconds, so give each beat 1-4 shots (about one shot per 2.5 s of "
+            "narration, roughly 3 words per second). For every shot write `image`: a concrete, literal description "
+            "of ONE picture (20-60 words, in English) of exactly what that part of the sentence says: who or what is "
+            "in frame, what they are doing, where, and the camera framing (close-up, wide, from above...). Name real "
+            "objects and people, not abstractions; for an idea that cannot be photographed (a feeling, a brain "
+            "process, a number), show a clear visual metaphor of it that a viewer would still connect to the words. "
+            "Consecutive shots of one beat show different moments or angles, never the same picture twice. "
+            "There is NO named or recurring character: the narration speaks to \"you\", so show what happens the way "
+            "3D \"what happens if\" explainers do: the object, body part or process itself (a cutaway, an x-ray "
+            "view, a giant scale, an object in action), or the viewer's own point of view. A person appears only "
+            "when the line is about them, as an anonymous ordinary adult (often seen from behind, or just hands), "
+            "never with a name. Close-ups of cells, molecules, machines or places show no person. Leave `cast` "
+            "empty unless the SAME anonymous person must look the same across shots (then one short look line). "
+            "Family friendly: no blood, injuries, gore, weapons or real brands; no text, labels, numbers or "
+            "letters inside the picture. The last beat's first shot repeats the first beat's first shot so the Short "
+            f"loops.\nNarration language: {lang}.\nBeats: {json.dumps(beats, ensure_ascii=False)}\n"
+            'Return {"cast": "...", "beats": [{"shots": [{"image": "...", "mood": "calm|tense|wonder|warm|dramatic", '
+            '"motion": "push_in|pull_out|pan_left|pan_right|rise|drift"}]}]} with one entry per beat.')
+
+
+def direct_images(llm: Any, script: dict[str, Any], channel: dict[str, Any], log: Callable[[str], None] = print
+                  ) -> dict[str, Any] | None:
+    """One literal picture description per shot; None (each beat's own setting/text is used) on failure."""
+    from .script_engine import ask
+    try:
+        data = ask(llm, IMAGE_SYSTEM, image_prompt(script, channel), task="scene")
+    except Exception as exc:
+        log(f"[scene] image director failed, using each beat's own description: {type(exc).__name__}")
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get("beats"), list):
+        return None
+    for beat in data["beats"]:
+        if isinstance(beat, dict):
+            beat["shots"] = [s for s in beat.get("shots") or [] if isinstance(s, dict)
+                             and not schemas.validate(s, schemas.IMAGE_SHOT)]
+    data["beats"] = [b if isinstance(b, dict) and b.get("shots") else {"shots": [{"image": t["text"]}]}
+                     for b, t in zip(data["beats"], script["beats"])]
+    errors = schemas.validate(data, schemas.IMAGE_PLAN)
+    if errors or len(data["beats"]) != len(script["beats"]):
+        log(f"[scene] image director output rejected ({errors[:2] or 'beat count mismatch'}); using each beat's "
+            "own description")
+        return None
+    return data
+
+
 def direct_scene(llm: Any, script: dict[str, Any], channel: dict[str, Any], log: Callable[[str], None] = print
                  ) -> dict[str, Any] | None:
     """Kimi-driven shot ideas for the Blender template; None (deterministic plan) on any failure."""
     if llm is None:
         return None
+    if uses_images(channel):
+        return direct_images(llm, script, channel, log)
     from .script_engine import ask
     try:
         data = ask(llm, SCENE_SYSTEM, scene_prompt(script, channel), task="scene")
@@ -422,6 +494,47 @@ def concat(clips: list[Path], out: Path) -> Path:
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c:v", "libx264",
                     "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", "-an", str(out)], check=True)
     return out
+
+
+def make_keyframes(shots: list[dict[str, Any]], shot_dirs: list[Path], channel: dict[str, Any], gen: Any,
+                   cast: str = "", seed: int = 0, size: tuple[int, int] = (768, 1344),
+                   log: Callable[[str], None] = print) -> dict[str, int]:
+    """An AI picture (key.png) for every shot. A shot whose picture fails reuses the nearest earlier (or
+    later) picture of the same beat; with no picture for a whole beat the item fails, because a wrong
+    picture is worse than a late video."""
+    style = (channel.get("visuals") or {}).get("image_style", "")
+    made: dict[int, Path] = {}
+    cache: dict[str, Path] = {}
+    for shot, d in zip(shots, shot_dirs):
+        key = d / "key.png"
+        if key.exists() and key.stat().st_size > 0:     # resumed run
+            made[shot["index"]] = key
+            continue
+        prompt = gen.prompt(shot["image"], style, cast)
+        if prompt in cache:                              # e.g. the loop shot repeats the first one
+            key.parent.mkdir(parents=True, exist_ok=True)
+            key.write_bytes(cache[prompt].read_bytes())
+            made[shot["index"]] = key
+            continue
+        try:
+            who = gen.generate(prompt, key, size[0], size[1], seed + shot["index"])
+            made[shot["index"]] = key
+            cache[prompt] = key
+            log(f"[image] shot {shot['index']} ({who}): {shot['image'][:90]}")
+        except Exception as exc:
+            log(f"[image] shot {shot['index']} failed: {str(exc)[:200]}")
+    for shot, d in zip(shots, shot_dirs):
+        if shot["index"] in made:
+            continue
+        same = [s for s in shots if s["beat"] == shot["beat"] and s["index"] in made]
+        if not same:
+            raise RuntimeError(f"no picture for beat {shot['beat']} ({shot['image'][:80]!r}); not making a video "
+                               "with unrelated pictures")
+        near = min(same, key=lambda s: abs(s["index"] - shot["index"]))
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "key.png").write_bytes(made[near["index"]].read_bytes())
+        made[shot["index"]] = d / "key.png"
+    return dict(getattr(gen, "used", {}) or {})
 
 
 def render_shots(shots: list[dict[str, Any]], plan: dict[str, Any], shot_dirs: list[Path], channel: dict[str, Any],

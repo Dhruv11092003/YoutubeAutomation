@@ -121,8 +121,14 @@ jobs:
           CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          POLLINATIONS_TOKEN: ${{ secrets.POLLINATIONS_TOKEN }}
         run: |
           umask 077
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN are not set: English and Hindi pictures fall back to Hugging Face (small free credit) and Pollinations (one picture every ~45 s), so Shorts take longer."
+          fi
           if [ -z "$HF_TOKEN" ]; then
             echo "::warning::HF_TOKEN is not set: the Hindi voice (ai4bharat/indic-parler-tts, a gated Hugging Face model) cannot download, so every Hindi Short fails at audio. Add a Hugging Face read token as the HF_TOKEN secret after accepting the model's terms on its page."
           fi

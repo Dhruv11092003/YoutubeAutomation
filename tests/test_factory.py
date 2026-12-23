@@ -19,7 +19,7 @@ import yaml
 
 os.environ["FACTORY_OFFLINE"] = "1"
 
-from kaggle_pipeline import (captions, checkpoint, config, drive_sync, llm_router as llm, manifest as mf,  # noqa: E402
+from kaggle_pipeline import (captions, image_gen, checkpoint, config, drive_sync, llm_router as llm, manifest as mf,  # noqa: E402
                              oauth, retention_guard as rg, runner, schemas, script_engine as se, secret_store,
                              study_planner, tts_engine, visual_router as vr)
 
@@ -27,6 +27,13 @@ ROOT = Path(__file__).resolve().parent.parent
 FIX = ROOT / "kaggle_pipeline" / "fixtures"
 HAVE_FFMPEG = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
 
+
+
+def blender_template(channel):
+    """A channel config on the older 3D-prop template (keyframe_source: blender_still)."""
+    ch = json.loads(json.dumps(channel))
+    ch["visuals"]["keyframe_source"] = "blender_still"
+    return ch
 
 def fixture(name, channel, kind="short"):
     raw = json.loads((FIX / f"{name}.json").read_text(encoding="utf-8"))
@@ -272,6 +279,446 @@ class TestAudioAndCaptions(unittest.TestCase):
             self.assertEqual(compositor.check_output(out, spec), [])
 
 
+def png_bytes(w=512, h=896, color=(200, 80, 40)):
+    from PIL import Image
+    buf = io.BytesIO()
+    Image.new("RGB", (w, h), color).save(buf, "PNG")
+    return buf.getvalue()
+
+
+class FakeHTTP:
+    """requests stand-in: replies are popped per host."""
+    def __init__(self, replies):
+        self.replies, self.calls = replies, []
+
+    def _reply(self, method, url, **kw):
+        self.calls.append((method, url, kw))
+        host = url.split("/")[2]
+        status, ctype, body = self.replies[host].pop(0)
+        r = mock.Mock(status_code=status, headers={"Content-Type": ctype}, content=body,
+                      text=body.decode("utf-8", "replace") if isinstance(body, bytes) else str(body))
+        r.json.side_effect = lambda: json.loads(body)
+        return r
+
+    def post(self, url, **kw):
+        return self._reply("POST", url, **kw)
+
+    def get(self, url, **kw):
+        return self._reply("GET", url, **kw)
+
+
+class TestStickman(unittest.TestCase):
+    """Hindi keeps the original Chintu stick-figure animation (pipeline/stickman.py), rendered on Kaggle."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.fac = config.load_factory()
+        cls.ch = config.load_channels()
+
+    def timing(self, script, per_word=0.43):
+        t, words, segs = 0.0, [], []
+        for i, b in enumerate(script["beats"]):
+            st = t
+            for w in b["text"].split():
+                words.append({"word": w, "start": round(t, 3), "end": round(t + 0.35, 3), "segment": i})
+                t += per_word
+            segs.append({"index": i, "start": round(st, 3), "end": round(t, 3), "text": b["text"]})
+        return {"duration": round(t + 0.3, 3), "segments": segs, "words": words}
+
+    def test_hindi_is_the_stick_figure_channel_and_the_kernel_ships_the_engine(self):
+        from kaggle_kernel import build_kernel
+        from kaggle_pipeline import stickman_renderer as sr
+        from pipeline import plates
+        hi = self.ch["hindi"]
+        self.assertEqual(hi["renderer"], "stickman")
+        self.assertTrue(hi["stickman"]["plates"])
+        self.assertEqual(runner.validate_configs(), [])
+        self.assertEqual(sr.PLATE_STYLE, plates.STYLE)          # the same painted backgrounds as before
+        from kaggle_pipeline import setup_env
+        self.assertIn("pillow", setup_env.PIP)          # the Kaggle venv draws the figures (W12 test: no PIL)
+        self.assertIn("libfribidi0", setup_env.APT)     # Devanagari shaping for reaction words and labels
+        names = zipfile.ZipFile(io.BytesIO(build_kernel.bundle())).namelist()
+        for f in ("pipeline/stickman.py", "pipeline/story_objects.py", "pipeline/brand_system.py",
+                  "pipeline/settings.py", "pipeline/lang.py", "pipeline/__init__.py",
+                  "assets/fonts/NotoSansDevanagari-Black.ttf", "assets/fonts/Inter-Black.ttf"):
+            self.assertIn(f, names)
+
+    def test_script_prompt_asks_for_stick_figure_scenes(self):
+        from pipeline import stickman
+        system, prompt = se.short_prompts(self.ch["hindi"], "दूध उबलकर बाहर क्यों गिरता है")
+        self.assertIn("stick-figure", system)
+        self.assertIn("orange muffler", prompt)
+        self.assertIn(", ".join(stickman.ACTIONS), prompt)
+        self.assertIn('"place"', prompt)
+        self.assertNotIn("HEROES", prompt)
+        self.assertIn("HEROES", se.short_prompts(self.ch["english"], "x")[1])   # English is unchanged
+
+    def test_scripts_are_cleaned_to_valid_scenes(self):
+        raw = json.loads((FIX / "hindi_short.json").read_text(encoding="utf-8"))
+        raw["beats"][1]["visual"] = {"action": "drink", "expression": "happy", "props": ["water", "rocket"],
+                                     "set": "kitchen", "camera": "dolly_in", "place": "small Indian kitchen",
+                                     "objects": [{"kind": "drop", "at": "left", "motion": "fall", "label": "बूंदें"}]}
+        s = se.normalise(raw, self.ch["hindi"], "t-hi", "short", topic=raw["topic"])
+        self.assertEqual(se.validate_script(s), [])
+        v = s["beats"][1]["visual"]
+        self.assertEqual((v["action"], v["props"], v["place"]), ("drink", ["water"], "small Indian kitchen"))
+        self.assertEqual(v["camera"], "slow_zoom")          # not a stick-figure camera: the engine's default
+        self.assertEqual(v["objects"][0]["kind"], "drop")
+        self.assertEqual(s["beats"][0]["visual"]["action"], "shock")   # no spec: the old defaults
+
+    def test_scenes_tile_the_narration_and_scene_one_punches_in_with_the_hook(self):
+        from kaggle_pipeline import stickman_renderer as sr
+        s = fixture("hindi_short", self.ch["hindi"])
+        s["beats"][2]["visual"]["place"] = "Indian kitchen at night"
+        t = self.timing(s)
+        bounds = sr.scene_bounds(t, len(s["beats"]))
+        self.assertEqual(bounds[0][0], 0.0)
+        self.assertAlmostEqual(bounds[-1][1], t["duration"], delta=1 / 30)   # whole frames
+        for (a0, a1), (b0, b1) in zip(bounds, bounds[1:]):
+            self.assertEqual(a1, b0)
+        js = sr.jobs(s, t, Path("/tmp/x"), 5, plates={"indian kitchen at night": "/p/plate_0.png"})
+        self.assertEqual((js[0]["spec"]["camera"], js[0]["spec"]["reaction"], js[0]["reaction_at"]),
+                         ("punch", s["on_screen_hook_text"], 0.0))
+        self.assertEqual(js[2]["spec"]["plate"], "/p/plate_0.png")
+        self.assertNotIn("plate", js[1]["spec"])
+        self.assertTrue(all(0 <= a < j["seconds"] for j in js for _, a, _ in j["words"]))
+
+    def test_plates_one_picture_per_place_and_never_fail_a_video(self):
+        from kaggle_pipeline import stickman_renderer as sr
+        specs = [{"place": "Indian kitchen"}, {"place": "Indian kitchen"}, {"place": "school yard"},
+                 {"place": ""}, {"place": "rooftop"}, {"place": "bus"}, {"place": "market"}]
+        calls = []
+
+        class Gen:
+            def generate(self, prompt, out, w, h, seed):
+                calls.append(prompt)
+                if "rooftop" in prompt:
+                    raise image_gen.ImageError("down")
+                out.write_bytes(png_bytes())
+                return "fake"
+        with tempfile.TemporaryDirectory() as tmp:
+            logs = []
+            got = sr.make_plates(specs, "milk", Gen(), Path(tmp), 3, (768, 1344), log=logs.append)
+            self.assertEqual(len(calls), sr.MAX_PLACES)
+            self.assertTrue(calls[0].startswith("Indian kitchen, a setting for a short story about milk."))
+            self.assertTrue(all(sr.PLATE_STYLE in c for c in calls))
+            self.assertIn("indian kitchen", got)
+            self.assertNotIn("rooftop", got)
+            self.assertTrue(any("rooftop" in m for m in logs))
+            again = sr.make_plates(specs, "milk", Gen(), Path(tmp), 3, (768, 1344))   # resumable
+            self.assertEqual(len(calls), sr.MAX_PLACES + 1)   # only the missing one is asked again
+            self.assertEqual(set(again) - {"rooftop"}, set(got))
+
+    def test_renders_a_real_stick_figure_track(self):
+        from kaggle_pipeline import stickman_renderer as sr
+        s = fixture("hindi_short", self.ch["hindi"])
+        s["beats"] = s["beats"][:2]
+        s["beats"][0]["text"], s["beats"][1]["text"] = "गिलास को पसीना?", "चिंटू हैरान"
+        t = self.timing(s, per_word=0.3)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = sr.render(s, t, Path(tmp) / "scenes", Path(tmp) / "v.mp4", seed=3, workers=1, log=lambda m: None)
+            self.assertAlmostEqual(sr.duration(out), t["duration"], delta=0.1)
+            self.assertEqual(len(list((Path(tmp) / "scenes").glob("scene_*.mp4"))), 2)
+
+    def test_runner_draws_stick_figures_on_painted_places(self):
+        from kaggle_pipeline import stickman_renderer as sr
+        with tempfile.TemporaryDirectory() as tmp:
+            args = dict(dry_run=True, llm=False, preview=False, week="2027-W02", channels="hindi", limit=1,
+                        hours=None, out=tmp, replan=False, setup=False, verbose=False, gpu_budget_minutes=None)
+            batch = runner.Batch(argparse.Namespace(**args))
+            item = batch.plan()[0]
+            ch = batch.channels["hindi"]
+            self.assertGreater(batch.estimate(item, ch), 0)
+            s = fixture("hindi_short", ch)
+            for b in s["beats"]:
+                b["visual"]["place"] = "Indian kitchen"
+            d = Path(tmp) / "item"
+            d.mkdir()
+            t = self.timing(s)
+            batch.dry = False
+            seen = {}
+
+            class Gen:
+                def __init__(self, cfg, log=print):
+                    pass
+
+                def generate(self, prompt, out, w, h, seed):
+                    seen.setdefault("prompts", []).append(prompt)
+                    out.write_bytes(png_bytes())
+                    return "fake"
+
+            def fake_render(script, timing, work, out, **kw):
+                seen["plates"] = kw["plates"]
+                out.write_bytes(b"v")
+                return out
+            with mock.patch.object(image_gen, "ImageGen", Gen), \
+                    mock.patch.object(sr, "render", side_effect=fake_render), \
+                    mock.patch("kaggle_pipeline.blender_renderer.ensure_blender", side_effect=AssertionError("no Blender")):
+                path = batch.stage_visuals(item, ch, s, t, d)
+        self.assertEqual(path, d / "visual.mp4")
+        self.assertEqual(len(seen["prompts"]), 1)
+        self.assertEqual(list(seen["plates"]), ["indian kitchen"])
+
+    def test_hook_text_is_drawn_once(self):
+        from kaggle_pipeline import compositor
+        s = fixture("hindi_short", self.ch["hindi"])
+        t = self.timing(s)
+        got = {}
+
+        def fake_ass(path, words, cfg, w, h, kind, end_time=None, hook_text=None):
+            got["hook"] = hook_text
+            raise RuntimeError("stop")
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(compositor.captions, "write_ass", fake_ass):
+            for name, want in (("hindi", None), ("english", s["on_screen_hook_text"])):
+                with self.assertRaises(RuntimeError):
+                    compositor.compose(s, t, self.ch[name], self.fac, Path(tmp) / "v.mp4", Path(tmp) / "a.wav",
+                                       Path(tmp), Path(tmp) / "o.mp4", spec=self.ch[name]["video"], kind="short",
+                                       offline=True)
+                self.assertEqual(got["hook"], want)
+
+
+class TestAIImages(unittest.TestCase):
+    def setUp(self):
+        self.ch = config.load_channels()
+        self.fac = config.load_factory()
+
+    def secrets(self, **values):
+        return mock.patch.object(image_gen.secret_store, "get", side_effect=lambda n, d=None: values.get(n, d))
+
+    def test_english_draws_ai_pictures(self):
+        vis = self.ch["english"]["visuals"]
+        self.assertEqual(vis["keyframe_source"], "ai_image")
+        self.assertTrue(vis["image_style"].startswith("high-quality stylized 3D render, Pixar-like realism"))
+        self.assertTrue(vr.uses_images(self.ch["english"]))
+        self.assertFalse(vr.uses_images(self.ch["hindi"]))   # Hindi keeps its stick figures
+        self.assertEqual(self.fac["images"]["providers"][0], "cloudflare")
+        from kaggle_pipeline.pyenv import SECRET_NAMES
+        self.assertTrue({"CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "POLLINATIONS_TOKEN"} <= set(SECRET_NAMES))
+        wf = (ROOT / ".github" / "workflows" / "weekly_kaggle_trigger.yml").read_text()
+        self.assertIn("CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}", wf)
+
+    def test_providers_are_tried_in_order(self):
+        """No Cloudflare key -> Hugging Face; a non-image reply is retried, then the next provider."""
+        png = png_bytes()
+        http = FakeHTTP({"router.huggingface.co": [(200, "image/png", b"not an image"), (200, "image/png", b"junk")],
+                         "image.pollinations.ai": [(200, "image/jpeg", png)]})
+        gen = image_gen.ImageGen(self.fac["images"], log=lambda *_: None, http=http)
+        gen.providers[-1].sleep = lambda s: None
+        with tempfile.TemporaryDirectory() as tmp, self.secrets(HF_TOKEN="hf"):
+            who = gen.generate("a cat on a roof", Path(tmp) / "k.png", 768, 1344, 3)
+            self.assertEqual(who, "pollinations")
+            self.assertTrue((Path(tmp) / "k.png").stat().st_size > 0)
+        self.assertIn("cloudflare", gen.down)
+        self.assertEqual([c[1].split("/")[2] for c in http.calls],
+                         ["router.huggingface.co", "router.huggingface.co", "image.pollinations.ai"])
+        body = http.calls[0][2]["json"]
+        self.assertEqual((body["parameters"]["width"], body["parameters"]["height"]), (768, 1344))
+
+    def test_cloudflare_reply_is_decoded_and_quota_marks_it_down(self):
+        png = png_bytes()
+        ok = json.dumps({"result": {"image": base64.b64encode(png).decode()}, "success": True}).encode()
+        http = FakeHTTP({"api.cloudflare.com": [(200, "application/json", ok), (429, "application/json", b"{}")],
+                         "router.huggingface.co": [(200, "image/png", png)]})
+        gen = image_gen.ImageGen(self.fac["images"], log=lambda *_: None, http=http)
+        with tempfile.TemporaryDirectory() as tmp, \
+                self.secrets(CLOUDFLARE_ACCOUNT_ID="acct", CLOUDFLARE_API_TOKEN="cf", HF_TOKEN="hf"):
+            self.assertEqual(gen.generate("p", Path(tmp) / "a.png", 768, 1344, 1), "cloudflare")
+            self.assertEqual((Path(tmp) / "a.png").read_bytes(), png)
+            self.assertEqual(gen.generate("p", Path(tmp) / "b.png", 768, 1344, 2), "huggingface")
+        self.assertIn("/accounts/acct/ai/run/@cf/black-forest-labs/flux-1-schnell", http.calls[0][1])
+        self.assertEqual(set(http.calls[0][2]["json"]), {"prompt", "steps"})   # Workers AI rejects a seed
+        self.assertIn("cloudflare", gen.down)
+
+    def test_a_rejected_request_is_not_retried_and_is_logged_once(self):
+        png = png_bytes()
+        bad = b'{"errors":[{"message":"AiError: Bad input"}]}'
+        http = FakeHTTP({"api.cloudflare.com": [(400, "application/json", bad), (400, "application/json", bad)],
+                         "router.huggingface.co": [(200, "image/png", png), (200, "image/png", png)]})
+        logs = []
+        gen = image_gen.ImageGen(self.fac["images"], log=logs.append, http=http)
+        with tempfile.TemporaryDirectory() as tmp, \
+                self.secrets(CLOUDFLARE_ACCOUNT_ID="a", CLOUDFLARE_API_TOKEN="t", HF_TOKEN="hf"):
+            for n in ("a", "b"):
+                self.assertEqual(gen.generate("p", Path(tmp) / f"{n}.png", 768, 1344, 1), "huggingface")
+        hosts = [c[1].split("/")[2] for c in http.calls]
+        self.assertEqual(hosts, ["api.cloudflare.com", "router.huggingface.co"] * 2)   # no second try on a 400
+        self.assertEqual(sum("cloudflare error" in m for m in logs), 1)
+
+    def test_a_false_unsafe_flag_is_retried_with_softer_words(self):
+        png = png_bytes()
+        flag = b'{"errors":[{"message":"AiError: Input prompt contains NSFW content.","code":8007}]}'
+        http = FakeHTTP({"api.cloudflare.com": [(400, "application/json", flag),
+                                                (200, "application/json", json.dumps(
+                                                    {"result": {"image": base64.b64encode(png).decode()}}).encode())]})
+        gen = image_gen.ImageGen(self.fac["images"], log=lambda m: None, http=http)
+        with tempfile.TemporaryDirectory() as tmp, self.secrets(CLOUDFLARE_ACCOUNT_ID="a", CLOUDFLARE_API_TOKEN="t"):
+            self.assertEqual(gen.generate("A boy with a bloody knee in a park", Path(tmp) / "k.png", 768, 1344, 1),
+                             "cloudflare")
+        self.assertEqual(http.calls[1][2]["json"]["prompt"], "A person with a knee in a park")
+        # a retired model (HTTP 410) is not asked again this session
+        self.assertIsInstance(image_gen.http_error("hf", mock.Mock(status_code=410, text="deprecated")),
+                              image_gen.ProviderDown)
+
+    def test_pollinations_waits_out_its_free_pace(self):
+        png = png_bytes()
+        limited = json.dumps({"error": {"message": "Free limit reached: 1 image every 45 seconds per network. "
+                                                   "Retry after 22s"}}).encode()
+        http = FakeHTTP({"image.pollinations.ai": [(402, "application/json", limited), (200, "image/jpeg", png)]})
+        slept = []
+        p = image_gen.Pollinations({}, http=http, sleep=slept.append, clock=lambda: 1000.0)
+        with self.secrets():
+            out = p.generate("a dog", 768, 1344, 5)
+        from PIL import Image
+        self.assertEqual(Image.open(io.BytesIO(out)).size, (512, round(896 * 0.94)))   # mark cropped off
+        self.assertEqual(slept, [23.0])
+        self.assertIn("width=768&height=1344&seed=5", http.calls[0][1])
+
+    def test_image_director_and_shot_plan(self):
+        ch = self.ch["english"]
+        s = fixture("english_short", ch)
+
+        class FakeLLM:
+            def json(self, system, prompt, temperature=None, task=None):
+                assert task == "scene" and "literal" in prompt
+                return {"cast": "Max, a boy in a red hoodie",
+                        "beats": [{"shots": [{"image": f"Max looks at a glass of ice water, beat {i}, close-up",
+                                              "motion": "rise"}, {"image": "too short"}]}
+                                  for i in range(len(s["beats"]))]}
+        scene = vr.direct_scene(FakeLLM(), s, ch, log=lambda *_: None)
+        self.assertEqual(scene["cast"], "Max, a boy in a red hoodie")
+        self.assertTrue(all(len(b["shots"]) == 1 for b in scene["beats"]))   # the invalid shot is dropped
+        with tempfile.TemporaryDirectory() as tmp:
+            t = tts_engine.synthesize(s, ch, self.fac, Path(tmp), dry_run=True)
+        shots = vr.plan_shots(s, t, ch, scene)
+        self.assertEqual({sh["mode"] for sh in shots}, {"parallax_25d"})   # no 3D-prop shots
+        self.assertTrue(shots[0]["image"].startswith("Max looks at a glass of ice water, beat 0"))
+        self.assertEqual(shots[-1]["image"], shots[0]["image"])            # the loop returns to the start
+        for a_, b_ in zip(shots, shots[1:-1]):
+            self.assertNotEqual(a_["image"], b_["image"])                  # a new picture every shot
+        self.assertEqual(rg.check_shots(shots, (2.0, 3.0), total=t["duration"]), [])
+        bare = vr.plan_shots(s, t, ch)                                     # no director: the beat's own words
+        self.assertTrue(all(sh["image"] for sh in bare))
+        self.assertIsNone(vr.direct_scene(FakeLLM(), {**s, "beats": s["beats"] + s["beats"][:1]}, ch,
+                                          log=lambda *_: None))
+
+    def test_keyframes_reuse_within_a_beat_and_never_borrow_across_beats(self):
+        ch = self.ch["english"]
+        shots = [{"index": i, "beat": b, "image": f"picture {i}"} for i, b in enumerate([0, 0, 1, 1])]
+
+        class Gen:
+            used = {"cloudflare": 0}
+
+            def prompt(self, subject, style, cast=""):
+                return f"{subject}. {cast}. {style}"
+
+            def generate(self, prompt, out, w, h, seed):
+                if "picture 1" in prompt or "picture 3" in prompt:
+                    raise image_gen.ImageError("boom")
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_bytes(prompt.encode())
+                self.used["cloudflare"] += 1
+                return "cloudflare"
+        with tempfile.TemporaryDirectory() as tmp:
+            dirs = [Path(tmp) / f"s{i}" for i in range(4)]
+            vr.make_keyframes(shots, dirs, ch, Gen(), cast="Max", log=lambda *_: None)
+            keys = [(d / "key.png").read_bytes().decode() for d in dirs]
+        self.assertTrue(keys[0].startswith("picture 0. Max. "))
+        self.assertEqual(keys[1], keys[0])            # failed shot 1 reuses beat 0's picture
+        self.assertEqual(keys[3], keys[2])
+
+        class NoGen(Gen):
+            def generate(self, prompt, out, w, h, seed):
+                if "picture 2" in prompt or "picture 3" in prompt:
+                    raise image_gen.ImageError("boom")
+                return super().generate(prompt, out, w, h, seed)
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaises(RuntimeError):
+            vr.make_keyframes(shots, [Path(tmp) / f"s{i}" for i in range(4)], ch, NoGen(), log=lambda *_: None)
+
+    def test_pictures_become_a_moving_visual_track(self):
+        """Keyframes -> 2.5D parallax -> one clip of the narration's length (small frame for speed)."""
+        ch = json.loads(json.dumps(self.ch["english"]))
+        ch["video"].update(width=144, height=256, fps=12)
+        s = fixture("english_short", ch)
+        colors = iter([(200, 60, 40), (40, 160, 90), (60, 80, 210)] * 20)
+
+        class Gen:
+            used = {}
+
+            def prompt(self, subject, style, cast=""):
+                return subject
+
+            def generate(self, prompt, out, w, h, seed):
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_bytes(png_bytes(288, 512, next(colors)))
+                return "fake"
+        with tempfile.TemporaryDirectory() as tmp:
+            t = tts_engine.synthesize(s, ch, self.fac, Path(tmp), dry_run=True)
+            shots = vr.plan_shots(s, t, ch)
+            plan = vr.blender_plan(shots, ch, Path(tmp) / "shots", 3)
+            dirs = [Path(tmp) / "shots" / f"shot_{sh['index']:03d}" for sh in shots]
+            vr.make_keyframes(shots, dirs, ch, Gen(), log=lambda *_: None)
+            out = vr.render_shots(shots, plan, dirs, ch, Path(tmp) / "visual.mp4", script=s, log=lambda *_: None,
+                                  use_depth_model=False)
+            probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=width,height",
+                                    "-of", "json", str(out)], capture_output=True, text=True, check=True).stdout
+        info = json.loads(probe)
+        self.assertEqual((info["streams"][0]["width"], info["streams"][0]["height"]), (144, 256))
+        self.assertAlmostEqual(float(info["format"]["duration"]), t["duration"], delta=0.3)
+
+    def test_runner_makes_pictures_without_blender(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = dict(dry_run=True, llm=False, preview=False, week="2027-W02", channels="english", limit=1,
+                        hours=None, out=tmp, replan=False, setup=False, verbose=False, gpu_budget_minutes=None)
+            batch = runner.Batch(argparse.Namespace(**args))
+            item = batch.plan()[0]
+            ch = batch.channels["english"]
+            s = fixture("english_short", ch)
+            s["scene"] = {"cast": "Max, red hoodie", "beats": [{"shots": [{"image": f"beat {i} picture of Max"}]}
+                                                               for i in range(len(s["beats"]))]}
+            d = Path(tmp) / "item"
+            d.mkdir()
+            t = tts_engine.synthesize(s, ch, self.fac, d, dry_run=True)
+            batch.dry = False
+            seen = {}
+
+            class Gen:
+                used = {"fake": 0}
+
+                def __init__(self, cfg, log=print):
+                    seen["cfg"] = cfg
+
+                def prompt(self, subject, style, cast=""):
+                    return f"{subject} | {cast} | {style}"
+
+                def generate(self, prompt, out, w, h, seed):
+                    seen.setdefault("prompts", []).append(prompt)
+                    seen["size"] = (w, h)
+                    out.parent.mkdir(parents=True, exist_ok=True)
+                    out.write_bytes(png_bytes())
+                    return "fake"
+
+            def fake_render(shots, plan, dirs, channel, out, **kw):
+                seen["keys"] = [(x / "key.png").exists() for x in dirs]
+                out.write_bytes(b"v")
+                return out
+            with mock.patch.object(image_gen, "ImageGen", Gen), \
+                    mock.patch.object(runner.visual_router, "render_shots", side_effect=fake_render), \
+                    mock.patch("kaggle_pipeline.blender_renderer.ensure_blender", side_effect=AssertionError("no Blender")):
+                path = batch.stage_visuals(item, ch, s, t, d)
+        self.assertEqual(path, d / "visual.mp4")
+        self.assertTrue(all(seen["keys"]))
+        self.assertEqual(seen["size"], tuple(self.fac["images"]["size"]))
+        self.assertTrue(seen["prompts"][0].startswith("beat 0 picture of Max | Max, red hoodie | high-quality stylized 3D"))
+
+    def test_prompt_forbids_text_in_the_picture(self):
+        gen = image_gen.ImageGen({"providers": []})
+        p = gen.prompt("Max holds an ice cube.", "stylised 3D", "Max, red hoodie")
+        self.assertTrue(p.startswith("Max holds an ice cube. Max, red hoodie. stylised 3D. no text"))
+        # a shot without the character gets no cast line (no extra portrait of him)
+        self.assertEqual(gen.prompt("Macro close-up of apple cells.", "stylised 3D", "Max, red hoodie"),
+                         f"Macro close-up of apple cells. stylised 3D. {image_gen.NO_TEXT}")
+
+
 class TestRenderPlans(unittest.TestCase):
     def setUp(self):
         self.ch = config.load_channels()
@@ -279,8 +726,8 @@ class TestRenderPlans(unittest.TestCase):
 
     def test_blender_shots_cover_the_narration_and_loop(self):
         from kaggle_pipeline import blender_renderer as br
-        for chan, name in (("english", "english_short"), ("hindi", "hindi_short")):
-            ch = self.ch[chan]
+        for chan, name in (("english", "english_short"),):
+            ch = blender_template(self.ch[chan])
             s = fixture(name, ch)
             with tempfile.TemporaryDirectory() as tmp:
                 t = tts_engine.synthesize(s, ch, self.fac, Path(tmp), dry_run=True)
@@ -1211,7 +1658,7 @@ class TestFactoryV2(unittest.TestCase):
             self.assertAlmostEqual(float(dur), 1.0, delta=0.1)
 
     def test_scene_director_output_is_validated(self):
-        ch = self.ch["english"]
+        ch = blender_template(self.ch["english"])
         s = fixture("english_short", ch)
 
         class FakeLLM:
@@ -1287,14 +1734,18 @@ class TestFactoryV2(unittest.TestCase):
             prof = config.cpu_profile(self.fac)
             self.assertTrue(prof["enabled"])
             self.assertAlmostEqual(cpu_b.guard.budget, prof["time_budget_hours"] * 3600)   # not the 9 h GPU budget
-            for name in ("english", "hindi"):
+            self.assertEqual(cpu_b.channels["hindi"], gpu_b.channels["hindi"])           # stick figures: unchanged
+            for name in ("english",):
                 vis, bl = cpu_b.channels[name]["visuals"], cpu_b.channels[name]["blender"]
                 self.assertEqual(vis["allowed_modes"], ["parallax_25d"])
                 self.assertEqual((vis["still_samples"], bl["samples"]), (16, 8))
                 self.assertFalse((vis.get("ai_video_hook") or {}).get("enabled"))
                 # the scene director or beat_modes may ask for an animated Cycles shot: a CPU session draws 2.5D
                 self.assertEqual(visual_router.mode_for("hook", {"mode": "blender_3d"}, {}, vis, 0.0), "parallax_25d")
-                self.assertEqual(visual_router.mode_for("hook", {}, {}, gpu_b.channels[name]["visuals"], 0.0), "blender_3d")
+                self.assertEqual(visual_router.mode_for("hook", {}, {}, blender_template(gpu_b.channels[name])["visuals"],
+                                                        0.0), "blender_3d")
+                self.assertEqual(visual_router.mode_for("hook", {}, {}, gpu_b.channels[name]["visuals"], 0.0),
+                                 "parallax_25d")   # AI pictures: no animated 3D-prop shots
             self.assertEqual(cpu_b.channels["study"], gpu_b.channels["study"])           # Manim: unchanged
             self.assertEqual(config.load_channels()["english"]["visuals"]["beat_modes"]["hook"], "blender_3d")
             item = gpu_b.plan()[0]

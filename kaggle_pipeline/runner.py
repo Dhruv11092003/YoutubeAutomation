@@ -36,7 +36,8 @@ OFFLINE = os.environ.get("FACTORY_OFFLINE") == "1"   # no font downloads (tests,
 EST = {  # seconds, refined by the logs of real runs (Kaggle T4)
     "script": 60, "tts_kokoro": 25, "tts_indic": 120, "compose_short": 45, "compose_long": 300,
     "blender_seconds_per_frame": 0.8, "blender_seconds_per_still": 14, "parallax_seconds_per_frame": 0.12,
-    "upload": 30,
+    "stickman_seconds_per_second": 1.5,
+    "upload": 30, "ai_image_seconds": 20,   # Cloudflare ~5 s; Pollinations without a key ~46 s
 }
 
 
@@ -47,6 +48,7 @@ class Batch:
         self.factory = config.load_factory()
         self.channels = config.load_channels()
         self.cpu = bool(getattr(args, "cpu", False))
+        self.images = None   # image_gen.ImageGen, made on first use (keeps which providers are down)
         self.timing_test = bool(getattr(args, "timing_test", False))
         if self.cpu:   # no GPU in this session: lighter visuals (factory.yaml kaggle.cpu_fallback)
             self.channels = config.cpu_channels(self.channels, self.factory)
@@ -250,7 +252,45 @@ class Batch:
         vis_path = d / "visual.mp4"
         if self.ckpt.done(item["id"], "visuals") and vis_path.exists():
             return vis_path
-        if ch["renderer"] == "blender":
+        if ch["renderer"] == "stickman":
+            from . import stickman_renderer as sr
+            seed = zlib.crc32(item["id"].encode()) % 10_000
+            if self.dry:
+                return self.preview_visual(spec, timing, d) if self.args.preview else None
+            scfg = ch.get("stickman") or {}
+            plates = {}
+            if scfg.get("plates", True):
+                from . import image_gen
+                if self.images is None:
+                    self.images = image_gen.ImageGen(self.factory.get("images") or {}, log=self.log)
+                specs = [sr.clean_visual(b.get("visual"), i) for i, b in enumerate(script.get("beats") or [])]
+                size = tuple((self.factory.get("images") or {}).get("size") or [768, 1344])[:2]
+                plates = sr.make_plates(specs, str(script.get("topic") or item.get("topic") or ""), self.images,
+                                        d / "plates", seed, size, log=self.log)
+            sr.render(script, timing, d / "scenes", vis_path, seed=seed, plates=plates,
+                      workers=int(scfg.get("workers", os.cpu_count() or 2)), log=self.log)
+        elif ch["renderer"] == "blender" and visual_router.uses_images(ch):
+            scene = script.get("scene") or {}
+            if self.llm is not None and not any("image" in s for b in scene.get("beats") or [] for s in b.get("shots") or []):
+                scene = visual_router.direct_images(self.llm, script, ch, log=self.log)   # a script made before ai_image
+                if scene:
+                    script["scene"] = scene
+            shots = self.shots_for(item, ch, script, timing, d)
+            seed = zlib.crc32(item["id"].encode()) % 10_000
+            plan = visual_router.blender_plan(shots, ch, d / "shots", seed)
+            (d / "shot_plan.json").write_text(json.dumps(plan, indent=1), encoding="utf-8")
+            if self.dry:
+                return self.preview_visual(spec, timing, d) if self.args.preview else None
+            from . import image_gen
+            if self.images is None:
+                self.images = image_gen.ImageGen(self.factory.get("images") or {}, log=self.log)
+            dirs = [d / "shots" / f"shot_{s['index']:03d}" for s in shots]
+            size = tuple((self.factory.get("images") or {}).get("size") or [768, 1344])[:2]
+            used = visual_router.make_keyframes(shots, dirs, ch, self.images, cast=(script.get("scene") or {}).get("cast", ""),
+                                                seed=seed, size=size, log=self.log)
+            self.log(f"{item['id']}: {len(shots)} AI pictures (session totals by provider: {used})")
+            visual_router.render_shots(shots, plan, dirs, ch, vis_path, script=script, log=self.log)
+        elif ch["renderer"] == "blender":
             from . import blender_renderer as br
             shots = self.shots_for(item, ch, script, timing, d)
             seed = zlib.crc32(item["id"].encode()) % 10_000
@@ -387,7 +427,12 @@ class Batch:
         spec = config.video_spec(ch, item["kind"])
         dur = (spec["min_seconds"] + spec["max_seconds"]) / 2
         tts = EST["tts_indic"] if ch["voice"]["engine"] != "kokoro" else EST["tts_kokoro"] * (6 if item["kind"] == "long" else 1)
-        if ch["renderer"] == "blender":
+        if ch["renderer"] == "stickman":
+            vis = 4 * EST["ai_image_seconds"] + dur * EST["stickman_seconds_per_second"]
+        elif ch["renderer"] == "blender" and visual_router.uses_images(ch):
+            shots = dur / 2.5
+            vis = shots * EST["ai_image_seconds"] + dur * spec["fps"] * EST["parallax_seconds_per_frame"]
+        elif ch["renderer"] == "blender":
             vcfg = ch.get("visuals") or {}
             shots = dur / 2.5
             anim_share = 0.15 if (vcfg.get("beat_modes") or {}) else 0.0
@@ -603,7 +648,9 @@ def main(argv: list[str] | None = None) -> int:
             setup_env.LOG = batch.log
             batch.log(f"setup for {len(pending)} pending item(s): renderers {sorted(renderers)}, voices {sorted(engines)}")
             batch.upload_log()
-            setup_env.setup(need_blender="blender" in renderers, need_manim="manim" in renderers,
+            need_blender = any(batch.channels[it["channel"]]["renderer"] == "blender"
+                               and not visual_router.uses_images(batch.channels[it["channel"]]) for it in pending)
+            setup_env.setup(need_blender=need_blender, need_manim="manim" in renderers,
                             need_kokoro="kokoro" in engines, need_parallax=need_parallax, need_ai_video=need_ai_video)
             batch.log("setup finished")
             batch.upload_log()
