@@ -982,6 +982,25 @@ class TestFactoryV2(unittest.TestCase):
             self.assertAlmostEqual(out["duration"], 25.0 / 0.92, delta=0.1)
             self.assertAlmostEqual(out["words"][0]["end"], 25.0 / 0.92, delta=0.01)
 
+    def test_assembled_short_has_no_pause_the_render_check_would_flag(self):
+        """A quiet line's soft tail is silence against the whole narration: squeeze it there too."""
+        import numpy as np
+        from kaggle_pipeline import tts_engine
+        sr = tts_engine.SR
+        t = np.arange(int(1.0 * sr)) / sr
+        loud = (0.5 * np.sin(2 * np.pi * 220 * t)).astype(np.float32)
+        # a quiet line (peak 0.1) whose soft 0.5 s tail is speech by its own measure (rms 0.006 >
+        # 0.004) but silence against the whole narration (threshold 4% of the 0.5 peak = 0.02)
+        quiet = np.concatenate([(0.1 * np.sin(2 * np.pi * 220 * t)).astype(np.float32),
+                                (0.0085 * np.sin(2 * np.pi * 220 * t[:int(0.5 * sr)])).astype(np.float32)])
+        ch = self.ch["hindi"]
+        audio, segs = tts_engine.assemble([quiet, loud, loud], ["hook", "curiosity", "payoff"], ["a", "b", "c"], ch,
+                                          -16.0, -1.5, kind="short", retention=self.fac.get("retention"))
+        rep = rg.pause_report(audio, sr)
+        self.assertLessEqual(rep["longest_pause"], rg.settings(self.fac)["max_pause_seconds"] + 0.08)
+        self.assertTrue(all(a["end"] <= b["start"] for a, b in zip(segs, segs[1:])))
+        self.assertLessEqual(segs[-1]["end"], len(audio) / sr)
+
     def test_dead_air_is_compressed(self):
         import numpy as np
         sr = 24000

@@ -111,7 +111,7 @@ Nothing heavy is installed on your computer. `--dry-run` needs only Python, `PyY
 
 | Rule | Where | What happens |
 |---|---|---|
-| EN/HI Shorts 28–40 s (study Shorts 30–38 s) | after script, after TTS, before compositing | over 40 s: the writer tightens, then the longest middle beats are dropped (never below the minimum); a narration up to 8 % long is sped up and one up to 8 % short of 26 s is slowed (both pitch-preserving); over 42 s or under that is rejected and the item re-scripted |
+| EN/HI Shorts 28–40 s (study Shorts 30–38 s) | after script, after TTS, before compositing | over 40 s: the writer tightens, then the longest middle beats are dropped (never below the minimum); a narration up to 8 % long is sped up and one up to 8 % short of 27 s is slowed (both pitch-preserving); pauses are squeezed again on the whole narration, with the same measure as the render check; over 42 s or under 27 s is rejected and the item re-scripted |
 | No filler first line (`hello`, `welcome`, `today we'll`, `did you know`, Hindi equivalents) | after script | stripped when what is left is a real hook, else rewritten by the writer or rejected |
 | `on_screen_hook_text` (≤ 6 words) | script + render | bold text burned in for 0–2 s; derived from the hook line if missing |
 | `loop_bridge` | script + render | the last line must run back into the first |

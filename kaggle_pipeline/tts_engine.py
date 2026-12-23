@@ -164,6 +164,15 @@ def assemble(parts: list[np.ndarray], roles: list[str], texts: list[str], channe
         tail = min(tail, 0.12 if channel["renderer"] != "manim" else 0.3)
     audio_chunks.append(np.zeros(int(tail * SR), np.float32))
     audio = np.concatenate(audio_chunks)
+    if shorts_rules:
+        # Each line was squeezed against its own loudness; the render check measures pauses against
+        # the whole narration, where a quiet line's soft tail counts as silence. Squeeze once more
+        # on the whole thing (same measure as the check) and move the line timings with it.
+        audio, cuts = retention_guard.compress_dead_air(audio, SR, max_pause=max_pause, edge=0.02)
+        if cuts:
+            segments = [{**sg, "start": round(retention_guard.remap_time(sg["start"], cuts), 3),
+                         "end": round(retention_guard.remap_time(sg["end"], cuts), 3)} for sg in segments]
+        audio = np.concatenate([audio, np.zeros(int(tail * SR), np.float32)])   # keep the short tail
     return audio_utils.normalise_lufs(audio, SR, target_lufs, peak_db), segments
 
 
