@@ -56,11 +56,14 @@ def render_segment(job: dict[str, Any], width: int, height: int, fps: int, media
         return out
     Path(job["path"]).write_text(json.dumps(job, ensure_ascii=False), encoding="utf-8")
     env = {**os.environ, "FACTORY_MANIM_JOB": job["path"]}
+    # One media folder per segment: segments render in parallel, and in a shared folder they
+    # overwrite each other's partial clips (uncached_00000.mp4, ...) and text SVGs.
+    seg_media = media / "m" / f"seg_{job['index']:02d}"
     cmd = [sys.executable, "-m", "manim", "render", "-r", f"{width},{height}", "--fps", str(fps),
-           "--disable_caching", "--progress_bar", "none", "-v", "WARNING", "--media_dir", str(media / "m"),
+           "--disable_caching", "--progress_bar", "none", "-v", "WARNING", "--media_dir", str(seg_media),
            "-o", f"seg_{job['index']:02d}", str(SCENE_FILE), "SegmentScene"]
     proc = subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=3600)
-    found = sorted((media / "m").rglob(f"seg_{job['index']:02d}.mp4"))
+    found = sorted(seg_media.rglob(f"seg_{job['index']:02d}.mp4"))
     if proc.returncode != 0 or not found:
         text = proc.stderr or proc.stdout or ""
         print(f"[manim] segment {job['index']} output tail:\n{text[-3000:]}", flush=True)   # full detail: Kaggle log

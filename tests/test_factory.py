@@ -891,6 +891,33 @@ class TestFactoryV2(unittest.TestCase):
         self.assertEqual(error_line("just some text\nlast words"), "last words")
         self.assertEqual(error_line(""), "no output")
 
+    def test_parallel_manim_segments_get_their_own_media_folder(self):
+        """Segments render at the same time; one shared media folder let them overwrite each other's
+        partial clips (uncached_00000.mp4), which failed Study videos on Kaggle."""
+        from kaggle_pipeline import manim_renderer as mr
+        dirs = []
+
+        def fake_run(cmd, **kw):
+            media = Path(cmd[cmd.index("--media_dir") + 1])
+            dirs.append(media)
+            name = cmd[cmd.index("-o") + 1]
+            (media / "videos").mkdir(parents=True)
+            (media / "videos" / f"{name}.mp4").write_bytes(b"x")
+            return mock.Mock(returncode=0, stdout="", stderr="")
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(mr.subprocess, "run", side_effect=fake_run):
+            outs = [mr.render_segment({"index": i, "path": str(Path(tmp) / f"j{i}.json")}, 1080, 1920, 30, Path(tmp))
+                    for i in (0, 1)]
+            self.assertEqual(len(set(dirs)), 2)
+            self.assertTrue(all(o.exists() for o in outs))
+
+    def test_short_pulse_groups_any_mobject(self):
+        """The Shorts emphasis pulse wraps everything on screen; VGroup rejects non-vector mobjects."""
+        src = (ROOT / "kaggle_pipeline" / "manim_scenes" / "topic_scene.py").read_text()
+        pulse = src[src.index("def pulse"):src.index("def wait_until")]
+        self.assertIn("Group(*content)", pulse)
+        self.assertNotIn("VGroup(*content)", pulse)
+
     def test_topic_ideas_are_routed_as_topics(self):
         seen = []
 
