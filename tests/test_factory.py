@@ -356,7 +356,23 @@ class TestAIImages(unittest.TestCase):
             self.assertEqual((Path(tmp) / "a.png").read_bytes(), png)
             self.assertEqual(gen.generate("p", Path(tmp) / "b.png", 768, 1344, 2), "huggingface")
         self.assertIn("/accounts/acct/ai/run/@cf/black-forest-labs/flux-1-schnell", http.calls[0][1])
+        self.assertEqual(set(http.calls[0][2]["json"]), {"prompt", "steps"})   # Workers AI rejects a seed
         self.assertIn("cloudflare", gen.down)
+
+    def test_a_rejected_request_is_not_retried_and_is_logged_once(self):
+        png = png_bytes()
+        bad = b'{"errors":[{"message":"AiError: Bad input"}]}'
+        http = FakeHTTP({"api.cloudflare.com": [(400, "application/json", bad), (400, "application/json", bad)],
+                         "router.huggingface.co": [(200, "image/png", png), (200, "image/png", png)]})
+        logs = []
+        gen = image_gen.ImageGen(self.fac["images"], log=logs.append, http=http)
+        with tempfile.TemporaryDirectory() as tmp, \
+                self.secrets(CLOUDFLARE_ACCOUNT_ID="a", CLOUDFLARE_API_TOKEN="t", HF_TOKEN="hf"):
+            for n in ("a", "b"):
+                self.assertEqual(gen.generate("p", Path(tmp) / f"{n}.png", 768, 1344, 1), "huggingface")
+        hosts = [c[1].split("/")[2] for c in http.calls]
+        self.assertEqual(hosts, ["api.cloudflare.com", "router.huggingface.co"] * 2)   # no second try on a 400
+        self.assertEqual(sum("cloudflare error" in m for m in logs), 1)
 
     def test_pollinations_waits_out_its_free_pace(self):
         png = png_bytes()

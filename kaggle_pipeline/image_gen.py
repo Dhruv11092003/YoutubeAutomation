@@ -34,6 +34,10 @@ class ImageError(RuntimeError):
     pass
 
 
+class BadRequest(ImageError):
+    """The provider rejected this request as invalid: asking it again will not help."""
+
+
 class ProviderDown(ImageError):
     """This provider cannot be used for the rest of the session (no key, quota, forbidden)."""
 
@@ -63,6 +67,8 @@ def http_error(name: str, r: requests.Response) -> ImageError:
     text = (r.text or "")[:200].replace("\n", " ")
     if r.status_code in (401, 402, 403, 404, 429):
         return ProviderDown(f"{name}: HTTP {r.status_code} {text}")
+    if r.status_code in (400, 413, 422):
+        return BadRequest(f"{name}: HTTP {r.status_code} {text}")
     return ImageError(f"{name}: HTTP {r.status_code} {text}")
 
 
@@ -73,6 +79,7 @@ class Cloudflare:
         self.model = cfg.get("model", "@cf/black-forest-labs/flux-1-schnell")
         self.steps = int(cfg.get("steps", 6))
         self.timeout = int(cfg.get("timeout_seconds", 90))
+        self.send_seed = bool(cfg.get("send_seed", False))   # flux-1-schnell on Workers AI takes prompt + steps only
         self.http = http
 
     def generate(self, prompt: str, width: int, height: int, seed: int) -> bytes:
@@ -80,8 +87,10 @@ class Cloudflare:
         if not acct or not token:
             raise ProviderDown("cloudflare: CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN not set")
         url = f"https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/{self.model}"
-        r = self.http.post(url, headers={"Authorization": f"Bearer {token}"}, timeout=self.timeout,
-                           json={"prompt": prompt[:2048], "steps": self.steps, "seed": seed})
+        body: dict[str, Any] = {"prompt": prompt[:2048], "steps": self.steps}
+        if self.send_seed:
+            body["seed"] = seed
+        r = self.http.post(url, headers={"Authorization": f"Bearer {token}"}, timeout=self.timeout, json=body)
         if r.status_code != 200:
             raise http_error(self.name, r)
         if "json" in (r.headers.get("Content-Type") or ""):
@@ -166,6 +175,7 @@ class ImageGen:
         self.providers = [PROVIDERS[n](cfg.get(n) or {}, http=http) for n in order if n in PROVIDERS]
         self.down: dict[str, str] = {}
         self.used: dict[str, int] = {}
+        self.reported: set[str] = set()   # providers whose first error is already in the log
 
     def prompt(self, subject: str, style: str, cast: str = "") -> str:
         """The cast line is added only to shots that name the character: a close-up of cells or a planet must
@@ -195,6 +205,9 @@ class ImageGen:
                     break
                 except (ImageError, requests.RequestException) as exc:
                     errors.append(f"{p.name}: {type(exc).__name__}: {str(exc)[:120]}")
-                    if attempt == 2:
+                    if p.name not in self.reported:
+                        self.reported.add(p.name)
+                        self.log(f"[image] {p.name} error (first of the session): {str(exc)[:300]}")
+                    if attempt == 2 or isinstance(exc, BadRequest):
                         break
         raise ImageError("no image provider worked: " + "; ".join(errors + list(self.down.values()))[:600])
