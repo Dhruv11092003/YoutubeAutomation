@@ -20,6 +20,8 @@ A zero-cost weekly batch for three channels. Kaggle (free T4 GPUs) does all gene
 
 **Fully automatic, on by default.** Both workflows run unless the repository variable `FACTORY_ENABLED` is `false`. The weekly trigger also starts when factory code or config is merged to `main`. The publisher writes `data/factory_schedule.json`; the older *Daily Short* pipeline reads it and never takes the factory's slots, and fills in only when the factory has nothing for a day.
 
+**Post finished videos sooner:** run *Daily YouTube publisher* by hand with `bring_forward` set to the channels (for example `english,hindi`). Finished videos that are not on YouTube yet move to the nearest free slots of their channel (at least 30 min ahead, never later than their planned slot), and everything due in the next 48 h is uploaded with its scheduled release time. YouTube's daily quota allows about 5 uploads per day for all channels together; the rest go up on the next day's run.
+
 Every video passes automatic gates before it reaches Drive: schema, safety and fact-check, a retention score ≥ 7, the **retention guard** (below), and output checks (exact size, fps, codecs, length; not black, frozen or silent). A video that fails is never uploaded.
 
 ---

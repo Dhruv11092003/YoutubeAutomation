@@ -462,6 +462,69 @@ class TestDryRunBatch(unittest.TestCase):
             self.assertEqual(slots, [{"channel": "english", "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_US",
                                       "publish_at": "2027-01-11T21:00:00Z", "video_id": "vid1"}])
 
+    def test_publisher_brings_finished_videos_forward_to_the_nearest_free_slots(self):
+        from publisher import youtube_publisher as yp
+        with tempfile.TemporaryDirectory() as tmp:
+            drive = drive_sync.LocalDrive(Path(tmp))
+            video = Path(tmp) / "v.mp4"
+            video.write_bytes(b"\x00" * 10)
+            ch = config.load_channels()
+            ch["english"]["youtube"]["use_publish_at"] = True
+            slots = mf.plan_slots(ch["english"], "2027-W02")   # 16:00 and 20:00 New York, every day
+            m = mf.new_manifest("2027-W02")
+            for idx in (0, 7, 8, 9):
+                mf.upsert(m, mf.make_item(ch["english"], slots[idx], fixture("english_short", ch["english"]),
+                                          drive_file_id=drive.upload(video, "weeks/2027-W02/english")))
+            held = m["items"][0]
+            held.update(status="scheduled", youtube_video_id="old")   # already on YouTube: keeps its slot
+            drive.upload_json(m, "weeks/2027-W02", "weekly_manifest.json")
+            bodies = []
+
+            class FakeYT:
+                def request(self, method, url, **kw):
+                    resp = mock.Mock()
+                    if method == "POST":
+                        bodies.append(kw["json"])
+                        resp.status_code, resp.headers = 200, {"Location": "https://upload.example/session"}
+                    else:
+                        resp.status_code = 200
+                        resp.json.return_value = {"id": f"vid{len(bodies)}"}
+                    return resp
+
+            # Monday 10:00 New York: Monday 16:00 is taken, so the three finished videos go to
+            # Monday 20:00, Tuesday 16:00 and Tuesday 20:00 (all inside the 48 h look-ahead)
+            with mock.patch.object(yp, "youtube_session", return_value=FakeYT()), \
+                    mock.patch.object(yp.config, "load_channels", return_value=ch):
+                code = yp.main(["--local-drive", tmp, "--now", "2027-01-11T15:00:00Z", "--bring-forward", "english"])
+            self.assertEqual(code, 0)
+            self.assertEqual([b["status"]["publishAt"] for b in bodies],
+                             ["2027-01-12T01:00:00Z", "2027-01-12T21:00:00Z", "2027-01-13T01:00:00Z"])
+            after = drive.read_json("weeks/2027-W02", "weekly_manifest.json")
+            self.assertEqual(sorted(i["status"] for i in after["items"]), ["scheduled"] * 4)
+            self.assertEqual(next(i for i in after["items"] if i["youtube_video_id"] == "old")["publish_at"],
+                             held["publish_at"])
+
+    def test_batch_save_does_not_undo_a_moved_slot(self):
+        """The batch writes only its new item, so a slot the publisher moved stays moved."""
+        m = mf.new_manifest("2027-W02")
+        ch = config.load_channels()
+        slots = mf.plan_slots(ch["english"], "2027-W02")
+        a = mf.make_item(ch["english"], slots[5], fixture("english_short", ch["english"]), drive_file_id="a")
+        b = mf.make_item(ch["english"], slots[6], fixture("english_short", ch["english"]), drive_file_id="b")
+        mf.upsert(m, a)
+        with tempfile.TemporaryDirectory() as tmp:
+            drive = drive_sync.LocalDrive(Path(tmp))
+            remote = json.loads(json.dumps(m))
+            remote["items"][0]["publish_at"] = mf.iso(slots[1]["publish_at"])   # moved by --bring-forward
+            drive.upload_json(remote, "weeks/2027-W02", "weekly_manifest.json")
+            batch = runner.Batch.__new__(runner.Batch)
+            batch.storage, batch.week, batch.work, batch.manifest = drive, "2027-W02", Path(tmp), m
+            mf.upsert(batch.manifest, b)
+            batch.save_manifest(b)
+            after = {i["id"]: i["publish_at"] for i in drive.read_json("weeks/2027-W02", "weekly_manifest.json")["items"]}
+        self.assertEqual(after[a["id"]], mf.iso(slots[1]["publish_at"]))
+        self.assertEqual(after[b["id"]], b["publish_at"])
+
     def test_publisher_stops_on_quota(self):
         from publisher import youtube_publisher as yp
         with tempfile.TemporaryDirectory() as tmp:

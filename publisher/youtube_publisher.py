@@ -231,7 +231,51 @@ class Publisher:
             self.say(f"  {item['id']}: stale upload -> {upd['status']}")
             self.save(week, {item["id"]: upd})
 
+    def bring_forward(self, channels: list[str], lead: timedelta = timedelta(minutes=30)) -> int:
+        """Move rendered, not yet uploaded videos of these channels into the nearest free slots.
+
+        Slots come from each channel's schedule (this week and the next two), starting `lead` from
+        now. A slot is free when no other item of that channel holds it. A video only moves
+        earlier, never later. Returns how many moved.
+        """
+        manifests = {w: self.storage.read_json(drive_sync.week_folder(w), "weekly_manifest.json")
+                     for w in self.weeks()}
+        manifests = {w: m for w, m in manifests.items() if m and not (m.get("dry_run") and not self.args.local_drive)}
+        moved = 0
+        for name in channels:
+            if name not in self.channels:
+                self.say(f"bring forward: unknown channel '{name}'")
+                continue
+            ch = self.channels[name]
+            if not ch["youtube"].get("use_publish_at"):
+                self.say(f"bring forward: {name} does not schedule ahead (use_publish_at off); skipped")
+                continue
+            entries = [(w, it) for w, m in manifests.items() for it in m["items"] if it["channel"] == name]
+            movable = sorted([(w, it) for w, it in entries if it.get("status") == "rendered" and it.get("drive_file_id")],
+                             key=lambda e: mf.parse_iso(e[1]["publish_at"]))
+            held = {mf.parse_iso(it["publish_at"]) for w, it in entries if (w, it) not in movable}
+            weeks = sorted({mf.week_id((self.now + timedelta(days=d)).date()) for d in (0, 7, 14)})
+            updates: dict[str, dict[str, dict[str, Any]]] = {}
+            for kind in sorted({it["kind"] for _, it in movable}):
+                free = [sl["publish_at"] for wk in weeks for sl in mf.plan_slots(ch, wk)
+                        if sl["kind"] == kind and sl["publish_at"] >= self.now + lead and sl["publish_at"] not in held]
+                free.sort()
+                for (week, it), slot in zip([e for e in movable if e[1]["kind"] == kind], free):
+                    old = mf.parse_iso(it["publish_at"])
+                    if slot >= old:
+                        continue
+                    new = mf.iso(slot)
+                    self.say(f"bring forward: {it['id']} {it['publish_at']} -> {new}")
+                    updates.setdefault(week, {})[it["id"]] = {"publish_at": new}
+                    moved += 1
+            for week, upd in updates.items():
+                self.save(week, upd)
+        return moved
+
     def run(self) -> int:
+        if self.args.bring_forward:
+            n = self.bring_forward([c.strip() for c in self.args.bring_forward.split(",") if c.strip()])
+            self.say(f"bring forward: {n} video(s) moved to the nearest free slots")
         ahead = {n: bool(c["youtube"].get("use_publish_at")) for n, c in self.channels.items()}
         uploaded = failed = 0
         max_uploads = int(self.args.max_uploads or self.cfg["max_uploads_per_run"])
@@ -342,6 +386,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--now", help="pretend the time is this ISO timestamp (testing)")
     ap.add_argument("--local-drive", help="read manifests from a local dry-run folder instead of Google Drive")
     ap.add_argument("--max-uploads", type=int)
+    ap.add_argument("--bring-forward", default="",
+                    help="comma-separated channels: move their rendered, not yet uploaded videos to the nearest "
+                         "free slots before uploading")
     args = ap.parse_args(argv)
     t0 = time.time()
     try:
