@@ -337,7 +337,7 @@ class TestAIImages(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, self.secrets(HF_TOKEN="hf"):
             who = gen.generate("a cat on a roof", Path(tmp) / "k.png", 768, 1344, 3)
             self.assertEqual(who, "pollinations")
-            self.assertEqual((Path(tmp) / "k.png").read_bytes(), png)
+            self.assertTrue((Path(tmp) / "k.png").stat().st_size > 0)
         self.assertIn("cloudflare", gen.down)
         self.assertEqual([c[1].split("/")[2] for c in http.calls],
                          ["router.huggingface.co", "router.huggingface.co", "image.pollinations.ai"])
@@ -366,7 +366,9 @@ class TestAIImages(unittest.TestCase):
         slept = []
         p = image_gen.Pollinations({}, http=http, sleep=slept.append, clock=lambda: 1000.0)
         with self.secrets():
-            self.assertEqual(p.generate("a dog", 768, 1344, 5), png)
+            out = p.generate("a dog", 768, 1344, 5)
+        from PIL import Image
+        self.assertEqual(Image.open(io.BytesIO(out)).size, (512, round(896 * 0.94)))   # mark cropped off
         self.assertEqual(slept, [23.0])
         self.assertIn("width=768&height=1344&seed=5", http.calls[0][1])
 
@@ -509,8 +511,11 @@ class TestAIImages(unittest.TestCase):
 
     def test_prompt_forbids_text_in_the_picture(self):
         gen = image_gen.ImageGen({"providers": []})
-        p = gen.prompt("A boy holds an ice cube.", "stylised 3D", "Max, red hoodie")
-        self.assertTrue(p.startswith("A boy holds an ice cube. Max, red hoodie. stylised 3D. no text"))
+        p = gen.prompt("Max holds an ice cube.", "stylised 3D", "Max, red hoodie")
+        self.assertTrue(p.startswith("Max holds an ice cube. Max, red hoodie. stylised 3D. no text"))
+        # a shot without the character gets no cast line (no extra portrait of him)
+        self.assertEqual(gen.prompt("Macro close-up of apple cells.", "stylised 3D", "Max, red hoodie"),
+                         f"Macro close-up of apple cells. stylised 3D. {image_gen.NO_TEXT}")
 
 
 class TestRenderPlans(unittest.TestCase):

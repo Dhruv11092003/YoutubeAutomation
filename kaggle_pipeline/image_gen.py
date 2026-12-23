@@ -50,6 +50,15 @@ def check_image(data: bytes, min_side: int = 256) -> bytes:
     return data
 
 
+def crop_bottom(data: bytes, share: float) -> bytes:
+    from PIL import Image
+    img = Image.open(io.BytesIO(data)).convert("RGB")
+    img = img.crop((0, 0, img.width, max(1, round(img.height * (1 - share)))))
+    buf = io.BytesIO()
+    img.save(buf, "PNG")
+    return buf.getvalue()
+
+
 def http_error(name: str, r: requests.Response) -> ImageError:
     text = (r.text or "")[:200].replace("\n", " ")
     if r.status_code in (401, 402, 403, 404, 429):
@@ -116,6 +125,7 @@ class Pollinations:
         self.gap = float(cfg.get("seconds_between", 46))
         self.timeout = int(cfg.get("timeout_seconds", 150))
         self.max_wait = float(cfg.get("max_wait_seconds", 180))
+        self.crop = float(cfg.get("crop_bottom", 0.06))   # free pictures carry a small mark bottom-right
         self.http, self.sleep, self.clock = http, sleep, clock
         self.last = -1e9
 
@@ -132,7 +142,7 @@ class Pollinations:
             self.last = self.clock()
             r = self.http.get(url, headers=headers, timeout=self.timeout)
             if r.status_code == 200 and (r.headers.get("Content-Type") or "").startswith("image/"):
-                return r.content
+                return crop_bottom(r.content, self.crop) if self.crop else r.content
             if r.status_code in (402, 429):   # the free pace: wait what it asks, within limits
                 m = re.search(r"[Rr]etry after (\d+)", r.text or "")
                 wait = float(m.group(1)) + 1 if m else self.gap
@@ -158,6 +168,11 @@ class ImageGen:
         self.used: dict[str, int] = {}
 
     def prompt(self, subject: str, style: str, cast: str = "") -> str:
+        """The cast line is added only to shots that name the character: a close-up of cells or a planet must
+        not turn into another portrait of the narrator's character."""
+        name = re.split(r"[,(:;-]", cast or "", maxsplit=1)[0].strip()
+        if not name or name.lower() not in subject.lower():
+            cast = ""
         parts = [subject.strip().rstrip("."), cast.strip().rstrip("."), style.strip().rstrip("."), NO_TEXT]
         return ". ".join(p for p in parts if p)
 
