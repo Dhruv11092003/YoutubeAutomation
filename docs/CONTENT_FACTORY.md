@@ -4,7 +4,7 @@ A zero-cost weekly batch for three channels. Kaggle (free T4 GPUs) does all gene
 
 | Channel | Output per week | Look | Voice |
 |---|---|---|---|
-| A, English Shorts (MiloSketchTales) | 7 × 1080×1920, **28–40 s**, 30 fps | 2.5D parallax over Blender Cycles keyframes, animated Blender hook/loop shots, motion captions | Kokoro-82M (`am_michael`) |
+| A, English Shorts (MiloSketchTales) | 7 × 1080×1920, **28–40 s**, 30 fps | an AI picture of each line (FLUX.1 schnell) moved with 2.5D depth parallax, motion captions | Kokoro-82M (`am_michael`) |
 | B, Hindi Shorts (ChintuKaGyaan) | 7 × 1080×1920, **28–40 s** | same pipeline, warm palette, Devanagari captions (Noto Sans Devanagari, HarfBuzz) | Indic Parler-TTS (`Rohit`, fixed description and seed); IndicF5 benchmark toggle |
 | C, Study | 1 × 1920×1080 long-form (8–12 min) + **4** × 1080×1920 Shorts (**30–38 s**) | Manim + vector architecture diagrams; Shorts composed natively in 9:16 | Kokoro-82M (`bm_george`, calm, pauses before reveals) |
 
@@ -125,6 +125,7 @@ Nothing heavy is installed on your computer. `--dry-run` needs only Python, `PyY
 
 Set per channel in `visuals:` (`default_mode`, `beat_modes`) and per shot by the scene director (Kimi) or a beat's `visual.mode`.
 
+* **AI pictures (English and Hindi, `visuals.keyframe_source: ai_image`):** the scene director (the `scene` LLM route) writes, for every 2–3 s shot, a literal description of the picture that shows what that part of the sentence says, plus one `cast` line so recurring characters look the same. `image_gen.py` turns each into a picture with free APIs, first that works: **Cloudflare Workers AI FLUX.1 [schnell]** (Apache-2.0; free daily allowance; secrets `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`), **Hugging Face FLUX.1 [schnell]** (existing `HF_TOKEN`; small free monthly credit), **Pollinations** (no key; one picture every ~45 s). Each picture is then moved with the 2.5D parallax below. A shot whose picture fails reuses another picture of the same sentence; if a whole sentence has no picture the Short is not made (it is retried next session) rather than shown with unrelated pictures. No Blender is used, so these Shorts are also faster on CPU. `keyframe_source: blender_still` brings back the older 3D-prop template.
 * **parallax_25d** (default): Blender renders one Cycles keyframe still per shot (`still_scale`, `still_samples`), Depth Anything V2 Small estimates depth in fp16, and an OpenCV depth-masked push/pull/pan/rise/drift animates it (near pixels move more), with looping alpha particles (dust, embers, fog, sparks, snow). About 15 s of GPU per still plus a few seconds of CPU per shot.
 * **blender_3d**: a fully animated Cycles shot. Used for the hook and the loop by default (at most 3 per Short from the director).
 * **ai_video_hook**: image-to-video from the shot's keyframe for the first ~4 s (LTX-Video 0.9.8 or Wan 2.2 5B, fp16, Euler, 22 steps, CPU offload). Off by default. Any failure (download, licence gate, OOM) falls back to parallax_25d for that shot.
@@ -165,6 +166,8 @@ Set per channel in `visuals:` (`default_mode`, `beat_modes`) and per shot by the
 | `YOUTUBE_UPLOAD_TOKEN_JSON_US` / `_HI` / `_STUDY` | publisher | authorized-user JSON per channel (`_US`, `_HI` exist; `_STUDY` once the channel exists) |
 | `YOUTUBE_CLIENT_SECRET` + `YOUTUBE_REFRESH_TOKEN_EN` / `_HI` / `_STUDY` | publisher | alternative to the JSON tokens above |
 | `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `CEREBRAS_API_KEY`, `HF_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN` | Kaggle, via the secrets dataset | optional fallbacks |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | Kaggle, via the secrets dataset | recommended: the main picture maker for English/Hindi. Free Cloudflare account (no card): the account ID is on the dashboard's Workers AI page; make an API token with the **Workers AI** permission (My Profile → API Tokens → Create Token → "Workers AI" template). Without them pictures come from Hugging Face and Pollinations, which is slower. |
+| `POLLINATIONS_TOKEN` | Kaggle, via the secrets dataset | optional: lifts Pollinations' one-picture-per-45-s pace |
 
 | Variable | Value |
 |---|---|

@@ -68,7 +68,10 @@ visuals:
   beat_modes: {hook: blender_3d, loop: blender_3d}
   shot_seconds: [2.0, 3.0]
   particles: [dust, embers, fog]
-  keyframe_source: blender_still
+  # ai_image: each shot is an AI picture of exactly what the sentence says (image_gen.py), moved
+  # with the 2.5D depth parallax. blender_still: the older 3D-prop template.
+  keyframe_source: ai_image
+  image_style: "vivid stylised 3D animated film still, expressive characters, cinematic lighting, rich colour, clear single focal subject, vertical 9:16 composition"
   still_scale: 0.85
   still_samples: 48
   depth_model: depth-anything/Depth-Anything-V2-Small-hf   # Apache-2.0 (Base/Large are non-commercial)

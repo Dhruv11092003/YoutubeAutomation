@@ -24,7 +24,8 @@ TORCH_INDEX = "https://download.pytorch.org/whl/cu126"
 MAIN_VENV = Path(os.environ.get("FACTORY_VENV_DIR", "/tmp/factory_venv"))
 BASE_PACKAGES = ["PyYAML", "requests", "numpy<2.4"]
 SECRET_NAMES = ["GOOGLE_DRIVE_TOKEN", "GDRIVE_TOKEN_JSON", "GOOGLE_DRIVE_CLIENT_SECRET", "NVIDIA_API_KEY", "GEMINI_API_KEY",
-                "GROQ_API_KEY", "OPENROUTER_API_KEY", "CEREBRAS_API_KEY", "HF_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"]
+                "GROQ_API_KEY", "OPENROUTER_API_KEY", "CEREBRAS_API_KEY", "HF_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN",
+                "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "POLLINATIONS_TOKEN"]
 
 
 def _run(cmd: list[str], timeout: int) -> None:

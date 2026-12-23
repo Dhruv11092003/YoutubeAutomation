@@ -52,6 +52,29 @@ SCENE_SHOT = {
     },
 }
 
+IMAGE_SHOT = {
+    "type": "object",
+    "required": ["image"],
+    "properties": {
+        "image": {"type": "string", "minLength": 12, "maxLength": 400},
+        "mood": {"enum": ["calm", "tense", "wonder", "warm", "dramatic"]},
+        "particles": {"enum": PARTICLES},
+        "motion": {"enum": ["push_in", "pull_out", "pan_left", "pan_right", "rise", "drift"]},
+    },
+}
+
+IMAGE_PLAN = {
+    "type": "object",
+    "required": ["beats"],
+    "properties": {
+        "cast": {"type": "string", "maxLength": 400},
+        "beats": {"type": "array", "minItems": 1, "maxItems": 12,
+                  "items": {"type": "object", "required": ["shots"],
+                            "properties": {"shots": {"type": "array", "minItems": 1, "maxItems": 6,
+                                                     "items": IMAGE_SHOT}}}},
+    },
+}
+
 SCENE_PLAN = {
     "type": "object",
     "required": ["beats"],
