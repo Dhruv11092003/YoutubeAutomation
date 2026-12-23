@@ -221,6 +221,14 @@ class NvidiaNIM(Provider):
         self.max_tokens = int(cfg.get("max_completion_tokens", 16384))
         self.retries = int(cfg.get("max_retries", 5))
         self.timeout = int(cfg.get("timeout_seconds", 300))
+        # A slow endpoint must not stall the batch: one call gets call_budget_seconds in all (every retry and
+        # both model ids), then the router moves on; after such a failure the provider rests cooldown_seconds.
+        self.call_budget = float(cfg.get("call_budget_seconds", 600))
+        self.cooldown = float(cfg.get("cooldown_seconds", 900))
+        self.max_slow = int(cfg.get("max_slow_calls", 2))   # this many slow calls in a row: off for the session
+        self.slow_calls = 0
+        self.clock: Callable[[], float] = time.monotonic
+        self.rest_until = 0.0
         self.limiter = RateLimiter(int(cfg.get("requests_per_minute", 40)), sleep=sleep)
         wanted = cfg.get("model", "moonshotai/kimi-k3")
         try:
@@ -242,10 +250,19 @@ class NvidiaNIM(Provider):
     def complete(self, system: str, prompt: str, temperature: float) -> str:  # temperature ignored on purpose
         if self.down:
             raise LLMUnavailable(f"nvidia: {self.down}")
+        if self.clock() < self.rest_until:
+            raise LLMUnavailable(f"nvidia: resting after a slow call ({self.rest_until - self.clock():.0f}s left)")
         last = ""
+        start = self.clock()
         for model in self.models[:2]:
             body = self.body(model, system + "\nReply with one valid JSON object only.", prompt)
             for attempt in range(self.retries + 1):
+                if self.clock() - start > self.call_budget:
+                    self.slow_calls += 1
+                    self.rest_until = self.clock() + self.cooldown
+                    if self.slow_calls >= self.max_slow:
+                        self.down = f"{self.slow_calls} calls in a row got no answer within {self.call_budget:.0f}s"
+                    raise LLMUnavailable(f"nvidia: no answer within {self.call_budget:.0f}s ({last})")
                 self.limiter.wait()
                 try:
                     r = self.http.post(self.url, json=body, timeout=self.timeout,
@@ -274,6 +291,7 @@ class NvidiaNIM(Provider):
                 text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
                 if text:
                     print(f"[llm] ok provider=nvidia model={model}")
+                    self.slow_calls = 0
                     return text
                 # Reasoning used the whole budget: retry once with more room.
                 last = f"{model}: empty answer ({choice.get('finish_reason', '?')})"
@@ -304,8 +322,11 @@ class Gemini(Provider):
         self.set_models(ids)
 
     def complete(self, system: str, prompt: str, temperature: float) -> str:
-        last = ""
-        for model in self.models[:3]:
+        errors, tried = [], 0
+        for model in list(self.models):
+            if tried >= 3:
+                break
+            tried += 1
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
             body = {"systemInstruction": {"parts": [{"text": system}]},
                     "contents": [{"role": "user", "parts": [{"text": prompt}]}],
@@ -313,21 +334,24 @@ class Gemini(Provider):
             try:
                 r = requests.post(url, json=body, timeout=240, headers={"x-goog-api-key": self.key})
             except requests.RequestException as exc:
-                last = f"{model}: {type(exc).__name__}"
+                errors.append(f"{model}: {type(exc).__name__}")
                 continue
             if r.status_code != 200:
-                last = f"{model}: HTTP {r.status_code}"
+                errors.append(f"{model}: HTTP {r.status_code}")
+                if r.status_code == 404:   # listed but not served to this key: stop trying it, try the next one
+                    self.models.remove(model)
+                    tried -= 1
                 continue
             try:
                 parts = r.json()["candidates"][0]["content"]["parts"]
                 text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
             except (KeyError, IndexError, ValueError):
-                last = f"{model}: bad response"
+                errors.append(f"{model}: bad response")
                 continue
             if text.strip():
                 print(f"[llm] ok provider=gemini model={model}")
                 return text
-        raise LLMUnavailable(f"gemini: {last}")
+        raise LLMUnavailable("gemini: " + ("; ".join(errors) or "no model left"))
 
 
 class ClaudeCLI(Provider):
@@ -404,6 +428,7 @@ class Router:
             blocked.append("gpt-oss")
         self.providers: list[Provider] = []
         self.skipped: list[str] = []
+        self.log: Callable[[str], None] = print   # the runner points this at its Drive-mirrored run.log
         names = list(dict.fromkeys([*llm_cfg.get("providers", []),
                                     *[n for order in (llm_cfg.get("routing") or {}).values() for n in order]]))
         for name in names:
@@ -431,10 +456,14 @@ class Router:
             if p.down:
                 continue
             for attempt in range(2):
+                t0 = time.monotonic()
                 try:
-                    return extract_json(p.complete(system, prompt, temperature or self.temperature))
+                    out = extract_json(p.complete(system, prompt, temperature or self.temperature))
+                    self.log(f"[llm] {task or 'call'}: {p.name} ok in {time.monotonic() - t0:.0f}s")
+                    return out
                 except LLMUnavailable as exc:
                     errors.append(str(exc))
+                    self.log(f"[llm] {task or 'call'}: {p.name} failed after {time.monotonic() - t0:.0f}s: {str(exc)[:160]}")
                     break
                 except ValueError:
                     errors.append(f"{p.name}: reply was not JSON")

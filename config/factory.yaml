@@ -23,6 +23,17 @@ kaggle:
   # Private Kaggle dataset that carries secrets when notebook secrets aren't attached
   # (secrets attached in the Kaggle editor do not travel with `kaggle kernels push`).
   secrets_dataset_slug: content-factory-secrets
+  # When Kaggle gives no T4 after the trigger's 5 tries, the week runs in a separate CPU-only notebook
+  # (no GPU queue). Scripts still come from the APIs; voices, captions and Blender run on the CPU with
+  # lighter visuals: 2.5D parallax only (no animated Cycles shots) and fewer samples for the still frames.
+  cpu_fallback:
+    enabled: true
+    kernel_slug: content-factory-cpu
+    kernel_title: Content Factory CPU
+    time_budget_hours: 11        # Kaggle CPU sessions stop at 12 h; unfinished items resume next run
+    estimate_scale: 1.6          # CPU timing test 2030-W03: English Short 703 s non-LLM vs 473 s CPU-shaped estimate (1.49), +margin for the unmeasured Hindi voice
+    blender: {samples: 8}
+    visuals: {allowed_modes: [parallax_25d], still_samples: 16, still_scale: 0.6}
 
 batch:
   # Weekly batch makes content for the week that starts on the next Monday.
@@ -58,6 +69,10 @@ llm:
     requests_per_minute: 40
     max_retries: 5
     timeout_seconds: 300
+    # all retries of one call together; then Gemini etc. take over and NVIDIA rests for cooldown_seconds
+    call_budget_seconds: 600
+    cooldown_seconds: 900
+    max_slow_calls: 2            # two slow calls in a row: NVIDIA is off for the rest of the session
   # Models are discovered from each provider's model list at run time (free lineups change
   # monthly) and ranked by these substrings, best first.
   gemini_prefer: [gemini-3-pro, gemini-2.5-pro, gemini-3-flash, gemini-2.5-flash]

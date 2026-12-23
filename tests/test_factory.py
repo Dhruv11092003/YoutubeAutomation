@@ -162,6 +162,38 @@ class TestScripts(unittest.TestCase):
         self.assertEqual(out["id"], "w-en-1")
         self.assertGreaterEqual(len(fake.calls), 3)  # draft, revise, fact-check
 
+    def test_fact_check_needs_a_clear_pass(self):
+        """An empty/malformed fact-check reply, or issues without the word 'fix', must not wave a script through."""
+        ch = self.ch["english"]
+        good = json.loads((FIX / "english_short.json").read_text(encoding="utf-8"))
+        for reply in ({}, {"verdict": "ok"}, {"issues": [{"quote": "q", "problem": "wrong", "fix": "f"}]}):
+            class FakeLLM:
+                def json(self, system, prompt, temperature=None):
+                    return reply if "fact-checker" in system else good
+            with self.assertRaises(se.ScriptRejected, msg=reply):
+                se.generate(FakeLLM(), ch, config.load_factory(), item_id="w-en-1", kind="short", topic="ice",
+                            log=lambda *_: None)
+
+    def test_gemini_skips_models_it_is_not_served_and_reports_every_error(self):
+        g = llm.Gemini.__new__(llm.Gemini)
+        g.key, g.models, g.down = "k", ["m-gone", "m-busy", "m-ok"], ""
+
+        class R:
+            def __init__(self, code, body=None):
+                self.status_code, self._b = code, body or {}
+
+            def json(self):
+                return self._b
+        ok = R(200, {"candidates": [{"content": {"parts": [{"text": '{"a": 1}'}]}}]})
+        replies = {"m-gone": R(404), "m-busy": R(429), "m-ok": ok}
+        with mock.patch.object(llm.requests, "post", side_effect=lambda url, **kw: replies[url.split("/")[-1].split(":")[0]]):
+            self.assertEqual(g.complete("s", "p", 0.5), '{"a": 1}')
+            self.assertEqual(g.models, ["m-busy", "m-ok"])
+            replies["m-ok"] = R(429)
+            with self.assertRaises(llm.LLMUnavailable) as e:
+                g.complete("s", "p", 0.5)
+        self.assertIn("m-busy: HTTP 429", str(e.exception))
+
     def test_extract_json_tolerates_fences_and_prose(self):
         self.assertEqual(llm.extract_json('```json\n{"a": 1}\n```'), {"a": 1})
         self.assertEqual(llm.extract_json('Sure! Here it is: {"a": {"b": "}"}} hope it helps'), {"a": {"b": "}"}})
@@ -607,6 +639,15 @@ class TestSecretsKernelWorkflows(unittest.TestCase):
             self.assertNotIn("SECRET-VALUE-XYZ", code)
             meta2 = build_kernel.metadata("someone", config.load_factory(), secrets_dataset=True)
             self.assertEqual(meta2["dataset_sources"], ["someone/content-factory-secrets"])
+            # the CPU fallback is a separate notebook: no GPU, no T4 shape, runner gets --cpu
+            cpu_out = build_kernel.build("someone", Path(tmp) / "cpu", ["--setup"], secrets_dataset=True, cpu=True)
+            cmeta = json.loads((cpu_out / "kernel-metadata.json").read_text())
+            self.assertEqual((cmeta["id"], cmeta["enable_gpu"]), ("someone/content-factory-cpu", False))
+            self.assertNotIn("machine_shape", cmeta)
+            self.assertEqual(cmeta["dataset_sources"], ["someone/content-factory-secrets"])
+            self.assertIn("ARGS = ['--setup', '--cpu']", (cpu_out / "factory_kernel.py").read_text())
+            tmeta = build_kernel.metadata("someone", config.load_factory(), True, cpu=True, slug="content-factory-cpu-test")
+            self.assertEqual((tmeta["id"], tmeta["title"]), ("someone/content-factory-cpu-test", "Content Factory Cpu Test"))
 
     def test_kaggle_batch_runs_in_pinned_python(self):
         """Kaggle's image Python moved past what kokoro supports; the kernel re-runs in a pinned 3.12 venv."""
@@ -647,8 +688,10 @@ class TestSecretsKernelWorkflows(unittest.TestCase):
     def test_trigger_build_command_parses(self):
         """Runner args start with '--', so they must be passed as --args=VALUE (argparse rejects '--args --setup')."""
         text = (ROOT / ".github" / "workflows" / "weekly_kaggle_trigger.yml").read_text()
-        line = next(l for l in text.splitlines() if "build_kernel.py" in l and "--args" in l)
-        self.assertIn('--args="$RUNNER_ARGS"', line)
+        lines = [l for l in text.splitlines() if "build_kernel.py" in l and "--args" in l]
+        self.assertGreaterEqual(len(lines), 3)                    # GPU, CPU fallback, CPU timing test
+        for line in lines:
+            self.assertRegex(line, r'--args="\$(RUNNER_ARGS|CPU_TEST_ARGS)"')
         with tempfile.TemporaryDirectory() as tmp:
             out = subprocess.run([sys.executable, str(ROOT / "kaggle_kernel" / "build_kernel.py"), "--owner", "someone",
                                   "--out", tmp, "--args=--setup --limit 3", "--secrets-dataset"],
@@ -691,6 +734,16 @@ class TestSecretsKernelWorkflows(unittest.TestCase):
         self.assertIn('if [ "$(state)" = "QUEUED" ]; then', push)
         self.assertEqual(push.count("kaggle kernels delete"), 1)
         self.assertIn("RUNNING|COMPLETE)", push)            # only a run that really started ends the retries
+        # CPU fallback after the GPU tries: the queued GPU run is dropped first, then the CPU notebook is pushed
+        tail = push.split("Kaggle did not start the GPU run", 1)[1]
+        self.assertLess(tail.index("drop_queued"), tail.index("push_kernel build/kernel_cpu"))
+        build = next(st for st in steps if st.get("name") == "Build kernel")["run"]
+        self.assertIn("--out build/kernel_cpu --cpu", build)
+        # while the CPU run is queued or running, no other run starts
+        watch_run = steps[watch]["run"]
+        self.assertIn("KernelWorkerStatus\\.(RUNNING|QUEUED)", watch_run)
+        self.assertIn('echo "go=false"', watch_run)
+        self.assertIn("cpu_test", wf[True]["workflow_dispatch"]["inputs"]["action"]["options"])
 
     def test_factory_workflows_are_gated_and_light(self):
         for name in ("weekly_kaggle_trigger.yml", "daily_youtube_publisher.yml"):
@@ -698,7 +751,7 @@ class TestSecretsKernelWorkflows(unittest.TestCase):
             job = next(iter(wf["jobs"].values()))
             self.assertTrue(job["if"].startswith("vars.FACTORY_ENABLED != 'false'"))  # on unless switched off
             # the trigger may wait up to 5 x 5 minutes for Kaggle to start a queued run
-            self.assertLessEqual(job["timeout-minutes"], 35 if name.startswith("weekly") else 20)
+            self.assertLessEqual(job["timeout-minutes"], 42 if name.startswith("weekly") else 20)
             text = (ROOT / ".github" / "workflows" / name).read_text()
             self.assertNotIn("${{ inputs.", "\n".join(l for l in text.splitlines() if l.strip().startswith("run:")))
             self.assertNotIn("echo $", text)
@@ -763,6 +816,40 @@ class TestFactoryV2(unittest.TestCase):
         with self.assertRaises(llm.LLMUnavailable):
             nim3.complete("s", "p", 0.5)
         self.assertTrue(nim3.down)
+
+    def test_slow_nvidia_gives_up_within_its_call_budget(self):
+        """A slow Kimi endpoint must not stall the batch: one call gets call_budget_seconds, then NVIDIA rests."""
+        timeout = (504, {}, {})
+        nim, calls, _ = self._nim([timeout] * 20)
+        now = [0.0]
+        nim.clock = lambda: now[0]
+        nim.limiter.wait = lambda: now.__setitem__(0, now[0] + 280)   # every attempt costs ~a 300 s timeout
+        self.assertEqual((nim.call_budget, nim.cooldown), (600, 900))
+        with self.assertRaises(llm.LLMUnavailable) as ctx:
+            nim.complete("s", "p", 0.5)
+        self.assertIn("no answer within 600s", str(ctx.exception))
+        self.assertLessEqual(len(calls), 3)                    # not 2 models x 6 attempts
+        with self.assertRaises(llm.LLMUnavailable) as ctx:       # resting: the router goes straight to Gemini
+            nim.complete("s", "p", 0.5)
+        self.assertIn("resting", str(ctx.exception))
+        n = len(calls)
+        now[0] += 901
+        ok = (200, {"choices": [{"message": {"content": '{"ok": 1}'}, "finish_reason": "stop"}]}, {})
+        nim.limiter.wait = lambda: None
+        nim.http = type("S", (), {"post": lambda self, url, json=None, **kw: type("R", (), {
+            "status_code": 200, "headers": {}, "json": lambda self: ok[1]})()})()
+        self.assertEqual(llm.extract_json(nim.complete("s", "p", 0.5)), {"ok": 1})   # back after the rest
+        self.assertEqual(len(calls), n)
+        self.assertEqual(nim.slow_calls, 0)                    # an answer resets the count
+        # two slow calls in a row: off for the rest of the session
+        nim.http = type("S", (), {"post": lambda self, url, json=None, **kw: type("R", (), {
+            "status_code": 504, "headers": {}, "json": lambda self: {}})()})()
+        nim.limiter.wait = lambda: now.__setitem__(0, now[0] + 280)
+        for _ in range(2):
+            now[0] = max(now[0], nim.rest_until) + 1
+            with self.assertRaises(llm.LLMUnavailable):
+                nim.complete("s", "p", 0.5)
+        self.assertIn("2 calls in a row", nim.down)
 
     def test_rate_limiter_keeps_40_per_minute(self):
         now = [0.0]
@@ -965,6 +1052,45 @@ class TestFactoryV2(unittest.TestCase):
             self.assertEqual(batch.ckpt.data["plan_version"], self.fac["quality"]["plan_version"])
             batch.ckpt.reset(old[0]["id"], "script")
             self.assertFalse(batch.ckpt.done(old[0]["id"], "script"))
+
+    def test_cpu_session_uses_lighter_visuals_and_its_own_budget(self):
+        from kaggle_pipeline import visual_router
+        with tempfile.TemporaryDirectory() as tmp:
+            base = dict(dry_run=True, llm=False, preview=False, week="2027-W02", channels=None, limit=None,
+                        hours=None, out=tmp, replan=False, setup=False, verbose=False, gpu_budget_minutes=None)
+            gpu_b = runner.Batch(argparse.Namespace(**base))
+            cpu_b = runner.Batch(argparse.Namespace(**base, cpu=True, timing_test=False))
+            prof = config.cpu_profile(self.fac)
+            self.assertTrue(prof["enabled"])
+            self.assertAlmostEqual(cpu_b.guard.budget, prof["time_budget_hours"] * 3600)   # not the 9 h GPU budget
+            for name in ("english", "hindi"):
+                vis, bl = cpu_b.channels[name]["visuals"], cpu_b.channels[name]["blender"]
+                self.assertEqual(vis["allowed_modes"], ["parallax_25d"])
+                self.assertEqual((vis["still_samples"], bl["samples"]), (16, 8))
+                self.assertFalse((vis.get("ai_video_hook") or {}).get("enabled"))
+                # the scene director or beat_modes may ask for an animated Cycles shot: a CPU session draws 2.5D
+                self.assertEqual(visual_router.mode_for("hook", {"mode": "blender_3d"}, {}, vis, 0.0), "parallax_25d")
+                self.assertEqual(visual_router.mode_for("hook", {}, {}, gpu_b.channels[name]["visuals"], 0.0), "blender_3d")
+            self.assertEqual(cpu_b.channels["study"], gpu_b.channels["study"])           # Manim: unchanged
+            self.assertEqual(config.load_channels()["english"]["visuals"]["beat_modes"]["hook"], "blender_3d")
+            item = gpu_b.plan()[0]
+            ch = item["channel"]
+            self.assertGreater(cpu_b.estimate(item, cpu_b.channels[ch]), gpu_b.estimate(item, gpu_b.channels[ch]))
+
+    def test_cpu_timing_test_schedules_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            code = runner.main(["--dry-run", "--cpu", "--timing-test", "--week", "2030-W01",
+                                "--channels", "english,hindi", "--limit", "3", "--out", tmp])
+            self.assertEqual(code, 0)
+            drive = drive_sync.LocalDrive(Path(tmp) / "drive")
+            self.assertIsNone(drive.read_json("weeks/2030-W01", "weekly_manifest.json"))   # publisher sees nothing
+            self.assertFalse((drive.read_json("state", "history.json") or {}).get("topics"))
+            summary = drive.read_json("state/2030-W01", "summary.json")
+            self.assertEqual((summary["device"], summary["timing_test"], summary["failures"]), ("cpu", True, 0))
+            self.assertEqual(len(summary["items"]), 3)
+            self.assertTrue(all("seconds" in i for i in summary["items"]))
+            modes = {s["mode"] for f in Path(tmp).rglob("shots.json") for s in json.loads(f.read_text())}
+            self.assertEqual(modes, {"parallax_25d"})
 
     def test_second_daily_slot_keeps_started_item_by_slot(self):
         """Going from 1 to 2 Shorts a day renumbers ids; a started item keeps its slot and id, nothing collides."""
