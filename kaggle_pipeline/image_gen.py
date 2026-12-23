@@ -42,6 +42,21 @@ class ProviderDown(ImageError):
     """This provider cannot be used for the rest of the session (no key, quota, forbidden)."""
 
 
+# Words that image safety filters misread (pipeline/illustrator.py SOFTEN): Cloudflare flagged a Hindi background
+# prompt as NSFW in the W13 test. One retry with these replaced, as the old pipeline did.
+SOFTEN = {r"\bvictims?\b": "person", r"\b(blood|bloody|gore|wound\w*)\b": "", r"\b(kill\w*|dead|death|dying|corpse)\b": "gone",
+          r"\b(naked|nude|undress\w*|lingerie|sexy|kiss\w*|bare|skin)\b": "", r"\b(child|children|kid|kids|girl|boy)\b": "person",
+          r"\b(weapon|gun|knife)\b": "object", r"\b(starv\w*|suffer\w*|tortur\w*|abuse\w*)\b": "struggling"}
+FLAGGED = re.compile(r"nsfw|safety|flagged|inappropriate", re.I)
+
+
+def soften(prompt: str) -> str:
+    for pat, rep in SOFTEN.items():
+        prompt = re.sub(pat, rep, prompt, flags=re.I)
+    prompt = re.sub(r"\b(\w+)( \1\b)+", r"\1", prompt, flags=re.I)
+    return re.sub(r"\s{2,}", " ", prompt).strip()
+
+
 def check_image(data: bytes, min_side: int = 256) -> bytes:
     from PIL import Image
     try:
@@ -65,7 +80,7 @@ def crop_bottom(data: bytes, share: float) -> bytes:
 
 def http_error(name: str, r: requests.Response) -> ImageError:
     text = (r.text or "")[:200].replace("\n", " ")
-    if r.status_code in (401, 402, 403, 404, 429):
+    if r.status_code in (401, 402, 403, 404, 410, 429):   # 410: the free model was retired
         return ProviderDown(f"{name}: HTTP {r.status_code} {text}")
     if r.status_code in (400, 413, 422):
         return BadRequest(f"{name}: HTTP {r.status_code} {text}")
@@ -192,9 +207,10 @@ class ImageGen:
         for p in self.providers:
             if p.name in self.down:
                 continue
+            ask = prompt
             for attempt in (1, 2):
                 try:
-                    data = check_image(p.generate(prompt, width, height, seed + attempt - 1))
+                    data = check_image(p.generate(ask, width, height, seed + attempt - 1))
                     out.parent.mkdir(parents=True, exist_ok=True)
                     out.write_bytes(data)
                     self.used[p.name] = self.used.get(p.name, 0) + 1
@@ -208,6 +224,9 @@ class ImageGen:
                     if p.name not in self.reported:
                         self.reported.add(p.name)
                         self.log(f"[image] {p.name} error (first of the session): {str(exc)[:300]}")
+                    if isinstance(exc, BadRequest) and FLAGGED.search(str(exc)) and attempt == 1:
+                        ask = soften(prompt)   # a false "unsafe" flag: once more with plainer words
+                        continue
                     if attempt == 2 or isinstance(exc, BadRequest):
                         break
         raise ImageError("no image provider worked: " + "; ".join(errors + list(self.down.values()))[:600])

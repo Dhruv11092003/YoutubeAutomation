@@ -544,6 +544,21 @@ class TestAIImages(unittest.TestCase):
         self.assertEqual(hosts, ["api.cloudflare.com", "router.huggingface.co"] * 2)   # no second try on a 400
         self.assertEqual(sum("cloudflare error" in m for m in logs), 1)
 
+    def test_a_false_unsafe_flag_is_retried_with_softer_words(self):
+        png = png_bytes()
+        flag = b'{"errors":[{"message":"AiError: Input prompt contains NSFW content.","code":8007}]}'
+        http = FakeHTTP({"api.cloudflare.com": [(400, "application/json", flag),
+                                                (200, "application/json", json.dumps(
+                                                    {"result": {"image": base64.b64encode(png).decode()}}).encode())]})
+        gen = image_gen.ImageGen(self.fac["images"], log=lambda m: None, http=http)
+        with tempfile.TemporaryDirectory() as tmp, self.secrets(CLOUDFLARE_ACCOUNT_ID="a", CLOUDFLARE_API_TOKEN="t"):
+            self.assertEqual(gen.generate("A boy with a bloody knee in a park", Path(tmp) / "k.png", 768, 1344, 1),
+                             "cloudflare")
+        self.assertEqual(http.calls[1][2]["json"]["prompt"], "A person with a knee in a park")
+        # a retired model (HTTP 410) is not asked again this session
+        self.assertIsInstance(image_gen.http_error("hf", mock.Mock(status_code=410, text="deprecated")),
+                              image_gen.ProviderDown)
+
     def test_pollinations_waits_out_its_free_pace(self):
         png = png_bytes()
         limited = json.dumps({"error": {"message": "Free limit reached: 1 image every 45 seconds per network. "
