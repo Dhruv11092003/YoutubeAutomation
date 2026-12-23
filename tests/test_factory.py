@@ -800,7 +800,19 @@ class TestFactoryV2(unittest.TestCase):
             self.assertNotIn(banned, body)
         self.assertEqual(body["max_completion_tokens"], self.fac["llm"]["nvidia"]["max_completion_tokens"])
         self.assertEqual(self.fac["llm"]["providers"][0], "nvidia")
-        self.assertEqual(self.fac["llm"]["routing"]["script"][0], "nvidia")
+        # the owner's Claude subscription writes scripts; Kimi K3 is the first fallback
+        self.assertEqual(self.fac["llm"]["routing"]["script"][:2], ["claude_cli", "nvidia"])
+        self.assertEqual(self.fac["llm"]["routing"]["topics"][0], "claude_cli")
+        self.assertNotEqual(self.fac["llm"]["routing"]["fact_check"][0], "claude_cli")  # independent checker
+
+    def test_claude_cli_takes_its_settings_from_factory_yaml(self):
+        with mock.patch.object(llm.secret_store, "get", return_value="tok"), \
+                mock.patch.object(llm.secret_store, "export_to_env"), \
+                mock.patch.object(llm.shutil, "which", return_value="/usr/bin/claude"):
+            c = llm._FACTORY["claude_cli"]({"claude_cli": {"model": "opus", "max_calls": 7, "timeout_seconds": 90}}, [])
+            d = llm._FACTORY["claude_cli"]({}, [])
+        self.assertEqual((c.models, c.max_calls, c.timeout), (["opus"], 7, 90))
+        self.assertEqual((d.models, d.max_calls, d.timeout), (["sonnet"], llm.ClaudeCLI.max_calls, 300))
 
     def test_kimi_k3_retries_rate_limits_with_retry_after(self):
         ok = (200, {"choices": [{"message": {"content": '{"ok": true}'}, "finish_reason": "stop"}]}, {})

@@ -47,17 +47,23 @@ batch:
   keep_frames: false
 
 llm:
-  # llm_router.py: Kimi K3 on NVIDIA NIM first, then free-tier fallbacks. Each provider is
-  # skipped when its key is missing or it fails. claude_cli is used only when
-  # CLAUDE_CODE_OAUTH_TOKEN is present and the CLI installs.
+  # llm_router.py: Claude (the owner's subscription, via the Claude Code CLI signed in with
+  # CLAUDE_CODE_OAUTH_TOKEN) writes the scripts; Kimi K3 on NVIDIA NIM and the free tiers are
+  # the fallbacks. Each provider is skipped when its key is missing or it fails; when Claude
+  # hits its subscription limit it is off for the rest of the session and the next one takes over.
   providers: [nvidia, gemini, groq, openrouter, claude_cli, cerebras]
-  # Per-task order (tasks not listed use `providers`).
+  # Per-task order (tasks not listed use `providers`). The fact-check stays on a different
+  # model from the writer, so it is an independent check.
   routing:
-    script: [nvidia, gemini, claude_cli, groq, openrouter, cerebras]
-    scene: [nvidia, gemini, groq, openrouter]
-    manim: [nvidia, gemini, claude_cli, groq, openrouter]
+    script: [claude_cli, nvidia, gemini, groq, openrouter, cerebras]
+    scene: [nvidia, gemini, groq, openrouter, claude_cli]
+    manim: [claude_cli, nvidia, gemini, groq, openrouter]
     fact_check: [gemini, nvidia, groq, openrouter, claude_cli]
-    topics: [nvidia, gemini, groq, openrouter]
+    topics: [claude_cli, nvidia, gemini, groq, openrouter]
+  claude_cli:
+    model: sonnet                # a Claude Code model alias the subscription includes
+    max_calls: 200               # per Kaggle session; a 33-item week needs about 100 script calls
+    timeout_seconds: 300
   nvidia:
     url: https://integrate.api.nvidia.com/v1/chat/completions
     secret: NVIDIA_API_KEY
