@@ -991,6 +991,32 @@ class TestDryRunBatch(unittest.TestCase):
             t = batch.stage_audio(hi, ch, s, d)
             self.assertTrue(batch.stage_upload(hi, ch, s, t, None, None).get("remade"))
 
+    def test_a_remade_upload_that_kept_the_old_entry_is_fixed_next_session(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = dict(dry_run=True, llm=False, preview=False, week="2027-W02", channels="english", limit=1,
+                        hours=None, out=tmp, replan=False, setup=False, verbose=False, gpu_budget_minutes=None,
+                        redo=None)
+            batch = runner.Batch(argparse.Namespace(**args))
+            it = batch.plan()[0]
+            ch = batch.channels["english"]
+            d = batch.item_dir(it)
+            s = batch.stage_script(it, ch, d)
+            t = batch.stage_audio(it, ch, s, d)
+            batch.stage_upload(it, ch, s, t, None, None)                 # the old video, then uploaded to YouTube
+            m = batch.storage.read_json(drive_sync.week_folder(batch.week), "weekly_manifest.json")
+            m["items"][0].update(status="scheduled", youtube_video_id="oldvid")
+            batch.storage.upload_json(m, drive_sync.week_folder(batch.week), "weekly_manifest.json", batch.work)
+            batch.ckpt.data["redone"] = {it["id"]: "visuals"}            # re-made, but the entry was kept (W53)
+            self.assertEqual(batch.reconcile_remade(), 1)
+            after = batch.storage.read_json(drive_sync.week_folder(batch.week), "weekly_manifest.json")["items"][0]
+            self.assertEqual((after["status"], after["remade"], after["replaced_video_ids"]),
+                             ("rendered", "visuals", ["oldvid"]))
+            self.assertEqual(batch.reconcile_remade(), 0)                # only once
+            m = batch.storage.read_json(drive_sync.week_folder(batch.week), "weekly_manifest.json")
+            m["items"][0].update(status="scheduled", youtube_video_id="newvid", remade=True)
+            batch.storage.upload_json(m, drive_sync.week_folder(batch.week), "weekly_manifest.json", batch.work)
+            self.assertEqual(batch.reconcile_remade(), 0)                # an entry flagged by the older code: kept
+
     def test_a_remade_video_replaces_the_uploaded_one(self):
         ch = config.load_channels()
         slot = mf.plan_slots(ch["english"], "2027-W02")[0]
@@ -1000,7 +1026,12 @@ class TestDryRunBatch(unittest.TestCase):
         m["items"][0].update(status="scheduled", youtube_video_id="oldvid")
         mf.upsert(m, mf.make_item(ch["english"], slot, s, drive_file_id="again"))        # not a remake: kept
         self.assertEqual((m["items"][0]["status"], m["items"][0]["drive_file_id"]), ("scheduled", "old"))
-        new = {**mf.make_item(ch["english"], slot, s, drive_file_id="new"), "remade": True}
+        # the batch uploads the new video into the same Drive file, so the file id may not change (W53)
+        same = {**mf.make_item(ch["english"], slot, s, drive_file_id="old"), "remade": "visuals@1"}
+        self.assertEqual(mf.upsert(m, same)["status"], "rendered")
+        m["items"][0] = {**m["items"][0], "status": "scheduled", "youtube_video_id": "oldvid", "remade": None,
+                         "replaced_video_ids": [], "drive_file_id": "old"}
+        new = {**mf.make_item(ch["english"], slot, s, drive_file_id="new"), "remade": "visuals@2"}
         mf.upsert(m, new)
         it = m["items"][0]
         self.assertEqual((it["status"], it["drive_file_id"], it["youtube_video_id"]), ("rendered", "new", None))

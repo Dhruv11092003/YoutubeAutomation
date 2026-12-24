@@ -392,7 +392,7 @@ class Batch:
         entry = mf.make_item(ch, slot, script, drive_file_id=file_id, thumbnail_file_id=thumb_id,
                              duration=timing["duration"])
         if item["id"] in (self.ckpt.data.get("redone") or {}):
-            entry["remade"] = True
+            entry["remade"] = self.ckpt.data["redone"][item["id"]]
         mf.upsert(self.manifest, entry)
         self.save_manifest(entry)
         topics = self.history.setdefault("topics", {}).setdefault(item["channel"], [])
@@ -440,11 +440,43 @@ class Batch:
             self.ckpt.data["items"].get(it["id"], {}).pop("errors", None)   # earlier failures do not count
             for name in ("visual.mp4", f"{it['id']}.mp4") + (("script.json",) if first == "script" else ()):
                 (self.work / it["id"] / name).unlink(missing_ok=True)
-            done[it["id"]] = first
+            done[it["id"]] = f"{first}@{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}"
             n += 1
         self.ckpt.save()
         if n:
             self.log(f"redo: {n} video(s) of {', '.join(sorted(chans))} will be made again")
+        self.reconcile_remade()
+        return n
+
+    def reconcile_remade(self) -> int:
+        """Re-made videos whose manifest entry still points at the old upload (2026-W53: the replacement check
+        compared Drive file ids, but the new video went into the same file) get their entry written again."""
+        redone = self.ckpt.data.get("redone") or {}
+        if not redone:
+            return 0
+        remote = self.storage.read_json(drive_sync.week_folder(self.week), "weekly_manifest.json")
+        if not remote:
+            return 0
+        on_record = {i["id"]: i for i in remote.get("items", [])}
+        n = 0
+        for it in self.plan():
+            mark, old = redone.get(it["id"]), on_record.get(it["id"])
+            up = self.ckpt.stage(it["id"], "upload") or {}
+            # any remade mark on record (also the plain `true` of the first W53 session) means the entry is new
+            if not mark or not old or old.get("remade") or not self.ckpt.item_done(it["id"]) \
+                    or not up.get("drive_file_id"):
+                continue
+            ch = self.channels[it["channel"]]
+            script = self.stage_script(it, ch, self.item_dir(it))   # finished: read back from Drive
+            slot = {"id": it["id"], "kind": it["kind"], "publish_at": mf.parse_iso(it["publish_at"])}
+            entry = mf.make_item(ch, slot, script, drive_file_id=up["drive_file_id"],
+                                 thumbnail_file_id=up.get("thumbnail_file_id"),
+                                 duration=(self.ckpt.stage(it["id"], "audio") or {}).get("duration"))
+            entry["remade"] = mark
+            mf.upsert(self.manifest, entry)
+            self.save_manifest(entry)
+            self.log(f"redo: {it['id']} now replaces its old upload {old.get('youtube_video_id') or ''}".rstrip())
+            n += 1
         return n
 
     def pending(self) -> list[dict[str, Any]]:
