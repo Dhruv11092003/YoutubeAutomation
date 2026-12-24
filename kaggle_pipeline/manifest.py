@@ -132,7 +132,9 @@ def upsert(manifest: dict[str, Any], item: dict[str, Any]) -> dict[str, Any]:
     items = manifest["items"]
     for i, old in enumerate(items):
         if old["id"] == item["id"]:
-            remake = item.get("remade") and item.get("drive_file_id") and item["drive_file_id"] != old.get("drive_file_id")
+            # a new redo of this item (its mark differs from the one on record); the Drive file id is no guide,
+            # because the batch uploads the new video into the same file
+            remake = bool(item.get("remade")) and item.get("remade") != old.get("remade")
             if old.get("status") in PUBLISHER_STATES and not remake:
                 return old
             if remake:   # runner --redo: the new video takes over; the old upload stays on record for a person
