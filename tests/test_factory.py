@@ -1103,6 +1103,15 @@ class TestDryRunBatch(unittest.TestCase):
                                           drive_file_id=drive.upload(again, "weeks/2027-W02/english")), "remade": True})
             drive.upload_json(m2, "weeks/2027-W02", "weekly_manifest.json")
             bodies.clear()
+            with mock.patch.object(yp, "youtube_session", return_value=FakeYT()), \
+                    mock.patch.object(yp.config, "load_channels", return_value=ch), \
+                    mock.patch.object(yp.config, "load_factory", return_value=factory), redirect_stdout(io.StringIO()):
+                yp.main(["--local-drive", tmp, "--now", "2027-01-11T06:00:00Z"])
+            self.assertEqual(bodies, [])          # `true`: a version that is being made again; wait for it
+            m2 = drive.read_json("weeks/2027-W02", "weekly_manifest.json")
+            next(i for i in m2["items"] if i["id"] == old["id"])["remade"] = "visuals@2027-01-11T05:00:00Z"
+            drive.upload_json(m2, "weeks/2027-W02", "weekly_manifest.json")
+            bodies.clear()
             out = io.StringIO()
             with mock.patch.object(yp, "youtube_session", return_value=FakeYT()), \
                     mock.patch.object(yp.config, "load_channels", return_value=ch), \

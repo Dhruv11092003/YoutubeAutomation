@@ -276,7 +276,13 @@ class Publisher:
     def held(self, week: str, item: dict[str, Any]) -> bool:
         """publisher.hold keeps a week's channel off YouTube, except videos made again (runner --redo), which
         are exactly what the hold was waiting for."""
-        return f"{week}/{item['channel']}" in set(self.cfg.get("hold") or []) and not item.get("remade")
+        if f"{week}/{item['channel']}" not in set(self.cfg.get("hold") or []):
+            return False
+        mark = item.get("remade")
+        # a plain `true` comes from the first 2026-W53 re-make, whose videos a later session is making again
+        # into the same Drive files: wait for that version (its mark names the stage and time), or the same
+        # Short would go up twice
+        return not (isinstance(mark, str) and mark)
 
     def report_held(self, week: str, manifest: dict[str, Any]) -> list[dict[str, Any]]:
         """Held items stay off YouTube. Ones already scheduled cannot be pulled with the upload-only
