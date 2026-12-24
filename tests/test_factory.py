@@ -952,6 +952,64 @@ class TestDryRunBatch(unittest.TestCase):
             self.assertEqual(next(i for i in after["items"] if i["youtube_video_id"] == "old")["publish_at"],
                              held["publish_at"])
 
+    def test_redo_makes_each_video_again_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            args = dict(dry_run=True, llm=False, preview=False, week="2027-W02", channels="english,hindi", limit=None,
+                        hours=None, out=tmp, replan=False, setup=False, verbose=False, gpu_budget_minutes=None,
+                        redo="english,hindi")
+            batch = runner.Batch(argparse.Namespace(**args))
+            items = batch.plan()
+            en = next(i for i in items if i["channel"] == "english")
+            hi = next(i for i in items if i["channel"] == "hindi")
+            for it in (en, hi):
+                for stage in ("script", "audio", "visuals", "composite", "upload"):
+                    batch.ckpt.mark(it["id"], stage)
+                batch.ckpt.fail(it["id"], "audio", "old failure")
+            (batch.work / en["id"]).mkdir(parents=True, exist_ok=True)
+            (batch.work / en["id"] / "visual.mp4").write_bytes(b"old")
+            self.assertEqual(batch.apply_redo(), len(items))
+            self.assertTrue(batch.ckpt.done(en["id"], "script") and batch.ckpt.done(en["id"], "audio"))  # same words
+            self.assertFalse(batch.ckpt.done(en["id"], "visuals") or batch.ckpt.item_done(en["id"]))     # new pictures
+            self.assertFalse(batch.ckpt.done(hi["id"], "script"))      # new stick-figure script
+            self.assertEqual(batch.ckpt.failures(en["id"]), 0)
+            self.assertFalse((batch.work / en["id"] / "visual.mp4").exists())
+            batch.ckpt.mark(en["id"], "upload")
+            self.assertEqual(batch.apply_redo(), 0)                    # a later session does not redo it again
+            batch.args.redo = None
+            self.assertEqual(batch.apply_redo(), 0)
+            fresh = runner.Batch(argparse.Namespace(**{**args, "redo": None, "out": str(Path(tmp) / "b")}))
+            fresh.factory["batch"]["redo"] = {"2027-W02": ["hindi"]}      # the same from factory.yaml
+            self.assertEqual(fresh.apply_redo(), len([i for i in fresh.plan() if i["channel"] == "hindi"]))
+            self.assertEqual(config.load_factory()["batch"]["redo"]["2026-W53"], ["english", "hindi"])
+            self.assertTrue(batch.ckpt.item_done(en["id"]))
+            # the re-made upload is flagged, so the manifest lets it replace the old one
+            batch.args.redo = None
+            batch.ckpt.reset(hi["id"], "script")
+            ch = batch.channels["hindi"]
+            d = batch.item_dir(hi)
+            s = batch.stage_script(hi, ch, d)
+            t = batch.stage_audio(hi, ch, s, d)
+            self.assertTrue(batch.stage_upload(hi, ch, s, t, None, None).get("remade"))
+
+    def test_a_remade_video_replaces_the_uploaded_one(self):
+        ch = config.load_channels()
+        slot = mf.plan_slots(ch["english"], "2027-W02")[0]
+        s = fixture("english_short", ch["english"])
+        m = mf.new_manifest("2027-W02")
+        mf.upsert(m, mf.make_item(ch["english"], slot, s, drive_file_id="old"))
+        m["items"][0].update(status="scheduled", youtube_video_id="oldvid")
+        mf.upsert(m, mf.make_item(ch["english"], slot, s, drive_file_id="again"))        # not a remake: kept
+        self.assertEqual((m["items"][0]["status"], m["items"][0]["drive_file_id"]), ("scheduled", "old"))
+        new = {**mf.make_item(ch["english"], slot, s, drive_file_id="new"), "remade": True}
+        mf.upsert(m, new)
+        it = m["items"][0]
+        self.assertEqual((it["status"], it["drive_file_id"], it["youtube_video_id"]), ("rendered", "new", None))
+        self.assertEqual(it["replaced_video_ids"], ["oldvid"])
+        self.assertEqual(mf.validate(m), [])
+        m["items"][0].update(status="scheduled", youtube_video_id="newvid")
+        mf.upsert(m, dict(new))                                     # the same re-made file saved again: no change
+        self.assertEqual(m["items"][0]["youtube_video_id"], "newvid")
+
     def test_publisher_never_uploads_held_videos(self):
         from publisher import youtube_publisher as yp
         with tempfile.TemporaryDirectory() as tmp:
@@ -998,6 +1056,23 @@ class TestDryRunBatch(unittest.TestCase):
             self.assertEqual(sorted(i["status"] for i in en), ["rendered", "scheduled"])
             self.assertEqual({i["publish_at"] for i in en}, {i["publish_at"] for i in m["items"] if i["channel"] == "english"})
             self.assertIn("https://studio.youtube.com/video/already/edit", out.getvalue())
+            # a re-made video is no longer held: it goes up, and the old upload is named for a person to remove
+            m2 = drive.read_json("weeks/2027-W02", "weekly_manifest.json")
+            old = next(i for i in m2["items"] if i["channel"] == "english" and i["status"] == "scheduled")
+            slot = {"id": old["id"], "kind": "short", "publish_at": mf.parse_iso(old["publish_at"])}
+            again = Path(tmp) / "again.mp4"
+            again.write_bytes(b"\x01" * 10)
+            mf.upsert(m2, {**mf.make_item(ch["english"], slot, fixture("english_short", ch["english"]),
+                                          drive_file_id=drive.upload(again, "weeks/2027-W02/english")), "remade": True})
+            drive.upload_json(m2, "weeks/2027-W02", "weekly_manifest.json")
+            bodies.clear()
+            out = io.StringIO()
+            with mock.patch.object(yp, "youtube_session", return_value=FakeYT()), \
+                    mock.patch.object(yp.config, "load_channels", return_value=ch), \
+                    mock.patch.object(yp.config, "load_factory", return_value=factory), redirect_stdout(out):
+                yp.main(["--local-drive", tmp, "--now", "2027-01-11T06:00:00Z"])
+            self.assertEqual([b["snippet"]["defaultLanguage"] for b in bodies], ["en"], out.getvalue())
+            self.assertIn("this replaces https://studio.youtube.com/video/already/edit", out.getvalue())
 
     def test_batch_save_does_not_undo_a_moved_slot(self):
         """The batch writes only its new item, so a slot the publisher moved stays moved."""

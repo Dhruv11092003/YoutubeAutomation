@@ -132,8 +132,12 @@ def upsert(manifest: dict[str, Any], item: dict[str, Any]) -> dict[str, Any]:
     items = manifest["items"]
     for i, old in enumerate(items):
         if old["id"] == item["id"]:
-            if old.get("status") in PUBLISHER_STATES:
+            remake = item.get("remade") and item.get("drive_file_id") and item["drive_file_id"] != old.get("drive_file_id")
+            if old.get("status") in PUBLISHER_STATES and not remake:
                 return old
+            if remake:   # runner --redo: the new video takes over; the old upload stays on record for a person
+                gone = [*(old.get("replaced_video_ids") or []), *([old["youtube_video_id"]] if old.get("youtube_video_id") else [])]
+                item = {**item, "replaced_video_ids": gone}
             items[i] = item
             break
     else:

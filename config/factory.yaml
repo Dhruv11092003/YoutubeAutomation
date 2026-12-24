@@ -45,6 +45,11 @@ batch:
   # Items are produced in this priority order so the earliest publish slots finish first.
   order: publish_at
   keep_frames: false
+  # Weeks whose videos of these channels are made again, once (the same as runner --redo; see
+  # Batch.apply_redo). The new videos replace the old ones, also already uploaded ones.
+  # 2026-W53: made with 3D props that did not match the narration; English gets new pictures,
+  # Hindi new stick-figure scenes.
+  redo: {"2026-W53": [english, hindi]}
 
 images:
   # One AI picture per shot for channels with visuals.keyframe_source: ai_image (kaggle_pipeline/image_gen.py).

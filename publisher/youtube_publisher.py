@@ -274,7 +274,9 @@ class Publisher:
         return moved
 
     def held(self, week: str, item: dict[str, Any]) -> bool:
-        return f"{week}/{item['channel']}" in set(self.cfg.get("hold") or [])
+        """publisher.hold keeps a week's channel off YouTube, except videos made again (runner --redo), which
+        are exactly what the hold was waiting for."""
+        return f"{week}/{item['channel']}" in set(self.cfg.get("hold") or []) and not item.get("remade")
 
     def report_held(self, week: str, manifest: dict[str, Any]) -> list[dict[str, Any]]:
         """Held items stay off YouTube. Ones already scheduled cannot be pulled with the upload-only
@@ -334,6 +336,9 @@ class Publisher:
                            "youtube_video_id": vid, "error": None, "uploaded_at": mf.iso(datetime.now(timezone.utc))}
                     uploaded += 1
                     self.say(f"    ok https://youtu.be/{vid}")
+                    for old in item.get("replaced_video_ids") or []:   # the upload-only token cannot remove it
+                        self.say(f"    WARNING this replaces https://studio.youtube.com/video/{old}/edit: "
+                                 "delete it or keep it Private in YouTube Studio")
                 except QuotaExhausted as exc:
                     self.save(week, {item["id"]: {"status": "failed", "error": str(exc)[:300]}})
                     self.say(f"    YouTube quota exhausted; stopping until tomorrow")
