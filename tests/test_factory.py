@@ -813,9 +813,11 @@ class TestManifestAndCheckpoint(unittest.TestCase):
     def test_checkpoint_merges_remote_progress(self):
         with tempfile.TemporaryDirectory() as tmp:
             pushed = []
-            remote = {"items": {"a": {"stages": {"script": {"done": True}, "upload": {"done": True}}}}}
+            remote = {"items": {"a": {"stages": {"script": {"done": True}, "upload": {"done": True}}}},
+                      "redone": {"a": "visuals@1"}}
             cp = checkpoint.Checkpoint(Path(tmp) / "p.json", push=pushed.append, initial=remote)
             self.assertTrue(cp.item_done("a"))
+            self.assertEqual(cp.data["redone"], {"a": "visuals@1"})
             cp.mark("b", "script", retention=8.5)
             self.assertTrue(cp.done("b", "script"))
             self.assertEqual(len(pushed), 1)
@@ -975,6 +977,10 @@ class TestDryRunBatch(unittest.TestCase):
             self.assertFalse((batch.work / en["id"] / "visual.mp4").exists())
             batch.ckpt.mark(en["id"], "upload")
             self.assertEqual(batch.apply_redo(), 0)                    # a later session does not redo it again
+            (batch.work / "progress.json").unlink()                   # a new Kaggle machine, same Drive
+            again = runner.Batch(argparse.Namespace(**args))
+            self.assertEqual(again.apply_redo(), 0)                    # W53: the redo was repeated every session
+            self.assertTrue(again.ckpt.item_done(en["id"]))
             batch.args.redo = None
             self.assertEqual(batch.apply_redo(), 0)
             fresh = runner.Batch(argparse.Namespace(**{**args, "redo": None, "out": str(Path(tmp) / "b")}))

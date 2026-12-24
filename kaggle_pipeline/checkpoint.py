@@ -29,6 +29,11 @@ class Checkpoint:
                 mine = self.data["items"].setdefault(item_id, {"stages": {}})
                 for stage, val in rec.get("stages", {}).items():
                     mine["stages"].setdefault(stage, val)
+            for key, val in initial.items():   # other records, e.g. which videos were already re-made
+                if key != "items" and isinstance(val, dict):
+                    mine = self.data.setdefault(key, {})
+                    for k, v in val.items():
+                        mine.setdefault(k, v)
 
     def stage(self, item_id: str, stage: str) -> dict[str, Any] | None:
         return self.data["items"].get(item_id, {}).get("stages", {}).get(stage)
