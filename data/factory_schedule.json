@@ -30,6 +30,60 @@
    "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_US",
    "publish_at": "2026-12-24T21:00:00Z",
    "video_id": "-Hv1ElbEDlk"
+  },
+  {
+   "channel": "english",
+   "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_US",
+   "publish_at": "2026-12-25T01:00:00Z",
+   "video_id": "pcBqmG4FzOw"
+  },
+  {
+   "channel": "hindi",
+   "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
+   "publish_at": "2026-12-25T07:30:00Z",
+   "video_id": "vi0bNz4MlLQ"
+  },
+  {
+   "channel": "hindi",
+   "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
+   "publish_at": "2026-12-25T14:30:00Z",
+   "video_id": "HF7EkYX-Qkc"
+  },
+  {
+   "channel": "english",
+   "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_US",
+   "publish_at": "2026-12-25T21:00:00Z",
+   "video_id": "0hPjF3NImqk"
+  },
+  {
+   "channel": "english",
+   "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_US",
+   "publish_at": "2026-12-26T01:00:00Z",
+   "video_id": "NP-_JG9zESs"
+  },
+  {
+   "channel": "hindi",
+   "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
+   "publish_at": "2026-12-26T07:30:00Z",
+   "video_id": "38cqLcUw4-Y"
+  },
+  {
+   "channel": "hindi",
+   "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
+   "publish_at": "2026-12-26T14:30:00Z",
+   "video_id": "H701H76pvUM"
+  },
+  {
+   "channel": "english",
+   "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_US",
+   "publish_at": "2026-12-26T21:00:00Z",
+   "video_id": "z3zcmzQNUYE"
+  },
+  {
+   "channel": "english",
+   "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_US",
+   "publish_at": "2026-12-27T01:00:00Z",
+   "video_id": "SASaNpOBzZw"
   }
  ]
 }
