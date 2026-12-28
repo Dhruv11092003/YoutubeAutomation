@@ -1186,3 +1186,33 @@ class TestClaudeWriter(unittest.TestCase):
             self.assertEqual(r.generate("p2", purpose="comedy_review", cache=False), "by gemini")
             r.claude.complete.side_effect = LLM.LLMUnavailable("claude: usage limit")
             self.assertEqual(r.generate("p3", purpose="comedy_revise", cache=False), "by gemini")  # falls back
+
+
+class VoiceAuditionTests(unittest.TestCase):
+    def test_candidates_use_allowed_engines(self):
+        from tools import audition_voices as a
+        self.assertEqual(a.validate(), [])
+        for ch in ("english", "study", "hindi"):
+            self.assertIn(ch, a.LINES)
+            self.assertGreaterEqual(len(a.CANDIDATES[ch]), 5)
+        # the English and Study channels must not audition the same voices
+        en = {c["voice"] for _, c in a.CANDIDATES["english"]}
+        st = {c["voice"] for _, c in a.CANDIDATES["study"]}
+        self.assertFalse(en & st)
+
+    def test_clarity_score(self):
+        from tools import audition_voices as a
+        self.assertEqual(a.clarity("Why don't you fall out?", "why dont you fall out"), 100.0)
+        self.assertEqual(a.clarity("one two three four", "one two"), 50.0)
+        self.assertEqual(a.clarity(a.LINES["hindi"], a.LINES["hindi"]), 100.0)
+        self.assertEqual(a.clarity("", "anything"), 0.0)
+
+
+class ChannelReportScopeTests(unittest.TestCase):
+    def test_upload_key_has_no_analytics(self):
+        from tools import channel_report as r
+        up = mock.Mock(granted_scopes=["https://www.googleapis.com/auth/youtube.upload",
+                                       "https://www.googleapis.com/auth/youtube.readonly"], scopes=None)
+        self.assertFalse(r.has_analytics(up))
+        full = mock.Mock(granted_scopes=r.SCOPES, scopes=None)
+        self.assertTrue(r.has_analytics(full))

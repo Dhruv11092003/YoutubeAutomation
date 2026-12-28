@@ -1,0 +1,63 @@
+name: Voice audition
+# Reads the same line in every candidate voice for each channel (tools/audition_voices.py), scores clarity with
+# Whisper, and uploads the MP3s + AUDITION.md as the "voice-audition-<channel>" artifact. Changes nothing else:
+# the owner picks a voice by ear, then it is set in config/channels/<channel>.yaml.
+on:
+  workflow_dispatch:
+    inputs:
+      channels:
+        description: "Comma-separated: english, study, hindi"
+        default: "english,study,hindi"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.m.outputs.list }}
+    steps:
+      - id: m
+        env:
+          CHANNELS: ${{ inputs.channels }}
+        run: |
+          python3 -c "import json,os; c=[x.strip() for x in os.environ['CHANNELS'].split(',') if x.strip() in ('english','study','hindi')]; print('list='+json.dumps(c))" >> "$GITHUB_OUTPUT"
+
+  audition:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: ${{ fromJson(needs.plan.outputs.list) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: System packages
+        run: sudo apt-get update -q && sudo apt-get install -y -q espeak-ng ffmpeg
+      - name: Python packages (CPU torch)
+        run: |
+          python -m pip install -q --upgrade pip
+          python -m pip install -q torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q "kokoro>=0.9.4" "misaki[en]" "transformers<5" faster-whisper pyloudnorm soundfile PyYAML requests librosa "numpy<2.4"
+      - name: Audition
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          FACTORY_INDIC_VENV: ${{ runner.temp }}/venv_indic
+        run: python tools/audition_voices.py --channel ${{ matrix.channel }} --out output/voice_audition
+      - name: Scores
+        if: always()
+        run: cat output/voice_audition/${{ matrix.channel }}/AUDITION.md || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-audition-${{ matrix.channel }}
+          path: |
+            output/voice_audition/${{ matrix.channel }}/*.mp3
+            output/voice_audition/${{ matrix.channel }}/AUDITION.md
+            output/voice_audition/${{ matrix.channel }}/scores.json
+          retention-days: 30

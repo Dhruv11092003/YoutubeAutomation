@@ -286,6 +286,14 @@ def png_bytes(w=512, h=896, color=(200, 80, 40)):
     return buf.getvalue()
 
 
+def own_channels_response():
+    """A /channels?mine=true answer listing every configured channel id (each test token is 'its' channel)."""
+    resp = mock.Mock(status_code=200)
+    ids = [(c.get("youtube") or {}).get("channel_id") for c in config.load_channels().values()]
+    resp.json.return_value = {"items": [{"id": i} for i in ids if i]}
+    return resp
+
+
 class FakeHTTP:
     """requests stand-in: replies are popped per host."""
     def __init__(self, replies):
@@ -843,7 +851,8 @@ class TestDryRunBatch(unittest.TestCase):
 
     def test_full_dry_run_then_resume(self):
         with tempfile.TemporaryDirectory() as tmp:
-            code = runner.main(["--dry-run", "--week", "2027-W02", "--out", tmp])
+            code = runner.main(["--dry-run", "--week", "2027-W02", "--out", tmp,
+                                "--channels", "english,hindi,study"])   # study named: made even while paused
             self.assertEqual(code, 0)
             drive = drive_sync.LocalDrive(Path(tmp) / "drive")
             m = drive.read_json("weeks/2027-W02", "weekly_manifest.json")
@@ -859,8 +868,8 @@ class TestDryRunBatch(unittest.TestCase):
             # a fresh machine (local progress lost) resumes from the Drive mirror and redoes nothing
             shutil.rmtree(Path(tmp) / "work")
             batch = runner.Batch(argparse.Namespace(
-                dry_run=True, llm=False, preview=False, week="2027-W02", channels=None, limit=None, hours=None,
-                out=tmp, replan=False, setup=False, verbose=False))
+                dry_run=True, llm=False, preview=False, week="2027-W02", channels="english,hindi,study", limit=None,
+                hours=None, out=tmp, replan=False, setup=False, verbose=False))
             self.assertEqual(batch.pending(), [])
 
     def test_publisher_uploads_due_items_and_updates_manifest(self):
@@ -880,6 +889,8 @@ class TestDryRunBatch(unittest.TestCase):
 
             class FakeYT:
                 def request(self, method, url, **kw):
+                    if method == "GET" and str(url).endswith("/channels"):   # verify_channel
+                        return own_channels_response()
                     resp = mock.Mock()
                     if method == "POST":
                         bodies.append(kw["json"])
@@ -932,6 +943,8 @@ class TestDryRunBatch(unittest.TestCase):
 
             class FakeYT:
                 def request(self, method, url, **kw):
+                    if method == "GET" and str(url).endswith("/channels"):   # verify_channel
+                        return own_channels_response()
                     resp = mock.Mock()
                     if method == "POST":
                         bodies.append(kw["json"])
@@ -1069,6 +1082,8 @@ class TestDryRunBatch(unittest.TestCase):
 
             class FakeYT:
                 def request(self, method, url, **kw):
+                    if method == "GET" and str(url).endswith("/channels"):   # verify_channel
+                        return own_channels_response()
                     resp = mock.Mock()
                     if method == "POST":
                         bodies.append(kw["json"])
@@ -1158,6 +1173,8 @@ class TestDryRunBatch(unittest.TestCase):
 
             class QuotaYT:
                 def request(self, method, url, **kw):
+                    if method == "GET" and str(url).endswith("/channels"):   # verify_channel
+                        return own_channels_response()
                     calls.append(method)
                     resp = mock.Mock(status_code=403)
                     resp.json.return_value = {"error": {"errors": [{"reason": "quotaExceeded"}]}}
@@ -1187,6 +1204,8 @@ class TestDryRunBatch(unittest.TestCase):
 
             class FakeYT:
                 def request(self, method, url, **kw):
+                    if method == "GET" and str(url).endswith("/channels"):   # verify_channel
+                        return own_channels_response()
                     resp = mock.Mock(status_code=200)
                     if method == "POST":
                         posts.append(1)
@@ -1239,7 +1258,11 @@ class TestDryRunBatch(unittest.TestCase):
             yp.verify_channel(fake(["UCsomeOtherChannel"]), ch["study"])        # wrong channel picked
         with self.assertRaises(yp.oauth.AuthError):
             yp.verify_channel(fake(error=True), ch["study"])                    # can't tell: don't upload
-        yp.verify_channel(fake(error=True), ch["english"])                      # no channel_id: no check
+        self.assertEqual(ch["english"]["youtube"]["channel_id"], "UC4bg7VQIzTFXU_fpD-Da0Mg")   # Dhruv11
+        yp.verify_channel(fake(["UC4bg7VQIzTFXU_fpD-Da0Mg"]), ch["english"])
+        with self.assertRaises(yp.oauth.AuthError):
+            yp.verify_channel(fake(["UCsomeOtherChannel"]), ch["english"])      # e.g. the old MiloSketchTales key
+        yp.verify_channel(fake(error=True), ch["hindi"])                        # no channel_id: no check
 
 
 class TestHandOverToDailyShort(unittest.TestCase):
@@ -1827,7 +1850,7 @@ class TestFactoryV2(unittest.TestCase):
     # ---------------------------------------------------------------- runner plumbing
     def test_changed_plan_version_replans_unstarted_items(self):
         with tempfile.TemporaryDirectory() as tmp:
-            args = argparse.Namespace(dry_run=True, llm=False, preview=False, week="2027-W02", channels=None,
+            args = argparse.Namespace(dry_run=True, llm=False, preview=False, week="2027-W02", channels="english,hindi,study",
                                       limit=None, hours=None, out=tmp, replan=False, setup=False, verbose=False,
                                       gpu_budget_minutes=90)
             batch = runner.Batch(args)
@@ -1939,3 +1962,27 @@ class TestFactoryV2(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPausedChannels(unittest.TestCase):
+    """factory.yaml paused_channels: the Kaggle factory skips those channels' items unless named with --channels."""
+
+    def test_paused_study_items_are_not_made_or_pending(self):
+        from types import SimpleNamespace
+        from kaggle_pipeline import runner
+        self.assertIn("study", config.load_factory().get("paused_channels") or [])
+        items = [{"id": "a", "channel": "english"}, {"id": "b", "channel": "study"}, {"id": "c", "channel": "hindi"}]
+        b = runner.Batch.__new__(runner.Batch)
+        b.factory = {"paused_channels": ["study"]}
+        b._plan = lambda: items
+        b.args = SimpleNamespace(channels=None)
+        self.assertEqual([i["id"] for i in b.plan()], ["a", "c"])
+        b.args = SimpleNamespace(channels="study")          # named explicitly: made
+        self.assertEqual([i["id"] for i in b.plan()], ["a", "b", "c"])
+        b.factory = {}
+        b.args = SimpleNamespace(channels=None)
+        self.assertEqual(len(b.plan()), 3)
+
+    def test_w01_system_design_study_is_held(self):
+        hold = config.load_factory()["publisher"]["hold"]
+        self.assertIn("2027-W01/study", hold)
