@@ -41,6 +41,11 @@ EST = {  # seconds, refined by the logs of real runs (Kaggle T4)
 }
 
 
+def br_ensure(ch: dict[str, Any]) -> str:
+    from . import blender_renderer as br
+    return br.ensure_blender((ch.get("blender") or {}).get("version", br.DEFAULT_VERSION))
+
+
 class Batch:
     def __init__(self, args: argparse.Namespace):
         self.args = args
@@ -69,7 +74,8 @@ class Batch:
         self.ckpt = checkpoint.Checkpoint(
             self.work / "progress.json",
             push=lambda d: self.storage.upload_json(d, drive_sync.state_folder(self.week), "progress.json", self.work),
-            initial=remote)
+            initial=remote,
+            pull=lambda: self.storage.read_json(drive_sync.state_folder(self.week), "progress.json"))
         self.history = self.storage.read_json(drive_sync.state_folder(), "history.json") or {"topics": {}, "study_done": []}
         self.manifest = (self.storage.read_json(drive_sync.week_folder(self.week), "weekly_manifest.json")
                          or mf.new_manifest(self.week, dry_run=self.dry))
@@ -124,7 +130,16 @@ class Batch:
         saved = self.ckpt.data.get("plan")
         version = int(self.factory["quality"].get("plan_version", 1))
         if saved and not self.args.replan and int(self.ckpt.data.get("plan_version", 1)) == version:
-            return saved
+            # A plan saved by a run for other channels (the Study runners plan only study): plan the rest now.
+            only = set(self.args.channels.split(",")) if getattr(self.args, "channels", None) else set(self.channels)
+            missing = sorted((only & set(self.channels)) - {i["channel"] for i in saved})
+            if not missing:
+                return saved
+            self.log(f"saved plan has no {', '.join(missing)} items: planning them")
+            items = sorted(saved + self.fresh_plan(missing), key=lambda it: mf.parse_iso(it["publish_at"]))
+            self.ckpt.data["plan"] = items
+            self.ckpt.save()
+            return items
         t0 = time.time()
         self.log(f"planning week {self.week} (topic ideas from the LLM)")
         items = self.fresh_plan()
@@ -148,14 +163,14 @@ class Batch:
         self.ckpt.save()
         return items
 
-    def fresh_plan(self) -> list[dict[str, Any]]:
+    def fresh_plan(self, channels: list[str] | None = None) -> list[dict[str, Any]]:
         items = []
-        only = set(self.args.channels.split(",")) if self.args.channels else None
+        only = set(channels) if channels else (set(self.args.channels.split(",")) if self.args.channels else None)
         for name, ch in self.channels.items():
             if only and name not in only:
                 continue
             slots = mf.plan_slots(ch, self.week)
-            if ch["renderer"] == "manim":
+            if config.is_lesson(ch):
                 topic = study_planner.week_plan(self.curriculum, self.week)
                 for s in slots:
                     focus = None if s["kind"] == "long" else study_planner.short_spec(topic, s["index"])
@@ -211,8 +226,9 @@ class Batch:
         return script
 
     def fixture_script(self, item: dict[str, Any], ch: dict[str, Any]) -> dict[str, Any]:
-        if ch["renderer"] == "manim":
-            raw = json.loads((FIXTURES / f"study_rate_limiter_{item['kind']}.json").read_text(encoding="utf-8"))
+        if config.is_lesson(ch):
+            name = "study_objects" if ch["renderer"] == "object3d" else "study_rate_limiter"
+            raw = json.loads((FIXTURES / f"{name}_{item['kind']}.json").read_text(encoding="utf-8"))
             return script_engine.normalise(raw, ch, item["id"], item["kind"], track=item["topic"].get("track", ""),
                                            topic_id=item["topic"]["id"])
         raw = json.loads((FIXTURES / f"{ch['name']}_short.json").read_text(encoding="utf-8"))
@@ -315,6 +331,24 @@ class Batch:
             visual_router.render_shots(shots, plan, dirs, ch, vis_path, script=script, log=self.log)
             if not self.factory["batch"].get("keep_frames"):
                 br.cleanup(Path(plan["out_dir"]))
+        elif ch["renderer"] == "object3d":
+            from . import object_renderer as orr
+            spec_path = d / "object_spec.json"
+            chunks = orr.ready_chunks(d)
+            if chunks and spec_path.exists():           # rendered on the sharded GitHub runners
+                orr.concat(chunks, vis_path)
+                self.log(f"{item['id']}: joined {len(chunks)} rendered 3D chunks")
+            else:
+                scene = orr.build_spec(script, timing, orr.load_model(item["topic"]["model"]), ch, item["kind"],
+                                       spec, log=self.log)
+                spec_path.write_text(json.dumps(scene, indent=1), encoding="utf-8")
+                if self.dry:
+                    return self.preview_visual(spec, timing, d) if self.args.preview else None
+                if getattr(self.args, "object_shards", False):
+                    raise orr.Deferred(f"{orr.frames_total(scene)} frames wait for the shard renderers")
+                if self.blender_bin is None:
+                    self.blender_bin = br_ensure(ch)
+                orr.render_local(scene, self.blender_bin, d, vis_path, log=self.log)
         else:
             from . import manim_renderer as mr
             jobs = mr.jobs(script, timing, ch, "portrait" if spec["height"] > spec["width"] else "landscape", d)
@@ -376,7 +410,7 @@ class Batch:
             raise ValueError(f"output check failed: {problems}")
         if thumb is not None:
             font = compositor.ensure_font(ch["captions"], offline=OFFLINE)
-            compositor.thumbnail(final, script["title"], thumb, ch["manim"]["accent"], font=font)
+            compositor.thumbnail(final, script["title"], thumb, (ch.get("manim") or ch.get("object3d") or {}).get("accent", "#4CC9F0"), font=font)
         self.ckpt.mark(item["id"], "composite")
         self.log(f"{item['id']}: composite ok ({compositor.probe(final)['duration']:.1f}s)")
         return final, thumb
@@ -409,7 +443,7 @@ class Batch:
         topic_name = item["topic"]["id"] if isinstance(item["topic"], dict) else item["topic"]
         if topic_name not in topics:
             topics.append(topic_name)
-        if ch["renderer"] == "manim" and item["kind"] == "long":
+        if config.is_lesson(ch) and item["kind"] == "long":
             done = self.history.setdefault("study_done", [])
             if item["topic"]["id"] not in done:
                 done.append(item["topic"]["id"])
@@ -578,6 +612,10 @@ class Batch:
                 if not self.dry and not self.factory["batch"].get("keep_frames"):
                     shutil.rmtree(d, ignore_errors=True)
             except Exception as exc:
+                if type(exc).__name__ == "Deferred":
+                    self.log(f"{item['id']}: script and voice ready; {exc}")
+                    self.report.append({"id": item["id"], "status": "waiting for 3D render shards"})
+                    continue
                 failures += 1
                 self.ckpt.fail(item["id"], stage, f"{type(exc).__name__}: {exc}")
                 self.log(f"{item['id']}: FAILED at {stage}: {type(exc).__name__}: {str(exc)[:400]}")
@@ -646,7 +684,7 @@ def validate_configs() -> list[str]:
             lo, hi = (vis.get("shot_seconds") or [2.0, 3.0])[:2]
             if not (1.5 <= float(lo) <= float(hi) <= 3.0):
                 errors.append(f"{name}: visuals.shot_seconds must sit inside 2-3 s")
-        if ch["renderer"] != "manim":
+        if not config.is_lesson(ch):
             lo, hi, hard = retention_guard.limits(ch, "short")
             if (lo, hi) != (28.0, 40.0) or hard > 42:
                 errors.append(f"{name}: Shorts must be 28-40 s with a hard cap of at most 42 s (have {lo}-{hi}/{hard})")
@@ -660,9 +698,18 @@ def validate_configs() -> list[str]:
     if (s_lo, s_hi) != (30.0, 38.0):
         errors.append(f"study: Shorts must be 30-38 s (have {s_lo}-{s_hi})")
     long_spec = config.video_spec(channels["study"], "long")
-    if (long_spec["min_seconds"], long_spec["max_seconds"]) != (480, 720):
-        errors.append("study: long-form must be 8-12 min")
+    if not (240 <= long_spec["min_seconds"] <= long_spec["max_seconds"] <= 720):
+        errors.append("study: long-form must sit inside 4-12 min")
     errors += study_planner.validate(config.load_curriculum())
+    cur = config.load_curriculum()
+    if cur.get("kind") == "objects":
+        from . import object_renderer
+        week = max(mf.target_week(), cur["start_week"])
+        model = study_planner.week_plan(cur, week)["model"]
+        try:
+            errors += object_renderer.validate_model(object_renderer.load_model(model))
+        except FileNotFoundError as exc:
+            errors.append(f"study {week}: {exc}")
     nim = factory["llm"].get("nvidia") or {}
     for bad in ("temperature", "top_p", "seed"):
         if bad in nim:
@@ -695,6 +742,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--timing-test", action="store_true", dest="timing_test",
                     help="make real videos to measure stage times, but schedule nothing: no manifest or topic "
                          "history; videos go to Drive tests/<week>/<channel>")
+    ap.add_argument("--object-shards", action="store_true", dest="object_shards",
+                    help="object3d (Study): stop after writing object_spec.json; the frames are rendered by "
+                         "parallel shard jobs and joined on the next run (.github/workflows/study_factory.yml)")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args(argv)
     errors = validate_configs()

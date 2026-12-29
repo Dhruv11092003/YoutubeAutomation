@@ -31,7 +31,7 @@ from . import audio_utils, gpu, retention_guard, secret_store
 
 SR = 24000
 FORBIDDEN_ENGINES = ("xtts", "mms")
-REVEAL_BEATS = {"breaks", "intuition", "solution", "takeaway", "twist", "payoff"}
+REVEAL_BEATS = {"breaks", "intuition", "solution", "takeaway", "twist", "payoff", "how", "numbers"}
 INDIC_VENV = Path(os.environ.get("FACTORY_INDIC_VENV", "/tmp/venv_indic"))
 
 
@@ -44,7 +44,7 @@ def segment_texts(script: dict[str, Any]) -> list[dict[str, str]]:
 def gap_before(role: str, index: int, channel: dict[str, Any], kind: str = "short",
                retention: dict[str, Any] | None = None) -> float:
     r = retention_guard.settings({"retention": retention or {}})
-    if channel["renderer"] == "manim":
+    if channel["renderer"] in ("manim", "object3d"):
         if index == 0:
             return 0.15
         gap = float(channel["script"].get("pause_before_reveal", 0.6)) if role in REVEAL_BEATS else 0.35
@@ -145,7 +145,7 @@ def assemble(parts: list[np.ndarray], roles: list[str], texts: list[str], channe
              retention: dict[str, Any] | None = None) -> tuple[np.ndarray, list[dict[str, Any]]]:
     r = retention_guard.settings({"retention": retention or {}})
     shorts_rules = kind == "short"
-    max_pause = float(r["max_pause_seconds"] if channel["renderer"] != "manim" else r["study_short_max_pause_seconds"])
+    max_pause = float(r["max_pause_seconds"] if channel["renderer"] not in ("manim", "object3d") else r["study_short_max_pause_seconds"])
     audio_chunks, segments, t = [], [], 0.0
     for i, (part, role, text) in enumerate(zip(parts, roles, texts)):
         gap = gap_before(role, i, channel, kind, retention)
@@ -159,9 +159,9 @@ def assemble(parts: list[np.ndarray], roles: list[str], texts: list[str], channe
         segments.append({"index": i, "role": role, "text": text, "start": round(t, 3), "end": round(t + dur, 3)})
         audio_chunks.append(part)
         t += dur
-    tail = 0.6 if channel["renderer"] == "manim" else 0.35
+    tail = 0.6 if channel["renderer"] in ("manim", "object3d") else 0.35
     if shorts_rules:
-        tail = min(tail, 0.12 if channel["renderer"] != "manim" else 0.3)
+        tail = min(tail, 0.12 if channel["renderer"] not in ("manim", "object3d") else 0.3)
     audio_chunks.append(np.zeros(int(tail * SR), np.float32))
     audio = np.concatenate(audio_chunks)
     if shorts_rules:
@@ -204,9 +204,22 @@ def _whisper():
     return gpu.SLOT.get("whisper", _load_whisper, heavy=False)
 
 
+def audio_16k(wav: Path):
+    """The WAV as 16 kHz mono float32 for faster-whisper. Decoding it ourselves avoids PyAV, whose newer releases
+    reject the options faster-whisper passes (on GitHub runners every file then fell back to proportional timing)."""
+    import numpy as np
+    import soundfile as sf
+    audio, sr = sf.read(str(wav), dtype="float32", always_2d=True)
+    audio = audio.mean(axis=1)
+    if sr != 16000 and len(audio):
+        n = int(round(len(audio) * 16000 / sr))
+        audio = np.interp(np.linspace(0, len(audio) - 1, n), np.arange(len(audio)), audio).astype("float32")
+    return audio
+
+
 def transcribe_words(wav: Path, language: str) -> list[dict[str, Any]]:
     try:
-        segs, _ = _whisper().transcribe(str(wav), language=language, word_timestamps=True, vad_filter=False,
+        segs, _ = _whisper().transcribe(audio_16k(wav), language=language, word_timestamps=True, vad_filter=False,
                                         beam_size=1)
         return [{"word": w.word.strip(), "start": float(w.start), "end": float(w.end)}
                 for s in segs for w in (s.words or []) if w.word.strip()]

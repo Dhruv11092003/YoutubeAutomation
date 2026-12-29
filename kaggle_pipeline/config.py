@@ -45,10 +45,23 @@ def load_channels(root: Path | None = None) -> dict[str, dict[str, Any]]:
     return {name: load_channel(name, root) for name in factory["channels"]}
 
 
+LESSON_RENDERERS = ("manim", "object3d")
+
+
+def is_lesson(channel: dict[str, Any]) -> bool:
+    """The Study channel: a weekly long-form + Shorts from a curriculum (Manim diagrams or real-object 3D)."""
+    return channel.get("renderer") in LESSON_RENDERERS
+
+
 def load_curriculum(root: Path | None = None) -> dict[str, Any]:
-    """The study channel's 12-week rotation (config/study_curriculum.yaml)."""
+    """The study channel's 12-week rotation: the file named by config/channels/study.yaml `curriculum`
+    (config/objects_curriculum.yaml since 2027; config/study_curriculum.yaml was the System Design plan)."""
     root = root or repo_root()
-    return _load(root / "config" / "study_curriculum.yaml")
+    try:
+        rel = load_channel("study", root).get("curriculum") or "config/study_curriculum.yaml"
+    except (OSError, ValueError):
+        rel = "config/study_curriculum.yaml"
+    return _load(root / rel)
 
 
 def cpu_profile(factory: dict[str, Any]) -> dict[str, Any]:

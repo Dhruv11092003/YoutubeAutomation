@@ -42,7 +42,11 @@ jobs:
       - name: Python packages (CPU torch)
         run: |
           python -m pip install -q --upgrade pip
-          python -m pip install -q torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q torch==2.7.1 torchaudio==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+          # the Hindi voice venv (--system-site-packages) must reuse this torch: a second torch from PyPI
+          # shadowed half of it ("torch.jit has no attribute script")
+          printf 'torch==2.7.1\ntorchaudio==2.7.1\n' > "$RUNNER_TEMP/constraints.txt"
+          echo "PIP_CONSTRAINT=$RUNNER_TEMP/constraints.txt" >> "$GITHUB_ENV"
           python -m pip install -q "kokoro>=0.9.4" "misaki[en]" "transformers<5" faster-whisper pyloudnorm soundfile PyYAML requests librosa "numpy<2.4"
       - name: Audition
         env:

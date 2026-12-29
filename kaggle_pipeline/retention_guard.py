@@ -67,7 +67,7 @@ def limits(channel: dict[str, Any], kind: str) -> tuple[float, float, float]:
 
 
 def is_short_channel(channel: dict[str, Any]) -> bool:
-    return channel.get("renderer") != "manim"
+    return channel.get("renderer") not in ("manim", "object3d")   # the Study channel has a long-form too
 
 
 # ------------------------------------------------------------------ text helpers
