@@ -2,24 +2,6 @@
  "_note": "written by publisher/youtube_publisher.py; read by tools/next_slot.py and pipeline/youtube_upload.py",
  "slots": [
   {
-   "channel": "english",
-   "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_US",
-   "publish_at": "2026-12-25T21:00:00Z",
-   "video_id": "0hPjF3NImqk"
-  },
-  {
-   "channel": "english",
-   "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_US",
-   "publish_at": "2026-12-26T01:00:00Z",
-   "video_id": "NP-_JG9zESs"
-  },
-  {
-   "channel": "hindi",
-   "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
-   "publish_at": "2026-12-26T07:30:00Z",
-   "video_id": "38cqLcUw4-Y"
-  },
-  {
    "channel": "hindi",
    "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
    "publish_at": "2026-12-26T14:30:00Z",
@@ -126,6 +108,36 @@
    "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
    "publish_at": "2026-12-30T07:30:00Z",
    "video_id": "8IUCsTepLP4"
+  },
+  {
+   "channel": "hindi",
+   "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
+   "publish_at": "2026-12-30T14:30:00Z",
+   "video_id": "y4IlYLrN3oU"
+  },
+  {
+   "channel": "english",
+   "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_US",
+   "publish_at": "2026-12-30T21:00:00Z",
+   "video_id": "nGt_6b-79Hw"
+  },
+  {
+   "channel": "study",
+   "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_STUDY",
+   "publish_at": "2026-12-30T23:00:00Z",
+   "video_id": "tLwKMK_unIM"
+  },
+  {
+   "channel": "english",
+   "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_US",
+   "publish_at": "2026-12-31T01:00:00Z",
+   "video_id": "XB8NYgNqsSE"
+  },
+  {
+   "channel": "hindi",
+   "secret": "YOUTUBE_UPLOAD_TOKEN_JSON_HI",
+   "publish_at": "2026-12-31T07:30:00Z",
+   "video_id": "NcOt2uCOttU"
   }
  ]
 }
