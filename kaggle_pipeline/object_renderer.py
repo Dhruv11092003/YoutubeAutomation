@@ -66,6 +66,9 @@ def validate_model(model: dict[str, Any]) -> list[str]:
         if p.get("id") in ids:
             errors.append(f"{model.get('id')}: duplicate part {p['id']}")
         ids.add(p.get("id"))
+        if p.get("kind") == "arc_wall" and not (0 < float(p.get("thickness", 0)) < float(p.get("radius", 0))
+                                                and float(p.get("height", 0)) > 0):
+            errors.append(f"{model.get('id')}: arc_wall {p.get('id')} needs radius > thickness > 0 and a height")
         if p.get("kind") == "path" and len(p.get("points") or []) < 2:
             errors.append(f"{model.get('id')}: path {p.get('id')} needs at least 2 points")
         if p.get("parent") and p["parent"] not in ids:

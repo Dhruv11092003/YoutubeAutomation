@@ -19,7 +19,7 @@ is spoken, animates it:
 
 Spec (JSON): {width, height, fps, seconds, engine, samples, out_dir, frame_start?, frame_end?,
               palette: {...}, parts: [...], events: [...]}
-Part: {id, kind: box|hollow_box|cylinder|tube|sphere|cone|torus|mesh_plate|helix|path|slab_text,
+Part: {id, kind: box|hollow_box|cylinder|tube|sphere|cone|torus|mesh_plate|helix|path|arc_wall|slab_text,
        size: [x, y, z] (box) or radius/depth/..., pos: [x, y, z], rot: [deg x, y, z], color, metal, rough,
        alpha, glow, explode: [dx, dy, dz], hidden: bool}
 The camera framing works from bounding boxes and the frame's aspect, so the same spec renders a 16:9 long-form
@@ -138,6 +138,26 @@ def build_part(p):
             pt.co = (x, y, z, 1)
         curve.bevel_depth = p.get("wire", 0.002)
         o = bpy.data.objects.new(p["id"], curve)
+        bpy.context.collection.objects.link(o)
+        o.location = pos
+    elif k == "arc_wall":            # a curved wall (dam, tank): pos = the arc's centre at the wall's base;
+        # the arc is centred on +y, outer face at radius, inner face at radius - thickness
+        r, t, h, n = p["radius"], p["thickness"], p["height"], int(p.get("segments", 32))
+        span = math.radians(p.get("span_deg", 90))
+        verts, faces = [], []
+        for i in range(n + 1):
+            a = -span / 2 + span * i / n
+            for rr in (r, r - t):
+                for z in (0.0, h):
+                    verts.append((rr * math.sin(a), rr * math.cos(a), z))
+        for i in range(n):
+            o, q = 4 * i, 4 * (i + 1)          # per step: outer-bottom, outer-top, inner-bottom, inner-top
+            faces += [(o, q, q + 1, o + 1), (o + 2, o + 3, q + 3, q + 2), (o + 1, q + 1, q + 3, o + 3), (o, o + 2, q + 2, q)]
+        faces += [(0, 1, 3, 2), (4 * n, 4 * n + 2, 4 * n + 3, 4 * n + 1)]
+        mesh = bpy.data.meshes.new(p["id"])
+        mesh.from_pydata(verts, [], faces)
+        mesh.update()
+        o = bpy.data.objects.new(p["id"], mesh)
         bpy.context.collection.objects.link(o)
         o.location = pos
     elif k == "path":                # a cable, pipe or wire through points (relative to pos)

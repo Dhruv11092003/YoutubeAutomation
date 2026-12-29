@@ -1480,3 +1480,13 @@ class ObjectPathPartTests(unittest.TestCase):
         self.assertTrue(any("cable needs at least 2 points" in e for e in orr.validate_model(m)))
         m["parts"][2]["points"].append([1, 0, 1])
         self.assertEqual(orr.validate_model(m), [])
+
+
+class ObjectArcWallTests(unittest.TestCase):
+    def test_arc_wall_needs_sensible_sizes(self):
+        from kaggle_pipeline import object_renderer as orr
+        base = [{"id": "a", "kind": "box", "size": [1, 1, 1]}, {"id": "b", "kind": "box", "size": [1, 1, 1]}]
+        bad = {"id": "m", "parts": base + [{"id": "wall", "kind": "arc_wall", "radius": 0.1, "thickness": 0.2, "height": 1}]}
+        self.assertTrue(any("arc_wall wall" in e for e in orr.validate_model(bad)))
+        good = {"id": "m", "parts": base + [{"id": "wall", "kind": "arc_wall", "radius": 0.3, "thickness": 0.05, "height": 0.2}]}
+        self.assertEqual(orr.validate_model(good), [])
