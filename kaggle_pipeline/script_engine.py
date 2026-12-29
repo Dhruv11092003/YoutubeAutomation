@@ -437,6 +437,8 @@ def object_prompts(channel: dict[str, Any], topic: dict[str, Any], kind: str,
         "with an accurate 3D model of the object on screen the whole time. "
         f"{channel['script']['style']} Every sentence must be true for a typical real {model.get('title', 'object')}; "
         "use only the approved numbers, never invent a figure, a date, a brand or a statistic. "
+        "In narration write units as words (2.45 gigahertz, 12.2 centimetres, 700 to 1200 watts) because it is read "
+        "aloud; callout text uses the short form (2.45 GHz). "
         "No health, safety, financial or legal advice. Return JSON only.")
     blueprint = blueprint_text(topic)
     flow = " -> ".join(channel["script"]["flow"])

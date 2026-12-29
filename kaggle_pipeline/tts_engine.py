@@ -35,6 +35,31 @@ REVEAL_BEATS = {"breaks", "intuition", "solution", "takeaway", "twist", "payoff"
 INDIC_VENV = Path(os.environ.get("FACTORY_INDIC_VENV", "/tmp/venv_indic"))
 
 
+UNITS = {"GHz": "gigahertz", "MHz": "megahertz", "kHz": "kilohertz", "Hz": "hertz", "km/h": "kilometres per hour",
+         "mph": "miles per hour", "km": "kilometres", "cm": "centimetres", "mm": "millimetres", "m": "metres",
+         "kg": "kilograms", "g": "grams", "kW": "kilowatts", "MW": "megawatts", "GW": "gigawatts", "W": "watts",
+         "kV": "kilovolts", "V": "volts", "mAh": "milliamp hours", "kWh": "kilowatt hours", "Wh": "watt hours",
+         "L": "litres", "ml": "millilitres", "atm": "atmospheres", "°C": "degrees Celsius", "°F": "degrees Fahrenheit",
+         "%": "percent"}
+_UNIT_RE = re.compile(r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)(?:\s*(?:-|–|to)\s*(\d[\d,]*(?:\.\d+)?))?\s?("
+                      + "|".join(re.escape(u) for u in sorted(UNITS, key=len, reverse=True)) + r")(?![\w])")
+_RANGE_RE = re.compile(r"(?<![\w.])(\d[\d,]*(?:\.\d+)?)\s*[-–]\s*(\d[\d,]*(?:\.\d+)?)(?![\w.])")
+
+
+def speakable(text: str, language: str = "en") -> str:
+    """What the English voice is given: units and ranges as words ("700-1200 W" -> "700 to 1200 watts"), so the
+    G2P never spells "GHz" or "W" letter by letter. Captions and word timing keep the script's own text."""
+    if language != "en":
+        return text
+
+    def unit(m: re.Match) -> str:
+        rng = f"{m.group(1)} to {m.group(2)}" if m.group(2) else m.group(1)
+        return f"{rng} {UNITS[m.group(3)]}"
+    text = _UNIT_RE.sub(unit, text)
+    text = _RANGE_RE.sub(r"\1 to \2", text)
+    return re.sub(r"(?<![\w.])[-−](\d)", r"minus \1", text)
+
+
 def segment_texts(script: dict[str, Any]) -> list[dict[str, str]]:
     if "beats" in script:
         return [{"text": b["text"], "role": b["role"]} for b in script["beats"]]
@@ -266,7 +291,7 @@ def synthesize(script: dict[str, Any], channel: dict[str, Any], factory: dict[st
         parts = placeholder_parts(texts, float(channel["script"]["words_per_second"]))
     else:
         engine = engine or make_engine(channel, out_dir)
-        parts = engine.synth(texts)
+        parts = engine.synth([speakable(t, channel.get("language", "en")) for t in texts])
     audio, segments = assemble(parts, roles, texts, channel, factory["audio"]["target_lufs"],
                                factory["audio"]["true_peak_db"], kind=script.get("kind", "short"),
                                retention=factory.get("retention"))

@@ -1380,3 +1380,13 @@ class ObjectsCurriculumTests(unittest.TestCase):
             self.assertEqual(se.validate_script(script), [], kind)
             score, notes = se.score_retention(script, ch)
             self.assertGreaterEqual(score, 8.0, (kind, notes))
+
+
+class SpeakableTests(unittest.TestCase):
+    def test_units_and_ranges_are_spoken_as_words(self):
+        from kaggle_pipeline.tts_engine import speakable
+        self.assertEqual(speakable("It runs at 2.45 GHz, about 12.2 cm."), "It runs at 2.45 gigahertz, about 12.2 centimetres.")
+        self.assertEqual(speakable("700-1200 W"), "700 to 1200 watts")
+        self.assertEqual(speakable("freezer at -18 °C"), "freezer at minus 18 degrees Celsius")
+        self.assertEqual(speakable("a well-known 5-minute video"), "a well-known 5-minute video")
+        self.assertEqual(speakable("2.45 GHz", "hi"), "2.45 GHz")

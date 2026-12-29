@@ -139,8 +139,10 @@ jobs:
           SPEC: ${{ matrix.job.spec }}
           SHARD: ${{ matrix.job.shard }}
           OF: ${{ matrix.job.of }}
+          WEEK: ${{ needs.prepare.outputs.week }}
         run: |
-          python -m kaggle_pipeline.object_renderer shard --spec "work/$SPEC" --shard "$SHARD" --of "$OF" \
+          # the artifact keeps the week folder: work/<week>/<item>/object_spec.json
+          python -m kaggle_pipeline.object_renderer shard --spec "work/$WEEK/$SPEC" --shard "$SHARD" --of "$OF" \
             --out "chunks/$ITEM/object_chunks/chunk_${SHARD}_of_${OF}.mp4"
       - uses: actions/upload-artifact@v4
         with:

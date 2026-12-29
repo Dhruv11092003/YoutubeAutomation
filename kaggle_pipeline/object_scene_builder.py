@@ -203,17 +203,18 @@ def build_world(spec, pal):
     bg.inputs["Strength"].default_value = 0.6
     floor = new_obj(bpy.ops.mesh.primitive_plane_add, size=60, location=(0, 0, spec.get("floor_z", 0.0)))
     floor.name = "_floor"
-    floor.data.materials.append(material("_floor_m", pal["floor"], 0.0, 0.35))
-    key = new_obj(bpy.ops.object.light_add, type="AREA", location=(1.6, -2.0, 2.4))
-    key.data.energy, key.data.size = 600, 2.0
-    key.rotation_euler = (math.radians(50), 0, math.radians(38))
-    rim = new_obj(bpy.ops.object.light_add, type="AREA", location=(-2.0, 2.2, 1.6))
-    rim.data.energy, rim.data.size = 350, 1.5
-    rim.data.color = rgb("#7FDBFF")[:3]
-    rim.rotation_euler = (math.radians(-60), 0, math.radians(220))
-    fill = new_obj(bpy.ops.object.light_add, type="AREA", location=(-2.0, -2.5, 0.8))
-    fill.data.energy, fill.data.size = 120, 3.0
-    fill.rotation_euler = (math.radians(70), 0, math.radians(-40))
+    floor.data.materials.append(material("_floor_m", pal["floor"], 0.0, 0.5))
+    # three area lights, placed and powered for the object's size (unit 0.3 m = a microwave; a fridge is 3x)
+    k = max(0.5, float(spec.get("unit", 0.3)) / 0.3)
+    for loc, energy, size, rot, colour in (((1.6, -2.0, 2.4), 600, 2.0, (50, 0, 38), None),
+                                           ((-2.0, 2.2, 1.6), 350, 1.5, (-60, 0, 220), "#7FDBFF"),
+                                           ((-2.0, -2.5, 0.8), 120, 3.0, (70, 0, -40), None),
+                                           ((1.8, 2.6, 3.2), 110, 2.5, (-40, 0, 145), None)):   # a soft light on the back
+        light = new_obj(bpy.ops.object.light_add, type="AREA", location=tuple(c * k for c in loc))
+        light.data.energy, light.data.size = energy * k * k, size * k
+        light.rotation_euler = tuple(math.radians(r) for r in rot)
+        if colour:
+            light.data.color = rgb(colour)[:3]
 
 
 def setup_render(spec):
