@@ -1,6 +1,7 @@
-# Channel A: English Shorts (MiloSketchTales), stylised 3D + 2.5D parallax, US audience.
+# Channel A: English Shorts on the Dhruv11 channel (since 2026-12-10; MiloSketchTales is retired and gets no uploads),
+# stylised 3D + 2.5D parallax, US audience.
 name: english
-display_name: MiloSketchTales
+display_name: Dhruv11
 language: en
 audience: US
 renderer: blender
@@ -110,6 +111,8 @@ music:
   bgm_gain_db: -21
 
 youtube:
+  # https://www.youtube.com/channel/UC4bg7VQIzTFXU_fpD-Da0Mg (Dhruv11): the publisher refuses a token for any other channel
+  channel_id: UC4bg7VQIzTFXU_fpD-Da0Mg
   token_secret: YOUTUBE_UPLOAD_TOKEN_JSON_US
   refresh_token_secret: YOUTUBE_REFRESH_TOKEN_EN
   category_id: "28"

@@ -3,7 +3,8 @@
 
     python tools/channel_report.py --secret YOUTUBE_TOKEN_JSON_HI [--json out.json]
 
-Uses a read-only key (yt-analytics.readonly + youtube.readonly). Changes nothing on the channel.
+Uses a read-only key (yt-analytics.readonly + youtube.readonly), or an upload key (youtube.readonly part only:
+public views/likes/comments, no retention). Changes nothing on the channel.
 """
 import argparse
 import json
@@ -26,9 +27,20 @@ def creds_for(name: str):
         raw = (ROOT / "config" / "youtube_token.json").read_text()
     if not raw:
         raise SystemExit(f"{name} is not set")
-    c = Credentials.from_authorized_user_info(parse_token(raw), SCOPES)
+    info = parse_token(raw)
+    # Refresh with the scopes this key was granted: asking for more (e.g. analytics on an upload key) is refused.
+    granted = info.get("scopes") or info.get("scope")
+    if isinstance(granted, str):
+        granted = granted.split()
+    c = Credentials.from_authorized_user_info(info, granted or None)
     c.refresh(Request())
     return c
+
+
+def has_analytics(c) -> bool:
+    """Upload keys (youtube.upload + youtube.readonly) give public stats only; retention needs yt-analytics.readonly."""
+    scopes = set(getattr(c, "granted_scopes", None) or c.scopes or [])
+    return not scopes or SCOPES[0] in scopes
 
 
 def report(name: str) -> dict:
@@ -52,7 +64,11 @@ def report(name: str) -> dict:
         for v in yt.videos().list(part="snippet,statistics,status,contentDetails", id=",".join(ids[i:i + 50])).execute()["items"]:
             meta[v["id"]] = v
     ana = {}
+    if not has_analytics(c):
+        out["analytics_error"] = "this key has no yt-analytics.readonly scope: public stats only (no retention)"
     try:
+        if "analytics_error" in out:
+            raise LookupError(out["analytics_error"])
         r = ya.reports().query(ids="channel==MINE", startDate="2025-01-01", endDate=date.today().isoformat(),
                                metrics="views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,"
                                        "comments,shares,subscribersGained",
@@ -61,6 +77,8 @@ def report(name: str) -> dict:
         for row in r.get("rows", []):
             d = dict(zip(cols, row))
             ana[d["video"]] = d
+    except LookupError:
+        pass
     except Exception as exc:
         out["analytics_error"] = str(exc)[:300]
     for vid in ids:

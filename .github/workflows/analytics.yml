@@ -51,12 +51,23 @@ jobs:
           if [ "$(date -u +%u)" = "1" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ ! -f data/market_patterns.json ]; then
             python hiddenmind.py market || echo "market research skipped (see log)"
           fi
-      - name: Channel stats for both channels (read-only; the story formats learn from these views)
+      - name: Channel stats for all channels (read-only; the story formats learn from these views)
+        # YOUTUBE_TOKEN_JSON is the retired MiloSketchTales channel (kept for its history). English now uploads to
+        # Dhruv11 (YOUTUBE_UPLOAD_TOKEN_JSON_US) and Study to YOUTUBE_UPLOAD_TOKEN_JSON_STUDY: their upload keys give
+        # public stats; an optional YOUTUBE_TOKEN_JSON_US / _STUDY with yt-analytics.readonly adds retention.
         continue-on-error: true
         env:
           YOUTUBE_TOKEN_JSON: ${{ secrets.YOUTUBE_TOKEN_JSON }}
           YOUTUBE_TOKEN_JSON_HI: ${{ secrets.YOUTUBE_TOKEN_JSON_HI }}
-        run: python tools/channel_report.py --secret YOUTUBE_TOKEN_JSON --secret YOUTUBE_TOKEN_JSON_HI --json data/channel_stats.json
+          YOUTUBE_TOKEN_JSON_US: ${{ secrets.YOUTUBE_TOKEN_JSON_US }}
+          YOUTUBE_TOKEN_JSON_STUDY: ${{ secrets.YOUTUBE_TOKEN_JSON_STUDY }}
+          YOUTUBE_UPLOAD_TOKEN_JSON_US: ${{ secrets.YOUTUBE_UPLOAD_TOKEN_JSON_US }}
+          YOUTUBE_UPLOAD_TOKEN_JSON_STUDY: ${{ secrets.YOUTUBE_UPLOAD_TOKEN_JSON_STUDY }}
+        run: |
+          args="--secret YOUTUBE_TOKEN_JSON --secret YOUTUBE_TOKEN_JSON_HI"
+          if [ -n "$YOUTUBE_TOKEN_JSON_US" ]; then args="$args --secret YOUTUBE_TOKEN_JSON_US"; else args="$args --secret YOUTUBE_UPLOAD_TOKEN_JSON_US"; fi
+          if [ -n "$YOUTUBE_TOKEN_JSON_STUDY" ]; then args="$args --secret YOUTUBE_TOKEN_JSON_STUDY"; else args="$args --secret YOUTUBE_UPLOAD_TOKEN_JSON_STUDY"; fi
+          python tools/channel_report.py $args --json data/channel_stats.json
       - name: Weekly learning cycle (Mondays, or on demand)
         if: github.event_name == 'workflow_dispatch' && inputs.learn || github.event_name == 'schedule'
         run: |

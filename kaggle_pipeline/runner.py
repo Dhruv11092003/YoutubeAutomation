@@ -111,6 +111,16 @@ class Batch:
 
     # ------------------------------------------------------------------ planning
     def plan(self) -> list[dict[str, Any]]:
+        """The week's items, minus channels listed in factory.yaml paused_channels (unless named with --channels).
+
+        A paused channel's items stay in the saved plan and checkpoint; they are just not made, and do not count
+        as pending, so the watchdog does not keep re-pushing the week for them."""
+        items = self._plan()
+        only = set(self.args.channels.split(",")) if getattr(self.args, "channels", None) else set()
+        paused = set(self.factory.get("paused_channels") or []) - only
+        return [it for it in items if it["channel"] not in paused] if paused else items
+
+    def _plan(self) -> list[dict[str, Any]]:
         saved = self.ckpt.data.get("plan")
         version = int(self.factory["quality"].get("plan_version", 1))
         if saved and not self.args.replan and int(self.ckpt.data.get("plan_version", 1)) == version:
