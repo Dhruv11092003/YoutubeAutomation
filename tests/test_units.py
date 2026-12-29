@@ -1418,3 +1418,41 @@ class BlenderDownloadTests(unittest.TestCase):
             br.download("https://example.invalid/b.tar.xz", out)
             self.assertEqual(out.read_bytes(), b"tar")
             self.assertEqual(sleep.call_count, 2)
+
+
+class ObjectMotionTests(unittest.TestCase):
+    MODEL = {"id": "m", "unit": 0.1, "parts": [
+        {"id": "body", "kind": "box", "size": [1, 1, 1]}, {"id": "key", "kind": "box", "size": [1, 0.1, 0.1]},
+        {"id": "plug", "kind": "cylinder", "radius": 0.2, "depth": 1}],
+        "motions": {"insert_key": {"note": "the key slides in", "steps": [{"id": "key", "by": [0.5, 0, 0]}]},
+                    "turn_plug": {"steps": [{"id": "plug", "turn": ["x", 90], "dur": 0.8},
+                                            {"id": "key", "turn": ["x", 90], "dur": 0.8}]}}}
+
+    def test_motion_validation_and_catalogue(self):
+        from kaggle_pipeline import object_renderer as orr
+        self.assertEqual(orr.validate_model(self.MODEL), [])
+        bad = {**self.MODEL, "motions": {"x": {"steps": [{"id": "nope", "by": [1, 0, 0]}, {"id": "key"}]}}}
+        errs = orr.validate_model(bad)
+        self.assertTrue(any("unknown part nope" in e for e in errs) and any("needs by or turn" in e for e in errs))
+        self.assertIn("insert_key (the key slides in)", orr.catalogue(self.MODEL))
+
+    def test_move_action_becomes_shift_events(self):
+        from kaggle_pipeline import object_renderer as orr
+        from kaggle_pipeline.script_engine import check_object_references
+        script = {"segments": [{"beat": "how", "narration": "Slide the key in, then turn it.",
+                                "visual": {"type": "object3d", "camera": {"focus": ["plug"]},
+                                           "actions": [{"do": "move", "at": "Slide the key", "id": "insert_key"},
+                                                       {"do": "move", "at": "turn it", "id": "turn_plug"}]}}]}
+        self.assertEqual(check_object_references(script, self.MODEL), [])
+        timing = {"duration": 4.0, "segments": [{"start": 0.0, "end": 4.0}],
+                  "words": [{"word": w, "start": i * 0.5, "end": i * 0.5 + 0.4, "segment": 0}
+                            for i, w in enumerate("Slide the key in, then turn it.".split())]}
+        ch = {"video": {"fps": 24}, "object3d": {}}
+        spec = orr.build_spec(script, timing, self.MODEL, ch, "short", {"width": 1080, "height": 1920, "fps": 24},
+                              log=lambda *a: None)
+        shifts = [e for e in spec["events"] if e["type"] == "shift"]
+        self.assertEqual([e["id"] for e in shifts], ["key", "plug", "key"])
+        self.assertEqual(shifts[1]["turn"], ["x", 90])
+        bad = {"segments": [{**script["segments"][0], "visual": {**script["segments"][0]["visual"],
+                             "actions": [{"do": "move", "at": "turn it", "id": "open_door"}]}}]}
+        self.assertTrue(any("mechanism 'open_door'" in e for e in check_object_references(bad, self.MODEL)))

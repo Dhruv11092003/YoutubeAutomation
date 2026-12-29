@@ -37,7 +37,8 @@ from . import config
 
 MODELS = config.repo_root() / "config" / "object_models"
 BUILDER = Path(__file__).with_name("object_scene_builder.py")
-ACTIONS = ("show", "hide", "explode", "gather", "ghost", "solid", "spin", "tint", "pulse", "wave", "label", "callout")
+ACTIONS = ("show", "hide", "explode", "gather", "ghost", "solid", "spin", "tint", "pulse", "wave", "move", "label",
+           "callout")
 # the camera moves between segments; these keep consecutive views from looking alike
 ANGLES = [28, 42, 18, 55, 34, 12, 48]
 HEIGHTS = [20, 26, 14, 30, 22, 10, 18]
@@ -76,6 +77,16 @@ def validate_model(model: dict[str, Any]) -> list[str]:
     for wid, w in (model.get("waves") or {}).items():
         if not (len(w.get("from", [])) == 3 and len(w.get("to", [])) == 3):
             errors.append(f"{model.get('id')}: wave {wid} needs from/to points")
+    for mid, m in (model.get("motions") or {}).items():
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", str(mid)) or not m.get("steps"):
+            errors.append(f"{model.get('id')}: motion {mid!r} needs an id and steps")
+        for st in m.get("steps") or []:
+            if st.get("id") not in ids:
+                errors.append(f"{model.get('id')}: motion {mid} moves unknown part {st.get('id')}")
+            if not (st.get("by") or st.get("turn")):
+                errors.append(f"{model.get('id')}: motion {mid} step for {st.get('id')} needs by or turn")
+            if st.get("turn") and (len(st["turn"]) != 2 or st["turn"][0] not in ("x", "y", "z")):
+                errors.append(f"{model.get('id')}: motion {mid} turn must be [axis, degrees]")
     for pid in model.get("names") or {}:
         if pid not in ids:
             errors.append(f"{model.get('id')}: names lists unknown part {pid}")
@@ -95,6 +106,9 @@ def catalogue(model: dict[str, Any]) -> str:
         out += "\nAnimated paths (do: wave, id: one of): " + ", ".join(
             f"{k} ({v.get('note', 'standing wave' if v.get('standing') else 'travelling wave')})"
             for k, v in model["waves"].items())
+    if model.get("motions"):
+        out += "\nMechanisms (do: move, id: one of; each plays once, in this order of the story): " + ", ".join(
+            f"{k} ({v.get('note', k.replace('_', ' '))})" for k, v in model["motions"].items())
     return out
 
 
@@ -137,6 +151,7 @@ def build_spec(script: dict[str, Any], timing: dict[str, Any], model: dict[str, 
     names = model.get("names") or {}
     shell, inner = list(model.get("shell") or []), set(model.get("inner") or [])
     waves = model.get("waves") or {}
+    motions = model.get("motions") or {}
     segs = timing["segments"]
     duration = float(timing["duration"])
     events: list[dict[str, Any]] = [{"t": 0, "type": "camera", "angle": ANGLES[0], "height": HEIGHTS[0]}]
@@ -183,7 +198,7 @@ def build_spec(script: dict[str, Any], timing: dict[str, Any], model: dict[str, 
             t = min(max(at if at is not None else t0 + 0.4, t0), max(t0, t1 - 0.3))
             left = max(1.0, t1 - t + 0.3)
             do = a["do"]
-            pids = [] if do == "wave" else valid([str(x) for x in (a.get("ids") or ([a["id"]] if a.get("id") else []))])
+            pids = [] if do in ("wave", "move") else valid([str(x) for x in (a.get("ids") or ([a["id"]] if a.get("id") else []))])
             if do in ("explode", "gather"):
                 ev = {"t": t, "type": do, "ids": pids or shell, "dur": 1.3}
                 if not ev["ids"]:
@@ -204,6 +219,15 @@ def build_spec(script: dict[str, Any], timing: dict[str, Any], model: dict[str, 
                     continue
                 ev = {"t": t, "type": "spin", "id": pids[0], "deg_per_s": float(a.get("deg_per_s") or 36),
                       "dur": max(2.0, duration + 0.6 - t)}            # a running machine keeps turning
+            elif do == "move":
+                m = motions.get(str(a.get("id")))
+                if not m:
+                    dropped.append(f"motion:{a.get('id')}")
+                    continue
+                for st in m["steps"]:
+                    events.append({"t": t + float(st.get("delay", 0)), "type": "shift", "id": st["id"],
+                                   "by": st.get("by"), "turn": st.get("turn"), "dur": float(st.get("dur", 1.0))})
+                continue
             elif do == "wave":
                 w = waves.get(str(a.get("id")))
                 if not w:

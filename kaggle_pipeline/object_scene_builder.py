@@ -284,6 +284,21 @@ class Timeline:
             o.location = b
             o.keyframe_insert("location", frame=self.f(e["t"] + d))
 
+    def shift(self, e):
+        """A mechanism step: a part slides by an offset and/or turns by an angle from wherever it is now,
+        eased in and out (a key going in, a pin lifting, a plug turning a quarter)."""
+        o = self.objs[e["id"]]
+        t0, t1 = self.f(e["t"]), self.f(e["t"] + e.get("dur", 1.0))
+        if e.get("by"):
+            o.keyframe_insert("location", frame=t0)
+            o.location = o.location + Vector(e["by"])
+            o.keyframe_insert("location", frame=t1)
+        if e.get("turn"):
+            ax = "xyz".index(e["turn"][0])
+            o.keyframe_insert("rotation_euler", index=ax, frame=t0)
+            o.rotation_euler[ax] += math.radians(float(e["turn"][1]))
+            o.keyframe_insert("rotation_euler", index=ax, frame=t1)
+
     def move(self, e):
         o = self.objs[e["id"]]
         o.keyframe_insert("location", frame=self.f(e["t"]))
@@ -504,6 +519,8 @@ def main():
             tl.spin(e)
         elif kind == "move":
             tl.move(e)
+        elif kind == "shift":
+            tl.shift(e)
         elif kind == "tint":
             tl.tint(e)
         elif kind == "pulse":

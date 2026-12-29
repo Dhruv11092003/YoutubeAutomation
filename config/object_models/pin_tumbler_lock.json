@@ -1,0 +1,751 @@
+{
+ "id": "pin_tumbler_lock",
+ "title": "pin tumbler lock",
+ "unit": 0.3,
+ "note": "A 5-pin cylinder lock drawn 10x real size, housing cut in half. With no key, every driver pin crosses the shear line (the gap between plug and housing) and blocks the plug. Key-pin lengths match the key cuts.",
+ "parts": [
+  {
+   "id": "housing_back",
+   "kind": "box",
+   "size": [
+    0.36,
+    0.1,
+    0.44
+   ],
+   "pos": [
+    0,
+    0.13,
+    0.23
+   ],
+   "color": "#9AA3AD",
+   "metal": 0.7,
+   "rough": 0.35
+  },
+  {
+   "id": "housing_top",
+   "kind": "box",
+   "size": [
+    0.36,
+    0.36,
+    0.03
+   ],
+   "pos": [
+    0,
+    0,
+    0.465
+   ],
+   "color": "#9AA3AD",
+   "metal": 0.7,
+   "rough": 0.35
+  },
+  {
+   "id": "chambers",
+   "kind": "box",
+   "size": [
+    0.034,
+    0.004,
+    0.155
+   ],
+   "pos": [
+    -0.11,
+    0.079,
+    0.3425
+   ],
+   "color": "#2B3138",
+   "rough": 0.8,
+   "array": {
+    "count": 5,
+    "step": [
+     0.055,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "housing_front",
+   "kind": "box",
+   "size": [
+    0.36,
+    0.1,
+    0.44
+   ],
+   "pos": [
+    0,
+    -0.13,
+    0.23
+   ],
+   "color": "#9AA3AD",
+   "metal": 0.7,
+   "rough": 0.35,
+   "explode": [
+    0,
+    -0.1,
+    1.1
+   ]
+  },
+  {
+   "id": "plug",
+   "kind": "cylinder",
+   "radius": 0.075,
+   "depth": 0.32,
+   "pos": [
+    0,
+    0,
+    0.19
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#D4AF37",
+   "metal": 0.9,
+   "rough": 0.3,
+   "alpha": 0.35
+  },
+  {
+   "id": "shear_line",
+   "kind": "box",
+   "size": [
+    0.36,
+    0.003,
+    0.003
+   ],
+   "pos": [
+    0,
+    -0.078,
+    0.265
+   ],
+   "color": "#4CC9F0",
+   "glow": 2.0
+  },
+  {
+   "id": "cam",
+   "kind": "box",
+   "size": [
+    0.03,
+    0.03,
+    0.16
+   ],
+   "pos": [
+    0.19,
+    0,
+    0.19
+   ],
+   "color": "#6C757D",
+   "metal": 0.7,
+   "rough": 0.4
+  },
+  {
+   "id": "key_pin_1",
+   "kind": "cylinder",
+   "radius": 0.014,
+   "depth": 0.06,
+   "pos": [
+    -0.11,
+    0,
+    0.18
+   ],
+   "color": "#E0A050",
+   "metal": 0.8,
+   "rough": 0.3
+  },
+  {
+   "id": "key_pin_2",
+   "kind": "cylinder",
+   "radius": 0.014,
+   "depth": 0.09,
+   "pos": [
+    -0.055,
+    0,
+    0.195
+   ],
+   "color": "#E0A050",
+   "metal": 0.8,
+   "rough": 0.3
+  },
+  {
+   "id": "key_pin_3",
+   "kind": "cylinder",
+   "radius": 0.014,
+   "depth": 0.05,
+   "pos": [
+    0.0,
+    0,
+    0.175
+   ],
+   "color": "#E0A050",
+   "metal": 0.8,
+   "rough": 0.3
+  },
+  {
+   "id": "key_pin_4",
+   "kind": "cylinder",
+   "radius": 0.014,
+   "depth": 0.08,
+   "pos": [
+    0.055,
+    0,
+    0.19
+   ],
+   "color": "#E0A050",
+   "metal": 0.8,
+   "rough": 0.3
+  },
+  {
+   "id": "key_pin_5",
+   "kind": "cylinder",
+   "radius": 0.014,
+   "depth": 0.07,
+   "pos": [
+    0.11,
+    0,
+    0.185
+   ],
+   "color": "#E0A050",
+   "metal": 0.8,
+   "rough": 0.3
+  },
+  {
+   "id": "driver_pin_1",
+   "kind": "cylinder",
+   "radius": 0.014,
+   "depth": 0.07,
+   "pos": [
+    -0.11,
+    0,
+    0.245
+   ],
+   "color": "#6F9BC4",
+   "metal": 0.85,
+   "rough": 0.25
+  },
+  {
+   "id": "driver_pin_2",
+   "kind": "cylinder",
+   "radius": 0.014,
+   "depth": 0.07,
+   "pos": [
+    -0.055,
+    0,
+    0.275
+   ],
+   "color": "#6F9BC4",
+   "metal": 0.85,
+   "rough": 0.25
+  },
+  {
+   "id": "driver_pin_3",
+   "kind": "cylinder",
+   "radius": 0.014,
+   "depth": 0.07,
+   "pos": [
+    0.0,
+    0,
+    0.23500000000000001
+   ],
+   "color": "#6F9BC4",
+   "metal": 0.85,
+   "rough": 0.25
+  },
+  {
+   "id": "driver_pin_4",
+   "kind": "cylinder",
+   "radius": 0.014,
+   "depth": 0.07,
+   "pos": [
+    0.055,
+    0,
+    0.265
+   ],
+   "color": "#6F9BC4",
+   "metal": 0.85,
+   "rough": 0.25
+  },
+  {
+   "id": "driver_pin_5",
+   "kind": "cylinder",
+   "radius": 0.014,
+   "depth": 0.07,
+   "pos": [
+    0.11,
+    0,
+    0.255
+   ],
+   "color": "#6F9BC4",
+   "metal": 0.85,
+   "rough": 0.25
+  },
+  {
+   "id": "spring_1",
+   "kind": "helix",
+   "radius": 0.016,
+   "depth": 0.16999999999999998,
+   "turns": 7,
+   "wire": 0.0025,
+   "pos": [
+    -0.11,
+    0,
+    0.365
+   ],
+   "color": "#8D99A6"
+  },
+  {
+   "id": "spring_2",
+   "kind": "helix",
+   "radius": 0.016,
+   "depth": 0.14,
+   "turns": 7,
+   "wire": 0.0025,
+   "pos": [
+    -0.055,
+    0,
+    0.38
+   ],
+   "color": "#8D99A6"
+  },
+  {
+   "id": "spring_3",
+   "kind": "helix",
+   "radius": 0.016,
+   "depth": 0.18,
+   "turns": 7,
+   "wire": 0.0025,
+   "pos": [
+    0.0,
+    0,
+    0.36
+   ],
+   "color": "#8D99A6"
+  },
+  {
+   "id": "spring_4",
+   "kind": "helix",
+   "radius": 0.016,
+   "depth": 0.15000000000000002,
+   "turns": 7,
+   "wire": 0.0025,
+   "pos": [
+    0.055,
+    0,
+    0.375
+   ],
+   "color": "#8D99A6"
+  },
+  {
+   "id": "spring_5",
+   "kind": "helix",
+   "radius": 0.016,
+   "depth": 0.15999999999999998,
+   "turns": 7,
+   "wire": 0.0025,
+   "pos": [
+    0.11,
+    0,
+    0.37
+   ],
+   "color": "#8D99A6"
+  },
+  {
+   "id": "key_bow",
+   "kind": "box",
+   "size": [
+    0.12,
+    0.016,
+    0.16
+   ],
+   "pos": [
+    -0.74,
+    0,
+    0.19
+   ],
+   "color": "#C9D1D9",
+   "metal": 0.9,
+   "rough": 0.3
+  },
+  {
+   "id": "key_blade",
+   "kind": "box",
+   "size": [
+    0.34,
+    0.012,
+    0.05
+   ],
+   "pos": [
+    -0.5,
+    0,
+    0.145
+   ],
+   "color": "#C9D1D9",
+   "metal": 0.9,
+   "rough": 0.3,
+   "parent": "key_bow"
+  },
+  {
+   "id": "key_cut_1",
+   "kind": "box",
+   "size": [
+    0.04,
+    0.012,
+    0.035
+   ],
+   "pos": [
+    -0.61,
+    0,
+    0.1875
+   ],
+   "color": "#C9D1D9",
+   "metal": 0.9,
+   "rough": 0.3,
+   "parent": "key_bow"
+  },
+  {
+   "id": "key_cut_2",
+   "kind": "box",
+   "size": [
+    0.04,
+    0.012,
+    0.0050000000000000044
+   ],
+   "pos": [
+    -0.555,
+    0,
+    0.17250000000000001
+   ],
+   "color": "#C9D1D9",
+   "metal": 0.9,
+   "rough": 0.3,
+   "parent": "key_bow"
+  },
+  {
+   "id": "key_cut_3",
+   "kind": "box",
+   "size": [
+    0.04,
+    0.012,
+    0.04500000000000001
+   ],
+   "pos": [
+    -0.5,
+    0,
+    0.1925
+   ],
+   "color": "#C9D1D9",
+   "metal": 0.9,
+   "rough": 0.3,
+   "parent": "key_bow"
+  },
+  {
+   "id": "key_cut_4",
+   "kind": "box",
+   "size": [
+    0.04,
+    0.012,
+    0.014999999999999986
+   ],
+   "pos": [
+    -0.445,
+    0,
+    0.1775
+   ],
+   "color": "#C9D1D9",
+   "metal": 0.9,
+   "rough": 0.3,
+   "parent": "key_bow"
+  },
+  {
+   "id": "key_cut_5",
+   "kind": "box",
+   "size": [
+    0.04,
+    0.012,
+    0.024999999999999994
+   ],
+   "pos": [
+    -0.39,
+    0,
+    0.1825
+   ],
+   "color": "#C9D1D9",
+   "metal": 0.9,
+   "rough": 0.3,
+   "parent": "key_bow"
+  }
+ ],
+ "names": {
+  "housing_back": "Housing (back half)",
+  "housing_top": "Housing top",
+  "chambers": "Pin chambers",
+  "housing_front": "Housing (front half)",
+  "plug": "Plug",
+  "shear_line": "Shear line",
+  "cam": "Cam",
+  "key_bow": "Key",
+  "key_blade": "Key blade",
+  "key_pin_1": "Key pin 1",
+  "key_pin_2": "Key pin 2",
+  "key_pin_3": "Key pin 3",
+  "key_pin_4": "Key pin 4",
+  "key_pin_5": "Key pin 5",
+  "driver_pin_1": "Driver pin 1",
+  "driver_pin_2": "Driver pin 2",
+  "driver_pin_3": "Driver pin 3",
+  "driver_pin_4": "Driver pin 4",
+  "driver_pin_5": "Driver pin 5",
+  "spring_1": "Spring 1",
+  "spring_2": "Spring 2",
+  "spring_3": "Spring 3",
+  "spring_4": "Spring 4",
+  "spring_5": "Spring 5",
+  "key_cut_1": "Key cut 1",
+  "key_cut_2": "Key cut 2",
+  "key_cut_3": "Key cut 3",
+  "key_cut_4": "Key cut 4",
+  "key_cut_5": "Key cut 5"
+ },
+ "shell": [
+  "housing_front"
+ ],
+ "inner": [
+  "plug",
+  "shear_line",
+  "chambers",
+  "key_pin_1",
+  "key_pin_2",
+  "key_pin_3",
+  "key_pin_4",
+  "key_pin_5",
+  "driver_pin_1",
+  "driver_pin_2",
+  "driver_pin_3",
+  "driver_pin_4",
+  "driver_pin_5",
+  "spring_1",
+  "spring_2",
+  "spring_3",
+  "spring_4",
+  "spring_5"
+ ],
+ "waves": {
+  "spring_force": {
+   "from": [
+    0,
+    -0.03,
+    0.44
+   ],
+   "to": [
+    0,
+    -0.03,
+    0.3
+   ],
+   "wavelength": 0.04,
+   "amp": 0.008,
+   "width": 0.004,
+   "color": "#F9C74F",
+   "note": "a spring pushing its pin stack down"
+  }
+ },
+ "motions": {
+  "insert_key": {
+   "note": "the key slides into the plug and its cuts lift every pin stack until each gap meets the shear line",
+   "steps": [
+    {
+     "id": "key_bow",
+     "by": [
+      0.5,
+      0,
+      0
+     ],
+     "dur": 1.2
+    },
+    {
+     "id": "key_pin_1",
+     "by": [
+      0,
+      0,
+      0.055
+     ],
+     "delay": 0.5,
+     "dur": 0.7
+    },
+    {
+     "id": "driver_pin_1",
+     "by": [
+      0,
+      0,
+      0.055
+     ],
+     "delay": 0.5,
+     "dur": 0.7
+    },
+    {
+     "id": "key_pin_2",
+     "by": [
+      0,
+      0,
+      0.025
+     ],
+     "delay": 0.5,
+     "dur": 0.7
+    },
+    {
+     "id": "driver_pin_2",
+     "by": [
+      0,
+      0,
+      0.025
+     ],
+     "delay": 0.5,
+     "dur": 0.7
+    },
+    {
+     "id": "key_pin_3",
+     "by": [
+      0,
+      0,
+      0.065
+     ],
+     "delay": 0.5,
+     "dur": 0.7
+    },
+    {
+     "id": "driver_pin_3",
+     "by": [
+      0,
+      0,
+      0.065
+     ],
+     "delay": 0.5,
+     "dur": 0.7
+    },
+    {
+     "id": "key_pin_4",
+     "by": [
+      0,
+      0,
+      0.035
+     ],
+     "delay": 0.5,
+     "dur": 0.7
+    },
+    {
+     "id": "driver_pin_4",
+     "by": [
+      0,
+      0,
+      0.035
+     ],
+     "delay": 0.5,
+     "dur": 0.7
+    },
+    {
+     "id": "key_pin_5",
+     "by": [
+      0,
+      0,
+      0.045
+     ],
+     "delay": 0.5,
+     "dur": 0.7
+    },
+    {
+     "id": "driver_pin_5",
+     "by": [
+      0,
+      0,
+      0.045
+     ],
+     "delay": 0.5,
+     "dur": 0.7
+    }
+   ]
+  },
+  "turn_key": {
+   "note": "with every gap on the shear line, the key, the plug with its key pins, and the cam turn a quarter turn",
+   "steps": [
+    {
+     "id": "key_bow",
+     "turn": [
+      "x",
+      90
+     ],
+     "dur": 1.0
+    },
+    {
+     "id": "cam",
+     "turn": [
+      "x",
+      90
+     ],
+     "dur": 1.0
+    },
+    {
+     "id": "key_pin_1",
+     "turn": [
+      "x",
+      90
+     ],
+     "by": [
+      0,
+      -0.045,
+      -0.045
+     ],
+     "dur": 1.0
+    },
+    {
+     "id": "key_pin_2",
+     "turn": [
+      "x",
+      90
+     ],
+     "by": [
+      0,
+      -0.03,
+      -0.03
+     ],
+     "dur": 1.0
+    },
+    {
+     "id": "key_pin_3",
+     "turn": [
+      "x",
+      90
+     ],
+     "by": [
+      0,
+      -0.05,
+      -0.05
+     ],
+     "dur": 1.0
+    },
+    {
+     "id": "key_pin_4",
+     "turn": [
+      "x",
+      90
+     ],
+     "by": [
+      0,
+      -0.035,
+      -0.035
+     ],
+     "dur": 1.0
+    },
+    {
+     "id": "key_pin_5",
+     "turn": [
+      "x",
+      90
+     ],
+     "by": [
+      0,
+      -0.04,
+      -0.04
+     ],
+     "dur": 1.0
+    }
+   ]
+  }
+ }
+}

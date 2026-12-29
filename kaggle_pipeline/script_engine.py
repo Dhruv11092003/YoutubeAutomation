@@ -410,16 +410,17 @@ OBJECT_JSON_SHAPE = """{
      "narration": "spoken words for this segment",
      "visual": {"type": "object3d",
                 "camera": {"focus": ["part ids to frame; [] = the whole object"]},
-                "actions": [{"do": "explode|gather|ghost|solid|show|hide|pulse|tint|spin|wave|label|callout",
+                "actions": [{"do": "explode|gather|ghost|solid|show|hide|pulse|tint|spin|wave|move|label|callout",
                              "at": "2-4 words copied EXACTLY from this segment's narration (the moment it happens)",
-                             "id": "one part id (label, callout, spin) or a wave id (wave)",
+                             "id": "one part id (label, callout, spin), a wave id (wave) or a mechanism id (move)",
                              "ids": ["part ids (explode, gather, ghost, solid, show, hide, pulse, tint)"],
                              "text": "label: 1-4 words; callout: one approved number with its unit, e.g. 12.2 cm"}]}}
   ]
 }
 Actions: explode/gather open and close the outer shell; ghost makes parts see-through (to show what is inside),
 solid undoes it; pulse makes a part glow once (when it is first named); tint warms a part (heating);
-spin turns a part; wave plays one of the model's animated paths; label names a part on screen; callout shows a
+spin turns a part; wave plays one of the model's animated paths; move plays one of the model's mechanisms
+(a key sliding in, a pin lifting; each once, in story order); label names a part on screen; callout shows a
 big number next to a part. 1-4 actions per segment, never two labels at the same moment."""
 
 
@@ -492,6 +493,7 @@ def unapproved_numbers(script: dict[str, Any], facts: list[dict[str, Any]]) -> l
 def check_object_references(script: dict[str, Any], model: dict[str, Any]) -> list[str]:
     ids = {p["id"] for p in model.get("parts", [])}
     waves = set((model.get("waves") or {}).keys())
+    motions = set((model.get("motions") or {}).keys())
     errors = []
     for i, seg in enumerate(script.get("segments", [])):
         vis = seg.get("visual") or {}
@@ -507,6 +509,10 @@ def check_object_references(script: dict[str, Any], model: dict[str, Any]) -> li
             if a.get("do") == "wave":
                 if a.get("id") not in waves:
                     errors.append(f"segments[{i}]: wave {a.get('id')!r} is not one of {sorted(waves)}")
+                continue
+            if a.get("do") == "move":
+                if a.get("id") not in motions:
+                    errors.append(f"segments[{i}]: mechanism {a.get('id')!r} is not one of {sorted(motions)}")
                 continue
             for pid in (a.get("ids") or []) + ([a["id"]] if a.get("id") else []):
                 if pid not in ids:
