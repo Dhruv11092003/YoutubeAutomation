@@ -82,7 +82,8 @@ def build_part(p):
     elif k == "hollow_box":           # open on one side (+y: the front, unless "open" says otherwise)
         o = new_obj(bpy.ops.mesh.primitive_cube_add, size=1, location=pos)
         o.scale = Vector(p["size"])
-        bpy.ops.object.transform_apply(scale=True)
+        # bake only the size: the part keeps its position as its origin, so explode/gather/spin move it from there
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
         bpy.ops.object.mode_set(mode="EDIT")
         bpy.ops.mesh.select_all(action="DESELECT")
         bpy.ops.object.mode_set(mode="OBJECT")
@@ -403,14 +404,20 @@ def update_waves(scene, *_):
 
 
 def frame_camera(cam, target_objs, aspect, angle, height, lens, margin, min_radius=0.0):
+    """Camera position that fits the parts' box in the frame: their width against the horizontal field of view and
+    their height (as seen from this elevation) against the vertical one, so a long low object (a pedal-to-wheel
+    brake) fills the frame as well as a cube does. min_radius stops a tiny part from filling the whole frame."""
     lo, hi = bbox(target_objs)
-    centre, radius = (lo + hi) / 2, max((hi - lo).length / 2, min_radius, 1e-3)
-    fov_h = 2 * math.atan(36 / 2 / lens)             # sensor width 36 mm
-    fov = min(fov_h, 2 * math.atan(math.tan(fov_h / 2) / aspect)) if aspect > 1 else 2 * math.atan(math.tan(fov_h / 2))
-    if aspect < 1:                                   # portrait: the width is the tight side
-        fov = 2 * math.atan(math.tan(fov_h / 2) * 1.0)
-    dist = radius * margin / math.sin(fov / 2)
+    centre = (lo + hi) / 2
+    ext = hi - lo
+    half_xy = max(math.hypot(ext.x, ext.y) / 2, min_radius, 1e-3)
+    half_z = max(ext.z / 2, min_radius * 0.5, 1e-3)
     a, h = math.radians(angle), math.radians(height)
+    fov_h = 2 * math.atan(36 / 2 / lens)             # sensor width 36 mm (sensor_fit HORIZONTAL)
+    fov_v = 2 * math.atan(math.tan(fov_h / 2) / aspect)
+    seen_h = half_z * math.cos(h) + half_xy * math.sin(h)
+    dist = max(half_xy * margin / math.tan(fov_h / 2), seen_h * margin / math.tan(fov_v / 2))
+    dist += half_xy * 0.35                           # the near side is closer than the centre
     pos = centre + Vector((math.sin(a) * math.cos(h), -math.cos(a) * math.cos(h), math.sin(h))) * dist
     return pos, centre
 
@@ -448,11 +455,15 @@ def main():
     setup_render(spec)
     build_world(spec, pal)
     objs = {p["id"]: build_part(p) for p in spec["parts"]}
+    bpy.context.view_layer.update()                  # world matrices include each part's rotation before parenting
     for p in spec["parts"]:                          # e.g. a bowl that turns with the turntable
         if p.get("parent"):
             child, parent = objs[p["id"]], objs[p["parent"]]
+            mw = child.matrix_world.copy()
             child.parent = parent
             child.matrix_parent_inverse = parent.matrix_world.inverted()
+            child.matrix_world = mw
+    bpy.context.view_layer.update()
     sc = bpy.context.scene
     aspect = spec["width"] / spec["height"]
     unit = float(spec.get("unit", 0.3))              # label sizes scale with the object (metres)

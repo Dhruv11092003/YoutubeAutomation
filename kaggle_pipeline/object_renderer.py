@@ -217,7 +217,9 @@ def build_spec(script: dict[str, Any], timing: dict[str, Any], model: dict[str, 
             elif do == "spin":
                 if not pids:
                     continue
-                ev = {"t": t, "type": "spin", "id": pids[0], "deg_per_s": float(a.get("deg_per_s") or 36),
+                part = next(p for p in parts if p["id"] == pids[0])
+                ev = {"t": t, "type": "spin", "id": pids[0], "axis": part.get("spin_axis", "z"),
+                      "deg_per_s": float(part.get("spin_deg_per_s") or a.get("deg_per_s") or 36),
                       "dur": max(2.0, duration + 0.6 - t)}            # a running machine keeps turning
             elif do == "move":
                 m = motions.get(str(a.get("id")))

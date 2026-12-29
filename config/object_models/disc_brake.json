@@ -1,0 +1,894 @@
+{
+ "id": "disc_brake",
+ "title": "disc brake",
+ "unit": 0.2,
+ "note": "One wheel's disc brake with an opposed-piston caliper, drawn with the pedal and master cylinder beside it (in a car they are far apart). The rotor has two faces with cooling vanes between them.",
+ "parts": [
+  {
+   "id": "hub",
+   "kind": "cylinder",
+   "radius": 0.055,
+   "depth": 0.06,
+   "pos": [
+    0,
+    0,
+    0.25
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#5D646B",
+   "metal": 0.8,
+   "rough": 0.4,
+   "spin_axis": "y",
+   "spin_deg_per_s": 90
+  },
+  {
+   "id": "rotor_outer",
+   "kind": "cylinder",
+   "radius": 0.15,
+   "depth": 0.011,
+   "pos": [
+    0,
+    -0.012,
+    0.25
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#8E959C",
+   "metal": 0.85,
+   "rough": 0.45,
+   "parent": "hub"
+  },
+  {
+   "id": "rotor_inner",
+   "kind": "cylinder",
+   "radius": 0.15,
+   "depth": 0.011,
+   "pos": [
+    0,
+    0.012,
+    0.25
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#8E959C",
+   "metal": 0.85,
+   "rough": 0.45,
+   "parent": "hub"
+  },
+  {
+   "id": "vane_1",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.013,
+    0.008
+   ],
+   "pos": [
+    0.105,
+    0,
+    0.25
+   ],
+   "rot": [
+    0,
+    -0.0,
+    0
+   ],
+   "color": "#6E757C",
+   "metal": 0.8,
+   "rough": 0.5,
+   "parent": "hub"
+  },
+  {
+   "id": "vane_2",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.013,
+    0.008
+   ],
+   "pos": [
+    0.0909,
+    0,
+    0.3025
+   ],
+   "rot": [
+    0,
+    -30.0,
+    0
+   ],
+   "color": "#6E757C",
+   "metal": 0.8,
+   "rough": 0.5,
+   "parent": "hub"
+  },
+  {
+   "id": "vane_3",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.013,
+    0.008
+   ],
+   "pos": [
+    0.0525,
+    0,
+    0.3409
+   ],
+   "rot": [
+    0,
+    -60.0,
+    0
+   ],
+   "color": "#6E757C",
+   "metal": 0.8,
+   "rough": 0.5,
+   "parent": "hub"
+  },
+  {
+   "id": "vane_4",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.013,
+    0.008
+   ],
+   "pos": [
+    0.0,
+    0,
+    0.355
+   ],
+   "rot": [
+    0,
+    -90.0,
+    0
+   ],
+   "color": "#6E757C",
+   "metal": 0.8,
+   "rough": 0.5,
+   "parent": "hub"
+  },
+  {
+   "id": "vane_5",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.013,
+    0.008
+   ],
+   "pos": [
+    -0.0525,
+    0,
+    0.3409
+   ],
+   "rot": [
+    0,
+    -120.0,
+    0
+   ],
+   "color": "#6E757C",
+   "metal": 0.8,
+   "rough": 0.5,
+   "parent": "hub"
+  },
+  {
+   "id": "vane_6",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.013,
+    0.008
+   ],
+   "pos": [
+    -0.0909,
+    0,
+    0.3025
+   ],
+   "rot": [
+    0,
+    -150.0,
+    0
+   ],
+   "color": "#6E757C",
+   "metal": 0.8,
+   "rough": 0.5,
+   "parent": "hub"
+  },
+  {
+   "id": "vane_7",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.013,
+    0.008
+   ],
+   "pos": [
+    -0.105,
+    0,
+    0.25
+   ],
+   "rot": [
+    0,
+    -180.0,
+    0
+   ],
+   "color": "#6E757C",
+   "metal": 0.8,
+   "rough": 0.5,
+   "parent": "hub"
+  },
+  {
+   "id": "vane_8",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.013,
+    0.008
+   ],
+   "pos": [
+    -0.0909,
+    0,
+    0.1975
+   ],
+   "rot": [
+    0,
+    -210.0,
+    0
+   ],
+   "color": "#6E757C",
+   "metal": 0.8,
+   "rough": 0.5,
+   "parent": "hub"
+  },
+  {
+   "id": "vane_9",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.013,
+    0.008
+   ],
+   "pos": [
+    -0.0525,
+    0,
+    0.1591
+   ],
+   "rot": [
+    0,
+    -240.0,
+    0
+   ],
+   "color": "#6E757C",
+   "metal": 0.8,
+   "rough": 0.5,
+   "parent": "hub"
+  },
+  {
+   "id": "vane_10",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.013,
+    0.008
+   ],
+   "pos": [
+    -0.0,
+    0,
+    0.145
+   ],
+   "rot": [
+    0,
+    -270.0,
+    0
+   ],
+   "color": "#6E757C",
+   "metal": 0.8,
+   "rough": 0.5,
+   "parent": "hub"
+  },
+  {
+   "id": "vane_11",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.013,
+    0.008
+   ],
+   "pos": [
+    0.0525,
+    0,
+    0.1591
+   ],
+   "rot": [
+    0,
+    -300.0,
+    0
+   ],
+   "color": "#6E757C",
+   "metal": 0.8,
+   "rough": 0.5,
+   "parent": "hub"
+  },
+  {
+   "id": "vane_12",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.013,
+    0.008
+   ],
+   "pos": [
+    0.0909,
+    0,
+    0.1975
+   ],
+   "rot": [
+    0,
+    -330.0,
+    0
+   ],
+   "color": "#6E757C",
+   "metal": 0.8,
+   "rough": 0.5,
+   "parent": "hub"
+  },
+  {
+   "id": "stud_1",
+   "kind": "cylinder",
+   "radius": 0.007,
+   "depth": 0.03,
+   "pos": [
+    0.0,
+    -0.045,
+    0.285
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#C3CBD3",
+   "metal": 0.9,
+   "rough": 0.3,
+   "parent": "hub"
+  },
+  {
+   "id": "stud_2",
+   "kind": "cylinder",
+   "radius": 0.007,
+   "depth": 0.03,
+   "pos": [
+    -0.0333,
+    -0.045,
+    0.2608
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#C3CBD3",
+   "metal": 0.9,
+   "rough": 0.3,
+   "parent": "hub"
+  },
+  {
+   "id": "stud_3",
+   "kind": "cylinder",
+   "radius": 0.007,
+   "depth": 0.03,
+   "pos": [
+    -0.0206,
+    -0.045,
+    0.2217
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#C3CBD3",
+   "metal": 0.9,
+   "rough": 0.3,
+   "parent": "hub"
+  },
+  {
+   "id": "stud_4",
+   "kind": "cylinder",
+   "radius": 0.007,
+   "depth": 0.03,
+   "pos": [
+    0.0206,
+    -0.045,
+    0.2217
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#C3CBD3",
+   "metal": 0.9,
+   "rough": 0.3,
+   "parent": "hub"
+  },
+  {
+   "id": "stud_5",
+   "kind": "cylinder",
+   "radius": 0.007,
+   "depth": 0.03,
+   "pos": [
+    0.0333,
+    -0.045,
+    0.2608
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#C3CBD3",
+   "metal": 0.9,
+   "rough": 0.3,
+   "parent": "hub"
+  },
+  {
+   "id": "pad_inner",
+   "kind": "box",
+   "size": [
+    0.11,
+    0.012,
+    0.06
+   ],
+   "pos": [
+    0,
+    0.0275,
+    0.36
+   ],
+   "color": "#3A3F44",
+   "rough": 0.9
+  },
+  {
+   "id": "pad_outer",
+   "kind": "box",
+   "size": [
+    0.11,
+    0.012,
+    0.06
+   ],
+   "pos": [
+    0,
+    -0.0275,
+    0.36
+   ],
+   "color": "#3A3F44",
+   "rough": 0.9
+  },
+  {
+   "id": "piston_inner",
+   "kind": "cylinder",
+   "radius": 0.022,
+   "depth": 0.02,
+   "pos": [
+    0,
+    0.0435,
+    0.36
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#D7DDE3",
+   "metal": 0.9,
+   "rough": 0.2
+  },
+  {
+   "id": "piston_outer",
+   "kind": "cylinder",
+   "radius": 0.022,
+   "depth": 0.02,
+   "pos": [
+    0,
+    -0.0435,
+    0.36
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#D7DDE3",
+   "metal": 0.9,
+   "rough": 0.2
+  },
+  {
+   "id": "caliper",
+   "kind": "box",
+   "size": [
+    0.13,
+    0.167,
+    0.03
+   ],
+   "pos": [
+    0,
+    0,
+    0.425
+   ],
+   "color": "#C0392B",
+   "metal": 0.3,
+   "rough": 0.35,
+   "explode": [
+    0,
+    0,
+    0.4
+   ]
+  },
+  {
+   "id": "caliper_side_inner",
+   "kind": "box",
+   "size": [
+    0.13,
+    0.03,
+    0.1
+   ],
+   "pos": [
+    0,
+    0.0685,
+    0.37
+   ],
+   "color": "#C0392B",
+   "metal": 0.3,
+   "rough": 0.35,
+   "parent": "caliper"
+  },
+  {
+   "id": "caliper_side_outer",
+   "kind": "box",
+   "size": [
+    0.13,
+    0.03,
+    0.1
+   ],
+   "pos": [
+    0,
+    -0.0685,
+    0.37
+   ],
+   "color": "#C0392B",
+   "metal": 0.3,
+   "rough": 0.35,
+   "parent": "caliper"
+  },
+  {
+   "id": "brake_line",
+   "kind": "cylinder",
+   "radius": 0.005,
+   "depth": 0.63,
+   "pos": [
+    -0.385,
+    0.07,
+    0.47
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#B87333",
+   "metal": 0.8,
+   "rough": 0.3
+  },
+  {
+   "id": "master_cylinder",
+   "kind": "cylinder",
+   "radius": 0.025,
+   "depth": 0.16,
+   "pos": [
+    -0.78,
+    0.07,
+    0.47
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#9AA3AD",
+   "metal": 0.7,
+   "rough": 0.35,
+   "alpha": 0.45
+  },
+  {
+   "id": "reservoir",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.045,
+    0.045
+   ],
+   "pos": [
+    -0.78,
+    0.07,
+    0.52
+   ],
+   "color": "#EAD27A",
+   "alpha": 0.6,
+   "rough": 0.2
+  },
+  {
+   "id": "master_piston",
+   "kind": "cylinder",
+   "radius": 0.02,
+   "depth": 0.03,
+   "pos": [
+    -0.84,
+    0.07,
+    0.47
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#D7DDE3",
+   "metal": 0.9,
+   "rough": 0.2
+  },
+  {
+   "id": "pushrod",
+   "kind": "cylinder",
+   "radius": 0.006,
+   "depth": 0.12,
+   "pos": [
+    -0.915,
+    0.07,
+    0.47
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#C3CBD3",
+   "metal": 0.9,
+   "rough": 0.3
+  },
+  {
+   "id": "pedal_pivot",
+   "kind": "cylinder",
+   "radius": 0.012,
+   "depth": 0.07,
+   "pos": [
+    -0.99,
+    0.07,
+    0.52
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#3E4652",
+   "metal": 0.6,
+   "rough": 0.4
+  },
+  {
+   "id": "pedal_arm",
+   "kind": "box",
+   "size": [
+    0.02,
+    0.04,
+    0.26
+   ],
+   "pos": [
+    -0.99,
+    0.07,
+    0.39
+   ],
+   "color": "#3E4652",
+   "metal": 0.6,
+   "rough": 0.4,
+   "parent": "pedal_pivot"
+  },
+  {
+   "id": "pedal_pad",
+   "kind": "box",
+   "size": [
+    0.025,
+    0.09,
+    0.07
+   ],
+   "pos": [
+    -1.0,
+    0.07,
+    0.26
+   ],
+   "color": "#1F2429",
+   "rough": 0.9,
+   "parent": "pedal_pivot"
+  }
+ ],
+ "names": {
+  "hub": "Wheel hub",
+  "rotor_outer": "Rotor (outer face)",
+  "rotor_inner": "Rotor (inner face)",
+  "pad_inner": "Brake pad",
+  "pad_outer": "Brake pad",
+  "piston_inner": "Caliper piston",
+  "piston_outer": "Caliper piston",
+  "caliper": "Caliper",
+  "caliper_side_inner": "Caliper",
+  "caliper_side_outer": "Caliper",
+  "brake_line": "Brake line",
+  "master_cylinder": "Master cylinder",
+  "reservoir": "Brake fluid reservoir",
+  "master_piston": "Master cylinder piston",
+  "pushrod": "Pushrod",
+  "pedal_pivot": "Pedal pivot",
+  "pedal_arm": "Brake pedal",
+  "pedal_pad": "Pedal pad",
+  "vane_1": "Cooling vane",
+  "vane_2": "Cooling vane",
+  "vane_3": "Cooling vane",
+  "vane_4": "Cooling vane",
+  "vane_5": "Cooling vane",
+  "vane_6": "Cooling vane",
+  "vane_7": "Cooling vane",
+  "vane_8": "Cooling vane",
+  "vane_9": "Cooling vane",
+  "vane_10": "Cooling vane",
+  "vane_11": "Cooling vane",
+  "vane_12": "Cooling vane",
+  "stud_1": "Wheel stud",
+  "stud_2": "Wheel stud",
+  "stud_3": "Wheel stud",
+  "stud_4": "Wheel stud",
+  "stud_5": "Wheel stud"
+ },
+ "shell": [
+  "caliper"
+ ],
+ "inner": [
+  "pad_inner",
+  "pad_outer",
+  "piston_inner",
+  "piston_outer"
+ ],
+ "waves": {
+  "pressure": {
+   "from": [
+    -0.7,
+    0.07,
+    0.47
+   ],
+   "to": [
+    -0.07,
+    0.07,
+    0.47
+   ],
+   "wavelength": 0.08,
+   "amp": 0.012,
+   "width": 0.006,
+   "color": "#4CC9F0",
+   "note": "pressure travelling through the brake fluid to the caliper"
+  },
+  "heat": {
+   "from": [
+    0,
+    -0.05,
+    0.3
+   ],
+   "to": [
+    0,
+    -0.05,
+    0.62
+   ],
+   "wavelength": 0.08,
+   "amp": 0.02,
+   "width": 0.008,
+   "color": "#F28C38",
+   "note": "heat rising from the rotor"
+  },
+  "vent_air": {
+   "from": [
+    0,
+    -0.03,
+    0.25
+   ],
+   "to": [
+    0.17,
+    -0.03,
+    0.19
+   ],
+   "wavelength": 0.05,
+   "amp": 0.01,
+   "width": 0.006,
+   "color": "#9BE7FF",
+   "note": "air flung out through the vents between the rotor faces"
+  }
+ },
+ "motions": {
+  "press_pedal": {
+   "note": "the foot presses the pedal, which pushes the rod and the small master-cylinder piston",
+   "steps": [
+    {
+     "id": "pedal_pivot",
+     "turn": [
+      "y",
+      -14
+     ],
+     "dur": 0.7
+    },
+    {
+     "id": "pushrod",
+     "by": [
+      0.035,
+      0,
+      0
+     ],
+     "dur": 0.7
+    },
+    {
+     "id": "master_piston",
+     "by": [
+      0.035,
+      0,
+      0
+     ],
+     "dur": 0.7
+    }
+   ]
+  },
+  "clamp_pads": {
+   "note": "the caliper pistons push both pads onto the spinning rotor",
+   "steps": [
+    {
+     "id": "piston_inner",
+     "by": [
+      0,
+      -0.0045,
+      0
+     ],
+     "dur": 0.5
+    },
+    {
+     "id": "pad_inner",
+     "by": [
+      0,
+      -0.0045,
+      0
+     ],
+     "dur": 0.5
+    },
+    {
+     "id": "piston_outer",
+     "by": [
+      0,
+      0.0045,
+      0
+     ],
+     "dur": 0.5
+    },
+    {
+     "id": "pad_outer",
+     "by": [
+      0,
+      0.0045,
+      0
+     ],
+     "dur": 0.5
+    }
+   ]
+  }
+ }
+}

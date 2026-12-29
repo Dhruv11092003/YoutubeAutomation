@@ -1456,3 +1456,17 @@ class ObjectMotionTests(unittest.TestCase):
         bad = {"segments": [{**script["segments"][0], "visual": {**script["segments"][0]["visual"],
                              "actions": [{"do": "move", "at": "turn it", "id": "open_door"}]}}]}
         self.assertTrue(any("mechanism 'open_door'" in e for e in check_object_references(bad, self.MODEL)))
+
+
+class ObjectModelFileTests(unittest.TestCase):
+    def test_every_model_file_is_valid_and_its_mechanisms_name_real_parts(self):
+        import json
+        from kaggle_pipeline import object_renderer as orr
+        files = sorted((Path(__file__).resolve().parents[1] / "config" / "object_models").glob("*.json"))
+        self.assertGreaterEqual(len(files), 4)
+        for f in files:
+            m = json.loads(f.read_text())
+            self.assertEqual(m["id"], f.stem)
+            self.assertEqual(orr.validate_model(m), [], f.name)
+            spun = [p for p in m["parts"] if p.get("spin_axis")]
+            self.assertTrue(all(p["spin_axis"] in ("x", "y", "z") for p in spun), f.name)
