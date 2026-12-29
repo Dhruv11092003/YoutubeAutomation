@@ -19,7 +19,7 @@ is spoken, animates it:
 
 Spec (JSON): {width, height, fps, seconds, engine, samples, out_dir, frame_start?, frame_end?,
               palette: {...}, parts: [...], events: [...]}
-Part: {id, kind: box|hollow_box|cylinder|tube|sphere|cone|torus|mesh_plate|helix|slab_text,
+Part: {id, kind: box|hollow_box|cylinder|tube|sphere|cone|torus|mesh_plate|helix|path|slab_text,
        size: [x, y, z] (box) or radius/depth/..., pos: [x, y, z], rot: [deg x, y, z], color, metal, rough,
        alpha, glow, explode: [dx, dy, dz], hidden: bool}
 The camera framing works from bounding boxes and the frame's aspect, so the same spec renders a 16:9 long-form
@@ -137,6 +137,19 @@ def build_part(p):
         for pt, (x, y, z) in zip(sp.points, pts):
             pt.co = (x, y, z, 1)
         curve.bevel_depth = p.get("wire", 0.002)
+        o = bpy.data.objects.new(p["id"], curve)
+        bpy.context.collection.objects.link(o)
+        o.location = pos
+    elif k == "path":                # a cable, pipe or wire through points (relative to pos)
+        curve = bpy.data.curves.new(p["id"], "CURVE")
+        curve.dimensions = "3D"
+        sp = curve.splines.new("POLY")
+        sp.points.add(len(p["points"]) - 1)
+        for pt, (x, y, z) in zip(sp.points, p["points"]):
+            pt.co = (x, y, z, 1)
+        curve.bevel_depth = p.get("wire", 0.002)
+        curve.bevel_resolution = 3
+        curve.use_fill_caps = True
         o = bpy.data.objects.new(p["id"], curve)
         bpy.context.collection.objects.link(o)
         o.location = pos
@@ -487,7 +500,8 @@ def main():
 
     cams = [e for e in spec["events"] if e["type"] == "camera"] or [{"t": 0, "type": "camera"}]
     for e in sorted(cams, key=lambda e: e["t"]):
-        tgt = [objs[i] for i in e.get("ids") or []] or [o for k, o in objs.items()]
+        framed = {q["id"] for q in spec["parts"] if not q.get("no_frame")}     # e.g. water under a bridge
+        tgt = [objs[i] for i in e.get("ids") or []] or [o for k, o in objs.items() if k in framed]
         pos, centre = frame_camera(cam, tgt, aspect, e.get("angle", 30), e.get("height", 22), cam_data.lens,
                                    e.get("margin", 1.6 if aspect >= 1 else 1.35), unit * 0.5)
         f0, f1 = tl.f(e["t"]), tl.f(e["t"] + e.get("dur", 1.6))

@@ -1470,3 +1470,13 @@ class ObjectModelFileTests(unittest.TestCase):
             self.assertEqual(orr.validate_model(m), [], f.name)
             spun = [p for p in m["parts"] if p.get("spin_axis")]
             self.assertTrue(all(p["spin_axis"] in ("x", "y", "z") for p in spun), f.name)
+
+
+class ObjectPathPartTests(unittest.TestCase):
+    def test_a_path_needs_two_points(self):
+        from kaggle_pipeline import object_renderer as orr
+        m = {"id": "m", "parts": [{"id": "a", "kind": "box", "size": [1, 1, 1]}, {"id": "b", "kind": "box", "size": [1, 1, 1]},
+                                  {"id": "cable", "kind": "path", "points": [[0, 0, 0]]}]}
+        self.assertTrue(any("cable needs at least 2 points" in e for e in orr.validate_model(m)))
+        m["parts"][2]["points"].append([1, 0, 1])
+        self.assertEqual(orr.validate_model(m), [])

@@ -66,6 +66,8 @@ def validate_model(model: dict[str, Any]) -> list[str]:
         if p.get("id") in ids:
             errors.append(f"{model.get('id')}: duplicate part {p['id']}")
         ids.add(p.get("id"))
+        if p.get("kind") == "path" and len(p.get("points") or []) < 2:
+            errors.append(f"{model.get('id')}: path {p.get('id')} needs at least 2 points")
         if p.get("parent") and p["parent"] not in ids:
             errors.append(f"{model.get('id')}: {p['id']} has parent {p['parent']} defined later or missing")
     if len(ids) < 3:
