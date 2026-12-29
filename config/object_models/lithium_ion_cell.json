@@ -1,0 +1,456 @@
+{
+ "id": "lithium_ion_cell",
+ "title": "lithium-ion cell",
+ "unit": 0.35,
+ "note": "Left: a cylindrical cell at 10x, its can lifts off to show the rolled layers. Right: a magnified slice of the layers (copper foil, graphite anode, separator, metal-oxide cathode, aluminium foil) in electrolyte.",
+ "parts": [
+  {
+   "id": "can",
+   "kind": "tube",
+   "radius": 0.09,
+   "depth": 0.65,
+   "wall": 0.006,
+   "pos": [
+    0,
+    0,
+    0.325
+   ],
+   "color": "#3E7CB1",
+   "metal": 0.4,
+   "rough": 0.35,
+   "explode": [
+    0,
+    0,
+    0.95
+   ]
+  },
+  {
+   "id": "positive_cap",
+   "kind": "cylinder",
+   "radius": 0.035,
+   "depth": 0.025,
+   "pos": [
+    0,
+    0,
+    0.66
+   ],
+   "color": "#C3CBD3",
+   "metal": 0.9,
+   "rough": 0.25,
+   "parent": "can"
+  },
+  {
+   "id": "can_bottom",
+   "kind": "cylinder",
+   "radius": 0.09,
+   "depth": 0.01,
+   "pos": [
+    0,
+    0,
+    0.005
+   ],
+   "color": "#9AA3AD",
+   "metal": 0.9,
+   "rough": 0.3
+  },
+  {
+   "id": "jelly_roll",
+   "kind": "tube",
+   "radius": 0.08,
+   "depth": 0.6,
+   "wall": 0.012,
+   "pos": [
+    0,
+    0,
+    0.32
+   ],
+   "color": "#2E4A6B",
+   "rough": 0.6
+  },
+  {
+   "id": "roll_layer_1",
+   "kind": "tube",
+   "radius": 0.064,
+   "depth": 0.6,
+   "wall": 0.01,
+   "pos": [
+    0,
+    0,
+    0.32
+   ],
+   "color": "#F2F2EE",
+   "rough": 0.6,
+   "parent": "jelly_roll"
+  },
+  {
+   "id": "roll_layer_2",
+   "kind": "tube",
+   "radius": 0.05,
+   "depth": 0.6,
+   "wall": 0.01,
+   "pos": [
+    0,
+    0,
+    0.32
+   ],
+   "color": "#3A3F44",
+   "rough": 0.6,
+   "parent": "jelly_roll"
+  },
+  {
+   "id": "roll_layer_3",
+   "kind": "tube",
+   "radius": 0.036,
+   "depth": 0.6,
+   "wall": 0.01,
+   "pos": [
+    0,
+    0,
+    0.32
+   ],
+   "color": "#F2F2EE",
+   "rough": 0.6,
+   "parent": "jelly_roll"
+  },
+  {
+   "id": "roll_layer_4",
+   "kind": "tube",
+   "radius": 0.022,
+   "depth": 0.6,
+   "wall": 0.01,
+   "pos": [
+    0,
+    0,
+    0.32
+   ],
+   "color": "#2E4A6B",
+   "rough": 0.6,
+   "parent": "jelly_roll"
+  },
+  {
+   "id": "mandrel",
+   "kind": "cylinder",
+   "radius": 0.008,
+   "depth": 0.6,
+   "pos": [
+    0,
+    0,
+    0.32
+   ],
+   "color": "#9AA3AD",
+   "metal": 0.8,
+   "rough": 0.3,
+   "parent": "jelly_roll"
+  },
+  {
+   "id": "copper_foil",
+   "kind": "box",
+   "size": [
+    0.012,
+    0.24,
+    0.42
+   ],
+   "pos": [
+    0.426,
+    0,
+    0.31
+   ],
+   "color": "#B87333",
+   "metal": 0.9,
+   "rough": 0.3
+  },
+  {
+   "id": "anode",
+   "kind": "box",
+   "size": [
+    0.11,
+    0.24,
+    0.006
+   ],
+   "pos": [
+    0.487,
+    0,
+    0.10300000000000001
+   ],
+   "color": "#2B2F33",
+   "rough": 0.7,
+   "array": {
+    "count": 15,
+    "step": [
+     0,
+     0,
+     0.0295
+    ]
+   }
+  },
+  {
+   "id": "separator",
+   "kind": "box",
+   "size": [
+    0.016,
+    0.24,
+    0.42
+   ],
+   "pos": [
+    0.5549999999999999,
+    0,
+    0.31
+   ],
+   "color": "#F2F2EE",
+   "alpha": 0.75,
+   "rough": 0.6
+  },
+  {
+   "id": "cathode",
+   "kind": "box",
+   "size": [
+    0.11,
+    0.24,
+    0.42
+   ],
+   "pos": [
+    0.623,
+    0,
+    0.31
+   ],
+   "color": "#3D5A80",
+   "rough": 0.75,
+   "alpha": 0.45
+  },
+  {
+   "id": "aluminium_foil",
+   "kind": "box",
+   "size": [
+    0.012,
+    0.24,
+    0.42
+   ],
+   "pos": [
+    0.6839999999999999,
+    0,
+    0.31
+   ],
+   "color": "#C3CBD3",
+   "metal": 0.9,
+   "rough": 0.3
+  },
+  {
+   "id": "electrolyte",
+   "kind": "box",
+   "size": [
+    0.25,
+    0.25,
+    0.43
+   ],
+   "pos": [
+    0.5549999999999999,
+    0,
+    0.31
+   ],
+   "color": "#9BE7FF",
+   "alpha": 0.04,
+   "rough": 0.1
+  },
+  {
+   "id": "lithium_ions",
+   "kind": "sphere",
+   "radius": 0.009,
+   "pos": [
+    0.62,
+    -0.06,
+    0.14450000000000002
+   ],
+   "color": "#F9C74F",
+   "rough": 0.3,
+   "glow": 1.5,
+   "array": {
+    "count": 7,
+    "step": [
+     0,
+     0,
+     0.059
+    ]
+   }
+  },
+  {
+   "id": "lithium_ions_2",
+   "kind": "sphere",
+   "radius": 0.009,
+   "pos": [
+    0.64,
+    0.06,
+    0.174
+   ],
+   "color": "#F9C74F",
+   "rough": 0.3,
+   "glow": 1.5,
+   "parent": "lithium_ions",
+   "array": {
+    "count": 6,
+    "step": [
+     0,
+     0,
+     0.059
+    ]
+   }
+  },
+  {
+   "id": "circuit_wire",
+   "kind": "path",
+   "points": [
+    [
+     0.6839999999999999,
+     0,
+     0.52
+    ],
+    [
+     0.6839999999999999,
+     0,
+     0.64
+    ],
+    [
+     0.426,
+     0,
+     0.64
+    ],
+    [
+     0.426,
+     0,
+     0.52
+    ]
+   ],
+   "wire": 0.004,
+   "color": "#C8553D",
+   "metal": 0.5,
+   "rough": 0.4
+  },
+  {
+   "id": "phone",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.012,
+    0.13
+   ],
+   "pos": [
+    0.5549999999999999,
+    0,
+    0.64
+   ],
+   "color": "#1F2429",
+   "metal": 0.3,
+   "rough": 0.3
+  },
+  {
+   "id": "phone_screen",
+   "kind": "box",
+   "size": [
+    0.06,
+    0.002,
+    0.115
+   ],
+   "pos": [
+    0.5549999999999999,
+    -0.0065,
+    0.64
+   ],
+   "color": "#4CC9F0",
+   "glow": 1.0,
+   "parent": "phone"
+  }
+ ],
+ "names": {
+  "can": "Metal can",
+  "positive_cap": "Positive terminal",
+  "can_bottom": "Negative terminal",
+  "jelly_roll": "Rolled electrode layers",
+  "mandrel": "Centre pin",
+  "copper_foil": "Copper foil",
+  "anode": "Graphite anode",
+  "separator": "Separator",
+  "cathode": "Metal-oxide cathode",
+  "aluminium_foil": "Aluminium foil",
+  "electrolyte": "Liquid electrolyte",
+  "lithium_ions": "Lithium ions",
+  "lithium_ions_2": "Lithium ions",
+  "circuit_wire": "Outside circuit",
+  "phone": "Phone (the load)",
+  "phone_screen": "Phone",
+  "roll_layer_1": "Rolled electrode layers",
+  "roll_layer_2": "Rolled electrode layers",
+  "roll_layer_3": "Rolled electrode layers",
+  "roll_layer_4": "Rolled electrode layers"
+ },
+ "shell": [
+  "can"
+ ],
+ "inner": [
+  "jelly_roll"
+ ],
+ "motions": {
+  "charge": {
+   "note": "charging: lithium ions leave the cathode, cross the separator and slip between the graphite layers",
+   "steps": [
+    {
+     "id": "lithium_ions",
+     "by": [
+      -0.135,
+      0,
+      0
+     ],
+     "dur": 2.0
+    }
+   ]
+  },
+  "discharge": {
+   "note": "discharging: the ions travel back to the cathode while electrons power the phone",
+   "steps": [
+    {
+     "id": "lithium_ions",
+     "by": [
+      0.135,
+      0,
+      0
+     ],
+     "dur": 2.0
+    }
+   ]
+  }
+ },
+ "waves": {
+  "ion_flow": {
+   "from": [
+    0.63,
+    -0.13,
+    0.31
+   ],
+   "to": [
+    0.48,
+    -0.13,
+    0.31
+   ],
+   "wavelength": 0.04,
+   "amp": 0.008,
+   "width": 0.005,
+   "color": "#F9C74F",
+   "note": "lithium ions crossing the separator through the electrolyte"
+  },
+  "electron_flow": {
+   "from": [
+    0.6839999999999999,
+    -0.01,
+    0.64
+   ],
+   "to": [
+    0.426,
+    -0.01,
+    0.64
+   ],
+   "wavelength": 0.04,
+   "amp": 0.006,
+   "width": 0.004,
+   "color": "#4CC9F0",
+   "note": "electrons travelling round the outside circuit through the phone"
+  }
+ }
+}

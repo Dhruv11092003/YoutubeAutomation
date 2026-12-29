@@ -19,7 +19,7 @@ is spoken, animates it:
 
 Spec (JSON): {width, height, fps, seconds, engine, samples, out_dir, frame_start?, frame_end?,
               palette: {...}, parts: [...], events: [...]}
-Part: {id, kind: box|hollow_box|cylinder|tube|sphere|cone|torus|mesh_plate|helix|slab_text,
+Part: {id, kind: box|hollow_box|cylinder|tube|sphere|cone|torus|mesh_plate|helix|path|arc_wall|slab_text,
        size: [x, y, z] (box) or radius/depth/..., pos: [x, y, z], rot: [deg x, y, z], color, metal, rough,
        alpha, glow, explode: [dx, dy, dz], hidden: bool}
 The camera framing works from bounding boxes and the frame's aspect, so the same spec renders a 16:9 long-form
@@ -82,7 +82,8 @@ def build_part(p):
     elif k == "hollow_box":           # open on one side (+y: the front, unless "open" says otherwise)
         o = new_obj(bpy.ops.mesh.primitive_cube_add, size=1, location=pos)
         o.scale = Vector(p["size"])
-        bpy.ops.object.transform_apply(scale=True)
+        # bake only the size: the part keeps its position as its origin, so explode/gather/spin move it from there
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
         bpy.ops.object.mode_set(mode="EDIT")
         bpy.ops.mesh.select_all(action="DESELECT")
         bpy.ops.object.mode_set(mode="OBJECT")
@@ -101,14 +102,13 @@ def build_part(p):
     elif k == "tube":
         o = new_obj(bpy.ops.mesh.primitive_cylinder_add, radius=p["radius"], depth=p["depth"], location=pos,
                     vertices=64)
-        bpy.ops.object.mode_set(mode="EDIT")
-        bpy.ops.mesh.select_all(action="DESELECT")
-        bpy.ops.object.mode_set(mode="OBJECT")
-        for f in o.data.polygons:
-            f.select = abs(abs(f.normal.z) - 1) < 1e-3
-        bpy.ops.object.mode_set(mode="EDIT")
-        bpy.ops.mesh.delete(type="FACE")
-        bpy.ops.object.mode_set(mode="OBJECT")
+        # remove only the two end caps (selecting cap faces in vertex mode would take every side face with them)
+        import bmesh  # type: ignore
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if abs(abs(f.normal.z) - 1) < 1e-3], context="FACES_ONLY")
+        bm.to_mesh(o.data)
+        bm.free()
         o.modifiers.new("wall", "SOLIDIFY").thickness = p.get("wall", 0.004)
     elif k == "sphere":
         o = new_obj(bpy.ops.mesh.primitive_uv_sphere_add, radius=p["radius"], location=pos, segments=48, ring_count=24)
@@ -137,6 +137,39 @@ def build_part(p):
         for pt, (x, y, z) in zip(sp.points, pts):
             pt.co = (x, y, z, 1)
         curve.bevel_depth = p.get("wire", 0.002)
+        o = bpy.data.objects.new(p["id"], curve)
+        bpy.context.collection.objects.link(o)
+        o.location = pos
+    elif k == "arc_wall":            # a curved wall (dam, tank): pos = the arc's centre at the wall's base;
+        # the arc is centred on +y, outer face at radius, inner face at radius - thickness
+        r, t, h, n = p["radius"], p["thickness"], p["height"], int(p.get("segments", 32))
+        span = math.radians(p.get("span_deg", 90))
+        verts, faces = [], []
+        for i in range(n + 1):
+            a = -span / 2 + span * i / n
+            for rr in (r, r - t):
+                for z in (0.0, h):
+                    verts.append((rr * math.sin(a), rr * math.cos(a), z))
+        for i in range(n):
+            o, q = 4 * i, 4 * (i + 1)          # per step: outer-bottom, outer-top, inner-bottom, inner-top
+            faces += [(o, q, q + 1, o + 1), (o + 2, o + 3, q + 3, q + 2), (o + 1, q + 1, q + 3, o + 3), (o, o + 2, q + 2, q)]
+        faces += [(0, 1, 3, 2), (4 * n, 4 * n + 2, 4 * n + 3, 4 * n + 1)]
+        mesh = bpy.data.meshes.new(p["id"])
+        mesh.from_pydata(verts, [], faces)
+        mesh.update()
+        o = bpy.data.objects.new(p["id"], mesh)
+        bpy.context.collection.objects.link(o)
+        o.location = pos
+    elif k == "path":                # a cable, pipe or wire through points (relative to pos)
+        curve = bpy.data.curves.new(p["id"], "CURVE")
+        curve.dimensions = "3D"
+        sp = curve.splines.new("POLY")
+        sp.points.add(len(p["points"]) - 1)
+        for pt, (x, y, z) in zip(sp.points, p["points"]):
+            pt.co = (x, y, z, 1)
+        curve.bevel_depth = p.get("wire", 0.002)
+        curve.bevel_resolution = 3
+        curve.use_fill_caps = True
         o = bpy.data.objects.new(p["id"], curve)
         bpy.context.collection.objects.link(o)
         o.location = pos
@@ -203,17 +236,18 @@ def build_world(spec, pal):
     bg.inputs["Strength"].default_value = 0.6
     floor = new_obj(bpy.ops.mesh.primitive_plane_add, size=60, location=(0, 0, spec.get("floor_z", 0.0)))
     floor.name = "_floor"
-    floor.data.materials.append(material("_floor_m", pal["floor"], 0.0, 0.35))
-    key = new_obj(bpy.ops.object.light_add, type="AREA", location=(1.6, -2.0, 2.4))
-    key.data.energy, key.data.size = 600, 2.0
-    key.rotation_euler = (math.radians(50), 0, math.radians(38))
-    rim = new_obj(bpy.ops.object.light_add, type="AREA", location=(-2.0, 2.2, 1.6))
-    rim.data.energy, rim.data.size = 350, 1.5
-    rim.data.color = rgb("#7FDBFF")[:3]
-    rim.rotation_euler = (math.radians(-60), 0, math.radians(220))
-    fill = new_obj(bpy.ops.object.light_add, type="AREA", location=(-2.0, -2.5, 0.8))
-    fill.data.energy, fill.data.size = 120, 3.0
-    fill.rotation_euler = (math.radians(70), 0, math.radians(-40))
+    floor.data.materials.append(material("_floor_m", pal["floor"], 0.0, 0.5))
+    # three area lights, placed and powered for the object's size (unit 0.3 m = a microwave; a fridge is 3x)
+    k = max(0.5, float(spec.get("unit", 0.3)) / 0.3)
+    for loc, energy, size, rot, colour in (((1.6, -2.0, 2.4), 600, 2.0, (50, 0, 38), None),
+                                           ((-2.0, 2.2, 1.6), 350, 1.5, (-60, 0, 220), "#7FDBFF"),
+                                           ((-2.0, -2.5, 0.8), 120, 3.0, (70, 0, -40), None),
+                                           ((1.8, 2.6, 3.2), 110, 2.5, (-40, 0, 145), None)):   # a soft light on the back
+        light = new_obj(bpy.ops.object.light_add, type="AREA", location=tuple(c * k for c in loc))
+        light.data.energy, light.data.size = energy * k * k, size * k
+        light.rotation_euler = tuple(math.radians(r) for r in rot)
+        if colour:
+            light.data.color = rgb(colour)[:3]
 
 
 def setup_render(spec):
@@ -282,6 +316,21 @@ class Timeline:
             o.keyframe_insert("location", frame=self.f(e["t"]))
             o.location = b
             o.keyframe_insert("location", frame=self.f(e["t"] + d))
+
+    def shift(self, e):
+        """A mechanism step: a part slides by an offset and/or turns by an angle from wherever it is now,
+        eased in and out (a key going in, a pin lifting, a plug turning a quarter)."""
+        o = self.objs[e["id"]]
+        t0, t1 = self.f(e["t"]), self.f(e["t"] + e.get("dur", 1.0))
+        if e.get("by"):
+            o.keyframe_insert("location", frame=t0)
+            o.location = o.location + Vector(e["by"])
+            o.keyframe_insert("location", frame=t1)
+        if e.get("turn"):
+            ax = "xyz".index(e["turn"][0])
+            o.keyframe_insert("rotation_euler", index=ax, frame=t0)
+            o.rotation_euler[ax] += math.radians(float(e["turn"][1]))
+            o.keyframe_insert("rotation_euler", index=ax, frame=t1)
 
     def move(self, e):
         o = self.objs[e["id"]]
@@ -387,14 +436,20 @@ def update_waves(scene, *_):
 
 
 def frame_camera(cam, target_objs, aspect, angle, height, lens, margin, min_radius=0.0):
+    """Camera position that fits the parts' box in the frame: their width against the horizontal field of view and
+    their height (as seen from this elevation) against the vertical one, so a long low object (a pedal-to-wheel
+    brake) fills the frame as well as a cube does. min_radius stops a tiny part from filling the whole frame."""
     lo, hi = bbox(target_objs)
-    centre, radius = (lo + hi) / 2, max((hi - lo).length / 2, min_radius, 1e-3)
-    fov_h = 2 * math.atan(36 / 2 / lens)             # sensor width 36 mm
-    fov = min(fov_h, 2 * math.atan(math.tan(fov_h / 2) / aspect)) if aspect > 1 else 2 * math.atan(math.tan(fov_h / 2))
-    if aspect < 1:                                   # portrait: the width is the tight side
-        fov = 2 * math.atan(math.tan(fov_h / 2) * 1.0)
-    dist = radius * margin / math.sin(fov / 2)
+    centre = (lo + hi) / 2
+    ext = hi - lo
+    half_xy = max(math.hypot(ext.x, ext.y) / 2, min_radius, 1e-3)
+    half_z = max(ext.z / 2, min_radius * 0.5, 1e-3)
     a, h = math.radians(angle), math.radians(height)
+    fov_h = 2 * math.atan(36 / 2 / lens)             # sensor width 36 mm (sensor_fit HORIZONTAL)
+    fov_v = 2 * math.atan(math.tan(fov_h / 2) / aspect)
+    seen_h = half_z * math.cos(h) + half_xy * math.sin(h)
+    dist = max(half_xy * margin / math.tan(fov_h / 2), seen_h * margin / math.tan(fov_v / 2))
+    dist += half_xy * 0.35                           # the near side is closer than the centre
     pos = centre + Vector((math.sin(a) * math.cos(h), -math.cos(a) * math.cos(h), math.sin(h))) * dist
     return pos, centre
 
@@ -432,11 +487,15 @@ def main():
     setup_render(spec)
     build_world(spec, pal)
     objs = {p["id"]: build_part(p) for p in spec["parts"]}
+    bpy.context.view_layer.update()                  # world matrices include each part's rotation before parenting
     for p in spec["parts"]:                          # e.g. a bowl that turns with the turntable
         if p.get("parent"):
             child, parent = objs[p["id"]], objs[p["parent"]]
+            mw = child.matrix_world.copy()
             child.parent = parent
             child.matrix_parent_inverse = parent.matrix_world.inverted()
+            child.matrix_world = mw
+    bpy.context.view_layer.update()
     sc = bpy.context.scene
     aspect = spec["width"] / spec["height"]
     unit = float(spec.get("unit", 0.3))              # label sizes scale with the object (metres)
@@ -461,7 +520,8 @@ def main():
 
     cams = [e for e in spec["events"] if e["type"] == "camera"] or [{"t": 0, "type": "camera"}]
     for e in sorted(cams, key=lambda e: e["t"]):
-        tgt = [objs[i] for i in e.get("ids") or []] or [o for k, o in objs.items()]
+        framed = {q["id"] for q in spec["parts"] if not q.get("no_frame")}     # e.g. water under a bridge
+        tgt = [objs[i] for i in e.get("ids") or []] or [o for k, o in objs.items() if k in framed]
         pos, centre = frame_camera(cam, tgt, aspect, e.get("angle", 30), e.get("height", 22), cam_data.lens,
                                    e.get("margin", 1.6 if aspect >= 1 else 1.35), unit * 0.5)
         f0, f1 = tl.f(e["t"]), tl.f(e["t"] + e.get("dur", 1.6))
@@ -503,6 +563,8 @@ def main():
             tl.spin(e)
         elif kind == "move":
             tl.move(e)
+        elif kind == "shift":
+            tl.shift(e)
         elif kind == "tint":
             tl.tint(e)
         elif kind == "pulse":

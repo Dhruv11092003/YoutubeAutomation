@@ -1,0 +1,576 @@
+{
+ "id": "traction_elevator",
+ "title": "traction elevator",
+ "unit": 0.45,
+ "note": "A traction elevator at 1:10 with the shaft walls see-through: ropes run from the car over a grooved sheave to the counterweight; the governor rope runs beside the car to the safety brakes at its base.",
+ "parts": [
+  {
+   "id": "shaft",
+   "kind": "hollow_box",
+   "size": [
+    0.34,
+    0.3,
+    1.7
+   ],
+   "pos": [
+    0,
+    0.01,
+    0.85
+   ],
+   "open": "-y",
+   "wall": 0.006,
+   "color": "#B5BAC0",
+   "alpha": 0.22,
+   "rough": 0.6
+  },
+  {
+   "id": "machine_room",
+   "kind": "hollow_box",
+   "size": [
+    0.34,
+    0.3,
+    0.3
+   ],
+   "pos": [
+    0,
+    0.01,
+    1.85
+   ],
+   "open": "-y",
+   "wall": 0.006,
+   "color": "#9AA3AD",
+   "alpha": 0.3,
+   "rough": 0.6
+  },
+  {
+   "id": "guide_rails",
+   "kind": "box",
+   "size": [
+    0.008,
+    0.012,
+    1.68
+   ],
+   "pos": [
+    -0.095,
+    -0.019999999999999997,
+    0.84
+   ],
+   "color": "#6C757D",
+   "metal": 0.8,
+   "rough": 0.3
+  },
+  {
+   "id": "guide_rail_2",
+   "kind": "box",
+   "size": [
+    0.008,
+    0.012,
+    1.68
+   ],
+   "pos": [
+    0.095,
+    -0.019999999999999997,
+    0.84
+   ],
+   "color": "#6C757D",
+   "metal": 0.8,
+   "rough": 0.3,
+   "parent": "guide_rails"
+  },
+  {
+   "id": "cw_rails",
+   "kind": "box",
+   "size": [
+    0.006,
+    0.008,
+    1.68
+   ],
+   "pos": [
+    -0.065,
+    0.11,
+    0.84
+   ],
+   "color": "#6C757D",
+   "metal": 0.8,
+   "rough": 0.3
+  },
+  {
+   "id": "cw_rail_2",
+   "kind": "box",
+   "size": [
+    0.006,
+    0.008,
+    1.68
+   ],
+   "pos": [
+    0.065,
+    0.11,
+    0.84
+   ],
+   "color": "#6C757D",
+   "metal": 0.8,
+   "rough": 0.3,
+   "parent": "cw_rails"
+  },
+  {
+   "id": "car",
+   "kind": "box",
+   "size": [
+    0.17,
+    0.15,
+    0.24
+   ],
+   "pos": [
+    0,
+    -0.03,
+    0.14
+   ],
+   "color": "#D9DEE3",
+   "metal": 0.5,
+   "rough": 0.35
+  },
+  {
+   "id": "car_door",
+   "kind": "box",
+   "size": [
+    0.1,
+    0.004,
+    0.2
+   ],
+   "pos": [
+    0,
+    -0.10699999999999998,
+    0.135
+   ],
+   "color": "#AEB6BF",
+   "metal": 0.7,
+   "rough": 0.3,
+   "parent": "car"
+  },
+  {
+   "id": "safety_brakes",
+   "kind": "box",
+   "size": [
+    0.012,
+    0.02,
+    0.025
+   ],
+   "pos": [
+    -0.095,
+    -0.019999999999999997,
+    0.035
+   ],
+   "color": "#E0A050",
+   "metal": 0.6,
+   "rough": 0.4,
+   "parent": "car"
+  },
+  {
+   "id": "safety_brake_2",
+   "kind": "box",
+   "size": [
+    0.012,
+    0.02,
+    0.025
+   ],
+   "pos": [
+    0.095,
+    -0.019999999999999997,
+    0.035
+   ],
+   "color": "#E0A050",
+   "metal": 0.6,
+   "rough": 0.4,
+   "parent": "safety_brakes"
+  },
+  {
+   "id": "counterweight",
+   "kind": "box",
+   "size": [
+    0.11,
+    0.035,
+    0.25
+   ],
+   "pos": [
+    0,
+    0.11,
+    1.375
+   ],
+   "color": "#5D646B",
+   "metal": 0.5,
+   "rough": 0.5
+  },
+  {
+   "id": "sheave",
+   "kind": "cylinder",
+   "radius": 0.055,
+   "depth": 0.04,
+   "vertices": 48,
+   "pos": [
+    0,
+    0.035,
+    1.78
+   ],
+   "rot": [
+    90,
+    0,
+    90
+   ],
+   "color": "#8D99A6",
+   "metal": 0.85,
+   "rough": 0.3,
+   "spin_axis": "y",
+   "spin_deg_per_s": 60
+  },
+  {
+   "id": "sheave_spoke",
+   "kind": "box",
+   "size": [
+    0.046,
+    0.008,
+    0.09
+   ],
+   "pos": [
+    0.0,
+    0.035,
+    1.78
+   ],
+   "color": "#C3CBD3",
+   "metal": 0.8,
+   "rough": 0.3,
+   "parent": "sheave"
+  },
+  {
+   "id": "motor",
+   "kind": "cylinder",
+   "radius": 0.04,
+   "depth": 0.09,
+   "pos": [
+    0.075,
+    0.035,
+    1.78
+   ],
+   "rot": [
+    90,
+    0,
+    90
+   ],
+   "color": "#2E6FB0",
+   "metal": 0.5,
+   "rough": 0.4
+  },
+  {
+   "id": "machine_bed",
+   "kind": "box",
+   "size": [
+    0.26,
+    0.16,
+    0.012
+   ],
+   "pos": [
+    0.03,
+    0.035,
+    1.705
+   ],
+   "color": "#3E4652",
+   "metal": 0.5,
+   "rough": 0.5
+  },
+  {
+   "id": "governor",
+   "kind": "cylinder",
+   "radius": 0.025,
+   "depth": 0.012,
+   "vertices": 32,
+   "pos": [
+    -0.13,
+    -0.06,
+    1.76
+   ],
+   "rot": [
+    90,
+    0,
+    90
+   ],
+   "color": "#C8553D",
+   "metal": 0.6,
+   "rough": 0.4
+  },
+  {
+   "id": "governor_rope",
+   "kind": "box",
+   "size": [
+    0.002,
+    0.002,
+    1.7
+   ],
+   "pos": [
+    -0.13,
+    -0.08399999999999999,
+    0.9
+   ],
+   "color": "#4A525A",
+   "metal": 0.6,
+   "rough": 0.4
+  },
+  {
+   "id": "tension_weight",
+   "kind": "box",
+   "size": [
+    0.03,
+    0.03,
+    0.04
+   ],
+   "pos": [
+    -0.13,
+    -0.06,
+    0.03
+   ],
+   "color": "#4A525A",
+   "metal": 0.5,
+   "rough": 0.5
+  },
+  {
+   "id": "buffers",
+   "kind": "helix",
+   "radius": 0.018,
+   "depth": 0.05,
+   "turns": 5,
+   "wire": 0.003,
+   "pos": [
+    -0.04,
+    -0.019999999999999997,
+    0.0
+   ],
+   "color": "#8D99A6"
+  },
+  {
+   "id": "buffer_2",
+   "kind": "helix",
+   "radius": 0.018,
+   "depth": 0.05,
+   "turns": 5,
+   "wire": 0.003,
+   "pos": [
+    0.04,
+    -0.019999999999999997,
+    0.0
+   ],
+   "color": "#8D99A6",
+   "parent": "buffers"
+  },
+  {
+   "id": "ropes",
+   "kind": "box",
+   "size": [
+    0.003,
+    0.003,
+    1.54
+   ],
+   "pos": [
+    -0.012,
+    -0.019999999999999997,
+    1.01
+   ],
+   "color": "#2B3138",
+   "metal": 0.7,
+   "rough": 0.4
+  },
+  {
+   "id": "rope_cw_0",
+   "kind": "box",
+   "size": [
+    0.003,
+    0.003,
+    0.51
+   ],
+   "pos": [
+    -0.012,
+    0.09,
+    1.525
+   ],
+   "color": "#2B3138",
+   "metal": 0.7,
+   "rough": 0.4,
+   "parent": "ropes"
+  },
+  {
+   "id": "rope_car_1",
+   "kind": "box",
+   "size": [
+    0.003,
+    0.003,
+    1.54
+   ],
+   "pos": [
+    0.0,
+    -0.019999999999999997,
+    1.01
+   ],
+   "color": "#2B3138",
+   "metal": 0.7,
+   "rough": 0.4,
+   "parent": "ropes"
+  },
+  {
+   "id": "rope_cw_1",
+   "kind": "box",
+   "size": [
+    0.003,
+    0.003,
+    0.51
+   ],
+   "pos": [
+    0.0,
+    0.09,
+    1.525
+   ],
+   "color": "#2B3138",
+   "metal": 0.7,
+   "rough": 0.4,
+   "parent": "ropes"
+  },
+  {
+   "id": "rope_car_2",
+   "kind": "box",
+   "size": [
+    0.003,
+    0.003,
+    1.54
+   ],
+   "pos": [
+    0.012,
+    -0.019999999999999997,
+    1.01
+   ],
+   "color": "#2B3138",
+   "metal": 0.7,
+   "rough": 0.4,
+   "parent": "ropes"
+  },
+  {
+   "id": "rope_cw_2",
+   "kind": "box",
+   "size": [
+    0.003,
+    0.003,
+    0.51
+   ],
+   "pos": [
+    0.012,
+    0.09,
+    1.525
+   ],
+   "color": "#2B3138",
+   "metal": 0.7,
+   "rough": 0.4,
+   "parent": "ropes"
+  }
+ ],
+ "names": {
+  "shaft": "Shaft",
+  "machine_room": "Machine room",
+  "guide_rails": "Guide rails",
+  "guide_rail_2": "Guide rail",
+  "cw_rails": "Counterweight rails",
+  "cw_rail_2": "Counterweight rail",
+  "car": "Car",
+  "car_door": "Car door",
+  "safety_brakes": "Safety brakes",
+  "safety_brake_2": "Safety brake",
+  "counterweight": "Counterweight",
+  "sheave": "Traction sheave",
+  "sheave_spoke": "Traction sheave",
+  "motor": "Motor",
+  "machine_bed": "Machine bed",
+  "governor": "Overspeed governor",
+  "governor_rope": "Governor rope",
+  "tension_weight": "Governor tension weight",
+  "buffers": "Buffers",
+  "buffer_2": "Buffer",
+  "ropes": "Steel ropes"
+ },
+ "motions": {
+  "car_up": {
+   "note": "the sheave turns, the car rises and the counterweight drops by the same distance",
+   "steps": [
+    {
+     "id": "car",
+     "by": [
+      0,
+      0,
+      0.2
+     ],
+     "dur": 2.2
+    },
+    {
+     "id": "counterweight",
+     "by": [
+      0,
+      0,
+      -0.2
+     ],
+     "dur": 2.2
+    },
+    {
+     "id": "sheave",
+     "turn": [
+      "y",
+      -208.3
+     ],
+     "dur": 2.2
+    }
+   ]
+  },
+  "safeties_engage": {
+   "note": "the safety brakes are pulled up and wedge against the guide rails",
+   "steps": [
+    {
+     "id": "safety_brakes",
+     "by": [
+      0,
+      0,
+      0.012
+     ],
+     "dur": 0.4
+    }
+   ]
+  }
+ },
+ "waves": {
+  "rope_pull": {
+   "from": [
+    0.02,
+    -0.023999999999999997,
+    0.3
+   ],
+   "to": [
+    0.02,
+    -0.023999999999999997,
+    1.77
+   ],
+   "wavelength": 0.08,
+   "amp": 0.006,
+   "width": 0.004,
+   "color": "#4CC9F0",
+   "note": "the ropes pulling the car up"
+  },
+  "counterweight_pull": {
+   "from": [
+    0.02,
+    0.094,
+    1.77
+   ],
+   "to": [
+    0.02,
+    0.094,
+    1.52
+   ],
+   "wavelength": 0.06,
+   "amp": 0.006,
+   "width": 0.004,
+   "color": "#F9C74F",
+   "note": "the counterweight's weight pulling down on the other side"
+  }
+ }
+}

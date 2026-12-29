@@ -16,8 +16,8 @@ SHORT_ROLES = ["hook", "stakes", "curiosity", "twist", "payoff", "loop", "cta"]
 STUDY_BEATS = ["problem", "naive", "breaks", "intuition", "solution", "tradeoffs", "takeaway"]
 # Real-object lessons (renderer object3d): question -> misconception -> parts tour -> how it works -> numbers -> payoff
 OBJECT_BEATS = ["question", "misconception", "parts", "how", "numbers", "payoff"]
-OBJECT_ACTIONS = ["show", "hide", "explode", "gather", "ghost", "solid", "spin", "tint", "pulse", "wave", "label",
-                  "callout"]
+OBJECT_ACTIONS = ["show", "hide", "explode", "gather", "ghost", "solid", "spin", "tint", "pulse", "wave", "move",
+                  "label", "callout"]
 _OBJECT_ACTION = {"type": "object", "required": ["do", "at"],
                   "properties": {"do": {"enum": OBJECT_ACTIONS}, "at": {"type": "string", "minLength": 1},
                                  "ids": {"type": "array", "items": {"type": "string"}}, "id": {"type": "string"},

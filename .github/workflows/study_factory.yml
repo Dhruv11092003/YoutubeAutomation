@@ -73,6 +73,14 @@ jobs:
         if: ${{ env.CLAUDE_CODE_OAUTH_TOKEN != '' }}
         continue-on-error: true
         run: npm install -g @anthropic-ai/claude-code@latest --silent && claude --version
+      - name: Blender (fetched once here, so the render jobs restore it from the cache)
+        id: blender
+        uses: actions/cache@v4
+        with:
+          path: /tmp/blender
+          key: blender-4.2.3-linux-x64
+      - if: steps.blender.outputs.cache-hit != 'true'
+        run: python -c "from kaggle_pipeline.blender_renderer import ensure_blender; print(ensure_blender())"
       - id: week
         env:
           WEEK: ${{ inputs.week }}
@@ -139,8 +147,10 @@ jobs:
           SPEC: ${{ matrix.job.spec }}
           SHARD: ${{ matrix.job.shard }}
           OF: ${{ matrix.job.of }}
+          WEEK: ${{ needs.prepare.outputs.week }}
         run: |
-          python -m kaggle_pipeline.object_renderer shard --spec "work/$SPEC" --shard "$SHARD" --of "$OF" \
+          # the artifact keeps the week folder: work/<week>/<item>/object_spec.json
+          python -m kaggle_pipeline.object_renderer shard --spec "work/$WEEK/$SPEC" --shard "$SHARD" --of "$OF" \
             --out "chunks/$ITEM/object_chunks/chunk_${SHARD}_of_${OF}.mp4"
       - uses: actions/upload-artifact@v4
         with:
@@ -153,6 +163,13 @@ jobs:
     if: ${{ always() && needs.prepare.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    env:                     # the runner starts its script router even when every script is already written
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -1380,3 +1380,113 @@ class ObjectsCurriculumTests(unittest.TestCase):
             self.assertEqual(se.validate_script(script), [], kind)
             score, notes = se.score_retention(script, ch)
             self.assertGreaterEqual(score, 8.0, (kind, notes))
+
+
+class SpeakableTests(unittest.TestCase):
+    def test_units_and_ranges_are_spoken_as_words(self):
+        from kaggle_pipeline.tts_engine import speakable
+        self.assertEqual(speakable("It runs at 2.45 GHz, about 12.2 cm."), "It runs at 2.45 gigahertz, about 12.2 centimetres.")
+        self.assertEqual(speakable("700-1200 W"), "700 to 1200 watts")
+        self.assertEqual(speakable("freezer at -18 °C"), "freezer at minus 18 degrees Celsius")
+        self.assertEqual(speakable("a well-known 5-minute video"), "a well-known 5-minute video")
+        self.assertEqual(speakable("2.45 GHz", "hi"), "2.45 GHz")
+
+
+class BlenderDownloadTests(unittest.TestCase):
+    def test_download_retries_a_refusal(self):
+        import tempfile
+        from unittest import mock
+        import requests
+        from kaggle_pipeline import blender_renderer as br
+
+        class Resp:
+            def __init__(self, code):
+                self.code = code
+            def __enter__(self):
+                return self
+            def __exit__(self, *a):
+                return False
+            def raise_for_status(self):
+                if self.code != 200:
+                    raise requests.HTTPError(f"{self.code} Forbidden")
+            def iter_content(self, n):
+                return [b"tar"]
+        codes = iter([403, 429, 200])
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(br.requests, "get", lambda *a, **k: Resp(next(codes))), \
+                mock.patch.object(br.time, "sleep") as sleep:
+            out = Path(d) / "b.tar.xz"
+            br.download("https://example.invalid/b.tar.xz", out)
+            self.assertEqual(out.read_bytes(), b"tar")
+            self.assertEqual(sleep.call_count, 2)
+
+
+class ObjectMotionTests(unittest.TestCase):
+    MODEL = {"id": "m", "unit": 0.1, "parts": [
+        {"id": "body", "kind": "box", "size": [1, 1, 1]}, {"id": "key", "kind": "box", "size": [1, 0.1, 0.1]},
+        {"id": "plug", "kind": "cylinder", "radius": 0.2, "depth": 1}],
+        "motions": {"insert_key": {"note": "the key slides in", "steps": [{"id": "key", "by": [0.5, 0, 0]}]},
+                    "turn_plug": {"steps": [{"id": "plug", "turn": ["x", 90], "dur": 0.8},
+                                            {"id": "key", "turn": ["x", 90], "dur": 0.8}]}}}
+
+    def test_motion_validation_and_catalogue(self):
+        from kaggle_pipeline import object_renderer as orr
+        self.assertEqual(orr.validate_model(self.MODEL), [])
+        bad = {**self.MODEL, "motions": {"x": {"steps": [{"id": "nope", "by": [1, 0, 0]}, {"id": "key"}]}}}
+        errs = orr.validate_model(bad)
+        self.assertTrue(any("unknown part nope" in e for e in errs) and any("needs by or turn" in e for e in errs))
+        self.assertIn("insert_key (the key slides in)", orr.catalogue(self.MODEL))
+
+    def test_move_action_becomes_shift_events(self):
+        from kaggle_pipeline import object_renderer as orr
+        from kaggle_pipeline.script_engine import check_object_references
+        script = {"segments": [{"beat": "how", "narration": "Slide the key in, then turn it.",
+                                "visual": {"type": "object3d", "camera": {"focus": ["plug"]},
+                                           "actions": [{"do": "move", "at": "Slide the key", "id": "insert_key"},
+                                                       {"do": "move", "at": "turn it", "id": "turn_plug"}]}}]}
+        self.assertEqual(check_object_references(script, self.MODEL), [])
+        timing = {"duration": 4.0, "segments": [{"start": 0.0, "end": 4.0}],
+                  "words": [{"word": w, "start": i * 0.5, "end": i * 0.5 + 0.4, "segment": 0}
+                            for i, w in enumerate("Slide the key in, then turn it.".split())]}
+        ch = {"video": {"fps": 24}, "object3d": {}}
+        spec = orr.build_spec(script, timing, self.MODEL, ch, "short", {"width": 1080, "height": 1920, "fps": 24},
+                              log=lambda *a: None)
+        shifts = [e for e in spec["events"] if e["type"] == "shift"]
+        self.assertEqual([e["id"] for e in shifts], ["key", "plug", "key"])
+        self.assertEqual(shifts[1]["turn"], ["x", 90])
+        bad = {"segments": [{**script["segments"][0], "visual": {**script["segments"][0]["visual"],
+                             "actions": [{"do": "move", "at": "turn it", "id": "open_door"}]}}]}
+        self.assertTrue(any("mechanism 'open_door'" in e for e in check_object_references(bad, self.MODEL)))
+
+
+class ObjectModelFileTests(unittest.TestCase):
+    def test_every_model_file_is_valid_and_its_mechanisms_name_real_parts(self):
+        import json
+        from kaggle_pipeline import object_renderer as orr
+        files = sorted((Path(__file__).resolve().parents[1] / "config" / "object_models").glob("*.json"))
+        self.assertGreaterEqual(len(files), 4)
+        for f in files:
+            m = json.loads(f.read_text())
+            self.assertEqual(m["id"], f.stem)
+            self.assertEqual(orr.validate_model(m), [], f.name)
+            spun = [p for p in m["parts"] if p.get("spin_axis")]
+            self.assertTrue(all(p["spin_axis"] in ("x", "y", "z") for p in spun), f.name)
+
+
+class ObjectPathPartTests(unittest.TestCase):
+    def test_a_path_needs_two_points(self):
+        from kaggle_pipeline import object_renderer as orr
+        m = {"id": "m", "parts": [{"id": "a", "kind": "box", "size": [1, 1, 1]}, {"id": "b", "kind": "box", "size": [1, 1, 1]},
+                                  {"id": "cable", "kind": "path", "points": [[0, 0, 0]]}]}
+        self.assertTrue(any("cable needs at least 2 points" in e for e in orr.validate_model(m)))
+        m["parts"][2]["points"].append([1, 0, 1])
+        self.assertEqual(orr.validate_model(m), [])
+
+
+class ObjectArcWallTests(unittest.TestCase):
+    def test_arc_wall_needs_sensible_sizes(self):
+        from kaggle_pipeline import object_renderer as orr
+        base = [{"id": "a", "kind": "box", "size": [1, 1, 1]}, {"id": "b", "kind": "box", "size": [1, 1, 1]}]
+        bad = {"id": "m", "parts": base + [{"id": "wall", "kind": "arc_wall", "radius": 0.1, "thickness": 0.2, "height": 1}]}
+        self.assertTrue(any("arc_wall wall" in e for e in orr.validate_model(bad)))
+        good = {"id": "m", "parts": base + [{"id": "wall", "kind": "arc_wall", "radius": 0.3, "thickness": 0.05, "height": 0.2}]}
+        self.assertEqual(orr.validate_model(good), [])
