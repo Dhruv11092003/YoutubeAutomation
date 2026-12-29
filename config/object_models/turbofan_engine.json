@@ -1,0 +1,1056 @@
+{
+ "id": "turbofan_engine",
+ "title": "turbofan engine",
+ "unit": 0.5,
+ "note": "A high-bypass turbofan at about half size, air flowing left to right. The fan, booster and low-pressure turbine share the thin inner shaft; the high-pressure compressor and turbine share the outer one.",
+ "parts": [
+  {
+   "id": "pylon",
+   "kind": "box",
+   "size": [
+    0.6,
+    0.06,
+    0.2
+   ],
+   "pos": [
+    -0.2,
+    0,
+    1.1600000000000001
+   ],
+   "color": "#C3CBD3",
+   "metal": 0.5,
+   "rough": 0.4
+  },
+  {
+   "id": "nacelle",
+   "kind": "tube",
+   "radius": 0.47,
+   "depth": 1.0,
+   "pos": [
+    -0.45,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "wall": 0.02,
+   "color": "#E3E7EB",
+   "metal": 0.3,
+   "rough": 0.35,
+   "explode": [
+    0,
+    0,
+    1.7
+   ]
+  },
+  {
+   "id": "core_cowl",
+   "kind": "tube",
+   "radius": 0.2,
+   "depth": 1.05,
+   "pos": [
+    0.2,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "wall": 0.01,
+   "color": "#AEB6BF",
+   "metal": 0.6,
+   "rough": 0.35,
+   "explode": [
+    0,
+    0,
+    1.2
+   ]
+  },
+  {
+   "id": "lp_shaft",
+   "kind": "box",
+   "size": [
+    1.12,
+    0.026,
+    0.026
+   ],
+   "pos": [
+    -0.2,
+    0,
+    0.6
+   ],
+   "color": "#7A8794",
+   "metal": 0.8,
+   "rough": 0.3,
+   "spin_axis": "x",
+   "spin_deg_per_s": 150
+  },
+  {
+   "id": "fan_hub",
+   "kind": "sphere",
+   "radius": 0.09,
+   "pos": [
+    -0.78,
+    0,
+    0.6
+   ],
+   "color": "#3E4652",
+   "metal": 0.7,
+   "rough": 0.35,
+   "parent": "lp_shaft",
+   "spin_axis": "x",
+   "spin_deg_per_s": 150
+  },
+  {
+   "id": "spinner",
+   "kind": "cone",
+   "radius": 0.09,
+   "depth": 0.17,
+   "pos": [
+    -0.9,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    -90,
+    0
+   ],
+   "color": "#2B3138",
+   "metal": 0.6,
+   "rough": 0.3,
+   "parent": "fan_hub"
+  },
+  {
+   "id": "fan_blade_1",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.008,
+    0.36
+   ],
+   "pos": [
+    -0.78,
+    0.0,
+    0.87
+   ],
+   "rot": [
+    0.0,
+    -0.0,
+    35.0
+   ],
+   "color": "#5C6B78",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "fan_hub"
+  },
+  {
+   "id": "fan_blade_2",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.008,
+    0.36
+   ],
+   "pos": [
+    -0.78,
+    0.0923,
+    0.8537
+   ],
+   "rot": [
+    -16.6,
+    11.31,
+    33.34
+   ],
+   "color": "#5C6B78",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "fan_hub"
+  },
+  {
+   "id": "fan_blade_3",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.008,
+    0.36
+   ],
+   "pos": [
+    -0.78,
+    0.1736,
+    0.8068
+   ],
+   "rot": [
+    -34.5,
+    21.63,
+    28.21
+   ],
+   "color": "#5C6B78",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "fan_hub"
+  },
+  {
+   "id": "fan_blade_4",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.008,
+    0.36
+   ],
+   "pos": [
+    -0.78,
+    0.2338,
+    0.735
+   ],
+   "rot": [
+    -54.82,
+    29.78,
+    19.3
+   ],
+   "color": "#5C6B78",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "fan_hub"
+  },
+  {
+   "id": "fan_blade_5",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.008,
+    0.36
+   ],
+   "pos": [
+    -0.78,
+    0.2659,
+    0.6469
+   ],
+   "rot": [
+    -77.85,
+    34.39,
+    6.93
+   ],
+   "color": "#5C6B78",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "fan_hub"
+  },
+  {
+   "id": "fan_blade_6",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.008,
+    0.36
+   ],
+   "pos": [
+    -0.78,
+    0.2659,
+    0.5531
+   ],
+   "rot": [
+    -102.15,
+    34.39,
+    -6.93
+   ],
+   "color": "#5C6B78",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "fan_hub"
+  },
+  {
+   "id": "fan_blade_7",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.008,
+    0.36
+   ],
+   "pos": [
+    -0.78,
+    0.2338,
+    0.465
+   ],
+   "rot": [
+    -125.18,
+    29.78,
+    -19.3
+   ],
+   "color": "#5C6B78",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "fan_hub"
+  },
+  {
+   "id": "fan_blade_8",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.008,
+    0.36
+   ],
+   "pos": [
+    -0.78,
+    0.1736,
+    0.3932
+   ],
+   "rot": [
+    -145.5,
+    21.63,
+    -28.21
+   ],
+   "color": "#5C6B78",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "fan_hub"
+  },
+  {
+   "id": "fan_blade_9",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.008,
+    0.36
+   ],
+   "pos": [
+    -0.78,
+    0.0923,
+    0.3463
+   ],
+   "rot": [
+    -163.4,
+    11.31,
+    -33.34
+   ],
+   "color": "#5C6B78",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "fan_hub"
+  },
+  {
+   "id": "fan_blade_10",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.008,
+    0.36
+   ],
+   "pos": [
+    -0.78,
+    0.0,
+    0.33
+   ],
+   "rot": [
+    -180.0,
+    0.0,
+    -35.0
+   ],
+   "color": "#5C6B78",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "fan_hub"
+  },
+  {
+   "id": "fan_blade_11",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.008,
+    0.36
+   ],
+   "pos": [
+    -0.78,
+    -0.0923,
+    0.3463
+   ],
+   "rot": [
+    163.4,
+    -11.31,
+    -33.34
+   ],
+   "color": "#5C6B78",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "fan_hub"
+  },
+  {
+   "id": "fan_blade_12",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.008,
+    0.36
+   ],
+   "pos": [
+    -0.78,
+    -0.1736,
+    0.3932
+   ],
+   "rot": [
+    145.5,
+    -21.63,
+    -28.21
+   ],
+   "color": "#5C6B78",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "fan_hub"
+  },
+  {
+   "id": "fan_blade_13",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.008,
+    0.36
+   ],
+   "pos": [
+    -0.78,
+    -0.2338,
+    0.465
+   ],
+   "rot": [
+    125.18,
+    -29.78,
+    -19.3
+   ],
+   "color": "#5C6B78",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "fan_hub"
+  },
+  {
+   "id": "fan_blade_14",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.008,
+    0.36
+   ],
+   "pos": [
+    -0.78,
+    -0.2659,
+    0.5531
+   ],
+   "rot": [
+    102.15,
+    -34.39,
+    -6.93
+   ],
+   "color": "#5C6B78",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "fan_hub"
+  },
+  {
+   "id": "fan_blade_15",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.008,
+    0.36
+   ],
+   "pos": [
+    -0.78,
+    -0.2659,
+    0.6469
+   ],
+   "rot": [
+    77.85,
+    -34.39,
+    6.93
+   ],
+   "color": "#5C6B78",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "fan_hub"
+  },
+  {
+   "id": "fan_blade_16",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.008,
+    0.36
+   ],
+   "pos": [
+    -0.78,
+    -0.2338,
+    0.735
+   ],
+   "rot": [
+    54.82,
+    -29.78,
+    19.3
+   ],
+   "color": "#5C6B78",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "fan_hub"
+  },
+  {
+   "id": "fan_blade_17",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.008,
+    0.36
+   ],
+   "pos": [
+    -0.78,
+    -0.1736,
+    0.8068
+   ],
+   "rot": [
+    34.5,
+    -21.63,
+    28.21
+   ],
+   "color": "#5C6B78",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "fan_hub"
+  },
+  {
+   "id": "fan_blade_18",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.008,
+    0.36
+   ],
+   "pos": [
+    -0.78,
+    -0.0923,
+    0.8537
+   ],
+   "rot": [
+    16.6,
+    -11.31,
+    33.34
+   ],
+   "color": "#5C6B78",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "fan_hub"
+  },
+  {
+   "id": "hp_shaft",
+   "kind": "box",
+   "size": [
+    0.5,
+    0.06,
+    0.06
+   ],
+   "pos": [
+    -0.12,
+    0,
+    0.6
+   ],
+   "color": "#9AA6B2",
+   "metal": 0.8,
+   "rough": 0.3,
+   "spin_axis": "x",
+   "spin_deg_per_s": 300
+  },
+  {
+   "id": "booster_1",
+   "kind": "cylinder",
+   "radius": 0.18,
+   "depth": 0.025,
+   "vertices": 14,
+   "pos": [
+    -0.64,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#8FA3B5",
+   "metal": 0.8,
+   "rough": 0.35,
+   "parent": "lp_shaft"
+  },
+  {
+   "id": "booster_2",
+   "kind": "cylinder",
+   "radius": 0.175,
+   "depth": 0.025,
+   "vertices": 14,
+   "pos": [
+    -0.59,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#8FA3B5",
+   "metal": 0.8,
+   "rough": 0.35,
+   "parent": "lp_shaft"
+  },
+  {
+   "id": "booster_3",
+   "kind": "cylinder",
+   "radius": 0.17,
+   "depth": 0.025,
+   "vertices": 14,
+   "pos": [
+    -0.54,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#8FA3B5",
+   "metal": 0.8,
+   "rough": 0.35,
+   "parent": "lp_shaft"
+  },
+  {
+   "id": "compressor_1",
+   "kind": "cylinder",
+   "radius": 0.16,
+   "depth": 0.022,
+   "vertices": 16,
+   "pos": [
+    -0.44,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#A9BCCB",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "hp_shaft"
+  },
+  {
+   "id": "compressor_2",
+   "kind": "cylinder",
+   "radius": 0.148,
+   "depth": 0.022,
+   "vertices": 16,
+   "pos": [
+    -0.385,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#A9BCCB",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "hp_shaft"
+  },
+  {
+   "id": "compressor_3",
+   "kind": "cylinder",
+   "radius": 0.136,
+   "depth": 0.022,
+   "vertices": 16,
+   "pos": [
+    -0.33,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#A9BCCB",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "hp_shaft"
+  },
+  {
+   "id": "compressor_4",
+   "kind": "cylinder",
+   "radius": 0.124,
+   "depth": 0.022,
+   "vertices": 16,
+   "pos": [
+    -0.275,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#A9BCCB",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "hp_shaft"
+  },
+  {
+   "id": "compressor_5",
+   "kind": "cylinder",
+   "radius": 0.112,
+   "depth": 0.022,
+   "vertices": 16,
+   "pos": [
+    -0.22,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#A9BCCB",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "hp_shaft"
+  },
+  {
+   "id": "compressor_6",
+   "kind": "cylinder",
+   "radius": 0.1,
+   "depth": 0.022,
+   "vertices": 16,
+   "pos": [
+    -0.165,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#A9BCCB",
+   "metal": 0.85,
+   "rough": 0.3,
+   "parent": "hp_shaft"
+  },
+  {
+   "id": "combustor",
+   "kind": "torus",
+   "radius": 0.135,
+   "minor": 0.04,
+   "pos": [
+    -0.04,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#C8553D",
+   "metal": 0.4,
+   "rough": 0.5
+  },
+  {
+   "id": "fuel_nozzles",
+   "kind": "cylinder",
+   "radius": 0.008,
+   "depth": 0.05,
+   "pos": [
+    -0.1,
+    0,
+    0.735
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#2B3138",
+   "metal": 0.6,
+   "rough": 0.4
+  },
+  {
+   "id": "hp_turbine_1",
+   "kind": "cylinder",
+   "radius": 0.13,
+   "depth": 0.025,
+   "vertices": 18,
+   "pos": [
+    0.06,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#B07D52",
+   "metal": 0.7,
+   "rough": 0.4,
+   "parent": "hp_shaft"
+  },
+  {
+   "id": "hp_turbine_2",
+   "kind": "cylinder",
+   "radius": 0.13,
+   "depth": 0.025,
+   "vertices": 18,
+   "pos": [
+    0.105,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#B07D52",
+   "metal": 0.7,
+   "rough": 0.4,
+   "parent": "hp_shaft"
+  },
+  {
+   "id": "lp_turbine_1",
+   "kind": "cylinder",
+   "radius": 0.15,
+   "depth": 0.025,
+   "vertices": 20,
+   "pos": [
+    0.2,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#A0704A",
+   "metal": 0.7,
+   "rough": 0.4,
+   "parent": "lp_shaft"
+  },
+  {
+   "id": "lp_turbine_2",
+   "kind": "cylinder",
+   "radius": 0.16,
+   "depth": 0.025,
+   "vertices": 20,
+   "pos": [
+    0.25,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#A0704A",
+   "metal": 0.7,
+   "rough": 0.4,
+   "parent": "lp_shaft"
+  },
+  {
+   "id": "lp_turbine_3",
+   "kind": "cylinder",
+   "radius": 0.17,
+   "depth": 0.025,
+   "vertices": 20,
+   "pos": [
+    0.3,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#A0704A",
+   "metal": 0.7,
+   "rough": 0.4,
+   "parent": "lp_shaft"
+  },
+  {
+   "id": "core_nozzle",
+   "kind": "cone",
+   "radius": 0.2,
+   "radius2": 0.14,
+   "depth": 0.22,
+   "pos": [
+    0.83,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#8D99A6",
+   "metal": 0.7,
+   "rough": 0.4
+  },
+  {
+   "id": "tail_cone",
+   "kind": "cone",
+   "radius": 0.09,
+   "depth": 0.32,
+   "pos": [
+    0.88,
+    0,
+    0.6
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#4A525A",
+   "metal": 0.6,
+   "rough": 0.4
+  }
+ ],
+ "names": {
+  "pylon": "Pylon (to the wing)",
+  "nacelle": "Nacelle (engine casing)",
+  "core_cowl": "Core casing",
+  "lp_shaft": "Low-pressure shaft",
+  "fan_hub": "Fan",
+  "spinner": "Spinner",
+  "hp_shaft": "High-pressure shaft",
+  "combustor": "Combustion chamber",
+  "fuel_nozzles": "Fuel nozzle",
+  "core_nozzle": "Exhaust nozzle",
+  "tail_cone": "Tail cone",
+  "fan_blade_1": "Fan blade",
+  "fan_blade_2": "Fan blade",
+  "fan_blade_3": "Fan blade",
+  "fan_blade_4": "Fan blade",
+  "fan_blade_5": "Fan blade",
+  "fan_blade_6": "Fan blade",
+  "fan_blade_7": "Fan blade",
+  "fan_blade_8": "Fan blade",
+  "fan_blade_9": "Fan blade",
+  "fan_blade_10": "Fan blade",
+  "fan_blade_11": "Fan blade",
+  "fan_blade_12": "Fan blade",
+  "fan_blade_13": "Fan blade",
+  "fan_blade_14": "Fan blade",
+  "fan_blade_15": "Fan blade",
+  "fan_blade_16": "Fan blade",
+  "fan_blade_17": "Fan blade",
+  "fan_blade_18": "Fan blade",
+  "booster_1": "Booster (low-pressure compressor)",
+  "booster_2": "Booster (low-pressure compressor)",
+  "booster_3": "Booster (low-pressure compressor)",
+  "compressor_1": "High-pressure compressor",
+  "compressor_2": "High-pressure compressor",
+  "compressor_3": "High-pressure compressor",
+  "compressor_4": "High-pressure compressor",
+  "compressor_5": "High-pressure compressor",
+  "compressor_6": "High-pressure compressor",
+  "hp_turbine_1": "High-pressure turbine",
+  "hp_turbine_2": "High-pressure turbine",
+  "lp_turbine_1": "Low-pressure turbine",
+  "lp_turbine_2": "Low-pressure turbine",
+  "lp_turbine_3": "Low-pressure turbine"
+ },
+ "shell": [
+  "nacelle",
+  "core_cowl"
+ ],
+ "inner": [
+  "lp_shaft",
+  "hp_shaft",
+  "combustor",
+  "fuel_nozzles",
+  "compressor_1",
+  "compressor_2",
+  "compressor_3",
+  "compressor_4",
+  "compressor_5",
+  "compressor_6",
+  "booster_1",
+  "booster_2",
+  "booster_3",
+  "hp_turbine_1",
+  "hp_turbine_2",
+  "lp_turbine_1",
+  "lp_turbine_2",
+  "lp_turbine_3"
+ ],
+ "waves": {
+  "bypass_air": {
+   "from": [
+    -1.05,
+    0,
+    0.9299999999999999
+   ],
+   "to": [
+    0.15,
+    0,
+    0.9299999999999999
+   ],
+   "wavelength": 0.16,
+   "amp": 0.02,
+   "width": 0.012,
+   "color": "#9BE7FF",
+   "note": "bypass air the fan pushes straight back around the core"
+  },
+  "core_air": {
+   "from": [
+    -1.05,
+    0,
+    0.6799999999999999
+   ],
+   "to": [
+    0.75,
+    0,
+    0.6799999999999999
+   ],
+   "wavelength": 0.1,
+   "amp": 0.012,
+   "width": 0.01,
+   "color": "#F9C74F",
+   "note": "air entering the core, squeezed, burned with fuel, then through the turbines"
+  },
+  "hot_exhaust": {
+   "from": [
+    0.85,
+    0,
+    0.6
+   ],
+   "to": [
+    1.6,
+    0,
+    0.6
+   ],
+   "wavelength": 0.14,
+   "amp": 0.03,
+   "width": 0.014,
+   "color": "#F28C38",
+   "note": "hot gas leaving the core"
+  }
+ }
+}

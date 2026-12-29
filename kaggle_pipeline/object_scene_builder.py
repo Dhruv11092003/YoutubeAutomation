@@ -102,14 +102,13 @@ def build_part(p):
     elif k == "tube":
         o = new_obj(bpy.ops.mesh.primitive_cylinder_add, radius=p["radius"], depth=p["depth"], location=pos,
                     vertices=64)
-        bpy.ops.object.mode_set(mode="EDIT")
-        bpy.ops.mesh.select_all(action="DESELECT")
-        bpy.ops.object.mode_set(mode="OBJECT")
-        for f in o.data.polygons:
-            f.select = abs(abs(f.normal.z) - 1) < 1e-3
-        bpy.ops.object.mode_set(mode="EDIT")
-        bpy.ops.mesh.delete(type="FACE")
-        bpy.ops.object.mode_set(mode="OBJECT")
+        # remove only the two end caps (selecting cap faces in vertex mode would take every side face with them)
+        import bmesh  # type: ignore
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if abs(abs(f.normal.z) - 1) < 1e-3], context="FACES_ONLY")
+        bm.to_mesh(o.data)
+        bm.free()
         o.modifiers.new("wall", "SOLIDIFY").thickness = p.get("wall", 0.004)
     elif k == "sphere":
         o = new_obj(bpy.ops.mesh.primitive_uv_sphere_add, radius=p["radius"], location=pos, segments=48, ring_count=24)
