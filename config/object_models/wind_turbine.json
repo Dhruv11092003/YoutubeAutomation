@@ -1,0 +1,417 @@
+{
+ "id": "wind_turbine",
+ "title": "wind turbine",
+ "unit": 0.45,
+ "note": "A three-blade horizontal-axis turbine at about 1:100, rotor facing the wind (which blows from the front). The nacelle holds the main shaft, gearbox and generator and turns on the yaw drive.",
+ "parts": [
+  {
+   "id": "foundation",
+   "kind": "cylinder",
+   "radius": 0.09,
+   "depth": 0.03,
+   "pos": [
+    0,
+    0,
+    0.015
+   ],
+   "color": "#9C9A94",
+   "rough": 0.85
+  },
+  {
+   "id": "tower",
+   "kind": "cone",
+   "radius": 0.045,
+   "radius2": 0.025,
+   "depth": 0.94,
+   "pos": [
+    0,
+    0,
+    0.5
+   ],
+   "color": "#E9EDF1",
+   "metal": 0.2,
+   "rough": 0.45
+  },
+  {
+   "id": "yaw_bearing",
+   "kind": "cylinder",
+   "radius": 0.032,
+   "depth": 0.02,
+   "pos": [
+    0,
+    0,
+    0.975
+   ],
+   "color": "#6C757D",
+   "metal": 0.8,
+   "rough": 0.3
+  },
+  {
+   "id": "nacelle",
+   "kind": "box",
+   "size": [
+    0.09,
+    0.3,
+    0.09
+   ],
+   "pos": [
+    0,
+    0.02,
+    1.0
+   ],
+   "color": "#E9EDF1",
+   "metal": 0.2,
+   "rough": 0.4,
+   "parent": "yaw_bearing",
+   "explode": [
+    0,
+    0,
+    0.35
+   ]
+  },
+  {
+   "id": "main_shaft",
+   "kind": "cylinder",
+   "radius": 0.012,
+   "depth": 0.1,
+   "pos": [
+    0,
+    -0.08,
+    1.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#8D99A6",
+   "metal": 0.8,
+   "rough": 0.3,
+   "parent": "yaw_bearing"
+  },
+  {
+   "id": "gearbox",
+   "kind": "box",
+   "size": [
+    0.06,
+    0.07,
+    0.06
+   ],
+   "pos": [
+    0,
+    0.0,
+    1.0
+   ],
+   "color": "#3E6E9E",
+   "metal": 0.5,
+   "rough": 0.4,
+   "parent": "yaw_bearing"
+  },
+  {
+   "id": "generator",
+   "kind": "cylinder",
+   "radius": 0.03,
+   "depth": 0.08,
+   "pos": [
+    0,
+    0.09,
+    1.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#C8553D",
+   "metal": 0.5,
+   "rough": 0.4,
+   "parent": "yaw_bearing"
+  },
+  {
+   "id": "wind_vane",
+   "kind": "box",
+   "size": [
+    0.004,
+    0.04,
+    0.025
+   ],
+   "pos": [
+    0,
+    0.14,
+    1.065
+   ],
+   "color": "#3E4652",
+   "metal": 0.5,
+   "rough": 0.4,
+   "parent": "yaw_bearing"
+  },
+  {
+   "id": "hub",
+   "kind": "sphere",
+   "radius": 0.035,
+   "pos": [
+    0,
+    -0.17,
+    1.0
+   ],
+   "color": "#E9EDF1",
+   "metal": 0.2,
+   "rough": 0.4,
+   "parent": "yaw_bearing",
+   "spin_axis": "y",
+   "spin_deg_per_s": -72
+  },
+  {
+   "id": "nose_cone",
+   "kind": "cone",
+   "radius": 0.035,
+   "depth": 0.06,
+   "pos": [
+    0,
+    -0.20500000000000002,
+    1.0
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#E9EDF1",
+   "metal": 0.2,
+   "rough": 0.4,
+   "parent": "hub"
+  },
+  {
+   "id": "blade_1",
+   "kind": "box",
+   "size": [
+    0.05,
+    0.008,
+    0.25
+   ],
+   "pos": [
+    0.0,
+    -0.17,
+    1.16
+   ],
+   "rot": [
+    0.0,
+    -0.0,
+    15.0
+   ],
+   "color": "#F4F6F8",
+   "metal": 0.1,
+   "rough": 0.35,
+   "parent": "hub"
+  },
+  {
+   "id": "blade_1_tip",
+   "kind": "box",
+   "size": [
+    0.03,
+    0.008,
+    0.27
+   ],
+   "pos": [
+    0.0,
+    -0.17,
+    1.42
+   ],
+   "rot": [
+    0.0,
+    -0.0,
+    8.0
+   ],
+   "color": "#F4F6F8",
+   "metal": 0.1,
+   "rough": 0.35,
+   "parent": "blade_1"
+  },
+  {
+   "id": "blade_2",
+   "kind": "box",
+   "size": [
+    0.05,
+    0.008,
+    0.25
+   ],
+   "pos": [
+    0.1386,
+    -0.17,
+    0.92
+   ],
+   "rot": [
+    155.85,
+    56.77,
+    151.81
+   ],
+   "color": "#F4F6F8",
+   "metal": 0.1,
+   "rough": 0.35,
+   "parent": "hub"
+  },
+  {
+   "id": "blade_2_tip",
+   "kind": "box",
+   "size": [
+    0.03,
+    0.008,
+    0.27
+   ],
+   "pos": [
+    0.3637,
+    -0.17,
+    0.79
+   ],
+   "rot": [
+    166.45,
+    59.05,
+    164.3
+   ],
+   "color": "#F4F6F8",
+   "metal": 0.1,
+   "rough": 0.35,
+   "parent": "blade_2"
+  },
+  {
+   "id": "blade_3",
+   "kind": "box",
+   "size": [
+    0.05,
+    0.008,
+    0.25
+   ],
+   "pos": [
+    -0.1386,
+    -0.17,
+    0.92
+   ],
+   "rot": [
+    -155.85,
+    -56.77,
+    151.81
+   ],
+   "color": "#F4F6F8",
+   "metal": 0.1,
+   "rough": 0.35,
+   "parent": "hub"
+  },
+  {
+   "id": "blade_3_tip",
+   "kind": "box",
+   "size": [
+    0.03,
+    0.008,
+    0.27
+   ],
+   "pos": [
+    -0.3637,
+    -0.17,
+    0.79
+   ],
+   "rot": [
+    -166.45,
+    -59.05,
+    164.3
+   ],
+   "color": "#F4F6F8",
+   "metal": 0.1,
+   "rough": 0.35,
+   "parent": "blade_3"
+  }
+ ],
+ "names": {
+  "foundation": "Foundation",
+  "tower": "Tower",
+  "yaw_bearing": "Yaw drive",
+  "nacelle": "Nacelle",
+  "main_shaft": "Main shaft",
+  "gearbox": "Gearbox",
+  "generator": "Generator",
+  "wind_vane": "Wind vane",
+  "hub": "Hub",
+  "nose_cone": "Hub",
+  "blade_1": "Blade",
+  "blade_2": "Blade",
+  "blade_3": "Blade",
+  "blade_1_tip": "Blade",
+  "blade_2_tip": "Blade",
+  "blade_3_tip": "Blade"
+ },
+ "shell": [
+  "nacelle"
+ ],
+ "inner": [
+  "main_shaft",
+  "gearbox",
+  "generator"
+ ],
+ "motions": {
+  "yaw_to_wind": {
+   "note": "the yaw drive turns the whole nacelle and rotor to face a change in the wind",
+   "steps": [
+    {
+     "id": "yaw_bearing",
+     "turn": [
+      "z",
+      35
+     ],
+     "dur": 2.0
+    }
+   ]
+  }
+ },
+ "waves": {
+  "wind": {
+   "from": [
+    0.15,
+    -0.9,
+    1.12
+   ],
+   "to": [
+    0.15,
+    -0.22,
+    1.12
+   ],
+   "wavelength": 0.12,
+   "amp": 0.02,
+   "width": 0.008,
+   "color": "#9BE7FF",
+   "note": "wind flowing towards the rotor"
+  },
+  "wind_low": {
+   "from": [
+    -0.2,
+    -0.9,
+    0.85
+   ],
+   "to": [
+    -0.2,
+    -0.22,
+    0.85
+   ],
+   "wavelength": 0.12,
+   "amp": 0.02,
+   "width": 0.008,
+   "color": "#9BE7FF",
+   "note": "more wind flowing towards the rotor"
+  },
+  "power_down": {
+   "from": [
+    0.05,
+    0.0,
+    0.96
+   ],
+   "to": [
+    0.05,
+    0.0,
+    0.05
+   ],
+   "wavelength": 0.08,
+   "amp": 0.006,
+   "width": 0.005,
+   "color": "#F9C74F",
+   "note": "electricity carried down the tower"
+  }
+ }
+}

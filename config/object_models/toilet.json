@@ -1,0 +1,586 @@
+{
+ "id": "toilet",
+ "title": "toilet",
+ "unit": 0.8,
+ "note": "A close-coupled siphon toilet at real size with see-through china: the tank sits behind the bowl; the curved trapway runs down from the bowl, up over a weir, then down to the drain, and holds a water seal.",
+ "parts": [
+  {
+   "id": "pedestal",
+   "kind": "box",
+   "size": [
+    0.24,
+    0.44,
+    0.36
+   ],
+   "pos": [
+    0,
+    -0.03,
+    0.18
+   ],
+   "color": "#F4F6F8",
+   "alpha": 0.22,
+   "rough": 0.25
+  },
+  {
+   "id": "bowl",
+   "kind": "cone",
+   "radius": 0.09,
+   "radius2": 0.19,
+   "depth": 0.14,
+   "pos": [
+    0,
+    -0.14,
+    0.33
+   ],
+   "color": "#F4F6F8",
+   "alpha": 0.3,
+   "rough": 0.2
+  },
+  {
+   "id": "seat",
+   "kind": "torus",
+   "radius": 0.175,
+   "minor": 0.018,
+   "pos": [
+    0,
+    -0.14,
+    0.405
+   ],
+   "color": "#E9EDF1",
+   "rough": 0.35
+  },
+  {
+   "id": "bowl_water",
+   "kind": "cylinder",
+   "radius": 0.11,
+   "depth": 0.006,
+   "pos": [
+    0,
+    -0.14,
+    0.3
+   ],
+   "color": "#4CA3DD",
+   "alpha": 0.75,
+   "rough": 0.05
+  },
+  {
+   "id": "trapway",
+   "kind": "path",
+   "points": [
+    [
+     0,
+     -0.14,
+     0.29
+    ],
+    [
+     0,
+     -0.13,
+     0.17
+    ],
+    [
+     0,
+     -0.07,
+     0.11
+    ],
+    [
+     0,
+     -0.02,
+     0.17
+    ],
+    [
+     0,
+     0.0,
+     0.3
+    ],
+    [
+     0,
+     0.05,
+     0.3
+    ],
+    [
+     0,
+     0.07,
+     0.17
+    ],
+    [
+     0,
+     0.07,
+     0.01
+    ]
+   ],
+   "wire": 0.028,
+   "color": "#9BB7D4",
+   "alpha": 0.45,
+   "rough": 0.3
+  },
+  {
+   "id": "trap_water",
+   "kind": "path",
+   "points": [
+    [
+     0,
+     -0.135,
+     0.3
+    ],
+    [
+     0,
+     -0.13,
+     0.17
+    ],
+    [
+     0,
+     -0.07,
+     0.11
+    ],
+    [
+     0,
+     -0.02,
+     0.17
+    ],
+    [
+     0,
+     -0.005,
+     0.3
+    ]
+   ],
+   "wire": 0.02,
+   "color": "#2F7FB0",
+   "alpha": 0.85,
+   "rough": 0.1
+  },
+  {
+   "id": "drain",
+   "kind": "cylinder",
+   "radius": 0.05,
+   "depth": 0.012,
+   "pos": [
+    0,
+    0.07,
+    0.006
+   ],
+   "color": "#3E4652",
+   "metal": 0.4,
+   "rough": 0.5
+  },
+  {
+   "id": "tank",
+   "kind": "box",
+   "size": [
+    0.42,
+    0.18,
+    0.36
+   ],
+   "pos": [
+    0,
+    0.17,
+    0.56
+   ],
+   "color": "#F4F6F8",
+   "alpha": 0.2,
+   "rough": 0.25
+  },
+  {
+   "id": "tank_lid",
+   "kind": "box",
+   "size": [
+    0.44,
+    0.2,
+    0.025
+   ],
+   "pos": [
+    0,
+    0.17,
+    0.75
+   ],
+   "color": "#F4F6F8",
+   "rough": 0.25,
+   "explode": [
+    0,
+    0,
+    0.25
+   ]
+  },
+  {
+   "id": "tank_water",
+   "kind": "box",
+   "size": [
+    0.4,
+    0.16,
+    0.2
+   ],
+   "pos": [
+    0,
+    0.17,
+    0.48
+   ],
+   "color": "#4CA3DD",
+   "alpha": 0.35,
+   "rough": 0.05
+  },
+  {
+   "id": "flush_valve",
+   "kind": "cylinder",
+   "radius": 0.014,
+   "depth": 0.2,
+   "pos": [
+    0,
+    0.17,
+    0.49
+   ],
+   "color": "#E0E3E7",
+   "metal": 0.3,
+   "rough": 0.4
+  },
+  {
+   "id": "flapper",
+   "kind": "cylinder",
+   "radius": 0.038,
+   "depth": 0.012,
+   "pos": [
+    0,
+    0.14,
+    0.388
+   ],
+   "color": "#C8553D",
+   "rough": 0.6
+  },
+  {
+   "id": "handle",
+   "kind": "box",
+   "size": [
+    0.05,
+    0.012,
+    0.016
+   ],
+   "pos": [
+    -0.17,
+    0.07500000000000001,
+    0.67
+   ],
+   "color": "#C3CBD3",
+   "metal": 0.9,
+   "rough": 0.2
+  },
+  {
+   "id": "trip_lever",
+   "kind": "box",
+   "size": [
+    0.17,
+    0.008,
+    0.008
+   ],
+   "pos": [
+    -0.085,
+    0.14,
+    0.67
+   ],
+   "color": "#C3CBD3",
+   "metal": 0.8,
+   "rough": 0.3,
+   "parent": "handle"
+  },
+  {
+   "id": "chain",
+   "kind": "box",
+   "size": [
+    0.003,
+    0.003,
+    0.27
+   ],
+   "pos": [
+    0,
+    0.14,
+    0.53
+   ],
+   "color": "#8D99A6",
+   "metal": 0.8,
+   "rough": 0.4
+  },
+  {
+   "id": "fill_valve",
+   "kind": "cylinder",
+   "radius": 0.012,
+   "depth": 0.26,
+   "pos": [
+    0.15,
+    0.17,
+    0.51
+   ],
+   "color": "#5D646B",
+   "rough": 0.5
+  },
+  {
+   "id": "float",
+   "kind": "cylinder",
+   "radius": 0.03,
+   "depth": 0.05,
+   "pos": [
+    0.15,
+    0.17,
+    0.57
+   ],
+   "color": "#F9C74F",
+   "rough": 0.5
+  },
+  {
+   "id": "refill_tube",
+   "kind": "path",
+   "points": [
+    [
+     0.15,
+     0.17,
+     0.64
+    ],
+    [
+     0.075,
+     0.17,
+     0.66
+    ],
+    [
+     0.0,
+     0.17,
+     0.61
+    ]
+   ],
+   "wire": 0.003,
+   "color": "#1F2429",
+   "rough": 0.6
+  },
+  {
+   "id": "supply_line",
+   "kind": "path",
+   "points": [
+    [
+     0.15,
+     0.36,
+     0.15
+    ],
+    [
+     0.15,
+     0.22,
+     0.15
+    ],
+    [
+     0.15,
+     0.17,
+     0.37
+    ]
+   ],
+   "wire": 0.006,
+   "color": "#C3CBD3",
+   "metal": 0.8,
+   "rough": 0.3
+  }
+ ],
+ "names": {
+  "pedestal": "Toilet body",
+  "bowl": "Bowl",
+  "seat": "Seat",
+  "bowl_water": "Bowl water",
+  "trapway": "S-shaped trapway",
+  "trap_water": "Water seal",
+  "drain": "Drain to the sewer",
+  "tank": "Tank",
+  "tank_lid": "Tank lid",
+  "tank_water": "Tank water",
+  "flush_valve": "Flush valve and overflow tube",
+  "flapper": "Flapper",
+  "handle": "Flush handle",
+  "trip_lever": "Trip lever",
+  "chain": "Lift chain",
+  "fill_valve": "Fill valve",
+  "float": "Float",
+  "refill_tube": "Refill tube",
+  "supply_line": "Water supply"
+ },
+ "shell": [
+  "tank_lid"
+ ],
+ "inner": [
+  "flapper",
+  "fill_valve",
+  "float"
+ ],
+ "motions": {
+  "flush": {
+   "note": "the handle turns, the trip lever pulls the chain, the flapper lifts and the tank empties so the float drops",
+   "steps": [
+    {
+     "id": "handle",
+     "turn": [
+      "y",
+      -30
+     ],
+     "dur": 0.4
+    },
+    {
+     "id": "chain",
+     "by": [
+      0,
+      0,
+      0.07
+     ],
+     "dur": 0.4
+    },
+    {
+     "id": "flapper",
+     "by": [
+      0,
+      0.02,
+      0.05
+     ],
+     "turn": [
+      "x",
+      -60
+     ],
+     "dur": 0.4,
+     "delay": 0.1
+    },
+    {
+     "id": "float",
+     "by": [
+      0,
+      0,
+      -0.14
+     ],
+     "dur": 1.6,
+     "delay": 0.5
+    },
+    {
+     "id": "handle",
+     "turn": [
+      "y",
+      30
+     ],
+     "dur": 0.4,
+     "delay": 0.8
+    },
+    {
+     "id": "chain",
+     "by": [
+      0,
+      0,
+      -0.07
+     ],
+     "dur": 0.4,
+     "delay": 1.8
+    },
+    {
+     "id": "flapper",
+     "by": [
+      0,
+      -0.02,
+      -0.05
+     ],
+     "turn": [
+      "x",
+      60
+     ],
+     "dur": 0.4,
+     "delay": 1.8
+    }
+   ]
+  },
+  "refill": {
+   "note": "the fill valve opens; as the water rises the float lifts until it shuts the valve",
+   "steps": [
+    {
+     "id": "float",
+     "by": [
+      0,
+      0,
+      0.14
+     ],
+     "dur": 3.0
+    }
+   ]
+  }
+ },
+ "waves": {
+  "flush_water": {
+   "from": [
+    0,
+    0.12,
+    0.4
+   ],
+   "to": [
+    0,
+    -0.12,
+    0.34
+   ],
+   "wavelength": 0.05,
+   "amp": 0.01,
+   "width": 0.008,
+   "color": "#9BE7FF",
+   "note": "the tank's water rushing into the bowl"
+  },
+  "siphon_flow": {
+   "from": [
+    0,
+    -0.07,
+    0.11
+   ],
+   "to": [
+    0,
+    0.07,
+    0.03
+   ],
+   "wavelength": 0.04,
+   "amp": 0.008,
+   "width": 0.008,
+   "color": "#2F7FB0",
+   "note": "the siphon pulling the bowl's water over the weir and down the drain"
+  },
+  "air_gurgle": {
+   "from": [
+    0,
+    -0.14,
+    0.31
+   ],
+   "to": [
+    0,
+    -0.02,
+    0.2
+   ],
+   "wavelength": 0.03,
+   "amp": 0.006,
+   "width": 0.005,
+   "color": "#F2F2EE",
+   "note": "air rushing into the trapway, breaking the siphon with a gurgle"
+  },
+  "sewer_gas_blocked": {
+   "from": [
+    0,
+    0.07,
+    0.03
+   ],
+   "to": [
+    0,
+    0.02,
+    0.2
+   ],
+   "wavelength": 0.03,
+   "amp": 0.005,
+   "width": 0.005,
+   "color": "#8FBF7F",
+   "note": "sewer gas rising from the drain and stopped by the water seal"
+  },
+  "refill_flow": {
+   "from": [
+    0.15,
+    0.32,
+    0.15
+   ],
+   "to": [
+    0.15,
+    0.17,
+    0.62
+   ],
+   "wavelength": 0.04,
+   "amp": 0.006,
+   "width": 0.004,
+   "color": "#9BE7FF",
+   "note": "fresh water coming up through the fill valve"
+  }
+ }
+}
