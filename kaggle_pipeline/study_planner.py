@@ -1,8 +1,11 @@
 """Study channel planner: which topic this week, its long-form blueprint and its 4 Shorts.
 
-config/study_curriculum.yaml holds a 12-week rotation (System Design -> ML Foundations ->
-DSA -> AI Engineering). Week 1 is `start_week`; after week 12 the rotation starts over as
-cycle 2, and the prompts ask for a deeper treatment with new examples.
+The curriculum file is named by config/channels/study.yaml `curriculum`:
+  * config/objects_curriculum.yaml (kind: objects, from 2027-W02): one real object a week, explained in 3D,
+    with its sourced facts and its 3D model (config/object_models/<model>.json).
+  * config/study_curriculum.yaml: the old System Design rotation (kept, no longer produced).
+Week 1 is `start_week`; after week 12 the rotation starts over as cycle 2, and the prompts ask for a deeper
+treatment with new examples.
 
     python -m kaggle_pipeline.study_planner --week 2027-W02     # print that week's plan
 """
@@ -17,6 +20,7 @@ from . import config
 from .manifest import target_week, week_monday
 
 BLUEPRINT_FIELDS = ["problem", "naive_approach", "bottleneck", "visual_intuition", "architecture_solution", "tradeoffs"]
+OBJECT_FIELDS = ["question", "misconception", "parts_tour", "how_it_works", "numbers", "payoff"]
 SHORT_FIELDS = ["id", "title", "hook", "angle", "cta"]
 SHORTS_PER_WEEK = 4
 ROTATION_WEEKS = 12
@@ -25,6 +29,8 @@ ROTATION_WEEKS = 12
 def validate(curriculum: dict[str, Any]) -> list[str]:
     """Structural checks: 12 weeks in track order, full blueprints, exactly 4 Shorts each with a CTA."""
     errors = []
+    objects = curriculum.get("kind") == "objects"
+    fields = OBJECT_FIELDS if objects else BLUEPRINT_FIELDS
     weeks = curriculum.get("weeks") or []
     if len(weeks) != ROTATION_WEEKS:
         errors.append(f"curriculum: expected {ROTATION_WEEKS} weeks, found {len(weeks)}")
@@ -41,16 +47,23 @@ def validate(curriculum: dict[str, Any]) -> list[str]:
             errors.append(f"{tag}: unknown track {w.get('track')!r}")
         else:
             pos = tracks.index(w["track"])
-            if pos < last_track_pos:
+            if pos < last_track_pos and not objects:   # objects mix tracks so no two weeks feel alike
                 errors.append(f"{tag}: tracks must run {' -> '.join(tracks)}")
             last_track_pos = pos
         for key in ("title", "keyword"):
             if not str(w.get(key) or "").strip():
                 errors.append(f"{tag}: missing {key}")
         lf = w.get("long_form") or {}
-        for key in BLUEPRINT_FIELDS:
+        for key in fields:
             if not str(lf.get(key) or "").strip():
                 errors.append(f"{tag}: long_form.{key} is empty")
+        if objects:
+            if not str(w.get("model") or "").strip():
+                errors.append(f"{tag}: missing model (config/object_models/<model>.json)")
+            facts = w.get("facts") or []
+            if not facts or any(not str(f.get("value", "")).strip() or not str(f.get("source", "")).strip()
+                                for f in facts):
+                errors.append(f"{tag}: every fact needs a value and a source")
         shorts = w.get("shorts") or []
         if len(shorts) != SHORTS_PER_WEEK:
             errors.append(f"{tag}: needs exactly {SHORTS_PER_WEEK} Shorts, has {len(shorts)}")
@@ -89,6 +102,7 @@ def week_plan(curriculum: dict[str, Any], week: str) -> dict[str, Any]:
         "id": topic_id, "base_id": w["id"], "week": number, "cycle": cycle, "iso_week": week,
         "track": w["track"], "title": w["title"], "keyword": w["keyword"],
         "long_form": dict(w["long_form"]), "shorts": shorts,
+        "kind": curriculum.get("kind", "lessons"), "model": w.get("model"), "facts": list(w.get("facts") or []),
         "prerequisites": [x["title"] for x in curriculum["weeks"][: number - 1]][-3:],
     }
 
@@ -100,6 +114,17 @@ def short_spec(plan: dict[str, Any], index: int) -> dict[str, Any]:
 
 def blueprint_text(plan: dict[str, Any]) -> str:
     lf = plan["long_form"]
+    if plan.get("kind") == "objects":
+        labels = {"question": "Opening question", "misconception": "Common misconception",
+                  "parts_tour": "Parts tour", "how_it_works": "How it works", "numbers": "The numbers",
+                  "payoff": "Payoff"}
+        out = "\n".join(f"- {labels[k]}: {lf[k]}" for k in OBJECT_FIELDS)
+        out += "\nApproved facts (the ONLY numbers you may say; keep 'about' where it is):\n" + "\n".join(
+            f"  * {f['value']}  [{f['source']}]" for f in plan.get("facts") or [])
+        if plan.get("cycle", 1) > 1:
+            out += (f"\n- This is rotation cycle {plan['cycle']}: go one level deeper and pick a different everyday "
+                    "situation as the example.")
+        return out
     labels = {"problem": "Problem", "naive_approach": "Naive approach", "bottleneck": "Why it breaks",
               "visual_intuition": "Visual intuition", "architecture_solution": "Scalable solution",
               "tradeoffs": "Trade-offs / interview takeaway"}

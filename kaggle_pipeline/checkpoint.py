@@ -18,9 +18,10 @@ STAGES = ("script", "audio", "visuals", "composite", "upload")
 
 class Checkpoint:
     def __init__(self, path: Path, push: Callable[[dict[str, Any]], None] | None = None,
-                 initial: dict[str, Any] | None = None):
+                 initial: dict[str, Any] | None = None, pull: Callable[[], dict[str, Any] | None] | None = None):
         self.path = Path(path)
         self.push = push
+        self.pull = pull     # the Drive copy right now: two machines (Kaggle, the Study runners) share one file
         self.data: dict[str, Any] = {"items": {}}
         if self.path.exists():
             self.data = json.loads(self.path.read_text(encoding="utf-8"))
@@ -34,6 +35,11 @@ class Checkpoint:
                     mine = self.data.setdefault(key, {})
                     for k, v in val.items():
                         mine.setdefault(k, v)
+            if isinstance(initial.get("plan"), list) and isinstance(self.data.get("plan"), list):
+                self.data["plan"] = union_plans(self.data["plan"], initial["plan"])
+            elif isinstance(initial.get("plan"), list):
+                self.data["plan"] = initial["plan"]
+                self.data.setdefault("plan_version", initial.get("plan_version", 1))
 
     def stage(self, item_id: str, stage: str) -> dict[str, Any] | None:
         return self.data["items"].get(item_id, {}).get("stages", {}).get(stage)
@@ -48,6 +54,7 @@ class Checkpoint:
     def mark(self, item_id: str, stage: str, **data: Any) -> None:
         rec = self.data["items"].setdefault(item_id, {"stages": {}})
         rec["stages"][stage] = {"done": True, "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), **data}
+        rec["updated"] = time.time()
         self.save()
 
     def reset(self, item_id: str, *stages: str) -> None:
@@ -58,6 +65,7 @@ class Checkpoint:
         first = min((STAGES.index(s) for s in stages if s in STAGES), default=len(STAGES))
         for s in STAGES[first:]:
             rec.get("stages", {}).pop(s, None)
+        rec["updated"] = time.time()
         self.save()
 
     def fail(self, item_id: str, stage: str, error: str) -> None:
@@ -65,6 +73,7 @@ class Checkpoint:
         errs = rec.setdefault("errors", [])
         errs.append({"stage": stage, "error": error[:500], "at": time.time()})
         rec["errors"] = errs[-5:]
+        rec["updated"] = time.time()
         self.save()
 
     def failures(self, item_id: str) -> int:
@@ -77,9 +86,36 @@ class Checkpoint:
         os.replace(tmp, self.path)
         if self.push:
             try:
-                self.push(self.data)
+                remote = self.pull() if self.pull else None
+                self.push(merge_remote(self.data, remote) if remote else self.data)
             except Exception as exc:  # a Drive hiccup must not lose local progress
                 print(f"[checkpoint] remote mirror failed: {type(exc).__name__}: {str(exc)[:160]}")
+
+
+def union_plans(mine: list[dict[str, Any]], theirs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Both machines' plan items (mine first for an id both have), in publish order."""
+    ids = {i.get("id") for i in mine}
+    out = list(mine) + [i for i in theirs if i.get("id") not in ids]
+    return sorted(out, key=lambda i: str(i.get("publish_at", "")))
+
+
+def merge_remote(mine: dict[str, Any], remote: dict[str, Any]) -> dict[str, Any]:
+    """What to write back to Drive: per item, whichever side changed it last (a reset counts as a change, so a
+    redo is not undone); items only the other machine knows are kept; plans are joined."""
+    out = json.loads(json.dumps(mine))
+    for item_id, rec in (remote.get("items") or {}).items():
+        local = out["items"].get(item_id)
+        if local is None or float(rec.get("updated", 0)) > float(local.get("updated", 0)):
+            out["items"][item_id] = rec
+    for key, val in remote.items():
+        if key not in ("items", "plan") and isinstance(val, dict):
+            mine_val = out.setdefault(key, {})
+            if isinstance(mine_val, dict):
+                for k, v in val.items():
+                    mine_val.setdefault(k, v)
+    if isinstance(remote.get("plan"), list):
+        out["plan"] = union_plans(out.get("plan") or [], remote["plan"])
+    return out
 
 
 class TimeGuard:

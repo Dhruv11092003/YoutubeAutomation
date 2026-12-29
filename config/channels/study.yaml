@@ -1,14 +1,17 @@
-# Channel C: Study (System Design, ML, DSA, AI Engineering). Programmatic Manim + vector diagrams.
+# Channel C: Study-everyday - the science of real objects, explained on an accurate 3D model (owner decision
+# 2026-12-28: no System Design). Blender Cycles frames + flat 2D labels; rendered on sharded GitHub runners
+# (.github/workflows/study_factory.yml). The old Manim settings below stay for the archived lessons.
 name: study
-display_name: Hidden Mind Study
+display_name: Study-everyday
 language: en
 audience: US
-renderer: manim
+renderer: object3d
 kinds: [long, short]
 
 video:
-  long:  {width: 1920, height: 1080, fps: 30, min_seconds: 480, max_seconds: 720}
-  short: {width: 1080, height: 1920, fps: 30, min_seconds: 30, max_seconds: 38, hard_max_seconds: 40}
+  # 24 fps: every frame is path-traced on a CPU, so 24 instead of 30 saves a fifth of the render time
+  long:  {width: 1920, height: 1080, fps: 24, min_seconds: 240, max_seconds: 360}
+  short: {width: 1080, height: 1920, fps: 24, min_seconds: 30, max_seconds: 38, hard_max_seconds: 40}
 
 schedule:
   timezone: America/New_York
@@ -18,26 +21,35 @@ schedule:
     - {days: [0], time: "12:00", kind: long}
     - {days: [1, 2, 3, 4], time: "18:00", kind: short}
 
-curriculum: config/study_curriculum.yaml
+curriculum: config/objects_curriculum.yaml
 shorts_per_week: 4
 
 script:
   structure: study_flow
   words_per_second: 2.25
-  # Every long-form and Short follows this order (Shorts compress it to 4-5 segments).
-  flow: [problem, naive, breaks, intuition, solution, tradeoffs, takeaway]
+  # Every long-form follows this order (Shorts compress it to 4-6 segments).
+  flow: [question, misconception, parts, how, numbers, payoff]
   pause_before_reveal: 0.6
   style: >-
-    Calm instructor. One idea per sentence. Name the problem with a concrete product example,
-    show the obvious approach, show exactly where it breaks with numbers, build intuition
-    visually, then the scalable design and its trade-offs. End with the one-line interview
-    takeaway. No hype words. Pause briefly before each reveal.
+    Curious, warm guide. One idea per sentence, everyday words, and say what the viewer is looking
+    at ("this copper block is the magnetron"). Start from something the viewer has noticed in real
+    life, correct the common misconception, then walk through the parts in the order the energy or
+    force flows. Use only the approved numbers. No hype words. Pause briefly before each reveal.
 
 voice:
   engine: kokoro
   voice: bm_george
   speed: 0.95
   lang_code: b
+
+object3d:
+  # Cycles on CPU: 12 samples + denoise at 2/3 resolution (1280x720 / 720x1280), upscaled with lanczos
+  samples: 12
+  scale: 67
+  noise_threshold: 0.05
+  drift_deg_per_s: 1.2
+  frames_per_shard: 600
+  accent: "#4CC9F0"
 
 manim:
   theme: dark_blueprint
@@ -84,7 +96,7 @@ youtube:
   use_publish_at: true
   made_for_kids: false
   ai_disclosure: true
-  title_template_long: "{title} | System Design Explained"
+  title_template_long: "{title}"
   title_template_short: "{title} #shorts"
   # {cta} is the Short's pointer to the week's long-form (empty for the long-form itself).
   description_template: |
@@ -95,5 +107,5 @@ youtube:
     Chapters:
     {chapters}
 
-    #systemdesign #programming #softwareengineering
-  base_tags: [system design, software engineering, coding interview, computer science]
+    #howitworks #science #engineering
+  base_tags: [how it works, science, engineering, 3d animation, explained]

@@ -156,7 +156,59 @@ def score_retention(script: dict[str, Any], channel: dict[str, Any]) -> tuple[fl
     return max(0.0, min(10.0, round(score, 2))), notes
 
 
+def _score_objects(script: dict[str, Any], channel: dict[str, Any]) -> tuple[float, list[str]]:
+    """Real-object explainers: open on a question, tour the parts before explaining, end on the payoff, keep the
+    camera moving (many different views) and put names and numbers on screen."""
+    from .config import video_spec
+    spec = video_spec(channel, script["kind"])
+    segs = script["segments"]
+    beats = [s["beat"] for s in segs]
+    long = script["kind"] == "long"
+    notes: list[str] = []
+    score = 0.0
+    if beats[0] == "question" and beats[-1] in ("payoff", "numbers"):
+        score += 2.0
+    else:
+        notes.append("Open with the question segment and end with the payoff.")
+    needed = set(channel["script"]["flow"]) if long else {"question", "how"}
+    missing = needed - set(beats)
+    if not missing:
+        score += 1.5
+    else:
+        notes.append(f"Missing beats: {', '.join(sorted(missing))}.")
+    if long and "parts" in beats and "how" in beats and beats.index("parts") > beats.index("how"):
+        notes.append("Tour the parts before explaining how they work together.")
+    else:
+        score += 0.5
+    total = retention_guard.estimate_seconds(script, channel)
+    if spec["min_seconds"] <= total <= spec["max_seconds"]:
+        score += 2.0
+    else:
+        notes.append(f"Spoken length is about {total:.0f}s; target {spec['min_seconds']}-{spec['max_seconds']}s.")
+    views = {tuple(sorted((s["visual"].get("camera") or {}).get("focus") or [])) for s in segs}
+    if len(views) >= (6 if long else 3):
+        score += 1.5
+    else:
+        notes.append("Move the camera more: give consecutive segments different camera.focus parts.")
+    acts = [a.get("do") for s in segs for a in s["visual"].get("actions") or []]
+    if "label" in acts and "callout" in acts:
+        score += 1.0
+    else:
+        notes.append("Name parts on screen (label) and show at least one approved number (callout).")
+    if sum(1 for s in segs if s["visual"].get("actions")) >= len(segs) * 0.8:
+        score += 0.5
+    else:
+        notes.append("Almost every segment needs at least one action, so something changes on screen.")
+    if CURIOSITY_MARKERS.search(" ".join(words(segs[0]["narration"])[:25])):
+        score += 1.0
+    else:
+        notes.append("Open with a concrete question or everyday moment in the first sentence.")
+    return max(0.0, min(10.0, round(score, 2))), notes
+
+
 def _score_study(script: dict[str, Any], channel: dict[str, Any]) -> tuple[float, list[str]]:
+    if channel.get("renderer") == "object3d":
+        return _score_objects(script, channel)
     from .config import video_spec
     wps = float(channel["script"]["words_per_second"])
     pause = float(channel["script"].get("pause_before_reveal", 0.6))
@@ -349,6 +401,121 @@ Visual fields by type:
   plot:         {"title", "series": [{"label","points": [[x,y], ...]}], "x_label", "y_label"}"""
 
 
+OBJECT_JSON_SHAPE = """{
+  "title": "...", "keyword": "exact search phrase", "description": "3-5 sentences; the first contains the keyword",
+  "tags": ["..."], "on_screen_hook_text": "max 6 words (Shorts only)",
+  "segments": [
+    {"beat": "question|misconception|parts|how|numbers|payoff",
+     "heading": "chapter title (2-5 words)",
+     "narration": "spoken words for this segment",
+     "visual": {"type": "object3d",
+                "camera": {"focus": ["part ids to frame; [] = the whole object"]},
+                "actions": [{"do": "explode|gather|ghost|solid|show|hide|pulse|tint|spin|wave|label|callout",
+                             "at": "2-4 words copied EXACTLY from this segment's narration (the moment it happens)",
+                             "id": "one part id (label, callout, spin) or a wave id (wave)",
+                             "ids": ["part ids (explode, gather, ghost, solid, show, hide, pulse, tint)"],
+                             "text": "label: 1-4 words; callout: one approved number with its unit, e.g. 12.2 cm"}]}}
+  ]
+}
+Actions: explode/gather open and close the outer shell; ghost makes parts see-through (to show what is inside),
+solid undoes it; pulse makes a part glow once (when it is first named); tint warms a part (heating);
+spin turns a part; wave plays one of the model's animated paths; label names a part on screen; callout shows a
+big number next to a part. 1-4 actions per segment, never two labels at the same moment."""
+
+
+def object_prompts(channel: dict[str, Any], topic: dict[str, Any], kind: str,
+                   focus: dict[str, Any] | str | None = None) -> tuple[str, str]:
+    """Prompts for the real-objects Study channel (renderer object3d): one object, its real parts, sourced facts."""
+    from .config import video_spec
+    from .object_renderer import catalogue, load_model
+    from .study_planner import blueprint_text
+    wps = channel["script"]["words_per_second"]
+    spec = video_spec(channel, kind)
+    model = load_model(topic["model"])
+    system = (
+        f"You are the presenter of '{channel['display_name']}', a channel that explains how real objects work, "
+        "with an accurate 3D model of the object on screen the whole time. "
+        f"{channel['script']['style']} Every sentence must be true for a typical real {model.get('title', 'object')}; "
+        "use only the approved numbers, never invent a figure, a date, a brand or a statistic. "
+        "No health, safety, financial or legal advice. Return JSON only.")
+    blueprint = blueprint_text(topic)
+    flow = " -> ".join(channel["script"]["flow"])
+    if kind == "long":
+        lo, hi = int(spec["min_seconds"] * wps * 0.92), int(spec["max_seconds"] * wps * 0.92)
+        body = (f"Write a {spec['min_seconds'] // 60}-{spec['max_seconds'] // 60} minute long-form explainer: "
+                f"{lo}-{hi} spoken words across 14-24 segments of 25-60 words (short segments keep the camera "
+                f"moving). Follow {flow}: open on the question, correct the misconception, tour the parts (name each "
+                "one as the camera reaches it), explain how it works step by step, give the numbers, then the "
+                "payoff that answers the opening question. Blueprint:\n" + blueprint + "\n"
+                f"The keyword is '{topic.get('keyword', topic['title'])}'. The title is a curious question or a "
+                "plain 'How X works' (under 70 characters); no clickbait the video does not answer.")
+    else:
+        short = focus if isinstance(focus, dict) else {"title": str(focus or topic["title"]), "hook": "", "angle": "",
+                                                       "cta": "The whole object, part by part, is on the channel."}
+        cap = 0.4
+        lo = int((spec["min_seconds"] - cap * 5) * wps)
+        hi = int((spec["max_seconds"] - cap * 5) * wps * 0.95)
+        body = (f"Write a standalone {spec['min_seconds']}-{spec['max_seconds']} second vertical Short titled around "
+                f"'{short['title']}': {lo}-{hi} spoken words in 4-6 segments (question -> how -> numbers or "
+                f"payoff).\nOpening line (the hook, keep its meaning, 0-2 s): {short['hook']}\n"
+                f"Angle: {short['angle']}\nThe last segment ends with this call to action to the week's long-form "
+                f"'{topic['title']}': {short['cta']}\n"
+                "The picture is upright (9:16): frame one or two parts at a time. Give on_screen_hook_text (max 6 "
+                "words). Never open with hello, welcome or 'did you know'. Title under 60 characters; the "
+                "description's first sentence contains the keyword.\nWeek blueprint for context:\n" + blueprint)
+    prompt = (f"Object: {topic['title']}.\n{catalogue(model)}\n\n{body}\n\nJSON shape:\n{OBJECT_JSON_SHAPE}")
+    return system, prompt
+
+
+NUMBER_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def unapproved_numbers(script: dict[str, Any], facts: list[dict[str, Any]]) -> list[str]:
+    """Numbers said or shown that are not in the week's approved facts (small counting numbers are fine)."""
+    allowed = set()
+    for f in facts or []:
+        allowed.update(n.replace(",", "") for n in NUMBER_RE.findall(str(f.get("value", ""))))
+    bad = []
+    for seg in script.get("segments", []):
+        texts = [seg.get("narration", "")] + [str(a.get("text", "")) for a in (seg.get("visual") or {}).get("actions") or []
+                                               if isinstance(a, dict) and a.get("do") == "callout"]
+        for text in texts:
+            for n in NUMBER_RE.findall(text):
+                v = n.replace(",", "")
+                if v not in allowed and not (v.isdigit() and int(v) <= 12):
+                    bad.append(n)
+    return sorted(set(bad))
+
+
+def check_object_references(script: dict[str, Any], model: dict[str, Any]) -> list[str]:
+    ids = {p["id"] for p in model.get("parts", [])}
+    waves = set((model.get("waves") or {}).keys())
+    errors = []
+    for i, seg in enumerate(script.get("segments", [])):
+        vis = seg.get("visual") or {}
+        if vis.get("type") != "object3d":
+            errors.append(f"segments[{i}]: visual.type must be object3d")
+            continue
+        for pid in (vis.get("camera") or {}).get("focus") or []:
+            if pid not in ids:
+                errors.append(f"segments[{i}]: camera focus {pid!r} is not a part of the model")
+        for a in vis.get("actions") or []:
+            if not isinstance(a, dict):
+                continue
+            if a.get("do") == "wave":
+                if a.get("id") not in waves:
+                    errors.append(f"segments[{i}]: wave {a.get('id')!r} is not one of {sorted(waves)}")
+                continue
+            for pid in (a.get("ids") or []) + ([a["id"]] if a.get("id") else []):
+                if pid not in ids:
+                    errors.append(f"segments[{i}]: action {a.get('do')} names unknown part {pid!r}")
+            said = " ".join(str(seg.get("narration", "")).lower().split())
+            at = " ".join(str(a.get("at", "")).lower().split())
+            if at and re.sub(r"[^a-z0-9 .]", "", at) not in re.sub(r"[^a-z0-9 .]", "", said):
+                errors.append(f"segments[{i}]: action 'at' {a.get('at')!r} is not in the narration")
+    return errors
+
+
 def study_prompts(channel: dict[str, Any], topic: dict[str, Any], kind: str,
                   focus: dict[str, Any] | str | None = None) -> tuple[str, str]:
     """Prompts from a study_planner week plan; `focus` is one of its 4 Short specs for kind='short'."""
@@ -422,6 +589,17 @@ def normalise(raw: dict[str, Any], channel: dict[str, Any], item_id: str, kind: 
     if isinstance(tags, str):
         tags = [t.strip() for t in tags.split(",")]
     script["tags"] = [str(t).strip().lstrip("#") for t in tags if str(t).strip()][:20]
+    if channel.get("renderer") == "object3d":
+        for seg in script.get("segments", []):
+            vis = seg.get("visual") if isinstance(seg.get("visual"), dict) else {}
+            vis["type"] = "object3d"
+            vis["actions"] = [a for a in (vis.get("actions") or [])
+                              if isinstance(a, dict) and a.get("do") in schemas.OBJECT_ACTIONS][:6]
+            cam = vis.get("camera") if isinstance(vis.get("camera"), dict) else {}
+            cam["focus"] = [str(x) for x in (cam.get("focus") or []) if isinstance(x, str)]
+            vis["camera"] = cam
+            seg["visual"] = vis
+        return script
     if channel.get("renderer") == "stickman":
         from . import stickman_renderer as sr
         for i, beat in enumerate(script.get("beats", [])):
@@ -486,7 +664,13 @@ def generate(llm: Any, channel: dict[str, Any], factory: dict[str, Any], *, item
              topic: Any, focus: Any = None, log=print) -> dict[str, Any]:
     """Draft, check and revise one script with the LLM router. Raises ScriptRejected."""
     quality = factory["quality"]
-    if channel["renderer"] == "manim":
+    model = None
+    if channel["renderer"] == "object3d":
+        from .object_renderer import load_model
+        model = load_model(topic["model"])
+        system, prompt = object_prompts(channel, topic, kind, focus)
+        shape, extra, task = OBJECT_JSON_SHAPE, study_extra(topic, focus), "manim"
+    elif channel["renderer"] == "manim":
         system, prompt = study_prompts(channel, topic, kind, focus)
         shape, extra, task = STUDY_JSON_SHAPE, study_extra(topic, focus), "manim"
     else:
@@ -498,6 +682,10 @@ def generate(llm: Any, channel: dict[str, Any], factory: dict[str, Any], *, item
     for round_no in range(int(quality.get("revise_rounds", 2)) + 1):
         script = normalise(raw, channel, item_id, kind, **extra)
         notes = [f"Schema: {e}" for e in validate_script(script)[:8]]
+        if model is not None:
+            notes += [f"3D: {e}" for e in check_object_references(script, model)[:8]]
+            notes += [f"Facts: {n} is not an approved number; use only the approved facts or say it without a figure"
+                      for n in unapproved_numbers(script, topic.get("facts") or [])[:6]]
         banned = check_safety(script, quality["banned_topics"])
         if banned:
             raise ScriptRejected(f"{item_id}: touches banned topics {banned}")

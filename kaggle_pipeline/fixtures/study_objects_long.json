@@ -1,0 +1,454 @@
+{
+ "title": "How a Microwave Oven Actually Heats Food",
+ "keyword": "how a microwave works",
+ "description": "How a microwave works, part by part, on an accurate 3D model: the magnetron, the waveguide, the metal box, the turntable and the door screen. We follow the energy from the wall socket to your food, see the standing wave that makes hot and cold spots, and find out why the door lets light out but keeps the microwaves in.",
+ "tags": [
+  "how a microwave works",
+  "microwave oven",
+  "magnetron",
+  "standing wave",
+  "how things work"
+ ],
+ "segments": [
+  {
+   "beat": "question",
+   "heading": "The cold bite",
+   "narration": "You heat leftovers for two minutes. The first bite burns your tongue, and the next one is still cold. Same plate, same oven, same two minutes. So what is going on inside this box?",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": []
+    },
+    "actions": [
+     {
+      "do": "pulse",
+      "at": "inside this box",
+      "ids": [
+       "case"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "beat": "misconception",
+   "heading": "Not from the inside",
+   "narration": "Many people think a microwave cooks food from the inside out, like some kind of x-ray heat. It does not. And the real answer explains that cold bite. To see what it really does, we need to open it up.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": []
+    },
+    "actions": [
+     {
+      "do": "explode",
+      "at": "open it up"
+     }
+    ]
+   }
+  },
+  {
+   "beat": "parts",
+   "heading": "The parts",
+   "narration": "Here is everything that matters. A power supply, a small copper block, a metal channel, a metal box, a glass plate, and a door with a screen in it.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": []
+    },
+    "actions": [
+     {
+      "do": "label",
+      "at": "small copper block",
+      "id": "magnetron"
+     },
+     {
+      "do": "label",
+      "at": "metal box",
+      "id": "cavity"
+     }
+    ]
+   }
+  },
+  {
+   "beat": "parts",
+   "heading": "The transformer",
+   "narration": "Power from the wall goes first into this heavy transformer. It raises the voltage many times over, because the next part needs a very strong push to get going.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": [
+      "transformer"
+     ]
+    },
+    "actions": [
+     {
+      "do": "label",
+      "at": "heavy transformer",
+      "id": "transformer"
+     },
+     {
+      "do": "pulse",
+      "at": "raises the voltage",
+      "ids": [
+       "transformer"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "beat": "parts",
+   "heading": "The magnetron",
+   "narration": "That push goes into the magnetron. This copper block is where the microwaves are born.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": [
+      "magnetron"
+     ]
+    },
+    "actions": [
+     {
+      "do": "label",
+      "at": "the magnetron",
+      "id": "magnetron"
+     },
+     {
+      "do": "pulse",
+      "at": "microwaves are born",
+      "ids": [
+       "magnetron"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "beat": "how",
+   "heading": "How it sings",
+   "narration": "Inside it, electrons spin in a ring past small hollow chambers. Like air blowing over the mouth of a bottle, they make the chambers ring, and the ringing comes out as microwaves.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": [
+      "magnetron"
+     ]
+    },
+    "actions": [
+     {
+      "do": "pulse",
+      "at": "make the chambers ring",
+      "ids": [
+       "magnetron"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "beat": "numbers",
+   "heading": "2.45 gigahertz",
+   "narration": "Home ovens ring at 2.45 gigahertz. That is 2.45 billion waves every second.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": [
+      "magnetron",
+      "waveguide"
+     ]
+    },
+    "actions": [
+     {
+      "do": "callout",
+      "at": "2.45 gigahertz",
+      "id": "magnetron",
+      "text": "2.45 GHz"
+     }
+    ]
+   }
+  },
+  {
+   "beat": "how",
+   "heading": "The waveguide",
+   "narration": "The waves leave the magnetron through this metal channel, the waveguide. It works like a pipe for microwaves, and it steers them into the cooking box.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": [
+      "waveguide",
+      "magnetron"
+     ]
+    },
+    "actions": [
+     {
+      "do": "label",
+      "at": "the waveguide",
+      "id": "waveguide"
+     },
+     {
+      "do": "wave",
+      "at": "works like a pipe",
+      "id": "feed"
+     }
+    ]
+   }
+  },
+  {
+   "beat": "how",
+   "heading": "A box of mirrors",
+   "narration": "The cooking box is metal on every side. To a microwave, metal is a mirror. So the waves bounce from wall to wall, again and again.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": [
+      "cavity"
+     ]
+    },
+    "actions": [
+     {
+      "do": "ghost",
+      "at": "metal on every side",
+      "ids": [
+       "cavity"
+      ]
+     },
+     {
+      "do": "wave",
+      "at": "the waves bounce",
+      "id": "standing"
+     }
+    ]
+   }
+  },
+  {
+   "beat": "how",
+   "heading": "The standing wave",
+   "narration": "Waves going one way meet waves coming back. Where they add up, the field is strong. Where they cancel, it is almost still. The pattern stays in place. It is called a standing wave.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": [
+      "cavity"
+     ]
+    },
+    "actions": [
+     {
+      "do": "label",
+      "at": "a standing wave",
+      "id": "cavity",
+      "text": "Standing wave"
+     }
+    ]
+   }
+  },
+  {
+   "beat": "numbers",
+   "heading": "12.2 centimetres",
+   "narration": "Each wave is about 12.2 centimetres long. And the strong spots repeat about every 6 centimetres, half a wavelength.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": [
+      "cavity"
+     ]
+    },
+    "actions": [
+     {
+      "do": "callout",
+      "at": "about 12.2 centimetres",
+      "id": "cavity",
+      "text": "12.2 cm"
+     },
+     {
+      "do": "callout",
+      "at": "every 6 centimetres",
+      "id": "turntable",
+      "text": "6 cm"
+     }
+    ]
+   }
+  },
+  {
+   "beat": "how",
+   "heading": "Water does the work",
+   "narration": "So how does that heat food? Water molecules have a positive end and a negative end. The field flips billions of times a second, and the molecules twist back and forth to follow it.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": [
+      "bowl"
+     ]
+    },
+    "actions": [
+     {
+      "do": "label",
+      "at": "Water molecules",
+      "id": "bowl",
+      "text": "Water molecules"
+     }
+    ]
+   }
+  },
+  {
+   "beat": "how",
+   "heading": "Twisting into heat",
+   "narration": "All that twisting jostles the molecules next to them, and that jostling is heat. Dry things, like an empty plate, have little water, so they barely warm. The food warms where the field is strong, and stays cooler where it is weak.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": [
+      "bowl"
+     ]
+    },
+    "actions": [
+     {
+      "do": "tint",
+      "at": "that jostling is heat",
+      "ids": [
+       "bowl"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "beat": "misconception",
+   "heading": "Outside first",
+   "narration": "The waves are soaked up in the outer few centimetres of the food. The middle only warms as that heat spreads inward. That is why a thick dish can be hot outside and cold inside.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": [
+      "bowl",
+      "turntable"
+     ]
+    },
+    "actions": [
+     {
+      "do": "tint",
+      "at": "outer few centimetres",
+      "ids": [
+       "bowl"
+      ],
+      "color": "#F0A04B"
+     }
+    ]
+   }
+  },
+  {
+   "beat": "payoff",
+   "heading": "The turntable",
+   "narration": "Now the cold bite makes sense. The hot spots stay still, so the turntable carries your food through them, hot, cold, hot, cold.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": [
+      "turntable",
+      "bowl"
+     ]
+    },
+    "actions": [
+     {
+      "do": "label",
+      "at": "the turntable",
+      "id": "turntable"
+     },
+     {
+      "do": "spin",
+      "at": "carries your food",
+      "id": "turntable"
+     }
+    ]
+   }
+  },
+  {
+   "beat": "numbers",
+   "heading": "Power",
+   "narration": "A typical home oven puts out 700 to 1200 watts. More power heats faster, but the hot and cold spots are still there.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": [
+      "turntable"
+     ]
+    },
+    "actions": [
+     {
+      "do": "callout",
+      "at": "700 to 1200 watts",
+      "id": "magnetron",
+      "text": "700-1200 W"
+     }
+    ]
+   }
+  },
+  {
+   "beat": "parts",
+   "heading": "The door",
+   "narration": "Last, the door. You can see through it, so how do the microwaves stay inside?",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": [
+      "door",
+      "door_mesh"
+     ]
+    },
+    "actions": [
+     {
+      "do": "gather",
+      "at": "Last, the door"
+     },
+     {
+      "do": "label",
+      "at": "the door",
+      "id": "door_mesh",
+      "text": "Metal mesh screen"
+     }
+    ]
+   }
+  },
+  {
+   "beat": "payoff",
+   "heading": "A cage with tiny holes",
+   "narration": "The door has a metal screen with tiny holes. Light waves are far smaller than the holes, so they pass. Microwaves, 12.2 centimetres long, are far too big. To them, the door is a solid wall.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": [
+      "door_mesh"
+     ]
+    },
+    "actions": [
+     {
+      "do": "label",
+      "at": "tiny holes",
+      "id": "door_mesh",
+      "text": "Holes far smaller than 12 cm"
+     }
+    ]
+   }
+  },
+  {
+   "beat": "payoff",
+   "heading": "The whole oven",
+   "narration": "So, power to the magnetron, waves through the waveguide, a standing wave in a metal box, and a turntable to share the heat. Stir your food halfway, and the cold bite is gone.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": []
+    },
+    "actions": [
+     {
+      "do": "pulse",
+      "at": "power to the magnetron",
+      "ids": [
+       "magnetron"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

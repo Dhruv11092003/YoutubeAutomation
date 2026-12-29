@@ -75,7 +75,8 @@ class TestConfigAndSchedule(unittest.TestCase):
         self.assertEqual(mf.target_week(mon), "2027-W01")
 
     def test_study_curriculum_is_a_12_week_rotation(self):
-        cur = config.load_curriculum()
+        # the archived System Design rotation (the channel moved to real objects in 2027-W02) stays valid
+        cur = yaml.safe_load((config.repo_root() / "config" / "study_curriculum.yaml").read_text(encoding="utf-8"))
         self.assertEqual(study_planner.validate(cur), [])
         weeks = [f"2026-W53"] + [f"2027-W{n:02d}" for n in range(1, 12)]
         plans = [study_planner.week_plan(cur, w) for w in weeks]
@@ -95,13 +96,25 @@ class TestConfigAndSchedule(unittest.TestCase):
         self.assertTrue(any("exactly 4" in e for e in errs) and any("bottleneck" in e for e in errs))
 
 
+def manim_study() -> dict:
+    """The Study channel as it was before 2027-W02 (System Design on Manim), for the archived fixtures."""
+    ch = json.loads(json.dumps(config.load_channel("study")))
+    ch["renderer"] = "manim"
+    ch["script"]["flow"] = ["problem", "naive", "breaks", "intuition", "solution", "tradeoffs", "takeaway"]
+    ch["video"]["long"].update(min_seconds=480, max_seconds=720, fps=30)
+    ch["video"]["short"]["fps"] = 30
+    return ch
+
+
 class TestScripts(unittest.TestCase):
     def setUp(self):
         self.ch = config.load_channels()
+        self.ch["study_manim"] = manim_study()
 
     def test_fixtures_pass_schema_score_and_length(self):
         cases = [("english_short", "english", "short"), ("hindi_short", "hindi", "short"),
-                 ("study_rate_limiter_long", "study", "long"), ("study_rate_limiter_short", "study", "short")]
+                 ("study_objects_long", "study", "long"), ("study_objects_short", "study", "short"),
+                 ("study_rate_limiter_long", "study_manim", "long"), ("study_rate_limiter_short", "study_manim", "short")]
         for name, chan, kind in cases:
             with self.subTest(name=name):
                 ch = self.ch[chan]
@@ -138,7 +151,7 @@ class TestScripts(unittest.TestCase):
         self.assertTrue(any("Hook takes" in n for n in notes))
 
     def test_study_references_must_exist(self):
-        ch = self.ch["study"]
+        ch = self.ch["study_manim"]
         s = fixture("study_rate_limiter_short", ch)
         s["segments"][0]["visual"]["edges"].append({"from": "api", "to": "ghost"})
         self.assertTrue(any("ghost" in e for e in se.validate_script(s)))
@@ -860,7 +873,7 @@ class TestDryRunBatch(unittest.TestCase):
             self.assertEqual(len(m["items"]), 33)  # 14 English + 14 Hindi Shorts, 1 long + 4 Shorts study
             self.assertEqual({i["channel"] for i in m["items"]}, {"english", "hindi", "study"})
             hist = drive.read_json("state", "history.json")
-            self.assertIn("sd_caching", hist["study_done"])  # 2027-W02 is week 3 of the 12-week rotation
+            self.assertIn("microwave_oven", hist["study_done"])  # 2027-W02 is week 1 of the real-objects rotation
             summary = drive.read_json("state/2027-W02", "summary.json")
             self.assertEqual(summary["failures"], 0)
             self.assertEqual((summary["complete"], summary["pending"]), (True, 0))   # the watchdog stops here
@@ -1986,3 +1999,57 @@ class TestPausedChannels(unittest.TestCase):
     def test_w01_system_design_study_is_held(self):
         hold = config.load_factory()["publisher"]["hold"]
         self.assertIn("2027-W01/study", hold)
+
+
+class TestSharedWeekState(unittest.TestCase):
+    """Kaggle (English, Hindi) and the GitHub Study runners share one week plan and progress file on Drive."""
+
+    def test_a_study_only_plan_gets_the_other_channels_planned(self):
+        from types import SimpleNamespace
+        from kaggle_pipeline import runner
+        b = runner.Batch.__new__(runner.Batch)
+        b.factory = {"quality": {"plan_version": 3}}
+        b.channels = {"english": {}, "hindi": {}, "study": {}}
+        saved = [{"id": "w-study-long-1", "channel": "study", "publish_at": "2027-01-11T17:00:00Z"}]
+        b.ckpt = SimpleNamespace(data={"plan": list(saved), "plan_version": 3}, save=lambda: None)
+        b.args = SimpleNamespace(channels=None, replan=False)
+        b.log = lambda *_: None
+        asked = []
+
+        def fresh(channels=None):
+            asked.append(channels)
+            return [{"id": f"w-{c}-short-1", "channel": c, "publish_at": "2027-01-11T13:00:00Z"} for c in channels]
+        b.fresh_plan = fresh
+        items = b._plan()
+        self.assertEqual(asked, [["english", "hindi"]])
+        self.assertEqual({i["channel"] for i in items}, {"english", "hindi", "study"})
+        self.assertEqual(items[-1]["id"], "w-study-long-1")          # publish order
+        asked.clear()
+        b.args = SimpleNamespace(channels="study", replan=False)    # the Study runners: nothing else is planned
+        b.ckpt.data["plan"] = list(saved)
+        self.assertEqual(b._plan(), saved)
+        self.assertEqual(asked, [])
+
+    def test_saving_merges_with_the_drive_copy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            remote = {"items": {"study-1": {"stages": {"upload": {"done": True}}, "updated": 200.0},
+                                "eng-1": {"stages": {"script": {"done": True}}, "updated": 50.0}},
+                      "plan": [{"id": "study-1", "publish_at": "2027-01-11T17:00:00Z"}]}
+            pushed = []
+            ck = checkpoint.Checkpoint(Path(tmp) / "p.json", push=pushed.append, pull=lambda: remote)
+            ck.data["plan"] = [{"id": "eng-1", "publish_at": "2027-01-10T08:00:00Z"}]
+            ck.data["items"]["study-1"] = {"stages": {"script": {"done": True}}, "updated": 100.0}   # stale copy
+            ck.mark("eng-1", "audio")
+            out = pushed[-1]
+            self.assertTrue(out["items"]["study-1"]["stages"]["upload"]["done"])   # the newer remote record wins
+            self.assertIn("audio", out["items"]["eng-1"]["stages"])                # my newer record wins
+            self.assertEqual([i["id"] for i in out["plan"]], ["eng-1", "study-1"])
+            self.assertNotIn("upload", ck.data["items"]["study-1"]["stages"])      # local state is not rewritten
+
+    def test_a_reset_is_not_undone_by_the_drive_copy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            remote = {"items": {"x": {"stages": {"script": {"done": True}, "audio": {"done": True}}, "updated": 10.0}}}
+            pushed = []
+            ck = checkpoint.Checkpoint(Path(tmp) / "p.json", push=pushed.append, pull=lambda: remote, initial=remote)
+            ck.reset("x", "script")
+            self.assertEqual(pushed[-1]["items"]["x"]["stages"], {})

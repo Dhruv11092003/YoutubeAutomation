@@ -1,0 +1,131 @@
+{
+ "title": "Microwave Cold Spots: Why One Bite Stays Frozen",
+ "keyword": "microwave cold spots",
+ "on_screen_hook_text": "Why is this bite still frozen?",
+ "cta": "The whole oven, part by part, is on the channel.",
+ "description": "Microwave cold spots come from a standing wave: hot spots about 6 cm apart that stay in place. The turntable drags your food through them.",
+ "tags": [
+  "microwave cold spots",
+  "how a microwave works",
+  "standing wave",
+  "turntable"
+ ],
+ "segments": [
+  {
+   "beat": "question",
+   "heading": "The frozen bite",
+   "narration": "Why is one bite scalding and the next one still frozen?",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": [
+      "bowl"
+     ]
+    },
+    "actions": [
+     {
+      "do": "tint",
+      "at": "one bite scalding",
+      "ids": [
+       "bowl"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "beat": "how",
+   "heading": "Bouncing waves",
+   "narration": "Inside the metal box, microwaves bounce from wall to wall and stack up into a standing wave.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": [
+      "cavity"
+     ]
+    },
+    "actions": [
+     {
+      "do": "ghost",
+      "at": "Inside the metal box",
+      "ids": [
+       "cavity"
+      ]
+     },
+     {
+      "do": "wave",
+      "at": "stack up",
+      "id": "standing"
+     }
+    ]
+   }
+  },
+  {
+   "beat": "numbers",
+   "heading": "Hot spots",
+   "narration": "The hot spots repeat about every 6 centimetres, and between them the field is almost still.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": [
+      "cavity"
+     ]
+    },
+    "actions": [
+     {
+      "do": "callout",
+      "at": "every 6 centimetres",
+      "id": "cavity",
+      "text": "6 cm"
+     }
+    ]
+   }
+  },
+  {
+   "beat": "payoff",
+   "heading": "The turntable",
+   "narration": "That is why there is a turntable. It drags your food through hot, cold, hot, cold.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": [
+      "turntable",
+      "bowl"
+     ]
+    },
+    "actions": [
+     {
+      "do": "spin",
+      "at": "drags your food",
+      "id": "turntable"
+     },
+     {
+      "do": "label",
+      "at": "a turntable",
+      "id": "turntable"
+     }
+    ]
+   }
+  },
+  {
+   "beat": "payoff",
+   "heading": "Stir it",
+   "narration": "Stir halfway and the cold spots are gone. The whole oven, part by part, is on the channel.",
+   "visual": {
+    "type": "object3d",
+    "camera": {
+     "focus": []
+    },
+    "actions": [
+     {
+      "do": "pulse",
+      "at": "Stir halfway",
+      "ids": [
+       "bowl"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,616 @@
+{
+ "id": "microwave_oven",
+ "title": "microwave oven",
+ "unit": 0.3,
+ "note": "Typical 20-25 L countertop oven: outer case about 48 x 36 x 28 cm; magnetron, transformer and capacitor sit beside the cavity; the waveguide runs over the cavity's top; the door has a perforated metal screen.",
+ "parts": [
+  {
+   "id": "case",
+   "kind": "hollow_box",
+   "size": [
+    0.48,
+    0.36,
+    0.28
+   ],
+   "pos": [
+    0,
+    0,
+    0.14
+   ],
+   "open": "-y",
+   "wall": 0.004,
+   "color": "#D9DEE4",
+   "metal": 0.2,
+   "rough": 0.35,
+   "explode": [
+    0,
+    0.15,
+    0.95
+   ]
+  },
+  {
+   "id": "feet",
+   "kind": "cylinder",
+   "radius": 0.014,
+   "depth": 0.01,
+   "pos": [
+    -0.2,
+    -0.14,
+    0.005
+   ],
+   "color": "#22272E",
+   "array": {
+    "count": 2,
+    "step": [
+     0.4,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "feet_back",
+   "kind": "cylinder",
+   "radius": 0.014,
+   "depth": 0.01,
+   "pos": [
+    -0.2,
+    0.14,
+    0.005
+   ],
+   "color": "#22272E",
+   "array": {
+    "count": 2,
+    "step": [
+     0.4,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "cavity",
+   "kind": "hollow_box",
+   "size": [
+    0.3,
+    0.3,
+    0.2
+   ],
+   "pos": [
+    -0.07,
+    -0.01,
+    0.135
+   ],
+   "open": "-y",
+   "wall": 0.003,
+   "color": "#EEF1F4",
+   "metal": 0.6,
+   "rough": 0.3
+  },
+  {
+   "id": "roller_ring",
+   "kind": "torus",
+   "radius": 0.07,
+   "minor": 0.004,
+   "pos": [
+    -0.07,
+    -0.01,
+    0.04
+   ],
+   "color": "#59626D",
+   "rough": 0.5
+  },
+  {
+   "id": "turntable",
+   "kind": "cylinder",
+   "radius": 0.13,
+   "depth": 0.006,
+   "pos": [
+    -0.07,
+    -0.01,
+    0.047
+   ],
+   "color": "#BFE3F2",
+   "alpha": 0.6,
+   "rough": 0.05
+  },
+  {
+   "id": "dish",
+   "kind": "tube",
+   "radius": 0.062,
+   "depth": 0.05,
+   "wall": 0.004,
+   "pos": [
+    -0.07,
+    -0.01,
+    0.075
+   ],
+   "color": "#F2F2EE",
+   "rough": 0.3,
+   "parent": "turntable"
+  },
+  {
+   "id": "bowl",
+   "kind": "cylinder",
+   "radius": 0.058,
+   "depth": 0.036,
+   "pos": [
+    -0.07,
+    -0.01,
+    0.068
+   ],
+   "color": "#9DB7C9",
+   "rough": 0.6,
+   "parent": "turntable"
+  },
+  {
+   "id": "magnetron",
+   "kind": "cylinder",
+   "radius": 0.026,
+   "depth": 0.05,
+   "pos": [
+    0.165,
+    0.02,
+    0.205
+   ],
+   "color": "#C77D3A",
+   "metal": 0.9,
+   "rough": 0.3,
+   "explode": [
+    0.17,
+    0,
+    0.12
+   ]
+  },
+  {
+   "id": "cooling_fins",
+   "kind": "box",
+   "size": [
+    0.072,
+    0.072,
+    0.0025
+   ],
+   "pos": [
+    0.165,
+    0.02,
+    0.186
+   ],
+   "color": "#C9CED4",
+   "metal": 0.85,
+   "rough": 0.35,
+   "array": {
+    "count": 7,
+    "step": [
+     0,
+     0,
+     0.0055
+    ]
+   },
+   "parent": "magnetron"
+  },
+  {
+   "id": "magnet_top",
+   "kind": "cylinder",
+   "radius": 0.03,
+   "depth": 0.009,
+   "pos": [
+    0.165,
+    0.02,
+    0.235
+   ],
+   "color": "#4A4F57",
+   "metal": 0.5,
+   "rough": 0.4,
+   "parent": "magnetron"
+  },
+  {
+   "id": "magnet_bottom",
+   "kind": "cylinder",
+   "radius": 0.03,
+   "depth": 0.009,
+   "pos": [
+    0.165,
+    0.02,
+    0.172
+   ],
+   "color": "#4A4F57",
+   "metal": 0.5,
+   "rough": 0.4,
+   "parent": "magnetron"
+  },
+  {
+   "id": "antenna",
+   "kind": "cylinder",
+   "radius": 0.007,
+   "depth": 0.022,
+   "pos": [
+    0.165,
+    0.02,
+    0.25
+   ],
+   "color": "#D7DCE1",
+   "metal": 0.9,
+   "rough": 0.2,
+   "parent": "magnetron"
+  },
+  {
+   "id": "antenna_cap",
+   "kind": "sphere",
+   "radius": 0.0105,
+   "pos": [
+    0.165,
+    0.02,
+    0.262
+   ],
+   "color": "#D7DCE1",
+   "metal": 0.9,
+   "rough": 0.2,
+   "parent": "magnetron"
+  },
+  {
+   "id": "waveguide",
+   "kind": "hollow_box",
+   "size": [
+    0.16,
+    0.07,
+    0.03
+   ],
+   "pos": [
+    0.095,
+    0.02,
+    0.262
+   ],
+   "open": "-y",
+   "wall": 0.002,
+   "color": "#AEB8C2",
+   "metal": 0.9,
+   "rough": 0.25,
+   "explode": [
+    0.06,
+    0,
+    0.2
+   ]
+  },
+  {
+   "id": "transformer",
+   "kind": "box",
+   "size": [
+    0.09,
+    0.08,
+    0.07
+   ],
+   "pos": [
+    0.165,
+    0.085,
+    0.04
+   ],
+   "color": "#3E4652",
+   "metal": 0.4,
+   "rough": 0.5,
+   "explode": [
+    0.22,
+    0.06,
+    0
+   ]
+  },
+  {
+   "id": "coil_primary",
+   "kind": "cylinder",
+   "radius": 0.026,
+   "depth": 0.03,
+   "pos": [
+    0.14,
+    0.085,
+    0.045
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#B87333",
+   "metal": 0.8,
+   "rough": 0.35,
+   "parent": "transformer"
+  },
+  {
+   "id": "coil_secondary",
+   "kind": "cylinder",
+   "radius": 0.026,
+   "depth": 0.03,
+   "pos": [
+    0.19,
+    0.085,
+    0.045
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#B87333",
+   "metal": 0.8,
+   "rough": 0.35,
+   "parent": "transformer"
+  },
+  {
+   "id": "capacitor",
+   "kind": "cylinder",
+   "radius": 0.017,
+   "depth": 0.065,
+   "pos": [
+    0.165,
+    -0.075,
+    0.03
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#2F3640",
+   "rough": 0.4,
+   "explode": [
+    0.22,
+    -0.05,
+    0
+   ]
+  },
+  {
+   "id": "fan",
+   "kind": "cylinder",
+   "radius": 0.045,
+   "depth": 0.008,
+   "pos": [
+    0.218,
+    0.13,
+    0.16
+   ],
+   "rot": [
+    0,
+    90,
+    0
+   ],
+   "color": "#6C7682",
+   "rough": 0.5,
+   "explode": [
+    0.22,
+    0.05,
+    0.05
+   ]
+  },
+  {
+   "id": "door",
+   "kind": "box",
+   "size": [
+    0.34,
+    0.012,
+    0.24
+   ],
+   "pos": [
+    -0.07,
+    -0.186,
+    0.14
+   ],
+   "color": "#1E2630",
+   "alpha": 0.55,
+   "rough": 0.1,
+   "explode": [
+    -0.6,
+    -0.12,
+    0
+   ]
+  },
+  {
+   "id": "door_handle",
+   "kind": "box",
+   "size": [
+    0.012,
+    0.022,
+    0.18
+   ],
+   "pos": [
+    0.085,
+    -0.2,
+    0.14
+   ],
+   "color": "#C9CED4",
+   "metal": 0.8,
+   "rough": 0.3,
+   "parent": "door"
+  },
+  {
+   "id": "door_mesh",
+   "kind": "mesh_plate",
+   "size": [
+    0.27,
+    0.17
+   ],
+   "pos": [
+    -0.07,
+    -0.193,
+    0.14
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "cells": 46,
+   "wire": 0.0012,
+   "color": "#8A96A3",
+   "metal": 0.9,
+   "rough": 0.3,
+   "explode": [
+    -0.6,
+    -0.12,
+    0
+   ]
+  },
+  {
+   "id": "panel",
+   "kind": "box",
+   "size": [
+    0.11,
+    0.012,
+    0.24
+   ],
+   "pos": [
+    0.175,
+    -0.186,
+    0.14
+   ],
+   "color": "#2B3440",
+   "rough": 0.4,
+   "explode": [
+    0.55,
+    -0.2,
+    0
+   ]
+  },
+  {
+   "id": "display",
+   "kind": "box",
+   "size": [
+    0.07,
+    0.003,
+    0.025
+   ],
+   "pos": [
+    0.175,
+    -0.193,
+    0.225
+   ],
+   "color": "#43AA8B",
+   "glow": 1.5,
+   "parent": "panel"
+  },
+  {
+   "id": "dial",
+   "kind": "cylinder",
+   "radius": 0.022,
+   "depth": 0.012,
+   "pos": [
+    0.175,
+    -0.197,
+    0.165
+   ],
+   "rot": [
+    90,
+    0,
+    0
+   ],
+   "color": "#C9CED4",
+   "metal": 0.7,
+   "rough": 0.3,
+   "parent": "panel"
+  },
+  {
+   "id": "buttons",
+   "kind": "box",
+   "size": [
+    0.03,
+    0.004,
+    0.014
+   ],
+   "pos": [
+    0.175,
+    -0.194,
+    0.11
+   ],
+   "color": "#4A5563",
+   "rough": 0.4,
+   "array": {
+    "count": 3,
+    "step": [
+     0,
+     0,
+     -0.024
+    ]
+   },
+   "parent": "panel"
+  }
+ ],
+ "names": {
+  "case": "Outer case",
+  "cavity": "Metal cooking cavity",
+  "turntable": "Turntable",
+  "roller_ring": "Roller ring",
+  "dish": "Dish",
+  "bowl": "Food",
+  "magnetron": "Magnetron",
+  "cooling_fins": "Cooling fins",
+  "magnet_top": "Magnet",
+  "magnet_bottom": "Magnet",
+  "antenna": "Antenna",
+  "waveguide": "Waveguide",
+  "transformer": "High-voltage transformer",
+  "capacitor": "High-voltage capacitor",
+  "fan": "Cooling fan",
+  "door": "Door",
+  "door_mesh": "Metal mesh screen",
+  "panel": "Control panel",
+  "dial": "Timer dial",
+  "display": "Display",
+  "door_handle": "Door handle",
+  "buttons": "Buttons"
+ },
+ "shell": [
+  "case",
+  "door",
+  "door_mesh",
+  "panel"
+ ],
+ "inner": [
+  "cavity",
+  "turntable",
+  "roller_ring",
+  "dish",
+  "bowl",
+  "magnetron",
+  "cooling_fins",
+  "antenna",
+  "waveguide",
+  "transformer",
+  "capacitor",
+  "fan",
+  "magnet_top",
+  "magnet_bottom",
+  "coil_primary",
+  "coil_secondary"
+ ],
+ "waves": {
+  "feed": {
+   "from": [
+    0.165,
+    0.02,
+    0.262
+   ],
+   "to": [
+    0.02,
+    0.02,
+    0.262
+   ],
+   "wavelength": 0.06,
+   "amp": 0.009,
+   "width": 0.006,
+   "note": "microwaves travelling from the magnetron's antenna along the waveguide"
+  },
+  "standing": {
+   "from": [
+    -0.21,
+    -0.01,
+    0.17
+   ],
+   "to": [
+    0.07,
+    -0.01,
+    0.17
+   ],
+   "standing": true,
+   "wavelength": 0.122,
+   "amp": 0.03,
+   "note": "standing wave across the cooking cavity, wavelength 12.2 cm"
+  }
+ }
+}

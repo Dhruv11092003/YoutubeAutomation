@@ -1,0 +1,277 @@
+# Study channel, from 2027: the science of real objects, in 3D. Read by kaggle_pipeline/study_planner.py
+# (kind: objects). Owner decision 2026-12-28: no System Design, no "study" style.
+#
+# Each week is one real object, explained fully in a 4-6 min 16:9 long-form and 4 standalone 30-38 s vertical
+# Shorts (each re-rendered for 9:16, never cropped, ending with a pointer to the long-form).
+#   long_form  - the blueprint every script follows:
+#                question -> misconception -> parts tour -> how it works -> the numbers -> payoff
+#   facts      - the numbers the script may use. Only well-established values (encyclopaedia / standards level),
+#                each with its source; the writer must not add other numbers, and "about" stays "about".
+#   shorts     - exactly 4: id, title, hook (spoken in the first 2-3 s, max 14 words), angle, cta.
+#   model      - the parametric 3D model (config/object_models/<model>.json): parts with real dimensions.
+# After week 12 the rotation repeats with a different real example of each object (cycle 2).
+kind: objects
+start_week: "2027-W02"
+tracks: [home, transport, structures, energy]
+
+weeks:
+  - week: 1
+    id: microwave_oven
+    track: home
+    title: How a Microwave Oven Heats Food
+    keyword: microwave oven
+    model: microwave_oven
+    long_form:
+      question: Why does a microwave leave one bite scalding and the next one cold?
+      misconception: Many people think microwaves cook food from the inside out.
+      parts_tour: Magnetron, waveguide, metal cooking cavity, turntable, and the door with its metal mesh screen.
+      how_it_works: The magnetron turns electricity into microwaves; the waveguide carries them into the metal box, where they bounce and form a standing wave; water molecules in the food twist back and forth with the field and that motion becomes heat, mostly in the outer few centimetres.
+      numbers: Domestic ovens run at 2.45 GHz, a wavelength of about 12.2 cm; hot spots repeat about every 6 cm (half a wavelength); typical power 700-1200 W.
+      payoff: The turntable drags the food through the hot and cold spots, and the door's mesh holes are far smaller than 12 cm, so the waves stay inside while light gets out.
+    facts:
+      - {value: "2.45 GHz", source: "Wikipedia: Microwave oven"}
+      - {value: "wavelength about 12.2 cm", source: "c / 2.45 GHz"}
+      - {value: "hot spots about 6 cm apart (half a wavelength)", source: "standing-wave physics"}
+      - {value: "700-1200 W typical domestic output", source: "Wikipedia: Microwave oven"}
+    shorts:
+      - {id: mw_hot_cold, title: "Why Microwaves Leave Cold Spots", hook: "Why is one bite scalding and the next one still frozen?", angle: "Standing wave hot spots every 6 cm, and the turntable that drags food through them", cta: "The whole oven, part by part, is on the channel."}
+      - {id: mw_door_mesh, title: "The Microwave Door Is a Cage", hook: "You can see through a microwave door. The microwaves can't get out.", angle: "Mesh holes far smaller than the 12 cm wavelength block microwaves but pass light", cta: "Full microwave breakdown on the channel."}
+      - {id: mw_magnetron, title: "The Magnetron: A Whistle for Waves", hook: "This little copper block makes 2.45 billion waves every second.", angle: "Electrons spinning past resonant cavities, like air over a whistle", cta: "See how it feeds the whole oven in the long video."}
+      - {id: mw_inside_out, title: "Microwaves Don't Cook From the Inside", hook: "Microwaves do not cook food from the inside out.", angle: "Energy is absorbed in the outer few centimetres; the centre heats by conduction", cta: "Full explanation in the microwave long-form."}
+
+  - week: 2
+    id: refrigerator
+    track: home
+    title: How a Refrigerator Moves Heat Out
+    keyword: refrigerator
+    model: refrigerator
+    long_form:
+      question: How does a box plugged into the wall make things colder, when electricity normally makes heat?
+      misconception: A fridge does not make cold; it moves heat from inside to outside.
+      parts_tour: Compressor, condenser coils on the back, expansion valve, evaporator inside, and the refrigerant loop.
+      how_it_works: The compressor squeezes the refrigerant gas so it gets hot; in the condenser it gives that heat to the room and turns liquid; through the expansion valve its pressure drops and it boils at a very low temperature in the evaporator, soaking up heat from the food; then it returns to the compressor.
+      numbers: A fridge compartment is usually kept at about 4 °C and a freezer at about -18 °C.
+      payoff: The back of the fridge is warm because it is dumping the heat taken from your food, plus the compressor's own work.
+    facts:
+      - {value: "fridge about 4 °C", source: "food-safety guidance (e.g. FDA: 40 °F / 4 °C or below)"}
+      - {value: "freezer about -18 °C", source: "food-safety guidance (0 °F / -18 °C)"}
+    shorts:
+      - {id: fr_warm_back, title: "Why the Back of Your Fridge Is Warm", hook: "Touch the back of your fridge. That heat came from your food.", angle: "Condenser coils dumping the heat pumped out of the inside", cta: "The full refrigeration loop is on the channel."}
+      - {id: fr_boiling_cold, title: "Liquid That Boils Below Freezing", hook: "Inside your fridge, a liquid is boiling, and that is what makes it cold.", angle: "Low-pressure refrigerant boiling in the evaporator absorbs heat", cta: "Whole loop, part by part, in the long video."}
+      - {id: fr_open_door, title: "Can an Open Fridge Cool a Room?", hook: "Leave the fridge door open on a hot day. Does the room get cooler?", angle: "No: the heat removed is dumped back into the same room, plus the motor's work", cta: "Full explanation on the channel."}
+      - {id: fr_compressor, title: "The Fridge's Beating Heart", hook: "That hum from your fridge is a pump squeezing gas until it is hot.", angle: "Compression raises temperature so heat can flow out to the room", cta: "See the whole cycle in the long-form."}
+
+  - week: 3
+    id: pin_tumbler_lock
+    track: home
+    title: How a Pin Tumbler Lock Works
+    keyword: pin tumbler lock
+    model: pin_tumbler_lock
+    long_form:
+      question: How does a small brass key know it is the right one?
+      misconception: The key does not turn the lock by force; it only lines up hidden pins.
+      parts_tour: Housing, plug, key pins, driver pins, springs, and the shear line between plug and housing.
+      how_it_works: Springs push stacks of driver and key pins down into the plug, blocking it. The key's cuts lift each key pin by just the right amount, so the gap between every key pin and driver pin sits exactly at the shear line, and the plug can turn.
+      numbers: Most household locks have 5 or 6 pin stacks; the design was developed in its modern form by Linus Yale Jr. in the 1860s.
+      payoff: A wrong key leaves at least one pin crossing the shear line, which jams the plug.
+    facts:
+      - {value: "5 or 6 pin stacks in most household locks", source: "Wikipedia: Pin tumbler lock"}
+      - {value: "Linus Yale Jr., 1860s", source: "Wikipedia: Pin tumbler lock"}
+    shorts:
+      - {id: lk_shear_line, title: "The Invisible Line Inside Every Lock", hook: "Every key has one job: line five tiny gaps up perfectly.", angle: "The shear line, shown with the housing cut away", cta: "Full lock breakdown on the channel."}
+      - {id: lk_wrong_key, title: "Why the Wrong Key Won't Turn", hook: "The wrong key fits in the lock. So why won't it turn?", angle: "One pin crossing the shear line jams the plug", cta: "Watch the whole lock open in the long video."}
+      - {id: lk_springs, title: "The Springs Holding Your Door Shut", hook: "Five tiny springs are the only thing holding your front door locked.", angle: "Springs pushing driver pins across the shear line", cta: "See every part in the long-form."}
+      - {id: lk_key_cuts, title: "What the Bumps on a Key Mean", hook: "The bumps on your key are a code, and every height matters.", angle: "Each cut depth lifts one key pin to the shear line", cta: "Full lock explanation on the channel."}
+
+  - week: 4
+    id: disc_brake
+    track: transport
+    title: How Car Disc Brakes Stop a Car
+    keyword: disc brakes
+    model: disc_brake
+    long_form:
+      question: How does a light press of your foot stop a car weighing more than a tonne?
+      misconception: Brakes do not make the car's energy disappear; they turn it into heat.
+      parts_tour: Brake pedal, master cylinder, brake lines, caliper with pistons, pads, and the rotor (disc).
+      how_it_works: The pedal pushes a small piston in the master cylinder; brake fluid carries the pressure through the lines to larger pistons in the caliper, which squeeze the pads against the spinning rotor; friction turns the car's motion into heat in the rotor.
+      numbers: Hydraulic pressure is the same throughout the fluid (Pascal's principle), so a larger caliper piston area multiplies the force.
+      payoff: That is why rotors are thick metal discs, often with vents between two faces, to shed the heat.
+    facts:
+      - {value: "pressure transmitted equally through the fluid (Pascal's principle)", source: "Wikipedia: Pascal's law"}
+    shorts:
+      - {id: br_heat, title: "Where Your Car's Speed Goes When You Brake", hook: "Every time you brake, your car's speed turns into heat.", angle: "Kinetic energy to heat in the rotor", cta: "Full brake system on the channel."}
+      - {id: br_hydraulic, title: "How Your Foot Gets Superstrength", hook: "Your foot is not strong enough to stop a car. Hydraulics are.", angle: "Small piston to big piston force multiplication", cta: "See the whole system in the long video."}
+      - {id: br_vents, title: "Why Brake Discs Have Holes and Slots", hook: "Why do brake discs have gaps running through the middle?", angle: "Vented rotors pump air through to shed heat", cta: "Full breakdown on the channel."}
+      - {id: br_pads, title: "The Pads That Wear Away on Purpose", hook: "Your brake pads are designed to wear away. Here's why.", angle: "Pads are the replaceable friction surface", cta: "All the parts in the long-form."}
+
+  - week: 5
+    id: turbofan_engine
+    track: transport
+    title: How a Jet Engine Pushes a Plane
+    keyword: jet engine
+    model: turbofan_engine
+    long_form:
+      question: How does a jet engine push a plane forward when it is only blowing air backwards?
+      misconception: Most of a modern airliner engine's thrust does not come from the hot jet in the middle.
+      parts_tour: Fan, compressor stages, combustion chamber, turbine stages, exhaust nozzle, and the bypass duct.
+      how_it_works: The fan pulls air in; some goes through the core, where the compressor squeezes it, fuel burns in it, and the hot gas spins the turbine, which drives the fan and compressor on shafts; most of the air bypasses the core and is pushed straight back by the fan.
+      numbers: In high-bypass turbofans used on airliners, most of the thrust comes from the fan's bypass air.
+      payoff: Pushing a lot of air backwards a little is more efficient than pushing a little air very fast, which is why airliner engines have such huge fans.
+    facts:
+      - {value: "most thrust from bypass air in high-bypass turbofans", source: "Wikipedia: Turbofan"}
+    shorts:
+      - {id: jt_fan, title: "The Giant Fan Does Most of the Work", hook: "The hot jet in the middle is not what mostly pushes the plane.", angle: "Bypass air from the fan provides most of the thrust", cta: "Whole engine, stage by stage, on the channel."}
+      - {id: jt_turbine, title: "The Engine That Powers Itself", hook: "A jet engine uses its own exhaust to spin its own fan.", angle: "Turbine and shafts drive the compressor and fan", cta: "See the full engine in the long video."}
+      - {id: jt_compressor, title: "Why Jet Engines Squeeze Air First", hook: "Before a jet engine burns anything, it squeezes the air hard.", angle: "Compression stages before combustion", cta: "Full breakdown on the channel."}
+      - {id: jt_suck_squeeze, title: "Suck, Squeeze, Bang, Blow", hook: "Every jet engine does four things, in this exact order.", angle: "The four stages along the engine core", cta: "All four stages in detail in the long-form."}
+
+  - week: 6
+    id: bicycle_gears
+    track: transport
+    title: How Bicycle Gears Make Hills Easier
+    keyword: bicycle gears
+    model: bicycle_drivetrain
+    long_form:
+      question: Why does a low gear make a hill easier, even though you pedal more?
+      misconception: Gears do not create energy; they trade speed for force.
+      parts_tour: Pedals and cranks, chainring, chain, rear cassette sprockets, derailleur, and the rear wheel.
+      how_it_works: The chain links the front chainring to one rear sprocket. The ratio of their teeth sets how many times the wheel turns per pedal turn; a small chainring with a big rear sprocket turns the wheel less per pedal stroke but with more force at the wheel.
+      numbers: "Gear ratio = chainring teeth / sprocket teeth; for example 34 / 34 = 1 wheel turn per pedal turn, 50 / 11 = about 4.5."
+      payoff: On a hill you need force, not speed, so you pick the gear that turns the wheel slowly but strongly.
+    facts:
+      - {value: "gear ratio = front teeth / rear teeth", source: "Wikipedia: Bicycle gearing"}
+    shorts:
+      - {id: bk_ratio, title: "One Pedal Turn, Four Wheel Turns", hook: "In top gear, one turn of your pedals spins the wheel four times.", angle: "Teeth ratio animated", cta: "Full drivetrain on the channel."}
+      - {id: bk_hill, title: "Why Low Gear Makes Hills Easy", hook: "Shifting down doesn't give you more energy. It gives you more force.", angle: "Trading speed for force", cta: "Whole explanation in the long video."}
+      - {id: bk_derailleur, title: "The Derailleur Throws Your Chain", hook: "When you shift, a small arm literally throws the chain sideways.", angle: "Derailleur guiding the chain between sprockets", cta: "See every part in the long-form."}
+      - {id: bk_chain, title: "Inside a Bike Chain", hook: "Your bike chain is hundreds of tiny parts working together.", angle: "Links, pins and rollers", cta: "Full breakdown on the channel."}
+
+  - week: 7
+    id: suspension_bridge
+    track: structures
+    title: How a Suspension Bridge Holds Itself Up
+    keyword: suspension bridge
+    model: suspension_bridge
+    long_form:
+      question: How can a road hang more than a kilometre across open water with nothing underneath?
+      misconception: The road is not held up from below; it hangs from cables.
+      parts_tour: Towers, main cables, vertical hangers, the deck, and the anchorages at each end.
+      how_it_works: The deck's weight pulls down on the hangers, which pull on the main cables; the cables are in tension and carry the load over the towers, which are in compression, into the massive anchorages buried in the ground at each end.
+      numbers: The Golden Gate Bridge's main span is 1,280 m and its towers rise 227 m above the water.
+      payoff: Steel is excellent in tension, so hanging the road from cables lets one span reach distances no beam could.
+    facts:
+      - {value: "Golden Gate main span 1,280 m", source: "Wikipedia: Golden Gate Bridge"}
+      - {value: "Golden Gate towers 227 m above the water", source: "Wikipedia: Golden Gate Bridge"}
+    shorts:
+      - {id: sb_hanging, title: "The Road Is Hanging, Not Standing", hook: "This road is 1,280 metres long and nothing holds it up from below.", angle: "Deck hanging from cables", cta: "Full bridge breakdown on the channel."}
+      - {id: sb_anchors, title: "The Hidden Weights at Each End", hook: "The most important part of this bridge is buried underground.", angle: "Anchorages holding the cable tension", cta: "See the whole structure in the long video."}
+      - {id: sb_tension, title: "Pull vs Push: Why Bridges Use Cables", hook: "Steel can pull far harder than it can push without bending.", angle: "Tension in cables, compression in towers", cta: "Full explanation in the long-form."}
+      - {id: sb_towers, title: "Why the Towers Are So Tall", hook: "Why does a bridge need towers taller than a 60-storey building?", angle: "Cable sag and tower height", cta: "Full breakdown on the channel."}
+
+  - week: 8
+    id: elevator
+    track: structures
+    title: How an Elevator Lifts and Stays Safe
+    keyword: elevator
+    model: traction_elevator
+    long_form:
+      question: Why doesn't an elevator fall if its cable snaps?
+      misconception: The motor does not lift the whole weight; a counterweight does most of the work.
+      parts_tour: Car, steel ropes, traction sheave and motor, counterweight, guide rails, and the overspeed governor with safety brakes.
+      how_it_works: The ropes run over a grooved sheave from the car to a counterweight, so the motor only has to move the difference in weight. If the car goes too fast, the governor trips and safety brakes clamp onto the guide rails.
+      numbers: The counterweight usually weighs about the empty car plus 40-50 % of its rated load; Elisha Otis publicly demonstrated a safety brake in 1854.
+      payoff: That is why elevators run smoothly with modest motors, and why a snapped rope does not mean a fall.
+    facts:
+      - {value: "counterweight about car + 40-50 % of rated load", source: "Wikipedia: Elevator"}
+      - {value: "Otis safety demonstration 1854", source: "Wikipedia: Elisha Otis"}
+    shorts:
+      - {id: el_counterweight, title: "The Secret Weight in Every Elevator Shaft", hook: "There's a hidden weight in every elevator shaft, moving opposite you.", angle: "Counterweight balancing the car", cta: "Full elevator breakdown on the channel."}
+      - {id: el_safety, title: "What Happens If the Cable Snaps", hook: "If an elevator cable snaps, the car does not fall. Here's why.", angle: "Governor and safety brakes on the rails", cta: "See the whole system in the long video."}
+      - {id: el_otis, title: "The 1854 Demo That Made Skyscrapers Possible", hook: "In 1854, a man cut his own elevator's rope in front of a crowd.", angle: "Otis safety brake", cta: "Full story in the long-form."}
+      - {id: el_sheave, title: "How the Motor Grips the Ropes", hook: "The elevator's motor never ties onto the ropes. It just grips them.", angle: "Traction sheave friction", cta: "Full breakdown on the channel."}
+
+  - week: 9
+    id: arch_dam
+    track: structures
+    title: How a Dam Holds Back a Lake
+    keyword: dam
+    model: arch_gravity_dam
+    long_form:
+      question: How does a wall of concrete hold back a whole lake?
+      misconception: The water pushes hardest at the bottom, not the top, which is why dams are thickest at the base.
+      parts_tour: The curved dam wall, abutments in the canyon walls, spillway, intake towers, penstocks, and the power station.
+      how_it_works: Water pressure grows with depth. An arch dam curves upstream so the push of the water is turned into compression and sent sideways into the rock of the canyon walls; a gravity dam's sheer weight also resists it.
+      numbers: Water pressure increases by about 1 atmosphere for every 10 m of depth; Hoover Dam is 221 m tall.
+      payoff: That is why the dam is shaped like a wedge from the side and a curve from above.
+    facts:
+      - {value: "about 1 atm per 10 m of water depth", source: "hydrostatics: ρ g h"}
+      - {value: "Hoover Dam 221 m tall", source: "Wikipedia: Hoover Dam"}
+    shorts:
+      - {id: dm_thick_base, title: "Why Dams Are Thickest at the Bottom", hook: "Why is a dam several times thicker at the bottom than the top?", angle: "Pressure grows with depth", cta: "Full dam breakdown on the channel."}
+      - {id: dm_curve, title: "Why Dams Curve Toward the Water", hook: "This dam curves toward the water it's holding back. On purpose.", angle: "Arch action into the canyon walls", cta: "See the whole dam in the long video."}
+      - {id: dm_pressure, title: "The Crushing Weight at the Bottom of a Lake", hook: "At the bottom of this lake, the water pushes twenty times harder.", angle: "1 atm per 10 m", cta: "Full explanation in the long-form."}
+      - {id: dm_power, title: "How a Dam Makes Electricity", hook: "This dam turns falling water into electricity for millions of homes.", angle: "Penstocks to turbines", cta: "Full breakdown on the channel."}
+
+  - week: 10
+    id: lithium_ion_battery
+    track: energy
+    title: What Happens Inside a Lithium-ion Battery
+    keyword: lithium-ion battery
+    model: lithium_ion_cell
+    long_form:
+      question: What is actually moving inside your phone battery when it charges?
+      misconception: A battery does not store electricity like a tank; it stores it as chemistry.
+      parts_tour: Graphite anode, metal-oxide cathode, the thin separator, liquid electrolyte, and the metal can.
+      how_it_works: When charging, lithium ions travel through the electrolyte and nestle between the graphite layers of the anode while electrons go round the outside circuit; when discharging, the ions move back to the cathode and the electrons power your phone.
+      numbers: A typical lithium-ion cell has a nominal voltage of about 3.6-3.7 V.
+      payoff: The separator is all that keeps the two sides from touching; that is why damaged cells are dangerous.
+    facts:
+      - {value: "nominal 3.6-3.7 V per cell", source: "Wikipedia: Lithium-ion battery"}
+    shorts:
+      - {id: li_ions, title: "What Moves When Your Phone Charges", hook: "When your phone charges, tiny ions are moving inside the battery.", angle: "Ions shuttling between anode and cathode", cta: "Full battery breakdown on the channel."}
+      - {id: li_separator, title: "The Thin Layer Stopping a Fire", hook: "A layer thinner than a hair keeps your phone battery from shorting.", angle: "The separator", cta: "See every layer in the long video."}
+      - {id: li_chemistry, title: "Batteries Don't Store Electricity", hook: "Your battery does not store electricity. It stores chemistry.", angle: "Energy in chemical bonds, not a tank of charge", cta: "Full explanation in the long-form."}
+      - {id: li_graphite, title: "Pencil Lead in Your Battery", hook: "Part of your phone battery is made of the same stuff as pencil lead.", angle: "Graphite anode layers", cta: "Full breakdown on the channel."}
+
+  - week: 11
+    id: wind_turbine
+    track: energy
+    title: How a Wind Turbine Makes Electricity
+    keyword: wind turbine
+    model: wind_turbine
+    long_form:
+      question: Why does a wind turbine's power jump so much when the wind picks up only a little?
+      misconception: Wind turbine blades are not pushed like sails; they work like aircraft wings.
+      parts_tour: Blades, hub, nacelle with gearbox and generator, the yaw system, and the tower.
+      how_it_works: The wind flowing over each wing-shaped blade creates lift that turns the rotor; the gearbox (in many designs) speeds up the slow rotation for the generator; the nacelle turns to face the wind.
+      numbers: Power in the wind grows with the cube of the wind speed, so twice the wind speed carries eight times the power; no turbine can capture more than 59.3 % of it (Betz limit).
+      payoff: "That is why turbines are tall and huge: higher up the wind is stronger, and bigger blades sweep more of it."
+    facts:
+      - {value: "power proportional to wind speed cubed", source: "Wikipedia: Wind power"}
+      - {value: "Betz limit 59.3 %", source: "Wikipedia: Betz's law"}
+    shorts:
+      - {id: wt_cube, title: "Double the Wind, Eight Times the Power", hook: "Double the wind speed, and the wind carries eight times the power.", angle: "The cube law", cta: "Full turbine breakdown on the channel."}
+      - {id: wt_wings, title: "Turbine Blades Are Wings, Not Sails", hook: "Wind turbine blades aren't pushed by the wind. They're lifted.", angle: "Aerofoil lift", cta: "See every part in the long video."}
+      - {id: wt_betz, title: "Why No Turbine Can Catch All the Wind", hook: "Even a perfect wind turbine can't catch more than 59% of the wind.", angle: "Betz limit", cta: "Full explanation in the long-form."}
+      - {id: wt_yaw, title: "How a Turbine Turns to Face the Wind", hook: "The whole top of a wind turbine turns to chase the wind.", angle: "Yaw drive and wind vane", cta: "Full breakdown on the channel."}
+
+  - week: 12
+    id: toilet_flush
+    track: home
+    title: How a Toilet Flushes Without a Pump
+    keyword: toilet flush
+    model: toilet
+    long_form:
+      question: How does a toilet empty its bowl in seconds with no pump and no motor?
+      misconception: The flush is not just water pushing the waste away; a siphon pulls it.
+      parts_tour: Tank, flush handle, flapper valve, fill valve and float, bowl, and the S-shaped trapway.
+      how_it_works: Pressing the handle lifts the flapper so the tank's water rushes into the bowl; the bowl's level rises enough to fill the curved trapway, which starts a siphon that pulls everything down until air breaks it with a gurgle; the fill valve then refills the tank.
+      numbers: Many modern toilets use about 4.8-6 litres per flush.
+      payoff: The gurgle at the end is the siphon breaking, and the water left in the bowl is the seal that blocks sewer gas.
+    facts:
+      - {value: "about 4.8-6 litres per flush in many modern toilets", source: "Wikipedia: Flush toilet"}
+    shorts:
+      - {id: tl_siphon, title: "The Siphon Inside Every Toilet", hook: "Your toilet has no pump. It uses a siphon.", angle: "The S-trap siphon starting and breaking", cta: "Full toilet breakdown on the channel."}
+      - {id: tl_gurgle, title: "What That Gurgle Means", hook: "That gurgle at the end of a flush is physics finishing its job.", angle: "Air breaking the siphon", cta: "See the whole flush in the long video."}
+      - {id: tl_seal, title: "Why There's Always Water in the Bowl", hook: "The water left in the bowl is there on purpose.", angle: "Water seal against sewer gas", cta: "Full explanation in the long-form."}
+      - {id: tl_float, title: "How a Toilet Knows When to Stop Filling", hook: "How does a toilet tank know exactly when to stop filling?", angle: "Float and fill valve", cta: "Full breakdown on the channel."}

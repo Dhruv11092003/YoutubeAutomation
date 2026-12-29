@@ -155,7 +155,7 @@ def run(channel: str, out: Path) -> list[dict]:
         audio = audio_utils.normalise_lufs(audio, tts_engine.SR)
         wav = folder / f"{n:02d}_{label}.wav"
         audio_utils.write_wav(wav, audio, tts_engine.SR)
-        segs, _ = whisper.transcribe(str(wav), language=WHISPER_LANG[channel], beam_size=5)
+        segs, _ = whisper.transcribe(tts_engine.audio_16k(wav), language=WHISPER_LANG[channel], beam_size=5)
         heard = " ".join(s.text.strip() for s in segs)
         secs = len(audio) / tts_engine.SR
         mp3 = wav.with_suffix(".mp3")

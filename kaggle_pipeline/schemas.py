@@ -14,8 +14,20 @@ BLENDER_HEROES = ["orb", "crystal", "planet", "moon", "droplet", "gear", "bulb",
                   "cube", "cloud", "wave", "heart", "brain", "magnet", "ice", "flame", "leaf", "bee", "house"]
 SHORT_ROLES = ["hook", "stakes", "curiosity", "twist", "payoff", "loop", "cta"]
 STUDY_BEATS = ["problem", "naive", "breaks", "intuition", "solution", "tradeoffs", "takeaway"]
+# Real-object lessons (renderer object3d): question -> misconception -> parts tour -> how it works -> numbers -> payoff
+OBJECT_BEATS = ["question", "misconception", "parts", "how", "numbers", "payoff"]
+OBJECT_ACTIONS = ["show", "hide", "explode", "gather", "ghost", "solid", "spin", "tint", "pulse", "wave", "label",
+                  "callout"]
+_OBJECT_ACTION = {"type": "object", "required": ["do", "at"],
+                  "properties": {"do": {"enum": OBJECT_ACTIONS}, "at": {"type": "string", "minLength": 1},
+                                 "ids": {"type": "array", "items": {"type": "string"}}, "id": {"type": "string"},
+                                 "text": {"type": "string", "maxLength": 40}, "color": {"type": "string"},
+                                 "side": {"enum": ["right", "left", "up", "down"]},
+                                 "from": {"type": "string"}, "to": {"type": "string"},
+                                 "standing": {"type": "boolean"}, "deg_per_s": {"type": "number"},
+                                 "dur": {"type": "number", "minimum": 0.3, "maximum": 30}}}
 NODE_KINDS = ["client", "user", "server", "service", "db", "cache", "queue", "lb", "gateway", "box", "cloud"]
-VISUAL_TYPES = ["title", "diagram", "token_bucket", "bars", "bullets", "compare", "code", "array", "plot"]
+VISUAL_TYPES = ["title", "diagram", "token_bucket", "bars", "bullets", "compare", "code", "array", "plot", "object3d"]
 STATUSES = ["rendered", "uploading", "scheduled", "published", "uploaded", "failed", "skipped"]
 VISUAL_MODES = ["parallax_25d", "blender_3d", "ai_video_hook"]
 PARTICLES = ["dust", "embers", "fog", "sparks", "snow", "none"]
@@ -168,6 +180,10 @@ STUDY_VISUAL = {
         "series": {"type": "array"},
         "left": {"type": "object"},
         "right": {"type": "object"},
+        # object3d: where the camera looks and what happens, each action on a word of the narration
+        "camera": {"type": "object", "properties": {"focus": {"type": "array", "items": {"type": "string"}},
+                                                    "angle": {"type": "number"}, "height": {"type": "number"}}},
+        "actions": {"type": "array", "items": _OBJECT_ACTION, "maxItems": 8},
     },
 }
 
@@ -195,7 +211,7 @@ STUDY_TOPIC = {
                 "type": "object",
                 "required": ["beat", "narration", "visual"],
                 "properties": {
-                    "beat": {"enum": STUDY_BEATS},
+                    "beat": {"enum": STUDY_BEATS + OBJECT_BEATS},
                     "heading": {"type": "string"},
                     "narration": {"type": "string", "minLength": 10, "maxLength": 2500},
                     "visual": STUDY_VISUAL,

@@ -6,7 +6,7 @@ A zero-cost weekly batch for three channels. Kaggle (free T4 GPUs) does all gene
 |---|---|---|---|
 | A, English Shorts (MiloSketchTales) | 7 × 1080×1920, **28–40 s**, 30 fps | an AI picture of each line (FLUX.1 schnell) moved with 2.5D depth parallax, motion captions | Kokoro-82M (`am_michael`) |
 | B, Hindi Shorts (ChintuKaGyaan) | 7 × 1080×1920, **28–40 s** | the original **Chintu stick-figure animation** (`pipeline/stickman.py`, rendered on Kaggle by `stickman_renderer.py`) on painted backgrounds, Devanagari captions (Noto Sans Devanagari, HarfBuzz) | Indic Parler-TTS (`Rohit`, fixed description and seed); IndicF5 benchmark toggle |
-| C, Study | 1 × 1920×1080 long-form (8–12 min) + **4** × 1080×1920 Shorts (**30–38 s**) | Manim + vector architecture diagrams; Shorts composed natively in 9:16 | Kokoro-82M (`bm_george`, calm, pauses before reveals) |
+| C, Study | 1 × 1920×1080 long-form (4–6 min) + **4** × 1080×1920 Shorts (**30–38 s**) | real objects on accurate 3D models (Blender Cycles on GitHub runners, §10); Shorts framed natively in 9:16 | Kokoro-82M (`bm_george`, calm, pauses before reveals) |
 
 ```
  Saturday 02:17 UTC               Kaggle GPU session (T4 x2, <= 9 h budget)                  Google Drive
@@ -225,8 +225,15 @@ Shows what the publisher would upload at that moment.
 
 `--gpu-budget-minutes` (default `batch.gpu_budget_minutes: 540`) stops starting new items once the budget is used; finished items are checkpointed to Drive and the next push resumes.
 
-## 10. Study channel
-`config/study_curriculum.yaml` runs 12 weeks: Rate Limiter, Consistent Hashing, Caching → Gradient Descent, Overfitting, Backpropagation → Sliding Window, Binary Search on the Answer, Heaps/Top-K → Embeddings & Vector Search, RAG, LLM Inference & KV cache. The long-form goes out Monday 12:00 ET following the blueprint (problem → naive → why it breaks → visual intuition → scalable solution → trade-offs/interview takeaway); its 4 Shorts follow Tuesday–Friday 18:00 ET, each ending with a CTA to it. Week 13 starts cycle 2, which goes a level deeper with new examples.
+## 10. Study channel: the science of real objects in 3D
+Since 2027-W02 the Study channel ("Study-everyday") explains one real object a week on an accurate 3D model (owner decision 2026-12-28; the System Design rotation in `config/study_curriculum.yaml` is archived, and its W01 videos are held on Drive).
+
+* **Curriculum:** `config/objects_curriculum.yaml`: microwave oven, refrigerator, pin tumbler lock, disc brakes, jet engine, bicycle gears, suspension bridge, elevator, dam, lithium-ion battery, wind turbine, toilet flush. Each week has a blueprint (question → misconception → parts tour → how it works → numbers → payoff), its **approved facts with sources** (the only numbers a script may say; `script_engine.unapproved_numbers` sends a draft back for any other figure), 4 Shorts and a 3D model.
+* **Models:** `config/object_models/<model>.json`: parts with real dimensions in metres (boxes, hollow boxes, cylinders, tubes, tori, coils, perforated plates; assemblies via `parent`, repeated fins/buttons via `array`), plain names, the outer `shell`, the parts `inner` to it (the case opens by itself when the camera looks inside), and animated `waves`. Only `microwave_oven` exists so far; the config check fails if the coming week's model is missing.
+* **Scripts:** the writer sees the part list and the facts; each segment's `visual` is `{type: object3d, camera: {focus: [part ids]}, actions: [...]}`, each action pinned to words of that segment (`at`). `check_object_references` rejects unknown parts and `at` words that are not in the narration.
+* **Rendering:** `object_renderer.build_spec` turns script + word timings + model into a scene; `object_scene_builder.py` builds it in Blender 4.2 (Cycles, 12 samples + denoise at 2/3 resolution, 24 fps, a slow camera drift so no frame is still); `object_overlay.py` draws labels and counting numbers flat on top (never over the part they point at, never over each other); Shorts are framed natively in 9:16.
+* **Where it runs:** `.github/workflows/study_factory.yml` (free GitHub runners): `prepare` writes scripts, narration and scene specs (`runner --channels study --object-shards`), `render` splits every video into ~600-frame ranges rendered in parallel (up to 20 jobs; about 8–10 s a frame on a 4-core runner), `finish` joins the chunks, composites and uploads to Drive. Kaggle does not make Study videos (`paused_channels: [study]`). Kaggle and the Study runners share the week's plan and progress file: each save merges with the Drive copy (per item, the newer change wins), and a plan saved by one of them gets the other channels planned on the next run.
+* **Schedule:** long-form Monday 12:00 ET (4–6 min), Shorts Tuesday–Friday 18:00 ET (30–38 s, each pointing to the long-form). `publisher.hold` keeps `2027-W02/study` on Drive until the owner approves the first sample.
 
 ## 11. Operations
 * **Logs:** the Kaggle log, `ContentFactory/state/<W>/run_live.log` (every 5 min), `run_*.log` and `summary.json` on Drive.

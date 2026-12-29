@@ -1216,3 +1216,167 @@ class ChannelReportScopeTests(unittest.TestCase):
         self.assertFalse(r.has_analytics(up))
         full = mock.Mock(granted_scopes=r.SCOPES, scopes=None)
         self.assertTrue(r.has_analytics(full))
+
+
+class ObjectRendererTests(unittest.TestCase):
+    """Study channel 3D: shard ranges, word timing, scene specs, models, the approved-numbers check."""
+
+    def setUp(self):
+        from kaggle_pipeline import config, object_renderer as orr
+        self.orr, self.config = orr, config
+        self.ch = config.load_channel("study")
+        self.model = orr.load_model("microwave_oven")
+
+    def timing_for(self, script, wps=2.25, gap=0.4):
+        t, segs, words = 0.0, [], []
+        for i, seg in enumerate(script["segments"]):
+            start = t
+            for w in seg["narration"].split():
+                words.append({"word": w, "start": round(t, 3), "end": round(t + 1 / wps, 3), "segment": i})
+                t += 1 / wps
+            segs.append({"index": i, "start": round(start, 3), "end": round(t, 3), "text": seg["narration"]})
+            t += gap
+        return {"duration": round(t, 3), "segments": segs, "words": words}
+
+    def fixture(self, kind):
+        return json.loads((Path("kaggle_pipeline/fixtures") / f"study_objects_{kind}.json").read_text())
+
+    def test_shards_cover_every_frame_once(self):
+        for total, of in ((7203, 12), (889, 2), (10, 3), (5, 5)):
+            ranges = [self.orr.shard_range(total, i, of) for i in range(1, of + 1)]
+            self.assertEqual(ranges[0][0], 1)
+            self.assertEqual(ranges[-1][1], total)
+            for (a, b), (c, _) in zip(ranges, ranges[1:]):
+                self.assertEqual(c, b + 1)
+        with self.assertRaises(ValueError):
+            self.orr.shard_range(10, 0, 3)
+
+    def test_phrase_time_finds_the_spoken_words(self):
+        timing = {"words": [{"word": "The", "start": 0.0, "segment": 0}, {"word": "magnetron,", "start": 0.4, "segment": 0},
+                            {"word": "rings", "start": 0.9, "segment": 0}, {"word": "magnetron", "start": 3.0, "segment": 1}]}
+        self.assertEqual(self.orr.phrase_time("the magnetron", 0, timing), 0.0)
+        self.assertEqual(self.orr.phrase_time("Magnetron rings", 0, timing), 0.4)
+        self.assertEqual(self.orr.phrase_time("magnetron hums", 1, timing), 3.0)   # falls back to a shorter prefix
+        self.assertIsNone(self.orr.phrase_time("turntable", 0, timing))
+
+    def test_models_are_valid(self):
+        for path in sorted(self.orr.MODELS.glob("*.json")):
+            model = json.loads(path.read_text())
+            self.assertEqual(self.orr.validate_model(model), [], path.name)
+            self.assertEqual(model["id"], path.stem)
+
+    def test_fixtures_only_use_the_model_and_approved_numbers(self):
+        import yaml
+        from kaggle_pipeline import script_engine as se, study_planner as sp
+        plan = sp.week_plan(yaml.safe_load(Path("config/objects_curriculum.yaml").read_text()), "2027-W02")
+        for kind in ("long", "short"):
+            script = self.fixture(kind)
+            self.assertEqual(se.check_object_references(script, self.model), [], kind)
+            self.assertEqual(se.unapproved_numbers(script, plan["facts"]), [], kind)
+
+    def test_checks_catch_made_up_parts_and_numbers(self):
+        from kaggle_pipeline import script_engine as se
+        script = {"segments": [{"narration": "It spins 45 times and makes 2.45 billion waves.",
+                                "visual": {"type": "object3d", "camera": {"focus": ["laser"]},
+                                           "actions": [{"do": "label", "id": "magnetron", "at": "not said here"},
+                                                       {"do": "wave", "id": "ripple", "at": "spins"}]}}]}
+        errors = se.check_object_references(script, self.model)
+        self.assertTrue(any("laser" in e for e in errors))
+        self.assertTrue(any("not in the narration" in e for e in errors))
+        self.assertTrue(any("ripple" in e for e in errors))
+        self.assertEqual(se.unapproved_numbers(script, [{"value": "2.45 GHz"}]), ["45"])
+
+    def test_scene_spec_follows_the_narration(self):
+        script = self.fixture("short")
+        timing = self.timing_for(script)
+        spec = self.orr.build_spec(script, timing, self.model, self.ch, "short", self.config.video_spec(self.ch, "short"),
+                                   log=lambda *_: None)
+        self.assertEqual((spec["width"], spec["height"]), (1080, 1920))
+        types = [e["type"] for e in spec["events"]]
+        self.assertEqual(types[0], "camera")
+        # the first view looks at the food, inside the case, so the shell opens by itself
+        self.assertEqual(spec["events"][1]["type"], "explode")
+        self.assertEqual(spec["events"][1]["ids"], self.model["shell"])
+        wave = next(e for e in spec["events"] if e["type"] == "wave")
+        self.assertEqual(wave["wavelength"], 0.122)
+        self.assertGreaterEqual(wave["dur"], 4.0)
+        callout = next(e for e in spec["events"] if e["type"] == "callout")
+        said = self.orr.phrase_time("every 6 centimetres", 2, timing)
+        self.assertAlmostEqual(callout["t"], said)
+        self.assertEqual(callout["text"], "6 cm")
+        spin = next(e for e in spec["events"] if e["type"] == "spin")
+        self.assertAlmostEqual(spin["t"] + spin["dur"], spec["seconds"], places=2)   # keeps turning to the end
+        self.assertGreater(spec["seconds"], timing["duration"])
+        for e in spec["events"]:
+            for pid in e.get("ids") or ([e["id"]] if e.get("id") and e["type"] != "wave" else []):
+                self.assertIn(pid, {p["id"] for p in spec["parts"]})
+
+    def test_unknown_ids_are_dropped_not_fatal(self):
+        script = {"segments": [{"beat": "question", "narration": "Look at the laser and the magnetron.",
+                                "visual": {"type": "object3d", "camera": {"focus": ["laser"]},
+                                           "actions": [{"do": "label", "id": "laser", "at": "laser"},
+                                                       {"do": "pulse", "ids": ["magnetron", "laser"], "at": "magnetron"}]}}]}
+        seen = []
+        spec = self.orr.build_spec(script, self.timing_for(script), self.model, self.ch, "long",
+                                   self.config.video_spec(self.ch, "long"), log=seen.append)
+        self.assertEqual([e["ids"] for e in spec["events"] if e["type"] == "pulse"], [["magnetron"]])
+        self.assertFalse(any(e["type"] == "label" for e in spec["events"]))
+        self.assertTrue(seen and "laser" in seen[0])
+
+    def test_ready_chunks_needs_a_complete_set(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            self.assertIsNone(self.orr.ready_chunks(d))
+            paths = self.orr.chunk_paths(d, 3)
+            paths[0].parent.mkdir(parents=True)
+            for p in paths[:2]:
+                p.write_bytes(b"x")
+            self.assertIsNone(self.orr.ready_chunks(d))
+            paths[2].write_bytes(b"x")
+            self.assertEqual(self.orr.ready_chunks(d), paths)
+
+    def test_plan_matrix_lists_every_shard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            for name, seconds in (("w-long-1", 300.0), ("w-short-1", 37.0)):
+                (work / name).mkdir()
+                (work / name / "object_spec.json").write_text(json.dumps({"seconds": seconds, "fps": 24}))
+            m = self.orr.plan_matrix(work, 600)
+            self.assertEqual(sum(1 for j in m if j["item"] == "w-long-1"), 12)
+            self.assertEqual(sum(1 for j in m if j["item"] == "w-short-1"), 2)
+            self.assertEqual(m[-1]["frames"][1], round(37.0 * 24))
+
+
+class ObjectsCurriculumTests(unittest.TestCase):
+    def test_objects_curriculum_is_valid_and_used(self):
+        import yaml
+        from kaggle_pipeline import config, study_planner as sp
+        cur = config.load_curriculum()
+        self.assertEqual(cur.get("kind"), "objects")
+        self.assertEqual(sp.validate(cur), [])
+        plan = sp.week_plan(cur, "2027-W02")
+        self.assertEqual((plan["id"], plan["model"], len(plan["shorts"])), ("microwave_oven", "microwave_oven", 4))
+        self.assertIn("Approved facts", sp.blueprint_text(plan))
+        self.assertEqual(sp.validate(yaml.safe_load(Path("config/study_curriculum.yaml").read_text())), [])   # archive still valid
+
+    def test_objects_prompt_carries_parts_and_facts(self):
+        from kaggle_pipeline import config, script_engine as se, study_planner as sp
+        cur = config.load_curriculum()
+        plan = sp.week_plan(cur, "2027-W02")
+        ch = config.load_channel("study")
+        system, prompt = se.object_prompts(ch, plan, "long")
+        self.assertIn("magnetron: Magnetron", prompt)
+        self.assertIn("2.45 GHz", prompt)
+        self.assertIn("never invent a figure", system)
+        _, short = se.object_prompts(ch, plan, "short", plan["shorts"][0])
+        self.assertIn(plan["shorts"][0]["hook"], short)
+
+    def test_fixtures_score_well(self):
+        from kaggle_pipeline import config, script_engine as se
+        ch = config.load_channel("study")
+        for kind in ("long", "short"):
+            raw = json.loads((Path("kaggle_pipeline/fixtures") / f"study_objects_{kind}.json").read_text())
+            script = se.normalise(raw, ch, f"t-{kind}", kind)
+            self.assertEqual(se.validate_script(script), [], kind)
+            score, notes = se.score_retention(script, ch)
+            self.assertGreaterEqual(score, 8.0, (kind, notes))

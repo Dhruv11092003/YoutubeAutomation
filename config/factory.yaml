@@ -153,7 +153,9 @@ publisher:
   # with a warning: the upload-only token cannot unschedule them, so set those to Private in YouTube Studio.
   # 2026-W53: CPU-fallback Shorts whose 3D props did not match the narration.
   # 2027-W01/study: System Design Shorts made before the Study channel moved to real objects (kept on Drive).
-  hold: ["2026-W53/english", "2026-W53/hindi", "2027-W01/study"]
+  # 2027-W02/study: the first real-objects week (microwave) waits on Drive until the owner approves its sample;
+  # removing it from this list lets the publisher schedule the long-form and its 4 Shorts.
+  hold: ["2026-W53/english", "2026-W53/hindi", "2027-W01/study", "2027-W02/study"]
   max_uploads_per_run: 6
   # YouTube Data API: 10,000 units/day per Google Cloud project; videos.insert = 1,600.
   daily_quota_units: 10000
