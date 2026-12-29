@@ -1390,3 +1390,31 @@ class SpeakableTests(unittest.TestCase):
         self.assertEqual(speakable("freezer at -18 °C"), "freezer at minus 18 degrees Celsius")
         self.assertEqual(speakable("a well-known 5-minute video"), "a well-known 5-minute video")
         self.assertEqual(speakable("2.45 GHz", "hi"), "2.45 GHz")
+
+
+class BlenderDownloadTests(unittest.TestCase):
+    def test_download_retries_a_refusal(self):
+        import tempfile
+        from unittest import mock
+        import requests
+        from kaggle_pipeline import blender_renderer as br
+
+        class Resp:
+            def __init__(self, code):
+                self.code = code
+            def __enter__(self):
+                return self
+            def __exit__(self, *a):
+                return False
+            def raise_for_status(self):
+                if self.code != 200:
+                    raise requests.HTTPError(f"{self.code} Forbidden")
+            def iter_content(self, n):
+                return [b"tar"]
+        codes = iter([403, 429, 200])
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(br.requests, "get", lambda *a, **k: Resp(next(codes))), \
+                mock.patch.object(br.time, "sleep") as sleep:
+            out = Path(d) / "b.tar.xz"
+            br.download("https://example.invalid/b.tar.xz", out)
+            self.assertEqual(out.read_bytes(), b"tar")
+            self.assertEqual(sleep.call_count, 2)

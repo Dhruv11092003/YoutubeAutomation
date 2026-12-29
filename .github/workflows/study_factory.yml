@@ -73,6 +73,14 @@ jobs:
         if: ${{ env.CLAUDE_CODE_OAUTH_TOKEN != '' }}
         continue-on-error: true
         run: npm install -g @anthropic-ai/claude-code@latest --silent && claude --version
+      - name: Blender (fetched once here, so the render jobs restore it from the cache)
+        id: blender
+        uses: actions/cache@v4
+        with:
+          path: /tmp/blender
+          key: blender-4.2.3-linux-x64
+      - if: steps.blender.outputs.cache-hit != 'true'
+        run: python -c "from kaggle_pipeline.blender_renderer import ensure_blender; print(ensure_blender())"
       - id: week
         env:
           WEEK: ${{ inputs.week }}

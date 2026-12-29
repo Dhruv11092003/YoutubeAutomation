@@ -26,6 +26,29 @@ def blender_url(version: str) -> str:
     return f"https://download.blender.org/release/Blender{major_minor}/blender-{version}-linux-x64.tar.xz"
 
 
+def download(url: str, archive: Path, tries: int = 6) -> None:
+    """The official server refuses (403/429/5xx) when many render jobs ask at once: wait and try again,
+    longer each time, with a per-machine offset so parallel jobs don't retry in step."""
+    wait = 20 + zlib.crc32(str(time.time_ns()).encode()) % 40
+    for attempt in range(1, tries + 1):
+        print(f"[blender] downloading {url} (try {attempt})", flush=True)
+        try:
+            with requests.get(url, stream=True, timeout=600) as r:
+                r.raise_for_status()
+                tmp = archive.with_suffix(".part")
+                with open(tmp, "wb") as fh:
+                    for block in r.iter_content(8 * 1024 * 1024):
+                        fh.write(block)
+                tmp.rename(archive)
+                return
+        except requests.RequestException as e:
+            if attempt == tries:
+                raise
+            print(f"[blender] {e}; retrying in {wait}s", flush=True)
+            time.sleep(wait)
+            wait = min(wait * 2, 300)
+
+
 def ensure_blender(version: str = DEFAULT_VERSION, root: Path = Path("/tmp/blender")) -> Path:
     binary = root / f"blender-{version}-linux-x64" / "blender"
     if binary.exists():
@@ -33,14 +56,7 @@ def ensure_blender(version: str = DEFAULT_VERSION, root: Path = Path("/tmp/blend
     root.mkdir(parents=True, exist_ok=True)
     archive = root / f"blender-{version}.tar.xz"
     if not archive.exists():
-        print(f"[blender] downloading {blender_url(version)}", flush=True)
-        with requests.get(blender_url(version), stream=True, timeout=600) as r:
-            r.raise_for_status()
-            tmp = archive.with_suffix(".part")
-            with open(tmp, "wb") as fh:
-                for block in r.iter_content(8 * 1024 * 1024):
-                    fh.write(block)
-            tmp.rename(archive)
+        download(blender_url(version), archive)
     with tarfile.open(archive, "r:xz") as tar:
         tar.extractall(root, filter="data") if hasattr(tarfile, "data_filter") else tar.extractall(root)
     archive.unlink(missing_ok=True)
